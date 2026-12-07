@@ -27,12 +27,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $confirm = (string)($_POST['password_confirm'] ?? '');
     if (!velora_admin_check_csrf($_POST['csrf_token'] ?? null)) {
         $error = 'The request expired. Reload and try again.';
-    } elseif (!velora_admin_rate_allowed($email !== '' ? $email : 'invalid-setup')) {
+    } elseif (!velora_admin_rate_allowed('__initial_setup__')) {
         $error = 'Too many setup attempts. Wait 15 minutes.';
     } elseif (!hash_equals($setupKey, $submittedKey)) {
-        velora_admin_record_attempt($email !== '' ? $email : 'invalid-setup');
+        velora_admin_record_attempt('__initial_setup__');
         $error = 'Setup authorization failed.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || $name === '' || strlen($name) > 120 || strlen($password) < 14 || strlen($password) > 200 || !hash_equals($password, $confirm)) {
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || $name === '' || strlen($name) > 120 || strlen($email) > 254 || strlen($password) < 14 || strlen($password) > 200 || !hash_equals($password, $confirm)) {
         velora_admin_record_attempt($email !== '' ? $email : 'invalid-setup');
         $error = 'Enter a valid email and name, and a matching password of at least 14 characters.';
     } else {
@@ -49,8 +49,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             if (!$roleId) throw new RuntimeException('Super Admin role seed is missing. Import database/seed.sql first.');
             $assign = $pdo->prepare('INSERT INTO admin_user_roles (admin_user_id,role_id) VALUES (:admin,:role)');
             $assign->execute(['admin' => $adminId, 'role' => (int)$roleId]);
-            $pdo->commit();
             velora_admin_audit($adminId, 'admin.initial_super_admin_created', 'admin_user', (string)$adminId, 'success');
+            $pdo->commit();
             header('Location: /admin/login.php?setup=complete', true, 303);
             exit;
         } catch (Throwable $e) {
