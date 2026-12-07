@@ -77,8 +77,13 @@ function member_login_allowed(string $ip): bool {
         return false;
     }
     $raw = stream_get_contents($fh);
+    if ($raw === false) {
+        flock($fh, LOCK_UN);
+        fclose($fh);
+        return false;
+    }
     try {
-        $all = $raw === '' ? [] : json_decode((string)$raw, true, 512, JSON_THROW_ON_ERROR);
+        $all = $raw === '' ? [] : json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
     } catch (JsonException $e) {
         flock($fh, LOCK_UN);
         fclose($fh);
@@ -119,6 +124,11 @@ function member_login_clear(string $ip): void {
         return;
     }
     $raw = stream_get_contents($fh);
+    if ($raw === false) {
+        flock($fh, LOCK_UN);
+        fclose($fh);
+        return;
+    }
     try {
         $all = $raw === '' ? [] : json_decode((string)$raw, true, 512, JSON_THROW_ON_ERROR);
     } catch (JsonException $e) {
