@@ -54,12 +54,94 @@ function member_user(): ?array {
     member_session_start(); $email = (string)($_SESSION['member_email'] ?? ''); if ($email === '') return null;
     $user = member_users()[strtolower($email)] ?? null; if (!is_array($user) || !($user['active'] ?? false)) return null; $now=time(); if(isset($_SESSION['member_last']) && $now-(int)$_SESSION['member_last']>1800){$_SESSION=[];session_regenerate_id(true);return null;} if(!isset($_SESSION['member_rotated'])||$now-(int)$_SESSION['member_rotated']>900){session_regenerate_id(true);$_SESSION['member_rotated']=$now;} $_SESSION['member_last']=$now; return $user;
 }
-function member_login_allowed(string $ip): bool {
-    $path = member_private_dir() . '/login-attempts.json'; $fh=@fopen($path,'c+'); if(!$fh || !flock($fh,LOCK_EX)){if(is_resource($fh))fclose($fh);return false;}
-    $all=json_decode((string)stream_get_contents($fh),true);$all=is_array($all)?$all:[];$key=hash('sha256',$ip);$now=time();$items=array_values(array_filter($all[$key]??[],static fn($t)=>is_int($t)&&$now-$t<900));$allowed=count($items)<10;
-    if($allowed){$items[]=$now;$all[$key]=$items;}elseif(isset($all[$key]))$all[$key]=$items;
-    ftruncate($fh,0);rewind($fh);fwrite($fh,json_encode($all));fflush($fh);flock($fh,LOCK_UN);fclose($fh);return $allowed;
+function member_prune_login_attempts(array $all, int $now): array {
+    foreach ($all as $key => $timestamps) {
+        if (!is_string($key) || !preg_match('/^[a-f0-9]{64}$/', $key) || !is_array($timestamps)) {
+            unset($all[$key]);
+            continue;
+        }
+        $fresh = array_values(array_filter(
+            $timestamps,
+            static fn($time) => is_int($time) && $time <= $now && ($now - $time) < 900
+        ));
+        if ($fresh === []) unset($all[$key]);
+        else $all[$key] = $fresh;
+    }
+    return $all;
 }
-function member_login_clear(string $ip): void { $path=member_private_dir().'/login-attempts.json';$all=json_decode((string)@file_get_contents($path),true);if(!is_array($all))return;unset($all[hash('sha256',$ip)]);@file_put_contents($path,json_encode($all),LOCK_EX); }
+function member_login_allowed(string $ip): bool {
+    $path = member_private_dir() . '/login-attempts.json';
+    $fh = @fopen($path, 'c+');
+    if (!$fh || !flock($fh, LOCK_EX)) {
+        if (is_resource($fh)) fclose($fh);
+        return false;
+    }
+    $raw = stream_get_contents($fh);
+    try {
+        $all = $raw === '' ? [] : json_decode((string)$raw, true, 512, JSON_THROW_ON_ERROR);
+    } catch (JsonException $e) {
+        flock($fh, LOCK_UN);
+        fclose($fh);
+        error_log('Member login rate-limit storage contains invalid JSON.');
+        return false;
+    }
+    if (!is_array($all)) {
+        flock($fh, LOCK_UN);
+        fclose($fh);
+        return false;
+    }
+    $now = time();
+    $all = member_prune_login_attempts($all, $now);
+    $key = hash('sha256', $ip);
+    $items = $all[$key] ?? [];
+    $allowed = count($items) < 10;
+    if ($allowed) {
+        $items[] = $now;
+        $all[$key] = $items;
+    }
+    try {
+        $encoded = json_encode($all, JSON_THROW_ON_ERROR);
+    } catch (JsonException $e) {
+        flock($fh, LOCK_UN);
+        fclose($fh);
+        return false;
+    }
+    $written = ftruncate($fh, 0) && rewind($fh) && fwrite($fh, $encoded) === strlen($encoded) && fflush($fh);
+    flock($fh, LOCK_UN);
+    fclose($fh);
+    return $allowed && $written;
+}
+function member_login_clear(string $ip): void {
+    $path = member_private_dir() . '/login-attempts.json';
+    $fh = @fopen($path, 'c+');
+    if (!$fh || !flock($fh, LOCK_EX)) {
+        if (is_resource($fh)) fclose($fh);
+        return;
+    }
+    $raw = stream_get_contents($fh);
+    try {
+        $all = $raw === '' ? [] : json_decode((string)$raw, true, 512, JSON_THROW_ON_ERROR);
+    } catch (JsonException $e) {
+        flock($fh, LOCK_UN);
+        fclose($fh);
+        error_log('Member login rate-limit storage could not be cleared because its JSON is invalid.');
+        return;
+    }
+    if (is_array($all)) {
+        unset($all[hash('sha256', $ip)]);
+        try {
+            $encoded = json_encode($all, JSON_THROW_ON_ERROR);
+            if (ftruncate($fh, 0) && rewind($fh)) {
+                if (fwrite($fh, $encoded) !== strlen($encoded) || !fflush($fh)) {
+                    error_log('Member login rate-limit storage could not be fully updated.');
+                }
+            }
+        } catch (JsonException $e) {
+            error_log('Member login rate-limit storage could not be encoded.');
+        }
+    }
+    flock($fh, LOCK_UN);
+    fclose($fh);
+}
 function member_require_login(): array { $user = member_user(); if (!$user) member_redirect('/login/'); return $user; }
 ?>
