@@ -1,12 +1,8 @@
 <?php
 declare(strict_types=1);
-function valid_return_to(string $path): bool {
-  return str_starts_with($path, '/') &&
-    !str_starts_with($path, '//') &&
-    (bool)preg_match('~^/[A-Za-z0-9/_-]*(?:\?[A-Za-z0-9=&._%-]*)?$~D', $path);
-}
+require __DIR__ . '/includes/form-lib.php';
 function form_done(string $status, string $returnTo): never {
-  if (!valid_return_to($returnTo)) $returnTo='/contact/';
+  if (!form_valid_return_to($returnTo)) $returnTo='/contact/';
   $sep=str_contains($returnTo,'?')?'&':'?'; header('Location: '.$returnTo.$sep.'form_status='.rawurlencode($status),true,303); exit;
 }
 function clean_field(mixed $value,int $limit): string {
@@ -20,7 +16,7 @@ if(($_SERVER['REQUEST_METHOD']??'')!=='POST'){http_response_code(405);header('Al
 ini_set('session.use_strict_mode','1');ini_set('session.use_only_cookies','1');$secure=!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off';session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Lax']);session_start();
 $postedToken=$_POST['csrf_token']??null;if(!is_string($postedToken)||empty($_SESSION['form_csrf'])||!hash_equals((string)$_SESSION['form_csrf'],$postedToken))form_done('csrf','/contact/');
 $type=clean_field($_POST['form_type']??'',20);$allowed=['contact','comment','booking','membership'];if(!in_array($type,$allowed,true))$type='contact';
-$ret=clean_field($_POST['return_to']??'',250);$defaults=['contact'=>'/contact/','comment'=>'/','booking'=>'/booking/','membership'=>'/membership/'];if(!valid_return_to($ret))$ret=$defaults[$type];
+$ret=clean_field($_POST['return_to']??'',250);$defaults=['contact'=>'/contact/','comment'=>'/','booking'=>'/booking/','membership'=>'/membership/'];if(!form_valid_return_to($ret))$ret=$defaults[$type];
 $trap=clean_field($_POST['website']??'',200);if($trap!=='')form_done('sent',$ret);
 $name=clean_field($_POST[$type==='comment'?'author':'name']??'',120);$email=clean_field($_POST['email']??'',254);$phone=clean_field($_POST['phone']??'',40);$message=clean_field($type==='comment'?($_POST['comment']??''):($_POST['message']??''),5000);
 if($name===''||!filter_var($email,FILTER_VALIDATE_EMAIL)||(in_array($type,['contact','membership'],true)&&$message===''))form_done('invalid',$ret);
