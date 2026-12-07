@@ -38,8 +38,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     } else {
         try {
             $pdo->beginTransaction();
+            $pdo->exec('INSERT IGNORE INTO installation_state (singleton_id) VALUES (1)');
+            $state = $pdo->query('SELECT setup_completed_at FROM installation_state WHERE singleton_id=1 FOR UPDATE')->fetch();
             $again = (int)$pdo->query('SELECT COUNT(*) FROM admin_users')->fetchColumn();
-            if ($again !== 0) throw new RuntimeException('Setup has already been completed.');
+            if (!$state || $state['setup_completed_at'] !== null || $again !== 0) throw new RuntimeException('Setup has already been completed.');
             $stmt = $pdo->prepare('INSERT INTO admin_users (email,display_name,password_hash,password_changed_at) VALUES (:email,:name,:hash,NOW())');
             $stmt->execute(['email' => $email, 'name' => $name, 'hash' => password_hash($password, PASSWORD_DEFAULT)]);
             $adminId = (int)$pdo->lastInsertId();
@@ -49,6 +51,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             if (!$roleId) throw new RuntimeException('Super Admin role seed is missing. Import database/seed.sql first.');
             $assign = $pdo->prepare('INSERT INTO admin_user_roles (admin_user_id,role_id) VALUES (:admin,:role)');
             $assign->execute(['admin' => $adminId, 'role' => (int)$roleId]);
+            $complete = $pdo->prepare('UPDATE installation_state SET setup_completed_at=NOW(), initial_super_admin_id=:admin WHERE singleton_id=1');
+            $complete->execute(['admin' => $adminId]);
             velora_admin_audit($adminId, 'admin.initial_super_admin_created', 'admin_user', (string)$adminId, 'success');
             $pdo->commit();
             header('Location: /admin/login.php?setup=complete', true, 303);
