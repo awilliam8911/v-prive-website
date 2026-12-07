@@ -1,0 +1,2 @@
+-- Initial schema migration. Keep in sync with database/schema.sql.
+-- This file is applied by scripts/migrate.php after an external database backup.
