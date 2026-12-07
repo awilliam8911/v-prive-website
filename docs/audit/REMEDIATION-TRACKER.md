@@ -55,5 +55,15 @@ Working branch: `audit/remediation`
 - Added `database/seed.sql` for baseline roles/permissions, English/French/German/Spanish/Portuguese and all five existing payment preference methods.
 - Added a PDO bootstrap with native prepared statements and private configuration loading, plus a CLI migration runner and cPanel/phpMyAdmin installation instructions.
 - Added a schema regression test to CI.
-- Not complete: public pages and the existing JSON-backed account/location flows have not yet been switched to SQL. No existing JSON or HTML content has been migrated. Super Admin provisioning, database-backed authentication/RBAC, CRUD modules, browser installer, live MySQL execution, backup/restore verification and staging browser tests remain open.
+- Not complete: public pages and the existing JSON-backed account/location flows have not yet been switched to SQL. No existing JSON or HTML content has been migrated. The initial Super Admin setup and admin login/RBAC foundation now exist, but password reset, optional TOTP MFA, administrator management, last-Super-Admin safeguards, dashboard CRUD modules, data import, live MySQL execution, backup/restore verification and staging browser tests remain open. The documented phpMyAdmin installation is the current no-shell setup path.
 - The initial schema intentionally contains no invented profile, testimonial, customer or enquiry rows. Existing approved address and payment methods remain protected by CI checks.
+
+
+## Super Admin foundation update — 2026-12-08
+
+- Added dedicated `/admin/login.php`, `/admin/logout.php`, `/admin/setup.php` and an authenticated overview at `/admin/`.
+- Initial setup requires HTTPS, a host-only `VELORA_ADMIN_SETUP_KEY` (32+ characters), an empty admin table, a 14+ character password, CSRF token and a per-IP setup attempt throttle. A locked installation-state row serializes first-account creation. Setup returns HTTP 410 after the first admin is provisioned.
+- Added database-backed password verification, session ID regeneration, strict/HTTP-only/SameSite cookies, idle expiry, session revocation, login throttling, audit events and server-side role/permission evaluation.
+- The Super Admin seed role receives the permission catalogue. Other roles start with no grants (least privilege).
+- Remaining security work: password reset, optional TOTP MFA, account/role management UI, sensitive-change approval, last active Super Admin protection, session monitoring UI and full endpoint-level CRUD tests.
+- Dashboard currently reports live table counts only and explicitly labels unimplemented modules; no fake records are displayed.
