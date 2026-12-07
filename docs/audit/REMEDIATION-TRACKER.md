@@ -15,7 +15,7 @@ Working branch: `audit/remediation`
 | BASE-008 | P2 | Security headers lack repository-level CSP/HSTS | Open | Review inline scripts, external assets, HTTPS and host configuration before deploying compatible headers |
 | BASE-009 | P3 | 23.47 MB sanitized ZIP committed alongside extracted site | Open | Confirm artifact retention need; avoid destructive deletion without approval |
 | BASE-010 | P0 | Live site/runtime cannot currently be reached from audit environment | Blocked | Retry from browser/Codespaces or obtain staging access; capture HTTP, console, network and responsive evidence |
-| QA-001 | P1 | No test suite or CI workflow was visible in the repository inventory | In progress | Added GitHub Actions checks for PHP syntax, JavaScript syntax, JSON schemas, required payment methods and the approved address; await first run |
+| QA-001 | P1 | No test suite or CI workflow was visible in the repository inventory | In progress | GitHub Actions checks and PHP regression tests are in place; completed runs passed, with the latest branch-head run queued at the time of this report |
 
 ## Rules
 
@@ -36,3 +36,6 @@ Working branch: `audit/remediation`
 
 - Location directory status class generation now strips non-alphanumeric characters before composing CSS classes, so unexpected status text cannot inject attributes into the class string.
 - Mobile navigation now exposes dialog semantics while open, traps keyboard focus within the menu, and closes on Escape while returning focus to the opener.
+
+- Added dedicated form-redirect regression tests covering accepted same-site paths and rejected protocol-relative/external destinations.
+- Added a Phase 01 remediation report and a staging/production release checklist. The checklist explicitly preserves the existing payment methods and address.
