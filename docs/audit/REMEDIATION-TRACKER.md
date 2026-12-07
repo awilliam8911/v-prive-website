@@ -11,11 +11,11 @@ Working branch: `audit/remediation`
 | BASE-004 | P1 | Language support appears to rely partly on a Google Translate proxy, not a first-party complete translation catalog | Open | Inspect all language UI paths; implement first-party catalogs only with reviewed translations |
 | BASE-005 | — | Existing payment methods and presentation | Owner decision recorded | Preserve all five existing methods and current payment presentation exactly; no removal or rewrite authorised |
 | BASE-006 | — | Published address | Owner decision recorded | Preserve the currently published address exactly; no replacement or removal authorised |
-| BASE-007 | P1 | First-admin setup is disabled while setup key is a placeholder | Owner input | Provision a unique secret privately at deployment; never commit it |
+| BASE-007 | P1 | First-admin setup is disabled while setup key is a placeholder | Partially remediated | App now reads `VELORA_SETUP_KEY` from the host environment and remains disabled if absent; owner must provision a 32+ character secret privately on staging |
 | BASE-008 | P2 | Security headers lack repository-level CSP/HSTS | Open | Review inline scripts, external assets, HTTPS and host configuration before deploying compatible headers |
 | BASE-009 | P3 | 23.47 MB sanitized ZIP committed alongside extracted site | Open | Confirm artifact retention need; avoid destructive deletion without approval |
 | BASE-010 | P0 | Live site/runtime cannot currently be reached from audit environment | Blocked | Retry from browser/Codespaces or obtain staging access; capture HTTP, console, network and responsive evidence |
-| QA-001 | P1 | No test suite or CI workflow was visible in the repository inventory | In progress | GitHub Actions checks and PHP regression tests are in place; completed runs passed, with the latest branch-head run queued at the time of this report |
+| QA-001 | P1 | No test suite or CI workflow was visible in the repository inventory | In progress / runner blocked | CI and regression tests exist; latest head `35417ef` ended `startup_failure` before tests. GitHub refused rerun (403); verify fresh run on current head after runner recovery |
 
 ## Rules
 
@@ -39,3 +39,11 @@ Working branch: `audit/remediation`
 
 - Added dedicated form-redirect regression tests covering accepted same-site paths and rejected protocol-relative/external destinations.
 - Added a Phase 01 remediation report and a staging/production release checklist. The checklist explicitly preserves the existing payment methods and address.
+
+
+## Follow-up from 2026-12-08
+
+- `includes/member-config.php` now reads `VELORA_SETUP_KEY` and `VELORA_PRIVATE_DIR` from the hosting environment. If the setup key is absent, the placeholder still disables first-admin setup. No live secrets were created or committed.
+- The release checklist now names both host variables and requires out-of-web-root storage. This is a repository-side enablement only; the hosting operator must set and verify the values on staging.
+- Current PR head requires a fresh CI run. GitHub Actions run `47899819370` for prior head `35417ef` concluded `startup_failure`; a retry request was rejected by GitHub with HTTP 403. No test failure was reported by that run because the runner did not start.
+- External blockers remain: verified coverage/profile source data, reviewed translations, hosting environment, mail/DNS verification, browser/accessibility/performance testing, and owner approval. Do not infer or fabricate these values.
