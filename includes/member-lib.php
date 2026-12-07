@@ -17,8 +17,25 @@ function member_private_dir(): string {
 }
 function member_users_path(): string { return member_private_dir() . '/members.json'; }
 function member_users(): array {
-    $path = member_users_path(); if (!is_file($path)) return [];
-    $data = json_decode((string)file_get_contents($path), true); return is_array($data) ? $data : [];
+    $path = member_users_path();
+    if (!is_file($path)) return [];
+    $raw = file_get_contents($path);
+    if ($raw === false) throw new RuntimeException('Member account storage cannot be read.');
+    try {
+        $data = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+    } catch (JsonException $e) {
+        throw new RuntimeException('Member account storage contains invalid JSON.', 0, $e);
+    }
+    if (!is_array($data)) throw new RuntimeException('Member account storage has an invalid structure.');
+    foreach ($data as $email => $record) {
+        if (!is_string($email) || !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+            !is_array($record) || !is_string($record['password_hash'] ?? null) ||
+            !in_array($record['role'] ?? '', ['admin', 'member'], true) ||
+            !is_bool($record['active'] ?? null)) {
+            throw new RuntimeException('Member account storage contains an invalid account record.');
+        }
+    }
+    return $data;
 }
 function member_save_users(array $users): void {
     $path = member_users_path(); $tmp = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
