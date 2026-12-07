@@ -12,7 +12,7 @@ if (!hash_equals(hash('sha256', $schema), hash('sha256', $migration))) {
     throw new RuntimeException('Initial migration must match database/schema.sql exactly.');
 }
 $tables = [
-    'admin_users','roles','permissions','admin_user_roles','role_permissions',
+    'admin_users','installation_state','roles','permissions','admin_user_roles','role_permissions',
     'admin_user_permissions','countries','cities','languages','content_pages',
     'page_translations','page_sections','content_revisions','profiles',
     'profile_languages','profile_locations','service_categories','services',
