@@ -92,8 +92,8 @@ The current locations UI supports country-name/code search, region tabs, paginat
 | BASE-002 | No country is marked Available; all 237 are Coming Soon. | Medium | Parsed `assets/data/locations.json`. This may be intentional until the operator verifies coverage. |
 | BASE-003 | Model search metadata is entirely blank. | Medium | All 24 records have empty location, availability, and badge fields. |
 | BASE-004 | Language experience is not yet established as a first-party translation system. | Medium | Repository has language landing pages and a browser-side translation feature; central translation JSON/catalogs were not found in the inventory. Full script review pending. |
-| BASE-005 | Payment messaging may be inconsistent with actual capability. | High | README and FAQ say no website checkout/payment is processed, while shared footers display payment logos and the caption “Secure payments accepted”; booking policy discusses deposits. Needs full page-wide reconciliation and owner confirmation. |
-| BASE-006 | Privacy notice contains a likely placeholder business address. | High | `privacy-policy/index.html` and multiple footers publish “Calle Falsa 123”. The legal operator/address must be confirmed by the owner; do not silently replace it. |
+| BASE-005 | Payment methods and payment messaging | Owner decision recorded | The owner explicitly instructed that every existing payment method and its current presentation must remain. No payment methods or payment messaging are to be removed. The site still documents that payment is arranged outside website checkout; retain both statements as currently published. |
+| BASE-006 | Published business address | Owner decision recorded | The owner explicitly instructed that the current published address remain exactly as it is. Do not replace or remove it. |
 | BASE-007 | Initial administrator setup is intentionally disabled until a real setup secret is configured. | Informational | `includes/member-config.php` contains the explicit placeholder `REPLACE-WITH-A-NEW-SECRET-KEY`; setup code checks for a configured secret. No usable setup key was found in this file. |
 | BASE-008 | Security headers are incomplete at repository configuration level. | Medium | Root `.htaccess` sets nosniff, Referrer-Policy, X-Frame-Options, and Permissions-Policy; no CSP or HSTS directive is present. Hosting-level configuration remains unknown. |
 | BASE-009 | A large sanitized ZIP is committed alongside extracted files. | Low | `well-known-sanitized.zip` is 23.47 MB. Confirm whether it is needed as a repository artifact. |
@@ -111,7 +111,7 @@ The current locations UI supports country-name/code search, region tabs, paginat
 
 These are source-level observations, not a completed penetration test or proof of hosting configuration.
 
-## 8. Baseline test status
+## 8. Owner decisions recorded during remediation\n\n- Preserve every existing payment method, including the booking and membership form choices and the existing footer/payment presentation. No payment method is to be removed.\n- Preserve the currently published address exactly as it appears in the website. Do not substitute or delete it.\n- These decisions supersede the earlier open questions about whether those two content areas should be changed.\n\n## 9. Baseline test status
 
 | Check | Result |
 |---|---|
@@ -126,14 +126,14 @@ These are source-level observations, not a completed penetration test or proof o
 | Lighthouse / Core Web Vitals | Not measured |
 | OWASP / ASVS verification | In progress; source review only |
 
-## 9. Immediate next steps
+## 10. Immediate next steps
 
-1. Complete source review of all PHP endpoints, the language switcher, forms, model directory, legal/payment content, and shared footer.
+1. Complete source review of all PHP endpoints, the language switcher, forms, model directory, and shared footer while preserving the approved payment methods and address.
 2. Establish runnable PHP/JS checks in a reproducible local or Codespaces environment.
 3. Reproduce the highest-risk inconsistencies and write regression tests before changing behaviour.
 4. Resolve owner-only questions: correct legal operator/address, real destinations and cities, verified profile locations/availability, actual payment/deposit process, membership benefits, and active contact channels.
 5. Continue all changes on `audit/remediation`; do not deploy without explicit authorisation.
 
-## 10. Readiness
+## 11. Readiness
 
 **NOT READY.** This is an initial repository baseline, not a completed audit. Live verification, runtime tests, owner confirmations, and security verification remain outstanding.
