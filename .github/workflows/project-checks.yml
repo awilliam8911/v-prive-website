@@ -55,5 +55,8 @@ jobs:
       - name: Run PHP member-storage regression tests
         run: php tests/member-storage-test.php
 
+      - name: Run form redirect regression tests
+        run: php tests/form-redirect-test.php
+
       - name: Validate JSON data and protected site content
         run: python scripts/validate_project.py
