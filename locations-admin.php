@@ -6,7 +6,7 @@ if (($user['role'] ?? '') !== 'admin') { http_response_code(403); exit('Forbidde
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') { header('Allow: POST'); http_response_code(405); exit('Method not allowed'); }
 if (!member_check_csrf($_POST['csrf_token'] ?? null)) { http_response_code(403); exit('Invalid request token'); }
 $regions = ['Europe','Asia','Africa','Americas','Oceania'];
-$statuses = ['Available','Coming Soon','Unavailable'];
+$statuses = ['Available','Requires Confirmation','Coming Soon','Unavailable'];
 $payload = $_POST['locations_json'] ?? '';
 $submitted = is_string($payload) && strlen($payload) <= 100000 ? json_decode($payload, true) : null;
 if (!is_array($submitted) || count($submitted) < 1 || count($submitted) > 300) member_redirect('/member-area.php?status=locations_error');
