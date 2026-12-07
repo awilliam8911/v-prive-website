@@ -43,4 +43,16 @@ if (member_decode_users('[]') !== []) {
     throw new RuntimeException('An empty member store should remain valid.');
 }
 
-echo "Member storage validation tests passed.\n";
+$now = 2000;
+$validKey = str_repeat('a', 64);
+$staleKey = str_repeat('b', 64);
+$pruned = member_prune_login_attempts([
+    $validKey => [$now - 901, $now - 899, 'not-a-timestamp', $now + 1],
+    $staleKey => [$now - 901],
+    'invalid-key' => [$now - 1],
+], $now);
+if ($pruned !== [$validKey => [$now - 899]]) {
+    throw new RuntimeException('Login rate-limit pruning did not remove stale or invalid entries.');
+}
+
+echo "Member storage and login rate-limit tests passed.\n";
