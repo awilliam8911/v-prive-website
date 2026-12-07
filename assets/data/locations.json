@@ -1,0 +1,1427 @@
+{
+  "version": 1,
+  "countries": [
+    {
+      "code": "AD",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "AL",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "AT",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "AX",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BA",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BE",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BG",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BY",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CH",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CY",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CZ",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "DE",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "DK",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "EE",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "ES",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "FI",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "FO",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "FR",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": true
+    },
+    {
+      "code": "GB",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": true
+    },
+    {
+      "code": "GG",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GI",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GR",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "HR",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "HU",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "IE",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "IM",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "IS",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "IT",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": true
+    },
+    {
+      "code": "JE",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "LI",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "LT",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "LU",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "LV",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MC",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MD",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "ME",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MK",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MT",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "NL",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "NO",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "PL",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "PT",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "RO",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "RS",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "RU",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SE",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SI",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SJ",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SK",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SM",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "UA",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "VA",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "XK",
+      "region": "Europe",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "AE",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": true
+    },
+    {
+      "code": "AF",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "AM",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "AZ",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BD",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BH",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BN",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BT",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CN",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GE",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "HK",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "ID",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "IL",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "IN",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "IQ",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "IR",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "JO",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "JP",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "KG",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "KH",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "KR",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "KW",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "KZ",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "LA",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "LB",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "LK",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MM",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MN",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MO",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MV",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MY",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "NP",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "OM",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "PH",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "PK",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "PS",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "QA",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SA",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SG",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": true
+    },
+    {
+      "code": "SY",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TH",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TJ",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TL",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TM",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TR",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TW",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "UZ",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "VN",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "YE",
+      "region": "Asia",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "AO",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BF",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BI",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BJ",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BW",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CD",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CF",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CG",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CI",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CM",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CV",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "DJ",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "DZ",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "EG",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "EH",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "ER",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "ET",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GA",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GH",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GM",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GN",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GQ",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GW",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "KE",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "KM",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "LR",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "LS",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "LY",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MA",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MG",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "ML",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MR",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MU",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MW",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MZ",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "NA",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "NE",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "NG",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "RW",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SC",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SD",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SL",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SN",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SO",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SS",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "ST",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SZ",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TD",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TG",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TN",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TZ",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "UG",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "ZA",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "ZM",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "ZW",
+      "region": "Africa",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "AG",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "AI",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "AR",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "AW",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BB",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BL",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BM",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BO",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BQ",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BR",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BS",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "BZ",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CA",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CL",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CO",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CR",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CU",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "CW",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "DM",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "DO",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "EC",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "FK",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GD",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GF",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GL",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GP",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GS",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GT",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GU",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "GY",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "HN",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "HT",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "JM",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "KN",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "KY",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "LC",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MF",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MQ",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MS",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MX",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": true
+    },
+    {
+      "code": "NI",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "PA",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "PE",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "PM",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "PR",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "PY",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SR",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SV",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SX",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TC",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TT",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "US",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": true
+    },
+    {
+      "code": "UY",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "VC",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "VE",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "VG",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "VI",
+      "region": "Americas",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "AS",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "AU",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": true
+    },
+    {
+      "code": "CK",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "FJ",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "FM",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "KI",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MH",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "MP",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "NC",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "NF",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "NR",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "NU",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "NZ",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "PF",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "PG",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "PW",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "SB",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TK",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TO",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "TV",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "VU",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "WF",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    },
+    {
+      "code": "WS",
+      "region": "Oceania",
+      "status": "Coming Soon",
+      "featured": false
+    }
+  ]
+}

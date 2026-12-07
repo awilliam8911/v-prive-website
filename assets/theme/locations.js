@@ -1,0 +1,41 @@
+(() => {
+  const names = new Intl.DisplayNames(['en'], { type: 'region' });
+  const nameOf = code => names.of(code) || code;
+  // Use image flags so they render consistently on desktop systems without emoji flag fonts.
+  const flagOf = code => {
+    const normalized = String(code || '').toUpperCase();
+    if (!/^[A-Z]{2}$/.test(normalized)) return '<span class="location-flag-fallback">⌖</span>';
+    const fileCode = normalized.toLowerCase();
+    return `<img src="https://flagcdn.com/w40/${fileCode}.png" width="40" height="30" alt="" aria-hidden="true" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'location-flag-fallback',textContent:'${normalized}'}))">`;
+  };
+  const slug = value => value.toLowerCase().replace(/\s+/g, '-');
+  const statusLabel = status => status;
+  const fetchData = () => fetch('/assets/data/locations.json', { headers: { Accept: 'application/json' } }).then(r => { if (!r.ok) throw new Error('Directory unavailable'); return r.json(); });
+  const directory = document.querySelector('.locations-page');
+  if (directory) fetchData().then(data => {
+    const countries = Array.isArray(data.countries) ? data.countries.map(item => ({ ...item, name: nameOf(item.code) })).sort((a,b) => a.name.localeCompare(b.name)) : [];
+    const grid = document.querySelector('#locations-grid'), search = document.querySelector('#locations-search'), result = document.querySelector('#locations-results'), count = document.querySelector('#locations-page-count');
+    const tabs = [...document.querySelectorAll('.locations-region-tab')], buttons = [...document.querySelectorAll('.locations-page-button')];
+    let region = 'All Regions', page = 1; const pageSize = 24;
+    const render = () => {
+      const term = search.value.trim().toLocaleLowerCase();
+      const filtered = countries.filter(c => (region === 'All Regions' || c.region === region) && (!term || c.name.toLocaleLowerCase().includes(term) || c.code.toLowerCase().includes(term)));
+      const pages = Math.max(1, Math.ceil(filtered.length / pageSize)); page = Math.min(page, pages);
+      const shown = filtered.slice((page - 1) * pageSize, page * pageSize);
+      grid.innerHTML = shown.length ? shown.map(c => `<article class="location-card"><span class="location-flag" aria-hidden="true">${flagOf(c.code)}</span><div><span class="location-country">${escapeHtml(c.name)}</span><span class="location-region">${escapeHtml(c.region)}</span><span class="location-status location-status--${slug(c.status)}">${escapeHtml(statusLabel(c.status))}</span></div></article>`).join('') : '<p class="locations-empty">No countries match your search. Try a different name or region.</p>';
+      result.textContent = `${filtered.length} ${filtered.length === 1 ? 'location' : 'locations'}${term ? ` matching “${search.value.trim()}”` : ''}`;
+      count.textContent = `Page ${page} of ${pages}`;
+      buttons[0].disabled = page <= 1; buttons[1].disabled = page >= pages;
+    };
+    search.addEventListener('input', () => { page = 1; render(); });
+    tabs.forEach(tab => tab.addEventListener('click', () => { region = tab.dataset.region; page = 1; tabs.forEach(t => t.setAttribute('aria-pressed', String(t === tab))); render(); }));
+    buttons[0].addEventListener('click', () => { page--; render(); }); buttons[1].addEventListener('click', () => { page++; render(); });
+    render();
+  }).catch(() => { const grid = document.querySelector('#locations-grid'); if (grid) grid.innerHTML = '<p class="locations-empty">The locations directory is temporarily unavailable. Please contact our team for current availability.</p>'; });
+  const featured = document.querySelector('[data-featured-locations]');
+  if (featured) fetchData().then(data => {
+    const countries = (data.countries || []).filter(c => c.featured).slice(0, 8);
+    featured.innerHTML = countries.map(c => `<div class="location-featured-card"><span class="location-flag" aria-hidden="true">${flagOf(c.code)}</span><span class="location-country">${escapeHtml(nameOf(c.code))}</span></div>`).join('') || '<p class="locations-empty">Please contact us to discuss destinations.</p>';
+  }).catch(() => { featured.innerHTML = '<p class="locations-empty">Please contact us to discuss destinations.</p>'; });
+  function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
+})();

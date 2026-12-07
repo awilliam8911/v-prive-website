@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /login/
+Disallow: /member-area.php
+Disallow: /member-setup.php
+Disallow: /member-auth.php
+Disallow: /locations-admin.php
+Disallow: /private-gallery.php
+Disallow: /send-message.php
+
+Sitemap: https://www.velorapriveag.com/sitemap.xml
