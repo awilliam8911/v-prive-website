@@ -213,10 +213,11 @@ CREATE TABLE IF NOT EXISTS profile_languages (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS profile_locations (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   profile_id BIGINT UNSIGNED NOT NULL,
   country_id BIGINT UNSIGNED NOT NULL,
   city_id BIGINT UNSIGNED NULL,
-  PRIMARY KEY (profile_id, country_id, city_id),
+  UNIQUE KEY uq_profile_location (profile_id, country_id, city_id),
   KEY idx_profile_location_country (country_id),
   KEY idx_profile_location_city (city_id),
   CONSTRAINT fk_profile_loc_profile FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE,
