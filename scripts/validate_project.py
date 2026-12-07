@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Validate repository JSON data and protect agreed public-site content."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+errors: list[str] = []
+
+# Every tracked JSON data file must remain parseable.
+for path in sorted((ROOT / "assets" / "data").glob("*.json")):
+    try:
+        json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"{path.relative_to(ROOT)}: invalid JSON ({exc})")
+
+locations_path = ROOT / "assets/data/locations.json"
+try:
+    locations = json.loads(locations_path.read_text(encoding="utf-8"))
+    countries = locations.get("countries")
+    if not isinstance(countries, list) or not 1 <= len(countries) <= 300:
+        errors.append("locations.json: countries must be an array containing 1–300 records")
+    else:
+        seen: set[str] = set()
+        regions = {"Europe", "Asia", "Africa", "Americas", "Oceania"}
+        statuses = {"Available", "Requires Confirmation", "Coming Soon", "Unavailable"}
+        for index, country in enumerate(countries):
+            if not isinstance(country, dict):
+                errors.append(f"locations.json: country #{index + 1} is not an object")
+                continue
+            code = country.get("code")
+            if not isinstance(code, str) or not re.fullmatch(r"[A-Z]{2}", code):
+                errors.append(f"locations.json: country #{index + 1} has an invalid ISO-style code")
+            elif code in seen:
+                errors.append(f"locations.json: duplicate country code {code}")
+            else:
+                seen.add(code)
+            if country.get("region") not in regions:
+                errors.append(f"locations.json: {code!r} has an unsupported region")
+            if country.get("status") not in statuses:
+                errors.append(f"locations.json: {code!r} has an unsupported status")
+            if not isinstance(country.get("featured"), bool):
+                errors.append(f"locations.json: {code!r} featured must be boolean")
+except (OSError, json.JSONDecodeError, AttributeError) as exc:
+    errors.append(f"locations.json: unable to validate schema ({exc})")
+
+# Profile metadata must remain keyed by safe slugs and contain known string fields.
+profiles_path = ROOT / "assets/data/model-search.json"
+try:
+    profiles = json.loads(profiles_path.read_text(encoding="utf-8"))
+    if not isinstance(profiles, dict):
+        errors.append("model-search.json: root must be an object")
+    else:
+        for slug, metadata in profiles.items():
+            if not re.fullmatch(r"[a-z0-9-]+", slug):
+                errors.append(f"model-search.json: unsafe profile key {slug!r}")
+            if not isinstance(metadata, dict) or any(
+                not isinstance(metadata.get(field), str)
+                for field in ("location", "availability", "badge")
+            ):
+                errors.append(f"model-search.json: invalid metadata for {slug!r}")
+except (OSError, json.JSONDecodeError) as exc:
+    errors.append(f"model-search.json: unable to validate schema ({exc})")
+
+# These five methods are approved project content and must remain in both enquiry forms
+# and in the server-side allowlist. This is a regression guard, not a payment integration.
+payment_values = ("crypto", "card", "bank_transfer", "zelle", "paypal")
+for relative in ("booking/index.html", "membership/index.html", "send-message.php"):
+    try:
+        content = (ROOT / relative).read_text(encoding="utf-8")
+        for value in payment_values:
+            if f'"{value}"' not in content and f'value="{value}"' not in content:
+                errors.append(f"{relative}: required payment method {value!r} is missing")
+    except OSError as exc:
+        errors.append(f"{relative}: unable to read file ({exc})")
+
+# Preserve the address explicitly approved by the site owner.
+approved_address = "Calle Falsa 123, Colonia Centro, Ciudad de México, CDMX, Mexico"
+for relative in ("index.html", "privacy-policy/index.html"):
+    try:
+        if approved_address not in (ROOT / relative).read_text(encoding="utf-8"):
+            errors.append(f"{relative}: approved published address is missing or changed")
+    except OSError as exc:
+        errors.append(f"{relative}: unable to read file ({exc})")
+
+if errors:
+    print("\n".join(f"ERROR: {error}" for error in errors), file=sys.stderr)
+    raise SystemExit(1)
+
+print("Project data validation passed.")
+print(f"Validated {len(list((ROOT / 'assets/data').glob('*.json')))} JSON data files.")
+print(f"Validated {len(countries)} location records and {len(profiles)} profile metadata records.")
+print("Confirmed all five payment methods and the approved published address remain present.")
