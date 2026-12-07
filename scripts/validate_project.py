@@ -72,7 +72,7 @@ for relative in ("booking/index.html", "membership/index.html", "send-message.ph
     try:
         content = (ROOT / relative).read_text(encoding="utf-8")
         for value in payment_values:
-            if f'"{value}"' not in content and f'value="{value}"' not in content:
+            if f'"{value}"' not in content and f"'{value}'" not in content and f'value="{value}"' not in content:
                 errors.append(f"{relative}: required payment method {value!r} is missing")
     except OSError as exc:
         errors.append(f"{relative}: unable to read file ({exc})")
