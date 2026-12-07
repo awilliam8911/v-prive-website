@@ -102,6 +102,7 @@ CREATE TABLE IF NOT EXISTS cities (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_city_country_slug (country_id, slug),
+  UNIQUE KEY uq_city_id_country (id, country_id),
   KEY idx_city_status (status, availability),
   CONSTRAINT fk_city_country FOREIGN KEY (country_id) REFERENCES countries(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -222,7 +223,7 @@ CREATE TABLE IF NOT EXISTS profile_locations (
   KEY idx_profile_location_city (city_id),
   CONSTRAINT fk_profile_loc_profile FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE,
   CONSTRAINT fk_profile_loc_country FOREIGN KEY (country_id) REFERENCES countries(id) ON DELETE RESTRICT,
-  CONSTRAINT fk_profile_loc_city FOREIGN KEY (city_id) REFERENCES cities(id) ON DELETE RESTRICT
+  CONSTRAINT fk_profile_loc_city_country FOREIGN KEY (city_id, country_id) REFERENCES cities(id, country_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS service_categories (
