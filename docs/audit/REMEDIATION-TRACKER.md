@@ -33,3 +33,6 @@ Working branch: `audit/remediation`
 
 - Form return URLs: the mail handler now rejects protocol-relative paths beginning with `//`, preventing a crafted form `return_to` value from redirecting visitors off-site.
 - Login rate-limit state: stale and malformed entries are pruned, the rate-limit file is read/written under an exclusive lock, and malformed/unreadable state fails closed. A regression test covers stale timestamp and key cleanup.
+
+- Location directory status class generation now strips non-alphanumeric characters before composing CSS classes, so unexpected status text cannot inject attributes into the class string.
+- Mobile navigation now exposes dialog semantics while open, traps keyboard focus within the menu, and closes on Escape while returning focus to the opener.
