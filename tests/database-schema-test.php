@@ -1,0 +1,56 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+$schema = file_get_contents($root . '/database/schema.sql');
+$migration = file_get_contents($root . '/database/migrations/001_initial_schema.sql');
+$seed = file_get_contents($root . '/database/seed.sql');
+if ($schema === false || $migration === false || $seed === false) {
+    throw new RuntimeException('Database SQL assets are missing.');
+}
+if (!hash_equals(hash('sha256', $schema), hash('sha256', $migration))) {
+    throw new RuntimeException('Initial migration must match database/schema.sql exactly.');
+}
+$tables = [
+    'admin_users','roles','permissions','admin_user_roles','role_permissions',
+    'admin_user_permissions','countries','cities','languages','content_pages',
+    'page_translations','page_sections','content_revisions','profiles',
+    'profile_languages','profile_locations','service_categories','services',
+    'profile_services','media_assets','profile_media','membership_plans',
+    'membership_benefits','payment_methods','memberships','enquiries',
+    'enquiry_notes','testimonials','blog_posts','blog_translations','faqs',
+    'navigation_menus','navigation_items','translations','site_settings',
+    'seo_metadata','url_redirects','admin_sessions','audit_logs','backup_records',
+];
+foreach ($tables as $table) {
+    if (!preg_match('/CREATE TABLE IF NOT EXISTS\s+' . preg_quote($table, '/') . '\s*\(/i', $schema)) {
+        throw new RuntimeException('Required database table missing: ' . $table);
+    }
+}
+if (substr_count(strtoupper($schema), 'ENGINE=INNODB') < count($tables)) {
+    throw new RuntimeException('Every application table must use InnoDB.');
+}
+if (!str_contains($schema, 'FOREIGN KEY') || !str_contains($schema, 'UNIQUE KEY') || !str_contains($schema, 'KEY idx_')) {
+    throw new RuntimeException('Expected relational constraints and indexes are missing.');
+}
+$methods = [
+    'crypto' => 'Cryptocurrency (Bitcoin / supported crypto)',
+    'card' => 'Bank card (Visa / Mastercard)',
+    'bank_transfer' => 'Bank transfer',
+    'zelle' => 'Zelle',
+    'paypal' => 'PayPal',
+];
+foreach ($methods as $key => $label) {
+    if (!str_contains($seed, "('{$key}','{$label}'")) {
+        throw new RuntimeException('Existing payment method is missing from SQL seed: ' . $key);
+    }
+}
+foreach (['en','fr','de','es','pt'] as $locale) {
+    if (!preg_match("/'" . preg_quote($locale, '/') . "'/", $seed)) {
+        throw new RuntimeException('Required language missing from SQL seed: ' . $locale);
+    }
+}
+if (preg_match('/(password|secret|private_key)\s*=\s*[\'\"][^\'\"]{8,}/i', $schema . $seed)) {
+    throw new RuntimeException('Potential credential literal detected in SQL assets.');
+}
+echo "Database schema and seed regression tests passed (" . count($tables) . " tables).\n";
