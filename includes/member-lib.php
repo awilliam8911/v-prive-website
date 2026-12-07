@@ -16,11 +16,7 @@ function member_private_dir(): string {
     return $dir;
 }
 function member_users_path(): string { return member_private_dir() . '/members.json'; }
-function member_users(): array {
-    $path = member_users_path();
-    if (!is_file($path)) return [];
-    $raw = file_get_contents($path);
-    if ($raw === false) throw new RuntimeException('Member account storage cannot be read.');
+function member_decode_users(string $raw): array {
     try {
         $data = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
     } catch (JsonException $e) {
@@ -36,6 +32,13 @@ function member_users(): array {
         }
     }
     return $data;
+}
+function member_users(): array {
+    $path = member_users_path();
+    if (!is_file($path)) return [];
+    $raw = file_get_contents($path);
+    if ($raw === false) throw new RuntimeException('Member account storage cannot be read.');
+    return member_decode_users($raw);
 }
 function member_save_users(array $users): void {
     $path = member_users_path(); $tmp = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
