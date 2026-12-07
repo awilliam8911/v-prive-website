@@ -16,15 +16,15 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 - [ ] Confirm Apache/cPanel and PHP 8.1+ are active.
 - [ ] Confirm `.htaccess` overrides, `mod_rewrite`, and `mod_headers` work on the host.
 - [ ] Confirm HTTPS works and Force HTTPS Redirect is enabled.
-- [ ] Configure the member `private_dir` to a writable path outside the document root where possible.
+- [ ] Configure `VELORA_PRIVATE_DIR` as an absolute writable path outside the document root; the application reads this host environment variable. Verify it resolves outside the web root and is not shared with another application.
 - [ ] Verify directory/file permissions and direct URL denial for protected storage.
 - [ ] Back up the current site and protected member data before deployment.
 - [ ] Deploy to staging first; do not use production member records for tests.
 
 ## Secrets and member access
 
-- [ ] Replace the placeholder setup key with a unique secret of at least 32 characters using a private host-side process.
-- [ ] Never commit the setup key or member records.
+- [ ] Set `VELORA_SETUP_KEY` in the hosting environment to a unique random secret of at least 32 characters before first-admin setup; the tracked PHP config now reads this variable and retains a disabled placeholder if it is absent.
+- [ ] Never commit the setup key or member records; do not paste secrets into GitHub issues, PR comments, or chat.
 - [ ] Create the first administrator over HTTPS.
 - [ ] Test invalid login, rate limiting, valid login, session timeout, logout, and password change.
 - [ ] Test that malformed member JSON fails closed and cannot enable first-admin setup.
@@ -72,4 +72,4 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 - [ ] Owner authorizes production deployment.
 - [ ] Post-deployment smoke tests and rollback plan are completed.
 
-**Release status:** Not ready until the blocking items above are verified and approved.
+**Release status:** Not ready until the blocking items above are verified and approved. Repository configuration now supports `VELORA_SETUP_KEY` and `VELORA_PRIVATE_DIR`; the owner/host administrator must set and verify both privately on staging.
