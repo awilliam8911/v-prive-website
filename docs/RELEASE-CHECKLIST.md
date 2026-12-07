@@ -23,7 +23,9 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 
 ## Secrets and member access
 
-- [ ] Set `VELORA_SETUP_KEY` in the hosting environment to a unique random secret of at least 32 characters before first-admin setup; the tracked PHP config now reads this variable and retains a disabled placeholder if it is absent.
+- [ ] Set `VELORA_SETUP_KEY` for the existing member-account setup only if that legacy flow remains enabled; it is separate from SQL administrator provisioning.
+- [ ] Set `VELORA_ADMIN_SETUP_KEY` to a unique random secret of at least 32 characters for one-time SQL Super Admin provisioning, then remove it immediately after creating the first administrator.
+- [ ] Set `VELORA_DB_CONFIG` to the absolute path of the populated PDO config outside the document root (or use the documented private default path).
 - [ ] Never commit the setup key or member records; do not paste secrets into GitHub issues, PR comments, or chat.
 - [ ] Create the first administrator over HTTPS.
 - [ ] Test invalid login, rate limiting, valid login, session timeout, logout, and password change.
