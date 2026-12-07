@@ -25,6 +25,13 @@ CREATE TABLE IF NOT EXISTS admin_users (
   KEY idx_admin_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS installation_state (
+  singleton_id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+  setup_completed_at DATETIME NULL,
+  initial_super_admin_id BIGINT UNSIGNED NULL,
+  CONSTRAINT fk_installation_admin FOREIGN KEY (initial_super_admin_id) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS roles (
   id SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   role_key VARCHAR(60) NOT NULL,
