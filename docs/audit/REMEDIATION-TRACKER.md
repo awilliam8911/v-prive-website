@@ -47,3 +47,13 @@ Working branch: `audit/remediation`
 - The release checklist now names both host variables and requires out-of-web-root storage. This is a repository-side enablement only; the hosting operator must set and verify the values on staging.
 - Current PR head requires a fresh CI run. GitHub Actions run `47899819370` for prior head `35417ef` concluded `startup_failure`; a retry request was rejected by GitHub with HTTP 403. No test failure was reported by that run because the runner did not start.
 - External blockers remain: verified coverage/profile source data, reviewed translations, hosting environment, mail/DNS verification, browser/accessibility/performance testing, and owner approval. Do not infer or fabricate these values.
+
+
+## Database foundation update — 2026-12-08
+
+- Added `database/schema.sql` and matching versioned `database/migrations/001_initial_schema.sql` with relational tables for RBAC, content, profiles, countries/cities, services, media, memberships, enquiries, translations, SEO, settings, sessions, audit and backup metadata.
+- Added `database/seed.sql` for baseline roles/permissions, English/French/German/Spanish/Portuguese and all five existing payment preference methods.
+- Added a PDO bootstrap with native prepared statements and private configuration loading, plus a CLI migration runner and cPanel/phpMyAdmin installation instructions.
+- Added a schema regression test to CI.
+- Not complete: public pages and the existing JSON-backed account/location flows have not yet been switched to SQL. No existing JSON or HTML content has been migrated. Super Admin provisioning, database-backed authentication/RBAC, CRUD modules, browser installer, live MySQL execution, backup/restore verification and staging browser tests remain open.
+- The initial schema intentionally contains no invented profile, testimonial, customer or enquiry rows. Existing approved address and payment methods remain protected by CI checks.
