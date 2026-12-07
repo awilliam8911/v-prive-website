@@ -1,0 +1,75 @@
+# Release Checklist — Velora Privé
+
+Use this checklist on a staging copy before merging or deploying. Keep production and member records backed up.
+
+## Owner-approved content that must be preserved
+
+- [ ] All five current payment methods remain in the booking form: Cryptocurrency, Bank card, Bank transfer, Zelle, and PayPal.
+- [ ] All five current payment methods remain in the membership form.
+- [ ] Existing footer payment marks and payment wording remain.
+- [ ] The currently published address remains unchanged.
+- [ ] No profile availability, location, badge, testimonial, rate, or coverage claim is invented.
+
+## Hosting and deployment
+
+- [ ] Confirm the domain document root and that the site is deployed to the intended host.
+- [ ] Confirm Apache/cPanel and PHP 8.1+ are active.
+- [ ] Confirm `.htaccess` overrides, `mod_rewrite`, and `mod_headers` work on the host.
+- [ ] Confirm HTTPS works and Force HTTPS Redirect is enabled.
+- [ ] Configure the member `private_dir` to a writable path outside the document root where possible.
+- [ ] Verify directory/file permissions and direct URL denial for protected storage.
+- [ ] Back up the current site and protected member data before deployment.
+- [ ] Deploy to staging first; do not use production member records for tests.
+
+## Secrets and member access
+
+- [ ] Replace the placeholder setup key with a unique secret of at least 32 characters using a private host-side process.
+- [ ] Never commit the setup key or member records.
+- [ ] Create the first administrator over HTTPS.
+- [ ] Test invalid login, rate limiting, valid login, session timeout, logout, and password change.
+- [ ] Test that malformed member JSON fails closed and cannot enable first-admin setup.
+- [ ] Test unauthenticated access to `private-gallery.php` and verify path traversal/symlink attempts return no file.
+- [ ] Verify member gallery files are stored outside the public document root where possible.
+
+## Enquiries and booking
+
+- [ ] Verify `includes/contact-config.php` contains mailboxes controlled by the business.
+- [ ] Submit a contact enquiry and confirm actual inbox delivery.
+- [ ] Submit booking and membership enquiries and confirm the full request details arrive.
+- [ ] Test missing/invalid fields, invalid date, invalid profile slug, invalid payment method, and missing consent.
+- [ ] Test CSRF token expiry and invalid tokens.
+- [ ] Test the honeypot and the submission throttle.
+- [ ] Confirm protocol-relative `return_to` values are rejected.
+- [ ] Confirm no card details, bank credentials, wallet keys, or passwords are collected by the public forms.
+- [ ] Verify SPF and DKIM with the mail provider and test spam-folder behavior.
+
+## Locations and profile data
+
+- [ ] Review each country status with the operator; retain Coming Soon until actual coverage is confirmed.
+- [ ] Use Requires Confirmation when an enquiry needs manual availability verification.
+- [ ] Add city-level and profile-location relationships only after the business supplies verified source data.
+- [ ] Confirm the admin account can add/edit/remove countries and save changes.
+- [ ] Confirm duplicate country codes and invalid status values are rejected.
+- [ ] Verify search, region filters, pagination, featured locations, and empty/error states on desktop and mobile.
+
+## Accessibility, privacy, and performance
+
+- [ ] Test navigation using keyboard only, including focus containment, Escape, and focus return.
+- [ ] Test screen-reader names, form labels, error messages, and status announcements.
+- [ ] Test responsive layout at common mobile, tablet, and desktop widths.
+- [ ] Run Lighthouse and record Performance, Accessibility, Best Practices, and SEO scores.
+- [ ] Review third-party translation and optional chat behavior and privacy disclosures.
+- [ ] Review CSP/HSTS compatibility before enabling host-level policies.
+- [ ] Verify legal operator, privacy contact, data retention, and third-party statements while preserving the current address as instructed.
+
+## Final approval
+
+- [ ] GitHub Actions checks pass on the final PR head.
+- [ ] Staging smoke tests pass.
+- [ ] Security review findings are closed or explicitly accepted.
+- [ ] Owner approves the final PR diff.
+- [ ] Owner authorizes merge to main.
+- [ ] Owner authorizes production deployment.
+- [ ] Post-deployment smoke tests and rollback plan are completed.
+
+**Release status:** Not ready until the blocking items above are verified and approved.
