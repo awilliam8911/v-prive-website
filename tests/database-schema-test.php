@@ -20,7 +20,7 @@ $tables = [
     'membership_benefits','payment_methods','memberships','enquiries',
     'enquiry_notes','testimonials','blog_posts','blog_translations','faqs',
     'navigation_menus','navigation_items','translations','site_settings',
-    'seo_metadata','url_redirects','admin_sessions','audit_logs','backup_records',
+    'seo_metadata','url_redirects','admin_login_attempts','admin_sessions','audit_logs','backup_records',
 ];
 foreach ($tables as $table) {
     if (!preg_match('/CREATE TABLE IF NOT EXISTS\s+' . preg_quote($table, '/') . '\s*\(/i', $schema)) {
