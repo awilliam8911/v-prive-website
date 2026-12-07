@@ -1,0 +1,58 @@
+# Velora Privé database installation (cPanel / shared hosting)
+
+## Compatibility
+
+- PHP 8.1 or newer with PDO and `pdo_mysql` enabled.
+- MySQL 5.7+ or MariaDB 10.3+ with InnoDB and utf8mb4.
+- No Docker, Redis, Node.js, Composer, shell access, or paid external service is required for the phpMyAdmin path.
+- The schema uses ordinary InnoDB tables, foreign keys, indexes, prepared-statement-compatible columns and conservative SQL features.
+
+## Create the database
+
+1. In cPanel, open **MySQL® Databases**.
+2. Create a database and a dedicated database user.
+3. Grant that user **ALL PRIVILEGES** on this database only.
+4. Open phpMyAdmin, select the newly created database, then use **Import**.
+5. Import `database/schema.sql`, followed by `database/seed.sql`.
+6. Confirm the tables and baseline roles, permissions, languages and five payment preferences are present.
+
+Do not import into the live database before taking a full backup. Use a separate staging database first.
+
+## Configure credentials privately
+
+1. Copy `config/database.example.php` to a PHP file outside `public_html`, for example `/home/CPANEL_USER/velora-private/database.php`.
+2. Fill in the database name, user and password inside that private copy.
+3. Restrict file permissions to the hosting account (normally 0600 where supported).
+4. Set the PHP environment variable `VELORA_DB_CONFIG` to the absolute path of that file if the default sibling path is not suitable.
+5. Never put populated credentials in Git, a public folder, screenshots, support tickets or chat.
+
+The application bootstrap is `includes/database.php`; it returns a singleton PDO connection with exception mode, native prepared statements and utf8mb4.
+
+## Migrations
+
+The phpMyAdmin installation above is the no-shell path. The versioned migration runner `scripts/migrate.php` is CLI-only and can be run by a hosting operator with shell access. For a future browser-based migration screen, access must be restricted to a one-time installer secret and disabled after setup; do not expose the CLI runner over HTTP.
+
+The first migration is intentionally a baseline marker only because the phpMyAdmin path imports `schema.sql` directly. After import, record the matching migration checksum through the migration process before applying later incremental migrations. Never edit an already-applied migration; add a new numbered migration.
+
+## First Super Admin
+
+The database schema stores password hashes only. Do not insert a default user or shared password. The secure Super Admin provisioning endpoint and full RBAC-backed login are a subsequent integration phase; until then, the existing JSON-backed login remains the active authentication system. Do not create admin users manually with SQL.
+
+## Existing content and safe migration
+
+Existing source-of-truth content is currently split across static HTML/PHP pages, profile folders under `/model/`, and JSON files under `/assets/data/` (including the locations directory). This initial database foundation does not silently import these records or switch public pages to SQL. The import must be idempotent and reviewed against source records before cutover:
+
+- Locations: `assets/data/locations.json` (retain all ISO country records and their current status; do not mark coverage available without owner verification).
+- Search catalogue: `assets/data/model-search.json`.
+- Profile pages/media: `model/*/` directories and their existing assets.
+- Services, FAQ, legal and editorial pages: existing HTML pages.
+
+Use stable source keys/slugs, preserve media paths, and compare record counts before and after import. No fictional profiles, testimonials, enquiries or customer records are seeded.
+
+## Backup and recovery
+
+Before schema changes, use cPanel Backup Wizard or phpMyAdmin Export (SQL, structure and data). Keep backups outside the public document root. Verify a backup by restoring it into a separate staging database and checking table counts and key relationships. Do not test restoration against production. Record checksum, date and restore result in the operator's secure runbook.
+
+## Current implementation boundary
+
+This phase adds the relational schema, baseline seed data, PDO bootstrap, migration scaffolding and shared-hosting instructions. The existing public pages, member login, contact handler and location editor have not yet been converted to database-backed CRUD. Do not describe the platform as fully database-powered until those integrations and their security/browser tests are complete.
