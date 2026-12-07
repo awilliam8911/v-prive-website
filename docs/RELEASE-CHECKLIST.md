@@ -73,3 +73,20 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 - [ ] Post-deployment smoke tests and rollback plan are completed.
 
 **Release status:** Not ready until the blocking items above are verified and approved. Repository configuration now supports `VELORA_SETUP_KEY` and `VELORA_PRIVATE_DIR`; the owner/host administrator must set and verify both privately on staging.
+
+
+## Database installation and cutover (new blocking section)
+
+- [ ] Create a separate staging MySQL/MariaDB database and restricted database user in cPanel.
+- [ ] Back up staging files and data before schema import.
+- [ ] Import `database/schema.sql` then `database/seed.sql` through phpMyAdmin.
+- [ ] Place populated `config/database.example.php` copy outside `public_html`; set `VELORA_DB_CONFIG` privately if needed.
+- [ ] Verify PHP PDO MySQL extension and database connectivity on staging.
+- [ ] Verify all expected tables, foreign keys, indexes, baseline roles, five languages and five payment preferences.
+- [ ] Test migration runner on a restored staging copy and verify checksum behavior.
+- [ ] Implement and test database-backed Super Admin provisioning, login, role/permission checks and audit logging before replacing JSON authentication.
+- [ ] Import existing location JSON, profile metadata/pages/media references and editable website content using an idempotent reviewed importer; compare source/destination counts and preserve stable slugs/media references.
+- [ ] Convert each dashboard-managed module to transactional PDO CRUD with server-side permission checks.
+- [ ] Test database outage, duplicate submissions, concurrent edits, backup, restore and rollback.
+- [ ] Keep existing public routes, approved address and all five payment methods unchanged during cutover.
+- [ ] Do not merge or deploy until staging verification and owner approval.
