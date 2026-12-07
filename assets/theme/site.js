@@ -8,6 +8,12 @@
     nav.classList.toggle('is-menu-open', open);
     panel.classList.toggle('is-menu-open', open);
     panel.setAttribute('aria-hidden', String(!open));
+    if (open) {
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-modal', 'true');
+    } else {
+      panel.removeAttribute('aria-modal');
+    }
     opener?.setAttribute('aria-expanded', String(open));
     document.body.classList.toggle('menu-open', open);
     if (open) closer?.focus(); else opener?.focus();
@@ -23,8 +29,30 @@
     panel?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
       if (window.matchMedia('(max-width: 781px)').matches) toggleMenu(nav, false);
     }));
-    nav.querySelector('.wp-block-navigation__responsive-container')?.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') toggleMenu(nav, false);
+    panel?.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        toggleMenu(nav, false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = [...panel.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )].filter((element) => !element.hidden);
+      if (!focusable.length) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
   });
 
