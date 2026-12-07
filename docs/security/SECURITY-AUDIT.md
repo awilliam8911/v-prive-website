@@ -16,8 +16,8 @@
 
 | ID | Severity | Finding | Evidence | Remediation / verification |
 |---|---|---|---|---|
-| SEC-001 | High | Setup key is stored in a tracked PHP configuration file, albeit currently a placeholder that disables first-admin setup | `includes/member-config.php` | Still open: provision the real key privately at deployment and move secrets outside version control where hosting permits |
-| SEC-002 | High | Member private storage defaults to `includes/.private`, relying on Apache access denial | `includes/member-lib.php`, `includes/.htaccess` | Prefer storage outside document root; verify deny rules and direct URL denial on target host |
+| SEC-001 | High | First-admin setup requires a high-entropy secret | `includes/member-config.php`, `member-setup.php` | Improved in source: config reads `VELORA_SETUP_KEY` from the host environment and defaults to a disabled placeholder. Owner must set a unique 32+ character value privately on staging and verify first-admin setup over HTTPS |
+| SEC-002 | High | Member private storage defaults to `includes/.private`, relying on Apache access denial when no host path is configured | `includes/member-lib.php`, `includes/member-config.php` | Improved in source: config reads `VELORA_PRIVATE_DIR`; owner must set an absolute writable path outside the document root and verify URL denial and filesystem permissions on staging |
 | SEC-003 | Medium | Login rate-limit state and form throttle use local filesystem/temp storage; behavior across multiple servers and retention/locking should be reviewed | `includes/member-lib.php`, `send-message.php` | Test concurrency, cleanup, and shared-host behavior; document single-host assumption |
 | SEC-004 | Medium | HTTPS detection controls Secure cookie attribute based on `$_SERVER['HTTPS']`; reverse-proxy behavior is host-dependent | `includes/member-lib.php`, `member-auth.php`, `send-message.php` | Verify TLS termination and proxy headers with hosting provider; do not trust arbitrary forwarded headers |
 | SEC-005 | Medium | No CSP or HSTS is set in repository `.htaccess` | `.htaccess` | Inventory inline scripts and external assets, then stage a compatible policy and HTTPS-only HSTS |
@@ -42,3 +42,8 @@ OWASP Top 10:2025 and ASVS 5.0.0 are the requested assessment frameworks. At thi
 - Logging/privacy: logging and retention review incomplete.
 
 No Critical finding is asserted from the current evidence. This document is not a penetration-test certificate or a declaration of compliance.
+
+
+## 2026-12-08 configuration update
+
+`includes/member-config.php` now sources the initial setup secret and private storage path from `VELORA_SETUP_KEY` and `VELORA_PRIVATE_DIR`. This reduces the need to edit or commit secrets in PHP source. It does not itself configure the hosting account, validate the host's real document-root boundary, or prove that the selected directory is private. Those remain staging verification requirements. No CSP/HSTS policy was added blindly because the site's inline scripts and third-party assets must first be inventoried and tested against a staged policy.
