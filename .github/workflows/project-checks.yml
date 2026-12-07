@@ -52,5 +52,8 @@ jobs:
             node --check "$file"
           done < <(find assets -type f -name '*.js' -print0)
 
+      - name: Run PHP member-storage regression tests
+        run: php tests/member-storage-test.php
+
       - name: Validate JSON data and protected site content
         run: python scripts/validate_project.py
