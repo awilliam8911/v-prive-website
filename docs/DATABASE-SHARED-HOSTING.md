@@ -34,9 +34,13 @@ The phpMyAdmin installation above is the no-shell path. The versioned migration 
 
 The first migration is intentionally a baseline marker only because the phpMyAdmin path imports `schema.sql` directly. After import, record the matching migration checksum through the migration process before applying later incremental migrations. Never edit an already-applied migration; add a new numbered migration.
 
-## First Super Admin
+## First Super Admin and administration login
 
-The database schema stores password hashes only. Do not insert a default user or shared password. The secure Super Admin provisioning endpoint and full RBAC-backed login are a subsequent integration phase; until then, the existing JSON-backed login remains the active authentication system. Do not create admin users manually with SQL.
+After importing schema and seed data, set a unique random `VELORA_ADMIN_SETUP_KEY` of at least 32 characters in the hosting environment. Use HTTPS to visit `/admin/setup.php`, enter the setup key, administrator email, display name and a unique password of at least 14 characters. Setup is allowed only while the admin table is empty and automatically returns HTTP 410 after the first account is created. Remove `VELORA_ADMIN_SETUP_KEY` from the host environment immediately after provisioning. Never share the key or password in chat or Git.
+
+Administrators sign in at `/admin/login.php`. Authentication uses PHP password hashing, session ID regeneration, strict/HTTP-only/SameSite cookies, a 30-minute idle timeout, database-backed session revocation, CSRF-protected logout, database-backed login throttling and server-side permission checks. The Super Admin role receives the seeded permissions. Do not create admin users manually with SQL.
+
+This is the authentication/RBAC foundation only. Password reset, optional TOTP MFA, admin-user management screens, last-Super-Admin safeguards and complete CRUD modules remain in the implementation queue.
 
 ## Existing content and safe migration
 
