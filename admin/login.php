@@ -1,5 +1,9 @@
 <?php
 declare(strict_types=1);
+if (empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] === 'off') {
+    http_response_code(403);
+    exit('Secure HTTPS is required for administrator sign-in.');
+}
 require dirname(__DIR__) . '/includes/admin-auth.php';
 if (velora_admin_current()) { header('Location: /admin/', true, 303); exit; }
 $error = '';
