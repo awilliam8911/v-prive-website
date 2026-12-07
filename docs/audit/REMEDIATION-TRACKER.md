@@ -30,3 +30,6 @@ Working branch: `audit/remediation`
 - Fail-closed member account storage: malformed/unreadable JSON and malformed records now raise an error instead of being silently treated as an empty account store. This prevents a corrupted account file from being mistaken for a fresh installation during first-admin setup.
 - Location status support: added **Requires Confirmation** to server validation, administrator controls, and frontend status styling. Existing country records were not reclassified.
 - CI and regression checks: added `.github/workflows/project-checks.yml` and `scripts/validate_project.py` to check PHP/JavaScript syntax, JSON data, the five payment methods, and the published address.
+
+- Form return URLs: the mail handler now rejects protocol-relative paths beginning with `//`, preventing a crafted form `return_to` value from redirecting visitors off-site.
+- Login rate-limit state: stale and malformed entries are pruned, the rate-limit file is read/written under an exclusive lock, and malformed/unreadable state fails closed. A regression test covers stale timestamp and key cleanup.
