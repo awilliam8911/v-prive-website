@@ -146,6 +146,9 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                         $attach->execute(['profile'=>$profileId,'media'=>$mediaId,'sort'=>$order,'primary'=>$order===0?1:0]);
                         if ($attach->rowCount() > 0) $result['media_linked']++;
                     }
+                    $primaryCheck = $pdo->prepare('SELECT COUNT(*) FROM profile_media WHERE profile_id=:profile AND is_primary=1');
+                    $primaryCheck->execute(['profile'=>$profileId]);
+                    if ((int)$primaryCheck->fetchColumn() === 0) $pdo->prepare('UPDATE profile_media SET is_primary=1 WHERE profile_id=:profile AND media_id=:media')->execute(['profile'=>$profileId,'media'=>$mediaId]);
                     $order++;
                 }
             }
