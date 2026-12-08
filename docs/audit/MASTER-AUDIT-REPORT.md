@@ -39,6 +39,7 @@ The branch is materially improved, but the project is not complete or production
 - Super Admin provisioning, login/logout, session expiry/revocation, CSRF, rate limiting, server-side permissions and audit events.
 - Admin modules for services, enquiries, destinations, cities, profiles/profile locations, administrator accounts/roles, public media, memberships, FAQs, page CMS, SEO metadata, translation catalog, contact-channel settings, audit history, sessions and system health.
 - Public enquiry SQL persistence and membership application capture; notification email is separate.
+- Member login, account setup and password changes are now SQL-backed with a one-time legacy JSON import and preserved password hashes (migration 005). Member admin and Super Admin accounts remain separate.
 - Email-based admin password recovery with migration 004, hashed single-use tokens and session revocation.
 - SQL-backed approved public contact-channel settings and a strict public allowlist endpoint.
 - A unified responsive profile-directory filter UI with progressive disclosure and empty states.
@@ -50,11 +51,11 @@ The branch is materially improved, but the project is not complete or production
 ## Security assessment
 Implemented controls include password hashing, HTTPS-only admin login/setup, session ID regeneration, strict/HTTP-only/SameSite cookies, 30-minute idle timeout, database session revocation, login throttling, CSRF tokens, prepared SQL statements, escaped admin output, server-side permission checks, audit records, forced first-login password change and protection against removing the last active Super Admin.
 
-Outstanding: verify migration 004 and actual password-reset email delivery on staging; MFA, sensitive-operation approvals, full per-endpoint authorization/IDOR tests, private media delivery, upload malware scanning, audit tamper resistance beyond database permissions, full security-header compatibility, and real concurrent transaction tests on the hosting database. OWASP Top 10:2025 and ASVS 5.0.0 are reference frameworks; this report does not claim full conformance.
+Outstanding: verify migrations 004 and 005, legacy member-account import and actual administrator password-reset email delivery on staging; MFA, sensitive-operation approvals, full per-endpoint authorization/IDOR tests, private media delivery, upload malware scanning, audit tamper resistance beyond database permissions, full security-header compatibility, and real concurrent transaction tests on the hosting database. OWASP Top 10:2025 and ASVS 5.0.0 are reference frameworks; this report does not claim full conformance.
 
 ## Quality assurance
 - GitHub Actions validates PHP 8.4 and 8.5, JavaScript syntax, member-storage/form-redirect/schema regressions, admin module assertions, booking directory assertions, enquiry storage assertions and project JSON/protected content.
-- Run `48041134461` passed on PHP 8.4 and PHP 8.5 at code commit `08d1269585481e806f326bb44ae4605722ac4b25`, including 25 configured PHP regression tests, JavaScript syntax checks and project-data validation. This remains repository-level evidence only; live MySQL and browser acceptance are not covered.
+- Run `48042454434` passed on PHP 8.4 and PHP 8.5 at code commit `1eb659c75da3371a57592955e9e675a315775d0a`, including 26 configured PHP regression tests, JavaScript syntax checks and project-data validation. This remains repository-level evidence only; live MySQL and browser acceptance are not covered.
 - These tests are repository-level regression checks, not real MySQL integration tests or browser E2E tests.
 
 ## Performance, SEO and accessibility
