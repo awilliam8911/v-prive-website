@@ -1,0 +1,135 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Idempotent importer for the existing static profile catalogue.
+ * It preserves original HTML and local gallery files, never invents consent,
+ * age verification, availability or location, and never overwrites edited SQL fields.
+ */
+function velora_content_import_h(string $value): string {
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function velora_content_import_profile_sources(PDO $pdo, string $root, int $actorId): array {
+    $root = realpath($root) ?: '';
+    if ($root === '' || !is_dir($root)) throw new RuntimeException('Project root could not be resolved.');
+    if (!class_exists(DOMDocument::class) || !class_exists(DOMXPath::class)) {
+        throw new RuntimeException('The PHP DOM extension is required to safely inspect existing profile pages.');
+    }
+    $files = glob($root . '/model/*/index.html') ?: [];
+    sort($files, SORT_STRING);
+    if (count($files) > 200) throw new RuntimeException('The profile source count exceeds the safety limit.');
+    $result = ['source_pages'=>count($files),'profiles_created'=>0,'profiles_existing'=>0,'source_snapshots_saved'=>0,'media_created'=>0,'media_linked'=>0,'skipped_images'=>0,'errors'=>[]];
+    $sourceHashes = [];
+    foreach ($files as $file) {
+        $slug = basename(dirname($file));
+        if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
+            $result['errors'][] = 'Skipped an unsafe profile route.';
+            continue;
+        }
+        $html = file_get_contents($file);
+        if (!is_string($html) || $html === '' || strlen($html) > 5 * 1024 * 1024) {
+            $result['errors'][] = 'Skipped ' . $slug . ': source page was unreadable or exceeded 5 MB.';
+            continue;
+        }
+        $sourceHashes[] = $slug . ':' . hash('sha256', $html);
+        $dom = new DOMDocument('1.0', 'UTF-8');
+        $previous = libxml_use_internal_errors(true);
+        $loaded = $dom->loadHTML('<?xml encoding="utf-8" ?>' . $html, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        if (!$loaded) {
+            $result['errors'][] = 'Skipped ' . $slug . ': HTML could not be parsed.';
+            continue;
+        }
+        $xpath = new DOMXPath($dom);
+        $heading = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," wp-block-post-title ")]')->item(0);
+        if (!$heading) $heading = $xpath->query('//h1')->item(0);
+        $name = $heading ? trim(preg_replace('/\s+/u', ' ', $heading->textContent) ?? '') : '';
+        if ($name === '') {
+            $title = $xpath->query('//title')->item(0);
+            $name = $title ? trim(preg_replace('/\s*[–-]\s*Velora.*$/u', '', $title->textContent) ?? '') : '';
+        }
+        if ($name === '' || strlen($name) > 120) {
+            $result['errors'][] = 'Skipped ' . $slug . ': no usable profile title was found.';
+            continue;
+        }
+        $bioNode = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," entry-content ")]')->item(0);
+        $biography = $bioNode ? trim(preg_replace('/\s+/u', ' ', $bioNode->textContent) ?? '') : '';
+        if (strlen($biography) > 60000) $biography = substr($biography, 0, 60000);
+
+        try {
+            $pdo->beginTransaction();
+            $find = $pdo->prepare('SELECT id FROM profiles WHERE slug=:slug LIMIT 1 FOR UPDATE');
+            $find->execute(['slug'=>$slug]);
+            $profileId = (int)$find->fetchColumn();
+            if ($profileId < 1) {
+                $insert = $pdo->prepare("INSERT INTO profiles(profile_key,slug,display_name,biography,age_statement,availability,profile_status,consent_confirmed) VALUES(:key,:slug,:name,:bio,NULL,'not_listed','legacy_review',0)");
+                $insert->execute(['key'=>'legacy-' . $slug,'slug'=>$slug,'name'=>$name,'bio'=>$biography !== '' ? $biography : null]);
+                $profileId = (int)$pdo->lastInsertId();
+                $result['profiles_created']++;
+            } else {
+                $result['profiles_existing']++;
+            }
+            $relative = 'model/' . $slug . '/index.html';
+            $snapshot = $pdo->prepare('INSERT INTO profile_source_pages(profile_id,source_path,source_sha256,source_html) VALUES(:id,:path,:hash,:html) ON DUPLICATE KEY UPDATE source_path=VALUES(source_path),source_sha256=VALUES(source_sha256),source_html=VALUES(source_html),updated_at=NOW()');
+            $snapshot->execute(['id'=>$profileId,'path'=>$relative,'hash'=>hash('sha256',$html),'html'=>$html]);
+            $result['source_snapshots_saved']++;
+
+            $imageNodes = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," lightbox-images ")]//img[@src]');
+            if (!$imageNodes || $imageNodes->length === 0) {
+                $imageNodes = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," gallery-image ")][@src]');
+            }
+            $seenPaths = [];
+            $order = 0;
+            if ($imageNodes) {
+                foreach ($imageNodes as $imageNode) {
+                    $src = trim((string)$imageNode->getAttribute('src'));
+                    if ($src === '' || preg_match('/^(?:https?:|\/\/|data:)/i', $src)) { $result['skipped_images']++; continue; }
+                    $urlPath = parse_url($src, PHP_URL_PATH);
+                    if (!is_string($urlPath) || $urlPath === '') { $result['skipped_images']++; continue; }
+                    $absolute = realpath(dirname($file) . '/' . rawurldecode($urlPath));
+                    if ($absolute === false || !is_file($absolute) || !str_starts_with($absolute, $root . DIRECTORY_SEPARATOR)) { $result['skipped_images']++; continue; }
+                    $relativeAsset = str_replace(DIRECTORY_SEPARATOR, '/', substr($absolute, strlen($root) + 1));
+                    if (!str_starts_with($relativeAsset, 'assets/uploads/')) { $result['skipped_images']++; continue; }
+                    $storage = '/' . $relativeAsset;
+                    if (isset($seenPaths[$storage])) continue;
+                    $seenPaths[$storage] = true;
+                    $finfo = class_exists(finfo::class) ? new finfo(FILEINFO_MIME_TYPE) : null;
+                    $mime = $finfo ? $finfo->file($absolute) : false;
+                    if (!in_array($mime, ['image/jpeg','image/png','image/webp'], true)) { $result['skipped_images']++; continue; }
+                    $dimensions = @getimagesize($absolute);
+                    if (!is_array($dimensions) || (int)$dimensions[0] < 1 || (int)$dimensions[1] < 1 || (int)$dimensions[0] > 12000 || (int)$dimensions[1] > 12000) { $result['skipped_images']++; continue; }
+                    $alt = trim((string)$imageNode->getAttribute('alt'));
+                    $lookup = $pdo->prepare('SELECT id,media_status FROM media_assets WHERE storage_name=:storage LIMIT 1');
+                    $lookup->execute(['storage'=>$storage]);
+                    $media = $lookup->fetch(PDO::FETCH_ASSOC);
+                    if (!$media) {
+                        $insertMedia = $pdo->prepare("INSERT INTO media_assets(storage_name,original_name,mime_type,file_size,width,height,alt_text,visibility,media_status,uploaded_by) VALUES(:storage,:original,:mime,:size,:width,:height,:alt,'public','active',NULL)");
+                        $insertMedia->execute(['storage'=>$storage,'original'=>basename($absolute),'mime'=>$mime,'size'=>filesize($absolute),'width'=>(int)$dimensions[0],'height'=>(int)$dimensions[1],'alt'=>$alt !== '' ? substr($alt,0,255) : null]);
+                        $mediaId = (int)$pdo->lastInsertId();
+                        $result['media_created']++;
+                    } else {
+                        $mediaId = (int)$media['id'];
+                        if ($media['media_status'] === 'deleted') { $result['skipped_images']++; continue; }
+                    }
+                    $attach = $pdo->prepare('INSERT IGNORE INTO profile_media(profile_id,media_id,sort_order,is_primary) VALUES(:profile,:media,:sort,:primary)');
+                    $attach->execute(['profile'=>$profileId,'media'=>$mediaId,'sort'=>$order,'primary'=>$order===0?1:0]);
+                    if ($attach->rowCount() > 0) $result['media_linked']++;
+                    $order++;
+                }
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            error_log('Velora content import failed for ' . $slug . ': ' . $e->getMessage());
+            $result['errors'][] = 'Import failed for ' . $slug . '; no partial profile transaction was retained.';
+        }
+    }
+    $sourceHash = hash('sha256', implode("\n", $sourceHashes));
+    $summary = json_encode($result, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $log = $pdo->prepare("INSERT INTO content_import_runs(import_key,source_sha256,result_data,created_by) VALUES('legacy_profiles',:hash,:result,:actor)");
+    $log->execute(['hash'=>$sourceHash,'result'=>$summary,'actor'=>$actorId > 0 ? $actorId : null]);
+    velora_admin_audit($actorId > 0 ? $actorId : null,'content.legacy_profiles_imported','profile',null,'success',['profiles_created'=>$result['profiles_created'],'media_linked'=>$result['media_linked'],'source_pages'=>$result['source_pages'],'errors'=>count($result['errors'])]);
+    return $result;
+}
