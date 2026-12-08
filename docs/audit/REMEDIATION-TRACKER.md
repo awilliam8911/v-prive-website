@@ -211,3 +211,12 @@ The original master execution directive in the project Library is the acceptance
 - No competitor copy, images, profiles, testimonials, prices, locations or unsupported privacy/availability claims are to be copied.
 - Existing Velora profile filtering, SQL enquiry storage, verified destination associations and membership application foundation should be completed and visually tested rather than replaced with fabricated content.
 - Next priorities: progressive directory filters, profile-to-booking continuity, coherent responsive visual audit, CMS/translations, consent-aware media publication and full staging acceptance.
+
+
+## Translation catalog administration — 2026-12-08
+
+- Added `/admin/translations.php`, permission-gated by the existing `translations.manage` permission.
+- Administrators can add and edit catalog keys for enabled languages, search entries, see the default-language source text, and save translated text.
+- Saves use prepared statements and a transaction, record a versioned `content_revisions` snapshot, and write an audit event. Output is escaped as text; translation values are not treated as HTML.
+- Added a dedicated regression test and PHP 8.4/8.5 CI coverage. Run `48036584167` passed both PHP versions, including the translation catalog regression test.
+- **Still open:** public pages do not yet consistently use this catalog, complete first-party translations have not been supplied/reviewed, static HTML and legal text are not translated by this module, and the existing machine-translation fallback remains. This is an admin catalog foundation, not a claim of complete multilingual support.
