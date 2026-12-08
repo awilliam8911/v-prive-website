@@ -57,9 +57,9 @@ try{
   $membership->execute(['plan'=>$planId,'name'=>$name,'email'=>$email,'payment'=>$paymentId]);
  }
  $pdo->commit();$databaseStored=true;
-}catch(Throwable $e){if($pdo instanceof PDO&&$pdo->inTransaction())$pdo->rollBack();error_log('Velora enquiry persistence failed for form type '.$type.'.');}
+}catch(Throwable $e){if($pdo instanceof PDO&&$pdo->inTransaction())$pdo->rollBack();error_log('Velora enquiry persistence failed for form type '.$type.'.');form_done('unavailable',$ret);}
 $config=[];try{$config=require __DIR__.'/includes/contact-config.php';}catch(Throwable $e){error_log('Velora contact configuration unavailable.');}
 $to=filter_var((string)($config['recipient']??''),FILTER_VALIDATE_EMAIL);$from=filter_var((string)($config['sender']??''),FILTER_VALIDATE_EMAIL);
 $subject=['contact'=>'New Velora website enquiry','comment'=>'New Velora comment for review','booking'=>'New Velora booking request','membership'=>'New Velora membership application'][$type];$body="Name: {$name}\nEmail: {$email}\n";if($phone!=='')$body.="Phone: {$phone}\n";if($extra)$body.=implode("\n",$extra)."\n";if($message!=='')$body.="\nMessage:\n{$message}\n";$headers=['From'=>'Velora Privé <'.$from.'>','Reply-To'=>$email,'Content-Type'=>'text/plain; charset=UTF-8','X-Mailer'=>'PHP/'.PHP_VERSION];
-$mailSent=false;if($to&&$from){$mailSent=mail($to,$subject,$body,$headers);if(!$mailSent)error_log('Velora form notification email could not be queued.');}else{error_log('Velora form recipient/sender configuration is missing.');}if(!$mailSent&&!$databaseStored)form_done('unavailable',$ret);$_SESSION['form_csrf']=bin2hex(random_bytes(32));form_done('sent',$ret);
+$mailSent=false;if($to&&$from){$mailSent=mail($to,$subject,$body,$headers);if(!$mailSent)error_log('Velora form notification email could not be queued.');}else{error_log('Velora form recipient/sender configuration is missing.');}if(!$databaseStored)form_done('unavailable',$ret);$_SESSION['form_csrf']=bin2hex(random_bytes(32));form_done('sent',$ret);
 ?>
