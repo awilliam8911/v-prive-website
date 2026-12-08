@@ -13,7 +13,7 @@ foreach ([
     'beginTransaction',
     'locations.directory_imported',
     'confirm_verified',
-    "SELECT COUNT(*) FROM countries",
+    'SELECT COUNT(*) FROM countries',
     'verified_at',
 ] as $needle) {
     if (!str_contains($admin, $needle)) throw new RuntimeException('Destination module is missing required safeguard: ' . $needle);
@@ -24,7 +24,7 @@ if (!str_contains($endpoint, "WHERE status='published'") || !str_contains($endpo
 if (!str_contains($client, "fetch('/locations-data.php'")) {
     throw new RuntimeException('Public location directory is not connected to the database endpoint.');
 }
-if (preg_match('/UPDATE\\s+countries\\s+SET[^;]*availability[^;]*WHERE/i', $admin) && !str_contains($admin, "if ($status === 'available' && !$verified)")) {
+if (!str_contains($admin, '$status === \'available\' && !$verified')) {
     throw new RuntimeException('Available destinations must require explicit verification.');
 }
 echo "Destination administration, import and public fallback checks passed.\n";
