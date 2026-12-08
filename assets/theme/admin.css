@@ -66,3 +66,10 @@
 .admin-help{font-size:.85rem;opacity:.8}
 .admin-form input[type="checkbox"]{width:auto;min-height:auto;margin-right:.45rem}
 :focus-visible{outline:3px solid #b89b6b;outline-offset:3px}
+
+.admin-booking-reschedule,.admin-booking-history{margin:.65rem 0;padding:.65rem;border:1px solid rgba(174,151,115,.35);border-radius:.6rem}
+.admin-booking-reschedule summary,.admin-booking-history summary{cursor:pointer;font-weight:600}
+.admin-booking-history{max-width:52rem}
+.admin-booking-history ul{padding-left:1.2rem}
+.admin-booking-history li{margin:.5rem 0;overflow-wrap:anywhere}
+.admin-booking-history pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font:inherit;font-size:.85rem;padding:.6rem;background:rgba(127,127,127,.08);border-radius:.35rem}
