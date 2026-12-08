@@ -121,6 +121,25 @@ for relative in ("index.html", "privacy-policy/index.html"):
     except OSError as exc:
         errors.append(f"{relative}: unable to read file ({exc})")
 
+
+# Guard Apache directives against accidental double-escaping. These rules protect
+# dotfiles/private configuration and preserve the site's clean URL redirects.
+try:
+    apache_rules = (ROOT / ".htaccess").read_text(encoding="utf-8")
+    expected_apache_rules = [
+        r'<FilesMatch "(^\.|^contact-config\.php$|^member-config\.php$|^member-lib\.php$)">',
+        r"RewriteRule ^velora-private(?:/|$) - [F,L,NC]",
+        r"RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.(?:htm|html)(?:[\s?]|$) [NC]",
+        r"RewriteRule ^(.*/)?index\.(?:htm|html)$ /$1 [R=301,L,NE]",
+        r"RewriteCond %{THE_REQUEST} \s/+(.+)\.html(?:[\s?]|$) [NC]",
+        r"RewriteRule ^(.+)\.html$ /$1/ [R=301,L,NE]",
+    ]
+    for rule in expected_apache_rules:
+        if rule not in apache_rules:
+            errors.append(f".htaccess: expected Apache security or rewrite rule missing/incorrect: {rule}")
+except OSError as exc:
+    errors.append(f".htaccess: unable to validate Apache rules ({exc})")
+
 if errors:
     print("\n".join(f"ERROR: {error}" for error in errors), file=sys.stderr)
     raise SystemExit(1)
