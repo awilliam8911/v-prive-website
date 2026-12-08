@@ -322,7 +322,7 @@ function velora_content_import_seo(PDO $pdo,string $root,int $actorId): array {
     $pdo->beginTransaction();
     try {
         $existing=$pdo->prepare('SELECT id FROM content_pages WHERE slug=:slug LIMIT 1');
-        $pageInsert=$pdo->prepare("INSERT INTO content_pages(page_key,slug,template_key,status,created_by,updated_by,published_at) VALUES(:key,:slug,'static-seo','published',:actor,:actor,NOW())");
+        $pageInsert=$pdo->prepare("INSERT INTO content_pages(page_key,slug,template_key,status,created_by,updated_by,published_at) VALUES(:key,:slug,'static-seo','published',:created_by,:updated_by,NOW())");
         $translationInsert=$pdo->prepare('INSERT INTO page_translations(page_id,language_id,title,body,seo_title,seo_description,canonical_url,robots,og_title,og_description,og_image) VALUES(:page,:language,:title,\'\',:seo_title,:description,:canonical,:robots,:og_title,:og_description,:og_image)');
         foreach ($files as $file) {
             $raw=file_get_contents($file);
@@ -363,7 +363,7 @@ function velora_content_import_seo(PDO $pdo,string $root,int $actorId): array {
             $ogImagePath=$ogImageParts['path']??'';
             $ogImage=is_string($ogImagePath)&&str_starts_with($ogImagePath,'/')&&!str_contains($ogImagePath,'..')&&($ogImageHost===''||in_array($ogImageHost,['velorapriveag.com','www.velorapriveag.com'],true))?$ogImagePath:'';
             $pageKey='seo-'.substr(hash('sha256',$slug),0,24);
-            $pageInsert->execute(['key'=>$pageKey,'slug'=>$slug,'actor'=>$actorId>0?$actorId:null]);
+            $pageInsert->execute(['key'=>$pageKey,'slug'=>$slug,'created_by'=>$actorId>0?$actorId:null,'updated_by'=>$actorId>0?$actorId:null]);
             $pageId=(int)$pdo->lastInsertId();
             $translationInsert->execute(['page'=>$pageId,'language'=>$language,'title'=>$title,'seo_title'=>$title,'description'=>$description,'canonical'=>$canonical,'robots'=>$robots,'og_title'=>$ogTitle,'og_description'=>$ogDescription,'og_image'=>$ogImage]);
             $result['created']++;
