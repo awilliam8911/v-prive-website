@@ -39,7 +39,7 @@ try {
         $countries=[];
         foreach($rows as $row){
             $countryId=(int)$row['id'];$countryCities=$citiesByCountry[$countryId]??[];
-            foreach($countryCities as &$city){$city['profiles']=$profilesByCity[$city['id']]??[];unset($city['id']);}unset($city);
+            foreach($countryCities as &$city){$city['profiles']=($row['availability']==='available'&&$city['availability_key']==='available')?($profilesByCity[$city['id']]??[]):[];unset($city['id'],$city['availability_key']);}unset($city);
             $countries[]=[
                 'code'=>(string)$row['iso2'],
                 'name'=>(string)$row['name'],
