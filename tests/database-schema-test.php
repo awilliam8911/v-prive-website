@@ -53,7 +53,8 @@ foreach (['en','fr','de','es','pt'] as $locale) {
 }
 if (!str_contains($membershipMigration, 'requested_plan_key') || !str_contains($membershipMigration, 'information_schema.columns')) {
     throw new RuntimeException('Membership plan migration must safely add requested_plan_key.');
-}\nif (preg_match('/(password|secret|private_key)\s*=\s*[\'\"][^\'\"]{8,}/i', $schema . $seed)) {
+}
+if (preg_match('/(password|secret|private_key)\s*=\s*[\'\"][^\'\"]{8,}/i', $schema . $seed)) {
     throw new RuntimeException('Potential credential literal detected in SQL assets.');
 }
 echo "Database schema and seed regression tests passed (" . count($tables) . " tables).\n";
