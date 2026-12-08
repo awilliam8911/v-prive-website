@@ -39,6 +39,8 @@ INSERT IGNORE INTO role_permissions(role_id,permission_id)
 SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key='site_structure.manage'
 WHERE r.role_key='super_admin';
 
+INSERT IGNORE INTO navigation_menus(menu_key,name) VALUES('primary','Primary navigation'),('footer','Footer navigation');
+
 -- Add useful public links without replacing or reordering existing navigation.
 INSERT INTO navigation_items(menu_id,parent_id,label,url,sort_order,is_visible)
 SELECT m.id,NULL,'Journal','/journal/',800,1 FROM navigation_menus m
