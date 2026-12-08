@@ -39,9 +39,12 @@ function velora_mfa_generate_secret():string{return velora_mfa_base32_encode(ran
 function velora_mfa_code(string $secret,?int $time=null):string{
  $counter=intdiv($time??time(),30);$binary=pack('N2',($counter>>32)&0xffffffff,$counter&0xffffffff);$hash=hash_hmac('sha1',$binary,velora_mfa_base32_decode($secret),true);$offset=ord($hash[19])&0x0f;$number=((ord($hash[$offset])&0x7f)<<24)|((ord($hash[$offset+1])&0xff)<<16)|((ord($hash[$offset+2])&0xff)<<8)|(ord($hash[$offset+3])&0xff);return str_pad((string)($number%1000000),6,'0',STR_PAD_LEFT);
 }
-function velora_mfa_verify_totp(string $secret,string $code,?int $time=null):bool{
- if(!preg_match('/^[0-9]{6}$/',$code))return false;$now=$time??time();foreach([-30,0,30] as $offset)if(hash_equals(velora_mfa_code($secret,$now+$offset),$code))return true;return false;
+function velora_mfa_matching_counter(string $secret,string $code,?int $time=null):?int{
+ if(!preg_match('/^[0-9]{6}$/',$code))return null;$counter=intdiv($time??time(),30);
+ foreach([$counter,$counter-1,$counter+1] as $candidate)if($candidate>=0&&hash_equals(velora_mfa_code($secret,$candidate*30),$code))return $candidate;
+ return null;
 }
+function velora_mfa_verify_totp(string $secret,string $code,?int $time=null):bool{return velora_mfa_matching_counter($secret,$code,$time)!==null;}
 function velora_mfa_recovery_codes(int $count=10):array{$codes=[];for($i=0;$i<$count;$i++)$codes[]=strtoupper(bin2hex(random_bytes(6)));return $codes;}
 function velora_mfa_enabled(int $adminId):bool{$q=velora_db()->prepare("SELECT 1 FROM admin_mfa_methods WHERE admin_user_id=:id AND method='totp' AND is_enabled=1 LIMIT 1");$q->execute(['id'=>$adminId]);return (bool)$q->fetchColumn();}
 function velora_mfa_verify_recovery(int $adminId,string $code):bool{
