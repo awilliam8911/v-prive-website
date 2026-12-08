@@ -317,7 +317,7 @@
   fetch('/profiles-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
     .then((response) => response.ok ? response.json() : Promise.reject(new Error('Profile directory unavailable')))
     .then((payload) => {
-      if (!Array.isArray(payload.profiles)) return;
+      if (payload.managed !== true || !Array.isArray(payload.profiles)) return;
       const nextCards = [];
       payload.profiles.forEach((profile) => {
         if (!profile || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(profile.slug || '') || !profile.name) return;
