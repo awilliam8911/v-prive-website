@@ -49,7 +49,7 @@
           const nextSeen = new Set(seen); nextSeen.add(String(item.id));
           const li = h('li', 'velora-menu-item');
           const link = h('a', '', item.label); link.href = item.url;
-          const current = location.pathname.replace(/\\/$/, '') === new URL(item.url, location.origin).pathname.replace(/\\/$/, '');
+          const current = location.pathname.replace(/\/$/, '') === new URL(item.url, location.origin).pathname.replace(/\/$/, '');
           if (current) link.setAttribute('aria-current', 'page');
           li.append(link);
           const children = source.filter((child) => String(child.parent_id || '') === String(item.id));
