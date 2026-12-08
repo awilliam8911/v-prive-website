@@ -2,6 +2,7 @@
 declare(strict_types=1);
 $root=dirname(__DIR__);$read=static function(string $path)use($root):string{$v=file_get_contents($root.'/'.$path);if($v===false)throw new RuntimeException('Missing '.$path);return $v;};
 $migration=$read('database/migrations/018_blog_taxonomy_revisions.sql');
+$publicationMigration=$read('database/migrations/019_blog_draft_publication_safety.sql');foreach(['revision_status','draft','scheduled','published','payload_json'] as $needle)if(!str_contains($publicationMigration,$needle))throw new RuntimeException('Missing draft/scheduled publication safety migration '.$needle);
 foreach(['blog_categories','blog_category_translations','blog_tags','blog_tag_translations','blog_post_categories','blog_post_tags','blog_post_revisions','blog.taxonomy.manage'] as $needle)if(!str_contains($migration,$needle))throw new RuntimeException('Missing blog taxonomy schema '.$needle);
 $admin=$read('admin/blog-taxonomy.php');foreach(['category_save','tag_save','archived','blog.category_saved','blog.tag_saved'] as $needle)if(!str_contains($admin,$needle))throw new RuntimeException('Missing taxonomy administration '.$needle);
 $editor=$read('admin/editorial.php');foreach(['category_ids','tag_ids','blog_post_revisions','Article revision history','Manage categories & tags'] as $needle)if(!str_contains($editor,$needle))throw new RuntimeException('Missing editorial taxonomy or revisions '.$needle);
