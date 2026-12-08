@@ -16,7 +16,7 @@ try {
     $pdo->query('SELECT service_id FROM service_source_pages LIMIT 0');
     $migrationReady = true;
 } catch (Throwable $e) {
-    $errors[] = 'The profile source migration is not installed. Apply database/migrations/006_profile_source_import.sql before importing.';
+    $errors[] = 'The profile source migration is not installed. Apply database/migrations/006_profile_source_import.sql and 007_service_source_import.sql before importing.';
 }
 $sourceFiles = glob($root . '/model/*/index.html') ?: [];
 $sourceCount = count($sourceFiles);
