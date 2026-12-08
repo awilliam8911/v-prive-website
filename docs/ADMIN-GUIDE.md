@@ -54,6 +54,16 @@ Audit History is read-only and searchable. System Health shows limited runtime, 
 - Database backups and restore operations are not managed from this dashboard. Use cPanel/phpMyAdmin backup procedures and verify restores on a separate staging database.
 - Do not publish legal identity, contact, location availability, testimonials, profile information, prices or membership benefits without owner verification.
 
+
+
+## Administrator password recovery
+- The admin login page links to `/admin/forgot-password.php`.
+- Recovery responses do not reveal whether an administrator email exists. Requests are throttled using the existing hashed email/IP login-attempt mechanism.
+- Reset tokens are generated with cryptographic randomness, stored only as SHA-256 hashes, expire after 30 minutes, and are single-use. A new request invalidates previous unused tokens for that administrator.
+- The reset link is sent with PHP `mail()` using the configured sender and a strict allowlist of the production/staging hostnames. If mail delivery cannot be initiated, the token is invalidated and no reset link is exposed on screen.
+- Completing a reset requires a 14-character password, consumes all outstanding reset tokens, revokes active administrator sessions, and records an audit event.
+- Apply `database/migrations/004_admin_password_resets.sql` on existing installations using the CLI migration runner. Confirm actual mail delivery on staging before relying on recovery operationally.
+
 ## Public contact channels
 
 The Contact Channels screen is permission-gated by settings.manage. It lets an authorised administrator configure approved WhatsApp, Telegram, Instagram, Facebook and LinkedIn links. Values are blank unless the business supplies them. Phone numbers and usernames are normalised and social URLs are restricted to their official HTTPS hosts. Changes are audited. The public contact-channels-data.php endpoint exposes only these explicitly public keys; it never returns sensitive site_settings values. The frontend falls back to the existing contact-channels.json file if the SQL endpoint is unavailable.
