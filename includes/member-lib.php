@@ -26,7 +26,7 @@ function member_decode_users(string $raw): array {
     if (!is_array($data)) throw new RuntimeException('Member account storage has an invalid structure.');
     foreach ($data as $email => $record) {
         if (!is_string($email) || !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-            !is_array($record) || !is_string($record['email'] ?? null) || strtolower($record['email']) !== strtolower($email) || !is_string($record['password_hash'] ?? null) ||
+            !is_array($record) || (isset($record['email']) && (!is_string($record['email']) || strtolower($record['email']) !== strtolower($email))) || !is_string($record['password_hash'] ?? null) ||
             !in_array($record['role'] ?? '', ['admin', 'member'], true) ||
             !is_bool($record['active'] ?? null)) {
             throw new RuntimeException('Member account storage contains an invalid account record.');
