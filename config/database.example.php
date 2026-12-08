@@ -2,10 +2,10 @@
 declare(strict_types=1);
 
 /*
- * Copy this file to a location OUTSIDE public_html, for example:
- * /home/CPANEL_USER/velora-private/database.php
- * Set restrictive permissions (0600 where supported).
- * Never commit the populated copy or expose it through the web server.
+ * Copy this file to the project-local velora-private/database.php.
+ * Keep the directory protected by its shipped .htaccess and set restrictive
+ * permissions (directory 0700, file 0600 where supported).
+ * Never commit the populated copy or remove the web-access denial.
  */
 return [
     'driver' => 'mysql',
