@@ -35,7 +35,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                         $cardSlug = $match[1];
                         $directorySlugs[$cardSlug] = true;
                         $image = $directoryXpath->query('.//img[@src]',$card)->item(0);
-                        if ($image && !isset($directoryImages[$cardSlug])) $directoryImages[$cardSlug] = ['src'=>(string)$image->getAttribute('src'),'alt'=>(string)$image->getAttribute('alt')];
+                        if ($image && !isset($directoryImages[$cardSlug])) $directoryImages[$cardSlug] = ['src'=>(string)$image->getAttribute('src'),'alt'=>(string)$image->getAttribute('alt'),'base'=>dirname($directoryFile)];
                         break;
                     }
                 }
@@ -59,7 +59,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                         $cardSlug = $match[1];
                         $featuredSlugs[$cardSlug] = true;
                         $image = $homepageXpath->query('.//img[@src]',$card)->item(0);
-                        if ($image && !isset($featuredImages[$cardSlug])) $featuredImages[$cardSlug] = ['src'=>(string)$image->getAttribute('src'),'alt'=>(string)$image->getAttribute('alt')];
+                        if ($image && !isset($featuredImages[$cardSlug])) $featuredImages[$cardSlug] = ['src'=>(string)$image->getAttribute('src'),'alt'=>(string)$image->getAttribute('alt'),'base'=>$root];
                         break;
                     }
                 }
@@ -140,7 +140,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
             $imageEntries = [];
             $cover = $featuredImages[$slug] ?? $directoryImages[$slug] ?? null;
             if (is_array($cover)) $imageEntries[] = $cover;
-            foreach ($imageNodes ?: [] as $imageNode) $imageEntries[] = ['src'=>(string)$imageNode->getAttribute('src'),'alt'=>(string)$imageNode->getAttribute('alt')];
+            foreach ($imageNodes ?: [] as $imageNode) $imageEntries[] = ['src'=>(string)$imageNode->getAttribute('src'),'alt'=>(string)$imageNode->getAttribute('alt'),'base'=>dirname($file)];
             $seenPaths = [];
             $order = 0;
             foreach ($imageEntries as $imageEntry) {
@@ -148,7 +148,9 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                     if ($src === '' || preg_match('/^(?:https?:|\/\/|data:)/i', $src)) { $result['skipped_images']++; continue; }
                     $urlPath = parse_url($src, PHP_URL_PATH);
                     if (!is_string($urlPath) || $urlPath === '') { $result['skipped_images']++; continue; }
-                    $absolute = realpath(dirname($file) . '/' . rawurldecode($urlPath));
+                    $decodedPath = rawurldecode($urlPath);
+                    $candidatePath = str_starts_with($decodedPath,'/') ? $root . $decodedPath : ((string)($imageEntry['base'] ?? dirname($file))) . '/' . $decodedPath;
+                    $absolute = realpath($candidatePath);
                     if ($absolute === false || !is_file($absolute) || !str_starts_with($absolute, $root . DIRECTORY_SEPARATOR)) { $result['skipped_images']++; continue; }
                     $relativeAsset = str_replace(DIRECTORY_SEPARATOR, '/', substr($absolute, strlen($root) + 1));
                     if (!str_starts_with($relativeAsset, 'assets/uploads/')) { $result['skipped_images']++; continue; }
