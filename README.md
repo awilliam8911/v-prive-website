@@ -25,9 +25,9 @@ A static HTML and vanilla JavaScript public website with PHP endpoints and a MyS
 
 The administration area is available at /admin/login.php after database installation and one-time Super Admin provisioning at /admin/setup.php. The project-local setup key file must be deleted immediately after provisioning. New staff accounts must change their initial password at first sign-in.
 
-Current permission-gated modules include services, enquiries, destinations/cities, profiles, administrators/roles, public media uploads, memberships, audit history, FAQs and system health. The public country directory and booking service selector can read published SQL data. Existing profile pages and most page content remain static and have not been fully migrated to SQL. The legacy member system remains filesystem-backed and separate from admin identities.
+Current permission-gated modules include services, enquiries, destinations/cities, profiles and profile locations, administrators/roles, public media uploads, memberships, FAQs, SEO metadata, audit history, system health and admin sessions. The public country directory and booking service selector can read published SQL data. Existing profile pages and most page content remain static and have not been fully migrated to SQL. The legacy member system remains filesystem-backed and separate from admin identities.
 
-Media uploads support public JPEG, PNG and WebP only. Private gallery uploads, content-page CMS, translation editing, SEO management and backup/restore UI are not yet complete. Do not treat a dashboard link as evidence that a workflow is fully integrated unless this README and the remediation tracker say so.
+SEO metadata can be managed for existing static routes and is hydrated by the global script after page load; server-rendered crawler metadata, hreflang and a full SEO crawl still require verification. Media uploads support public JPEG, PNG and WebP only. Private gallery uploads, content-page CMS, general translation editing and backup/restore UI are not yet complete. Do not treat a dashboard link as evidence that a workflow is fully integrated unless this README and the remediation tracker say so.
 
 ## Membership and private gallery
 
