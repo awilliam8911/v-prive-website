@@ -2,7 +2,7 @@
 
 ## Access and initial setup
 - Open `/admin/login.php` over HTTPS. Initial provisioning is available only while the `admin_users` table is empty.
-- The one-time setup key is read from `VELORA_ADMIN_SETUP_KEY` or `velora-private/admin-setup.php`. Delete the project-local setup file immediately after the first Super Admin is created; keep the database config file and directory protections.
+- The one-time setup key is read from `VELORA_ADMIN_SETUP_KEY`, `VELORA_ADMIN_SETUP_KEY_FILE` (preferred external PHP file), or the protected project-local `velora-private/admin-setup.php` fallback. External file paths must resolve outside the document root and have 0600 permissions. Delete the one-time setup file immediately after the first Super Admin is created; keep the database config file protected.
 - New staff accounts receive an initial password set by an authorized administrator and must change it at first sign-in. Passwords must be at least 14 characters.
 - Admin sessions expire after 30 minutes of inactivity. Logout revokes the database session.
 
