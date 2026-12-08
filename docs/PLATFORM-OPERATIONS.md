@@ -43,7 +43,9 @@ Uploads are quarantined as `pending`. This build does not contain an on-host ant
 
 ## Database backup and restore
 
-The database backup runner is CLI-only:
+The database and file backup runners are CLI-only. File archives require the PHP `ZipArchive` extension and include project files plus the external private-media directory; private database/storage configuration files are deliberately excluded.
+
+Database backup:
 
 ```sh
 php /home/CPANEL_USER/staging.velorapriveag.com/scripts/backup.php
@@ -57,7 +59,21 @@ Restore is deliberately not exposed as a browser action. It requires a verified 
 php /home/CPANEL_USER/staging.velorapriveag.com/scripts/restore.php --backup-id=BACKUP_RECORD_ID --confirm=RESTORE
 ```
 
-The restore runner verifies the archive checksum and creates a pre-restore database snapshot before replacing database table contents. Test restoration on a separate staging database before any production recovery. This runner currently backs up/restores database records only; public and private file archives, encryption at rest, off-site replication, retention scheduling and automated restore rehearsal remain outstanding acceptance work.
+The database restore runner verifies the archive checksum and creates a pre-restore database snapshot before replacing database table contents. Test restoration on a separate staging database before any production recovery.
+
+File backup:
+
+```sh
+php /home/CPANEL_USER/staging.velorapriveag.com/scripts/backup-files.php
+```
+
+File restore is a CLI-only merge operation and preserves server-only private configuration:
+
+```sh
+php /home/CPANEL_USER/staging.velorapriveag.com/scripts/restore-files.php --backup-id=FILE_BACKUP_RECORD_ID --confirm=RESTORE-FILES
+```
+
+File restore validates the archive checksum and rejects path traversal and symbolic links. It creates a pre-restore file snapshot and merges archived files into the installation; it does not delete files created after the archive. Review restored code, permissions, `.htaccess` and private-media access before reopening traffic. Encryption at rest, off-site replication, retention scheduling and automated restore rehearsal remain outstanding acceptance work.
 
 ## Scheduled publishing
 
@@ -83,7 +99,7 @@ This branch materially advances the requested platform, but the following are st
 - Privacy request intake and administrative status/identity review exist; secure identity verification, data export/erasure execution, legal deadline automation, policy versioning and retention schedules remain outstanding.
 - Security event triage and login-threshold monitoring exist; MFA enrollment/challenge/recovery, anomaly detection coverage, malware scanning, incident playbooks and independent penetration testing remain outstanding.
 - Analytics currently counts first-party page views and basic operational events; full funnels, attribution, cohorting, consent-aware analytics controls, scheduled report delivery and file exports beyond CSV are incomplete.
-- Backup/restore covers database records only. File backup, encryption, off-site storage, retention policy and restore rehearsal are still required.
+- Backup/restore now covers database records and project/private-media files through CLI runners. Encryption at rest, off-site storage, retention policy and automated restore rehearsal are still required.
 - All new routes require staging verification on HostSailor PHP/MySQL, including permissions, SQL migrations, file permissions, upload limits, cron availability, email delivery and mobile/accessibility behavior.
 
 ## Release safety
