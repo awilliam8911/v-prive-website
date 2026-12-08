@@ -39,6 +39,11 @@ try {
             $profileSlug = $slugById[(int)$attribute['profile_id']] ?? null;
             if ($profileSlug !== null) $profiles[$profileSlug]['attributes'][(string)$attribute['attribute_key']][] = (string)$attribute['attribute_value'];
         }
+        foreach ($profiles as $profileSlug=>$profileData) {
+            foreach (($profileData['attributes']['age'] ?? []) as $ageValue) {
+                if (preg_match('/^\s*(\d{1,3})/',$ageValue,$ageMatch) && (int)$ageMatch[1]<18) { unset($profiles[$profileSlug]); break; }
+            }
+        }
     }
     echo json_encode(['managed'=>$imported,'profiles'=>array_values($profiles)], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
 } catch (Throwable $e) {
