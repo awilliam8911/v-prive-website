@@ -15,7 +15,7 @@ try {
               AND (p.profile_status='legacy_review' OR (p.consent_confirmed=1 AND p.age_statement IS NOT NULL AND p.age_statement<>'' AND p.availability<>'not_listed'))
             ORDER BY p.is_featured DESC,p.sort_order ASC,p.display_name ASC,pm.is_primary DESC,pm.sort_order ASC";
     $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
-    $imported = (int)$pdo->query(\"SELECT COUNT(*) FROM content_import_runs WHERE import_key='legacy_profiles'\")->fetchColumn() > 0;
+    $imported = (int)$pdo->query("SELECT COUNT(*) FROM content_import_runs WHERE import_key='legacy_profiles'")->fetchColumn() > 0;
     $profiles = [];
     foreach ($rows as $row) {
         $slug = (string)$row['slug'];
