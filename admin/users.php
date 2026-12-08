@@ -38,7 +38,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     $pdo->beginTransaction();
     $lock=$pdo->prepare('SELECT id,status FROM admin_users WHERE id=:id FOR UPDATE');$lock->execute(['id'=>$target]);$targetUser=$lock->fetch();
     if(!$targetUser)throw new RuntimeException('Administrator not found.');
-    $superRole=$pdo->query("SELECT id FROM roles WHERE role_key='super_admin'")->fetchColumn();
+    $superRole=$pdo->query("SELECT id FROM roles WHERE role_key='super_admin' FOR UPDATE")->fetchColumn();
     if($action==='role'){
      $roleId=filter_var($_POST['role_id']??'',FILTER_VALIDATE_INT);
      $roleStmt=$pdo->prepare('SELECT role_key FROM roles WHERE id=:id');$roleStmt->execute(['id'=>$roleId]);$roleKey=$roleStmt->fetchColumn();
