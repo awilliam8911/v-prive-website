@@ -1,0 +1,131 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/includes/database.php';
+$slug = strtolower(trim((string)($_GET['slug'] ?? '')));
+if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) { http_response_code(404); exit('Not found'); }
+$root = __DIR__;
+$staticFile = $root . '/model/' . $slug . '/index.html';
+function velora_profile_404(): never {
+    http_response_code(404);
+    header('Content-Type: text/html; charset=utf-8');
+    $file = __DIR__ . '/404.html';
+    if (is_file($file)) readfile($file); else echo 'Not found';
+    exit;
+}
+try {
+    $pdo = velora_db();
+    $query = $pdo->prepare('SELECT id,slug,display_name,biography,age_statement,availability,profile_status,consent_confirmed FROM profiles WHERE slug=:slug LIMIT 1');
+    $query->execute(['slug'=>$slug]);
+    $profile = $query->fetch(PDO::FETCH_ASSOC);
+} catch (Throwable $e) {
+    error_log('Velora profile lookup failed: ' . $e->getMessage());
+    if (is_file($staticFile)) { header('Content-Type: text/html; charset=utf-8'); readfile($staticFile); exit; }
+    http_response_code(503); exit('Profile temporarily unavailable.');
+}
+if (!$profile) {
+    if (is_file($staticFile)) { header('Content-Type: text/html; charset=utf-8'); readfile($staticFile); exit; }
+    velora_profile_404();
+}
+if (!in_array($profile['profile_status'], ['published','legacy_review'], true)) velora_profile_404();
+if ($profile['profile_status'] === 'published' && (empty($profile['consent_confirmed']) || trim((string)$profile['age_statement']) === '' || $profile['availability'] === 'not_listed')) velora_profile_404();
+$sourceQuery = $pdo->prepare('SELECT source_html FROM profile_source_pages WHERE profile_id=:id LIMIT 1');
+$sourceQuery->execute(['id'=>(int)$profile['id']]);
+$sourceHtml = $sourceQuery->fetchColumn();
+if (!is_string($sourceHtml) || $sourceHtml === '') {
+    if (is_file($staticFile)) $sourceHtml = (string)file_get_contents($staticFile);
+    else {
+        $templateQuery = $pdo->query('SELECT source_html FROM profile_source_pages ORDER BY profile_id LIMIT 1');
+        $sourceHtml = (string)$templateQuery->fetchColumn();
+    }
+}
+if ($sourceHtml === '') {
+    http_response_code(503); exit('Profile template is not available yet.');
+}
+if (!class_exists(DOMDocument::class) || !class_exists(DOMXPath::class)) {
+    http_response_code(503); exit('The PHP DOM extension is required to render managed profile pages.');
+}
+$mediaQuery = $pdo->prepare("SELECT m.storage_name,m.alt_text FROM profile_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.profile_id=:id AND m.visibility='public' AND m.media_status='active' ORDER BY pm.is_primary DESC,pm.sort_order ASC,m.id ASC");
+$mediaQuery->execute(['id'=>(int)$profile['id']]);
+$media = $mediaQuery->fetchAll(PDO::FETCH_ASSOC);
+$dom = new DOMDocument('1.0','UTF-8');
+$previous = libxml_use_internal_errors(true);
+$loaded = $dom->loadHTML('<?xml encoding="utf-8" ?>' . $sourceHtml, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR);
+libxml_clear_errors();
+libxml_use_internal_errors($previous);
+if (!$loaded) { http_response_code(503); exit('Profile content could not be rendered.'); }
+$xpath = new DOMXPath($dom);
+$name = (string)$profile['display_name'];
+$title = $dom->getElementsByTagName('title')->item(0);
+if ($title) $title->textContent = $name . ' – Velora Privé';
+$headings = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," wp-block-post-title ")]');
+if (!$headings || $headings->length === 0) $headings = $xpath->query('//main//h1');
+if ($headings) foreach ($headings as $heading) $heading->textContent = $name;
+$bioNode = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," entry-content ")]')->item(0);
+if ($bioNode && trim((string)$profile['biography']) !== '') {
+    while ($bioNode->firstChild) $bioNode->removeChild($bioNode->firstChild);
+    foreach (preg_split('/\R{2,}/u', trim((string)$profile['biography'])) ?: [] as $paragraphText) {
+        $paragraphText = trim($paragraphText);
+        if ($paragraphText === '') continue;
+        $p = $dom->createElement('p');
+        $p->appendChild($dom->createTextNode($paragraphText));
+        $bioNode->appendChild($p);
+    }
+}
+foreach ($xpath->query('//a[contains(concat(" ",normalize-space(@class)," ")," profile-booking-cta ")]') ?: [] as $link) {
+    $link->setAttribute('href','/booking/?companion=' . rawurlencode($slug));
+}
+$validMedia = [];
+foreach ($media as $item) {
+    $path = (string)$item['storage_name'];
+    if (!str_starts_with($path,'/assets/uploads/') && !str_starts_with($path,'/uploads/media/')) continue;
+    $validMedia[] = ['src'=>$path,'alt'=>(string)($item['alt_text'] ?? '')];
+}
+if ($validMedia) {
+    $mainImage = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," gallery-main ")]//img')->item(0);
+    if ($mainImage) {
+        $mainImage->setAttribute('src',$validMedia[0]['src']);
+        $mainImage->setAttribute('alt',$validMedia[0]['alt']);
+        $mainImage->setAttribute('data-index','0');
+    }
+    $sideImages = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," gallery-side ")]//img');
+    if ($sideImages) {
+        foreach ($sideImages as $index=>$image) {
+            $mediaIndex = $index + 1;
+            if (!isset($validMedia[$mediaIndex])) {
+                $wrapper = $image->parentNode;
+                if ($wrapper && $wrapper->parentNode) $wrapper->parentNode->removeChild($wrapper);
+                continue;
+            }
+            $image->setAttribute('src',$validMedia[$mediaIndex]['src']);
+            $image->setAttribute('alt',$validMedia[$mediaIndex]['alt']);
+            $image->setAttribute('data-index',(string)$mediaIndex);
+        }
+    }
+    $more = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," more-text ")]')->item(0);
+    if ($more) {
+        $remaining = count($validMedia) - 3;
+        if ($remaining > 0) $more->textContent = '+' . $remaining;
+        else $more->textContent = '';
+    }
+    $lightbox = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," lightbox-images ")]')->item(0);
+    if ($lightbox) {
+        $existingImages = $xpath->query('.//img',$lightbox);
+        $existingCount = $existingImages ? $existingImages->length : 0;
+        foreach ($existingImages ?: [] as $index=>$image) {
+            if (!isset($validMedia[$index])) { $image->parentNode?->removeChild($image); continue; }
+            $image->setAttribute('src',$validMedia[$index]['src']);
+            $image->setAttribute('alt',$validMedia[$index]['alt']);
+        }
+        for ($index=$existingCount; $index<count($validMedia); $index++) {
+            $image = $dom->createElement('img');
+            $image->setAttribute('src',$validMedia[$index]['src']);
+            $image->setAttribute('alt',$validMedia[$index]['alt']);
+            $image->setAttribute('loading','lazy');
+            $lightbox->appendChild($image);
+        }
+    }
+}
+header('Content-Type: text/html; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store, max-age=0');
+echo '<!DOCTYPE html>' . $dom->saveHTML($dom->documentElement);
