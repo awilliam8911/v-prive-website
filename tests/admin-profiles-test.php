@@ -14,6 +14,7 @@ foreach ([
     'is_directory_visible',
     'profile-media.php',
     'profile-delete.php',
+    'profile-details.php',
     'published',
 ] as $needle) {
     if (!str_contains($source, $needle)) throw new RuntimeException('Profile module is missing required safeguard: ' . $needle);
