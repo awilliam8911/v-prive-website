@@ -15,6 +15,7 @@ try{
   foreach($q->fetchAll() as $row)$items[(string)$row['translation_key']]=(string)$row['translation_text'];
   if($locale!==$default){$q=$pdo->prepare("SELECT t.translation_key,t.translation_text FROM translations t JOIN languages l ON l.id=t.language_id WHERE l.locale=:locale AND l.is_enabled=1 AND t.translation_status='published' ORDER BY t.translation_key");$q->execute(['locale'=>$default]);foreach($q->fetchAll() as $row)if(!isset($items[$row['translation_key']]))$items[(string)$row['translation_key']]=(string)$row['translation_text'];}
  }catch(PDOException $e){
+  if((string)$e->getCode()!=='42S22')throw $e;
   $workflow=false;$q=$pdo->prepare('SELECT t.translation_key,t.translation_text FROM translations t JOIN languages l ON l.id=t.language_id WHERE l.locale=:locale AND l.is_enabled=1 ORDER BY t.translation_key');$q->execute(['locale'=>$locale]);foreach($q->fetchAll() as $row)$items[(string)$row['translation_key']]=(string)$row['translation_text'];
   if($locale!==$default){$q=$pdo->prepare('SELECT t.translation_key,t.translation_text FROM translations t JOIN languages l ON l.id=t.language_id WHERE l.locale=:locale AND l.is_enabled=1 ORDER BY t.translation_key');$q->execute(['locale'=>$default]);foreach($q->fetchAll() as $row)if(!isset($items[$row['translation_key']]))$items[(string)$row['translation_key']]=(string)$row['translation_text'];}
  }
