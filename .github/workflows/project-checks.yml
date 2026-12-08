@@ -144,6 +144,8 @@ jobs:
         run: php tests/platform-operations-test.php
       - name: Run public localization and runtime regression tests
         run: php tests/public-runtime-test.php
+      - name: Run managed header/footer and navigation regression tests
+        run: php tests/site-chrome-test.php
 
       - name: Validate JSON data and protected site content
         run: python scripts/validate_project.py
