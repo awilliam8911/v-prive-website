@@ -319,7 +319,7 @@
     if (directoryCard) {
       const attributes = profile.attributes || {};
       card.className = 'wp-block-post model type-model status-publish hentry' + (profile.image ? ' has-post-thumbnail' : '');
-      const slugify = (value) => String(value).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const slugify = (value) => String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       ['gender','eyes','hair','language','service'].forEach((key) => {
         (Array.isArray(attributes[key]) ? attributes[key] : []).forEach((value) => {
           const token = slugify(value);
@@ -332,7 +332,7 @@
         ['age','height','weight'].forEach((key) => {
           const value = Array.isArray(attributes[key]) ? attributes[key][0] : '';
           if (!value) return;
-          const match = String(value).trim().match(/^([0-9]+(?:\\.[0-9]+)?)\\s*(.*)$/);
+          const match = String(value).trim().match(/^([0-9]+(?:\.[0-9]+)?)\s*(.*)$/);
           if (!match) return;
           if (specs.childElementCount) {
             const separator = document.createElement('p');
