@@ -60,7 +60,7 @@ Research reviewed the public homepages of [Dolls & Roses](https://www.dollsandro
 
 - Full analytics and business intelligence: current first-party counts and operational CSV reporting are foundations; conversion funnels, attribution, cohorts and scheduled reports remain outstanding.
 - Full editorial lifecycle: blog and announcement authoring/publishing exist; taxonomy, author roles, revision comparison, advanced approval and content withdrawal remain incomplete.
-- Full booking CRM: calendar, held slots, conflict checks, notes and manual reminders exist; delivery integrations, automated reminders, weekly/day rescheduling workflows and full customer communication history remain incomplete.
+- Full booking CRM: month/week/day calendar views, conflict-checked rescheduling/reassignment, booking notes, status events and manual reminders exist. Consent-gated email reminders have a CLI delivery worker; WhatsApp/SMS integrations, provider webhooks, retry management, multi-resource conflict rules and full customer communication history remain incomplete.
 - Complete safeguarding automation: private files and member-specific gallery grants exist; automated malware scanning, expiry enforcement, incident playbooks and emergency takedown automation remain outstanding.
 - Full multilingual publishing: translation catalog/runtime foundations exist; complete static-route translation coverage, translated navigation/footer, full translation coverage reports, reciprocal hreflang, locale-specific URL routing and localized sitemaps remain incomplete.
 - SEO diagnostics and Search Console integration, including broken-link, duplicate metadata, missing-alt and crawl diagnostics.
