@@ -1,7 +1,7 @@
 # Velora Privé — Testing Guide
 
 ## Automated CI
-GitHub Actions runs on PHP 8.4 and 8.5. It checks PHP syntax, JavaScript syntax, the PHP regression tests and JSON/protected-content validation.
+GitHub Actions runs PHP 8.1, 8.4 and 8.5, checks JavaScript syntax, executes the PHP regression suite and validates project data. It checks PHP syntax, JavaScript syntax, the PHP regression tests and JSON/protected-content validation.
 
 Run the following from the repository root:
 ```sh
@@ -33,10 +33,13 @@ php tests/admin-translations-test.php
 php tests/admin-password-reset-test.php
 php tests/admin-settings-test.php
 php tests/homepage-content-test.php
+php tests/public-runtime-test.php
+php tests/site-chrome-test.php
+php tests/blog-taxonomy-test.php
 python scripts/validate_project.py
 ```
 
-These repository tests include static regression assertions. The pricing guard scans public HTML, PHP, JavaScript and JSON source for numeric currency amounts and checks the private-payment caption on the principal public routes. They do not constitute a live MySQL integration test, browser end-to-end test, accessibility conformance audit, performance measurement, backup/restore proof, DNS verification or mail-delivery test.
+The public runtime regression test also checks directory search/filter controls, result announcements, reduced-motion support, keyboard-accessible Super Admin module search and the shared UX asset loading. These repository tests include static regression assertions. The pricing guard scans public HTML, PHP, JavaScript and JSON source for numeric currency amounts and checks the private-payment caption on the principal public routes. They do not constitute a live MySQL integration test, browser end-to-end test, accessibility conformance audit, performance measurement, backup/restore proof, DNS verification or mail-delivery test.
 
 ## Required staging checks
 - Apply all SQL migrations, including 005_member_accounts.sql, and verify PDO MySQL connectivity.

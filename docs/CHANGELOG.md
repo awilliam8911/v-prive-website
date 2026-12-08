@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-09 — premium UX refinement
+- Activated the existing hidden profile directory filter with live name search, language/gender/service filters, recommended and alphabetical sorting, live result counts and an accessible empty state. The enhancement works with both the static fallback and SQL-managed catalogue.
+- Added a skip-to-content link, a user-controlled hero-video pause/play control, and automatic video pause for reduced-motion preferences.
+- Refined public typography, focus states, catalogue cards, enquiry controls, mobile spacing and announcement presentation while preserving the Classic theme's charcoal, ivory and antique-gold identity.
+- Added permission-aware Super Admin module search, result feedback, Escape-to-clear and the `/` keyboard shortcut, with responsive dashboard and form refinements.
+- Added cache revalidation for the shared admin stylesheet and regression assertions for the new UX behaviors.
+
+
 ## 2026-12-08 — remediation branch
 - Added PDO/MySQL schema, seed data, migration runner and shared-hosting documentation.
 - Added Super Admin setup/login/logout, session controls, CSRF, throttling, RBAC and audit logging.

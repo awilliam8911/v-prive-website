@@ -1,4 +1,6 @@
 (() => {
+  const uxStyle = document.createElement('link'); uxStyle.rel = 'stylesheet'; uxStyle.href = '/assets/theme/velora-ux.css?v=20261209-premium-ux'; document.head.append(uxStyle);
+  const uxScript = document.createElement('script'); uxScript.src = '/assets/theme/velora-ux.js?v=20261209-premium-ux'; uxScript.defer = true; document.head.append(uxScript);
   // The original site appearance remains the default unless the Super Admin selects an alternate theme.
   fetch('/appearance-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
     .then((response) => response.ok ? response.json() : null)
