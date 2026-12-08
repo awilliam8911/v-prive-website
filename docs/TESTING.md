@@ -13,7 +13,9 @@ php tests/database-schema-test.php
 php tests/admin-services-test.php
 php tests/admin-enquiries-test.php
 php tests/admin-locations-test.php
+php tests/admin-cities-test.php
 php tests/admin-profiles-test.php
+php tests/admin-profile-locations-test.php
 php tests/admin-users-test.php
 php tests/admin-media-test.php
 php tests/admin-memberships-test.php
@@ -30,7 +32,7 @@ These repository tests include static regression assertions. They do not constit
 - Apply all SQL migrations and verify PDO MySQL connectivity.
 - Test unauthenticated admin access, each permission boundary, CSRF rejection, role changes, last-Super-Admin protection and session revocation.
 - Submit contact, booking and membership requests using owner-approved test details; verify SQL rows, payment preference references, membership application data and email delivery separately.
-- Test the one-time country import, public SQL directory response, JSON fallback and availability confirmation gate.
+- Test the one-time country import, city CRUD, parent-country availability gate, profile-location associations, public SQL directory response, JSON fallback and consent/availability filtering.
 - Publish a test service and verify it appears in the booking service selector; archive it and verify it disappears.
 - Upload approved test images and verify size/type checks, re-encoding, alt text, archive behavior and script-execution denial.
 - Test mobile and desktop layouts, keyboard-only use, focus states, form errors, screen-reader announcements and reduced motion.
