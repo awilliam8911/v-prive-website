@@ -21,6 +21,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     $featuredSlugs = [];
     $featuredImages = [];
     $directoryAttributes = [];
+    $sourceHashes = [];
     $directoryFile = $root . '/models/index.html';
     if (is_file($directoryFile)) {
         $directoryHtml = file_get_contents($directoryFile);
@@ -88,7 +89,6 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     sort($files, SORT_STRING);
     if (count($files) > 200) throw new RuntimeException('The profile source count exceeds the safety limit.');
     $result = ['source_pages'=>count($files),'profiles_created'=>0,'profiles_existing'=>0,'source_snapshots_saved'=>0,'media_created'=>0,'media_linked'=>0,'attributes_created'=>0,'skipped_images'=>0,'errors'=>[]];
-    $sourceHashes = [];
     foreach ($files as $file) {
         $slug = basename(dirname($file));
         if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
