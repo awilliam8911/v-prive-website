@@ -111,3 +111,14 @@ The original master execution directive in the project Library is the acceptance
 - Uses prepared statements, CSRF validation, escaped output, audit events and bounded result sets. The screen does not send email, confirm bookings, delete enquiries or claim availability.
 - Added static security/privacy regression checks to CI.
 - Staging verification remains required for actual DB access, permission-denial cases, responsive rendering and a controlled enquiry test using an owner-approved test record.
+
+
+## Destination administration and SQL directory cutover — 2026-12-08
+
+- Added `/admin/locations.php` with separate `locations.read` and `locations.manage` permissions, CSRF validation, prepared statements, transactional import, audit events and an explicit verification confirmation before a destination can be set to Available.
+- Added a one-time import of the existing 237-country JSON directory. Country names are resolved by the browser's built-in `Intl.DisplayNames`; the source directory contains 237 unique codes, all currently marked Coming Soon. No availability has been promoted or inferred.
+- The import is permitted only when the SQL countries table is empty, so it cannot overwrite later database-managed status changes.
+- Added `locations-data.php` as the public directory source: it serves published SQL country rows when present and falls back to the existing JSON file if the database is unavailable or the table is empty.
+- Updated the public location script to use the endpoint and redirected the legacy member-area JSON editor to the permission-protected SQL administration page.
+- Added destination import/verification/public-fallback regression checks.
+- Still required: run the one-time import on staging after SQL migration, verify public directory parity, test permission denial, and confirm location changes on mobile/desktop. City-level records and profile-to-location relationships remain unpopulated until supplied and verified.
