@@ -158,3 +158,50 @@ html[data-velora-theme="discovery-noir"] :is(.vip-model-image img,.wp-block-post
 html[data-velora-theme="concierge-ivory"] :is(.vip-model-image img,.wp-block-post-featured-image img) {
   object-fit: cover;
 }
+
+/* Discovery-led page composition: generous hero, denser profile and destination discovery. */
+html[data-velora-theme="discovery-noir"] .site-header-hero { min-height: min(78vh, 760px); }
+html[data-velora-theme="discovery-noir"] :is(.vip-models-section,.locations-featured-section,.velora-services-section) { padding-block: clamp(3rem,7vw,6.5rem); }
+html[data-velora-theme="discovery-noir"] .vip-models-grid,
+html[data-velora-theme="discovery-noir"] .wp-block-post-template {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: clamp(.8rem,1.7vw,1.5rem);
+}
+html[data-velora-theme="discovery-noir"] .locations-featured-grid,
+html[data-velora-theme="discovery-noir"] .velora-services-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: clamp(.8rem,1.8vw,1.6rem);
+}
+html[data-velora-theme="discovery-noir"] :is(.vip-model-card,.velora-service-card) { padding: .85rem; }
+html[data-velora-theme="discovery-noir"] .vip-model-image img { aspect-ratio: 4 / 5; width: 100%; object-fit: cover; }
+html[data-velora-theme="discovery-noir"] .vip-models-heading,
+html[data-velora-theme="discovery-noir"] .locations-featured-heading { margin-bottom: 2rem; }
+
+/* Concierge-led page composition: slower rhythm, fewer columns and more breathing room. */
+html[data-velora-theme="concierge-ivory"] .site-header-hero { min-height: min(70vh, 680px); }
+html[data-velora-theme="concierge-ivory"] :is(.vip-models-section,.locations-featured-section,.velora-services-section) {
+  padding-block: clamp(4rem,9vw,8rem);
+}
+html[data-velora-theme="concierge-ivory"] .vip-models-grid,
+html[data-velora-theme="concierge-ivory"] .wp-block-post-template {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: clamp(1rem,2.5vw,2.2rem);
+}
+html[data-velora-theme="concierge-ivory"] :is(.locations-featured-grid,.velora-services-grid) {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(1rem,2.5vw,2.2rem);
+}
+html[data-velora-theme="concierge-ivory"] :is(.vip-model-card,.velora-service-card) { padding: 1rem; }
+html[data-velora-theme="concierge-ivory"] .vip-model-image img { aspect-ratio: 4 / 5; width: 100%; object-fit: cover; }
+html[data-velora-theme="concierge-ivory"] :is(.vip-models-heading,.locations-featured-heading,.velora-services-intro) { max-width: 46rem; margin-inline: auto; }
+@media (max-width: 900px) {
+  html[data-velora-theme="discovery-noir"] :is(.vip-models-grid,.wp-block-post-template) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  html[data-velora-theme="concierge-ivory"] :is(.vip-models-grid,.wp-block-post-template) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  html[data-velora-theme] :is(.vip-models-grid,.locations-featured-grid,.velora-services-grid,.wp-block-post-template) { grid-template-columns: minmax(0,1fr); }
+}
