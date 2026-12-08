@@ -17,7 +17,7 @@ Do not edit or rerun an already-recorded migration with a changed checksum. The 
 ## New administration areas
 
 - `/admin/site-builder.php`: create homepage sections, set display order, publish/archive them, add primary/footer navigation items, and hide/show links.
-- `/admin/platform.php?tab=calendar`: schedule a held booking slot from a stored booking enquiry, assign an eligible published/consented profile and active administrator, check overlapping profile/administrator slots, and record booking status events.
+- `/admin/calendar.php`: timezone-aware monthly booking calendar; `/admin/platform.php?tab=calendar`: schedule a held slot from a stored booking enquiry, assign an eligible published/consented profile and active administrator, check overlapping profile/administrator slots, record status events, private CRM notes and manual reminders.
 - `/admin/platform.php?tab=privacy`: process privacy requests, record identity-verification status, and prevent completion/rejection before identity is verified.
 - `/admin/platform.php?tab=security`: triage security events. Repeated failed administrator sign-ins and permission denials are recorded for investigation.
 - `/admin/editorial.php`: create/edit journal articles and announcement content in enabled languages, maintain SEO fields, publish now or queue future article publication; `/admin/platform.php?tab=publishing` retains consent-gated testimonial review.
@@ -91,7 +91,7 @@ This branch materially advances the requested platform, but the following are st
 
 - Homepage builder currently supports ordered section creation and publication state, not drag-and-drop, rich block editing, visual preview, page-version comparison or per-locale section editing. The original homepage remains intact.
 - Navigation/footer supports adding and hiding links; full edit/reorder/recursive menu authoring and mobile-specific previews remain incomplete.
-- Booking operations provide slot creation, overlap checks, assignment and status events. Full calendar UI, rescheduling, automated reminders, outbound communication delivery, conflict rules across all resources and booking history UI remain incomplete.
+- Booking operations provide slot creation, overlap checks, assignment and status events. Weekly/day views, rescheduling existing slots from the calendar, automated reminder delivery, outbound communication delivery, conflict rules across all resources and a complete booking history UI remain incomplete.
 - Private gallery assets are staff-only and securely downloadable after manual scan approval. Member-specific authorization, gallery sharing links, malware scanner integration, document expiry automation and automated emergency takedown are not complete.
 - Translation runtime supports reviewed keys marked with `data-i18n`, an enabled-language selector, translated homepage/announcement/blog content and default-language fallback. Existing static site copy is not yet fully tagged/translated; complete translated route coverage, localized navigation and full localized SEO remain incomplete.
 - Journal articles and announcements now have a multilingual editor and basic scheduled publication worker. Category/tag taxonomy, article revision comparison, media-led editorial layouts, full editorial approval stages and scheduled notification delivery remain incomplete.
