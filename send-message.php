@@ -26,6 +26,8 @@ $publishedServices=[];
 $pdo=null;
 $profileId=null;
 $serviceId=null;
+$countryId=null;
+$cityId=null;
 $payment=null;
 if($type==='contact') { $topic=clean_field($_POST['topic']??'General enquiry',80); $topics=['General enquiry','Roster enquiry','Membership enquiry','Press and partnerships']; if(!in_array($topic,$topics,true))form_done('invalid',$ret); $extra[]='Enquiry type: '.$topic; }
 if($type==='booking'){
