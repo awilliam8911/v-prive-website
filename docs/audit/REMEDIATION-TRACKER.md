@@ -220,3 +220,15 @@ The original master execution directive in the project Library is the acceptance
 - Saves use prepared statements and a transaction, record a versioned `content_revisions` snapshot, and write an audit event. Output is escaped as text; translation values are not treated as HTML.
 - Added a dedicated regression test and PHP 8.4/8.5 CI coverage. Run `48036584167` passed both PHP versions, including the translation catalog regression test.
 - **Still open:** public pages do not yet consistently use this catalog, complete first-party translations have not been supplied/reviewed, static HTML and legal text are not translated by this module, and the existing machine-translation fallback remains. This is an admin catalog foundation, not a claim of complete multilingual support.
+
+
+## Profile directory UX refactor — 2026-12-08
+
+- Replaced two overlapping directory-filter controllers with one controller, avoiding duplicate event handlers and competing card ordering.
+- Kept the primary profile search and sort visible while grouping language, gender, service, verified location and availability filters inside an accessible progressive-disclosure panel.
+- Added responsive styling, keyboard-visible focus states, live result counts and a clear no-results state. The form remains hidden until JavaScript initializes, so the directory is not left with nonfunctional controls when scripts are unavailable.
+- Filtering and dynamic controls use DOM APIs and text nodes rather than injecting HTML.
+- Profile cards retain their existing order as the default featured sort. Name and age sorting are optional.
+- Profile-to-booking continuity already passes the selected profile slug through the booking URL; the booking selector resolves the slug from the published public directory rather than trusting an arbitrary display name.
+- GitHub Actions run `48037391471` passed both PHP 8.4 and PHP 8.5, including JavaScript syntax and the expanded frontend directory regression test.
+- **Still open:** verify this UI in desktop/mobile browsers on HostSailor staging, test with keyboard/screen reader, and confirm real owner-approved profile metadata before enabling location/availability filters with live data.
