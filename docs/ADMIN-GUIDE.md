@@ -10,7 +10,7 @@
 
 ### Profiles and photographs
 
-After applying migration 006, open Import Existing Content in the dashboard (or /admin/import-content.php). Back up the database first. The importer discovers every /model/*/index.html route, preserves the original HTML snapshot, registers local gallery files in the media library and links them to the correct profile. It is idempotent and does not overwrite administrator-edited SQL fields.
+After applying migration 006, open Import Existing Content in the dashboard (or /admin/import-content.php). Back up the database first. Use its separate idempotent actions to import the eight existing FAQs and existing public-route SEO metadata; then manage FAQs in /admin/faqs.php and SEO in /admin/seo.php. The importer discovers every /model/*/index.html route, preserves the original HTML snapshot, registers local gallery files in the media library and links them to the correct profile. It is idempotent and does not overwrite administrator-edited SQL fields.
 
 Imported public routes use Legacy Review. This preserves existing visibility but does not claim that adult identity or written publication consent has been independently verified. New profiles remain drafts until the owner supplies the required evidence. The importer preserves the 24 original models-directory entries and four homepage VIP cards. The other seven profile routes remain individually accessible but are not automatically promoted into either curated list.
 
