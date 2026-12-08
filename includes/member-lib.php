@@ -41,7 +41,8 @@ function member_created_at_sql(mixed $value): string {
 function member_import_legacy_accounts(PDO $pdo): void {
     $path = member_users_path();
     $archive = $path . '.imported';
-    if (!is_file($path) || is_file($archive)) return;
+    if (!is_file($path)) return;
+    if (is_file($archive)) throw new RuntimeException('Both the legacy member store and its imported archive exist; manual reconciliation is required.');
     $raw = file_get_contents($path);
     if ($raw === false) throw new RuntimeException('Legacy member account storage cannot be read.');
     $legacy = member_decode_users($raw);
