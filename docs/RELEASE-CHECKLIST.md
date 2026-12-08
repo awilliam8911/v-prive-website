@@ -8,7 +8,7 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 - [ ] All five current payment methods remain in the membership form.
 - [ ] Existing footer payment marks and payment wording remain.
 - [ ] The currently published address remains unchanged.
-- [ ] No profile availability, location, badge, testimonial, rate, or coverage claim is invented.
+- [ ] No profile availability, location, badge, testimonial, rate, or coverage claim is invented.\n- [ ] CI public-pricing guard passes; no numeric prices appear in public HTML/JSON or public data endpoints, and administrator-only plan amounts are not exposed.
 
 ## Hosting and deployment
 
@@ -24,8 +24,8 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 ## Secrets and member access
 
 - [ ] Set `VELORA_SETUP_KEY` for the existing member-account setup only if that legacy flow remains enabled; it is separate from SQL administrator provisioning.
-- [ ] Set `VELORA_ADMIN_SETUP_KEY` to a unique random secret of at least 32 characters for one-time SQL Super Admin provisioning, then remove it immediately after creating the first administrator.
-- [ ] Configure `velora-private/database.php` using the documented project-local private path. `VELORA_DB_CONFIG` is an optional host override, not a requirement.
+- [ ] Set `VELORA_ADMIN_SETUP_KEY` privately or point `VELORA_ADMIN_SETUP_KEY_FILE` to a 0600 PHP file outside the document root; remove the one-time file or environment secret immediately after creating the first administrator.
+- [ ] Prefer a database config PHP file outside the document root; set `VELORA_DB_CONFIG` to its absolute path and use file mode 0600. The project-local protected file is compatibility fallback only.
 - [ ] Never commit the setup key or member records; do not paste secrets into GitHub issues, PR comments, or chat.
 - [ ] Create the first administrator over HTTPS.
 - [ ] Test invalid login, rate limiting, valid login, session timeout, logout, and password change.
