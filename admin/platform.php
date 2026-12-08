@@ -58,9 +58,10 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     if(!velora_admin_can('booking.manage'))throw new RuntimeException('Not permitted.');
     if(!is_int($id)||$id<1)throw new RuntimeException('Select a valid booking.');
     $scheduled=trim((string)($_POST['scheduled_at']??''));$channel=(string)($_POST['channel']??'manual');if(!in_array($channel,['manual','email'],true))throw new RuntimeException('Choose a valid reminder channel.');
-    $q=$pdo->prepare('SELECT b.timezone_name,b.status,e.email,e.privacy_consent_at FROM booking_operations b JOIN enquiries e ON e.id=b.enquiry_id WHERE b.id=:id LIMIT 1');$q->execute(['id'=>$id]);$booking=$q->fetch();if(!$booking)throw new RuntimeException('Booking not found.');
+    $q=$pdo->prepare('SELECT b.timezone_name,b.starts_at,b.status,e.email,e.privacy_consent_at FROM booking_operations b JOIN enquiries e ON e.id=b.enquiry_id WHERE b.id=:id LIMIT 1');$q->execute(['id'=>$id]);$booking=$q->fetch();if(!$booking)throw new RuntimeException('Booking not found.');
     $date=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$scheduled,new DateTimeZone((string)$booking['timezone_name']));
     if(!$date||$date->setTimezone(new DateTimeZone('UTC'))<=new DateTimeImmutable('now',new DateTimeZone('UTC')))throw new RuntimeException('Choose a future reminder time.');
+    if($date->setTimezone(new DateTimeZone('UTC'))>=new DateTimeImmutable((string)$booking['starts_at'],new DateTimeZone('UTC')))throw new RuntimeException('Schedule the reminder before the booking start time.');
     if($channel==='email'&&($booking['status']!=='confirmed'||empty($booking['privacy_consent_at'])||!filter_var($booking['email'],FILTER_VALIDATE_EMAIL)))throw new RuntimeException('Email reminders require a confirmed booking, a valid customer email and recorded enquiry privacy consent.');
     $pdo->prepare("INSERT INTO booking_reminders(booking_id,channel,scheduled_at,status) VALUES(:id,:channel,:scheduled,'pending')")->execute(['id'=>$id,'channel'=>$channel,'scheduled'=>$date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s')]);
     velora_admin_audit((int)$actor['id'],'booking.reminder_scheduled','booking',(string)$id,'success',['channel'=>$channel]);header('Location:/admin/platform.php?tab=calendar&saved=1',true,303);exit;
