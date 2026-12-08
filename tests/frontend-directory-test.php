@@ -11,7 +11,7 @@ if(!str_contains($features,"new RegExp('^/model/([a-z0-9-]+)/?$','i')"))throw ne
 if(str_contains($features,'"slug":"ahmed"')||str_contains($features,'"slug":"takumi"'))throw new RuntimeException('Booking must not use a hard-coded partial profile list.');
 if(str_contains($site,"const modelForm = document.querySelector('#model-filter')"))throw new RuntimeException('Duplicate model filter controller remains in site.js.');
 if(substr_count($booking,'velora-features.js')!==1)throw new RuntimeException('Booking page must load the feature controller exactly once.');
-if(!str_contains($booking,'id="booking-country"')||!str_contains($booking,'id="booking-city"')||!str_contains($features,"fetch('/locations-data.php'"))throw new RuntimeException('Booking country and city selectors must load the public directory.');
+if(!str_contains($booking,'id="booking-country"')||!str_contains($booking,'id="booking-city"')||!str_contains($features,"fetch('/locations-data.php'") || !str_contains($features,"selected.status!=='Available'"))throw new RuntimeException('Booking country and city selectors must load the public directory.');
 if(!str_contains($features,'localToday'))throw new RuntimeException('Booking minimum date must use local calendar date.');
 if(!str_contains($locations,'item.name')||!str_contains($locations,'city.name'))throw new RuntimeException('Locations UI must use database country names and city labels.');
 echo "Booking and locations directory synchronization checks passed.",PHP_EOL;
