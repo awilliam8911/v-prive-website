@@ -11,10 +11,11 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
  else{
   $_SESSION['admin_mfa_attempts']=(int)($_SESSION['admin_mfa_attempts']??0)+1;
   try{
-   $q=velora_db()->prepare("SELECT secret_ciphertext FROM admin_mfa_methods WHERE admin_user_id=:id AND method='totp' AND is_enabled=1 LIMIT 1");$q->execute(['id'=>$pending]);$cipher=$q->fetchColumn();$secret=is_string($cipher)?velora_mfa_decrypt($cipher):'';
-   $code=trim((string)($_POST['code']??''));$valid=$secret!==''&&velora_mfa_verify_totp($secret,$code);
-   if(!$valid&&$code!=='')$valid=velora_mfa_verify_recovery($pending,$code);
-   if($valid){velora_admin_complete_mfa_login($pending);header('Location:/admin/',true,303);exit;}
+   $pdo=velora_db();$q=$pdo->prepare("SELECT id,secret_ciphertext,last_totp_counter FROM admin_mfa_methods WHERE admin_user_id=:id AND method='totp' AND is_enabled=1 LIMIT 1");$q->execute(['id'=>$pending]);$method=$q->fetch();$secret=is_array($method)?velora_mfa_decrypt((string)$method['secret_ciphertext']):'';
+   $code=trim((string)($_POST['code']??''));$counter=$secret!==''?velora_mfa_matching_counter($secret,$code):null;$valid=$counter!==null;$usedRecovery=false;
+   if($valid){$consume=$pdo->prepare('UPDATE admin_mfa_methods SET last_totp_counter=:counter WHERE id=:id AND admin_user_id=:admin AND is_enabled=1 AND (last_totp_counter IS NULL OR last_totp_counter<:counter)');$consume->execute(['counter'=>$counter,'id'=>(int)$method['id'],'admin'=>$pending]);$valid=$consume->rowCount()===1;}
+   if(!$valid&&$code!==''){$usedRecovery=velora_mfa_verify_recovery($pending,$code);$valid=$usedRecovery;}
+   if($valid){if($usedRecovery)velora_admin_audit($pending,'auth.mfa_recovery_used','admin_user',(string)$pending,'success');velora_admin_complete_mfa_login($pending);header('Location:/admin/',true,303);exit;}
    velora_admin_audit($pending,'auth.mfa_failed','admin_user',(string)$pending,'failure');$error='The authenticator or recovery code was not accepted.';
   }catch(Throwable $e){error_log('MFA challenge failed: '.$e->getMessage());$error='Verification is temporarily unavailable. Contact the account owner through a separate trusted channel.';}
  }
