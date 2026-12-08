@@ -5,7 +5,7 @@ $read=static function(string $path)use($root):string{$v=file_get_contents($root.
 $migration=$read('database/migrations/015_site_chrome_management.sql');
 foreach(['site_chrome_config','site_chrome_revisions','site_chrome.manage','Make an Enquiry','Calle Falsa 123, Colonia Centro, Ciudad de México, CDMX, Mexico','/models/','/services/','/locations/','/privacy-policy/'] as $needle)if(!str_contains($migration,$needle))throw new RuntimeException('Missing site chrome schema/default '.$needle);
 $admin=$read('admin/site-chrome.php');
-foreach(['save_draft','publish','restore','published_json','draft_json','site_chrome_revisions','velora_admin_check_csrf','site_chrome.published','Newsletter collection remains disabled'] as $needle)if(!str_contains($admin,$needle))throw new RuntimeException('Missing header/footer governance '.$needle);
+foreach(['save_draft','publish','restore','published_json','draft_json','published_revision_no','site_chrome_revisions','velora_admin_check_csrf','site_chrome.published','Newsletter collection remains disabled'] as $needle)if(!str_contains($admin,$needle))throw new RuntimeException('Missing header/footer governance '.$needle);
 if(str_contains($admin,'<textarea name="html"')||str_contains($admin,'eval('))throw new RuntimeException('Header/footer manager must not accept executable markup.');
 $endpoint=$read('site-structure-data.php');foreach(['published_json','chrome','menus'] as $needle)if(!str_contains($endpoint,$needle))throw new RuntimeException('Public header/footer endpoint missing '.$needle);
 $runtime=$read('assets/theme/platform-runtime.js');
