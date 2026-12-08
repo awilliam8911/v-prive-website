@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS static_page_sources (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  route_path VARCHAR(500) NOT NULL,
+  source_path VARCHAR(500) NOT NULL,
+  source_title VARCHAR(220) NOT NULL,
+  page_title VARCHAR(220) NOT NULL,
+  source_sha256 CHAR(64) NOT NULL,
+  source_html MEDIUMTEXT NOT NULL,
+  main_html MEDIUMTEXT NOT NULL,
+  status ENUM('draft','published','archived') NOT NULL DEFAULT 'published',
+  created_by BIGINT UNSIGNED NULL,
+  updated_by BIGINT UNSIGNED NULL,
+  imported_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_static_page_route (route_path),
+  KEY idx_static_page_status (status,route_path),
+  CONSTRAINT fk_static_page_creator FOREIGN KEY (created_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+  CONSTRAINT fk_static_page_editor FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
