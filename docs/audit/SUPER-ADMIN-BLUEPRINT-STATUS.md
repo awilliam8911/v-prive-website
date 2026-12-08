@@ -73,7 +73,7 @@ A feature is not production-accepted merely because its PHP file exists or its C
 
 The following database-backed foundations and admin/public workflows have now been added on a separate branch. They remain subject to CI and HostSailor staging verification and must not be described as production-complete:
 
-- Additive migrations 010–012 add booking operations/events/messages/reminders, restricted private media and safeguarding records, testimonial review decisions, announcements, privacy requests and identity state, security events and MFA storage, first-party analytics, report exports, backup job history and homepage blocks.
+- Additive migrations 010–013 add booking operations/events/messages/reminders, restricted private media and safeguarding records, testimonial review decisions, announcements, privacy requests, identity verification evidence and audit, security events and MFA storage, first-party analytics, report exports, backup job history and homepage blocks.
 - Homepage section creation/order/status, primary/footer navigation add/hide, a public section/menu endpoint and first-party browser renderer.
 - Booking slot creation from stored booking enquiries, overlap checks for assigned profile/admin, held status and event history.
 - Public privacy request intake with CSRF and hashed-IP throttling; admin identity-state and request-status review.
