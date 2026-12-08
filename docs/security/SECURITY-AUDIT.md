@@ -30,7 +30,7 @@ Reviewed PHP authentication, session handling, form processing, database access,
 | SEC-005 | Medium | CSP/HSTS are not enabled in repository configuration | Open | Inventory inline scripts/external assets, stage compatible CSP, then confirm HSTS policy with host |
 | SEC-006 | Medium | Honeypot response path must not create side effects | Fixed in source and regression test | Honeypot exits before SQL persistence and email delivery; CI asserts this ordering |
 | SEC-007 | Medium | Password reset and MFA are not implemented | Open | Implement a verified reset channel and optional TOTP/recovery workflow before higher-risk production use |
-| SEC-008 | Medium | Sensitive-operation approval and session monitoring UI are absent | Open | Add approval/revocation workflow and admin session review |
+| SEC-008 | Medium | Sensitive-operation approval workflow is absent | Partially remediated | Admin session review/revocation is implemented and regression-tested; sensitive changes still lack approval workflow |
 | SEC-009 | High | Member JSON storage previously failed open on malformed input | Fixed in source | Fail-closed decoding and regression tests exist; staging file-permission tests remain |
 | SEC-010 | Medium | Protocol-relative form return URLs | Fixed in source | Same-site redirect validation and regression tests exist |
 | SEC-011 | Medium | Stale/unlocked member login limiter state | Fixed in source | Locked reads/writes, stale-entry pruning and regression test exist |
