@@ -8,6 +8,7 @@ $styles=file_get_contents($root.'/assets/theme/themes.css');
 $migration=file_get_contents($root.'/database/migrations/009_super_admin_website_themes.sql');
 $dashboard=file_get_contents($root.'/admin/index.php');
 $settings=file_get_contents($root.'/admin/settings.php');
+$htaccess=file_get_contents($root.'/.htaccess');
 foreach([
  [$admin,"velora_admin_require('themes.manage')"],
  [$admin,"r.role_key='super_admin'"],
