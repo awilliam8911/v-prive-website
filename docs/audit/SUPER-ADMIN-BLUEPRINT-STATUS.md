@@ -67,3 +67,26 @@ Research reviewed the public homepages of [Dolls & Roses](https://www.dollsandro
 ## Release discipline
 
 A feature is not production-accepted merely because its PHP file exists or its CI test passes. Before release, verify migrations on a database backup, run import actions, confirm record counts, exercise role boundaries and destructive actions, inspect every affected public route on staging, test mobile/accessibility, rehearse backup restoration and obtain owner approval. Do not fabricate profile verification, consent, availability, locations, testimonials, legal identity or other business facts.
+
+
+## Additional platform operations work in progress (branch: `feat/complete-operations-cms-security-analytics`)
+
+The following database-backed foundations and admin/public workflows have now been added on a separate branch. They remain subject to CI and HostSailor staging verification and must not be described as production-complete:
+
+- Additive migrations 010–012 add booking operations/events/messages/reminders, restricted private media and safeguarding records, testimonial review decisions, announcements, privacy requests and identity state, security events and MFA storage, first-party analytics, report exports, backup job history and homepage blocks.
+- Homepage section creation/order/status, primary/footer navigation add/hide, a public section/menu endpoint and first-party browser renderer.
+- Booking slot creation from stored booking enquiries, overlap checks for assigned profile/admin, held status and event history.
+- Public privacy request intake with CSRF and hashed-IP throttling; admin identity-state and request-status review.
+- Security-event queue and triage; repeated failed admin sign-ins create high-severity events; permission denials enter audit history.
+- Staff-only private file quarantine, checksum, outside-document-root storage, clean/rejected scan-state recording, private gallery associations, safeguarding review and audited downloads.
+- Reviewed translation lookup/fallback endpoint and client runtime for explicitly tagged strings; translated blog, homepage blocks and announcements use default-language fallback.
+- Database-backed journal pages, published announcement rendering and consent-gated testimonial output.
+- Dynamic sitemap augmentation for existing sitemap URLs plus eligible SQL-managed pages, profiles and journal entries.
+- Privacy-minimised page-view event counting, operational metrics and CSV reporting.
+- CLI-only compressed database backup/restore with checksum verification and pre-restore snapshot.
+
+### Remaining implementation gaps after this branch
+
+The branch does **not** complete every requested area. The detailed acceptance list in `docs/PLATFORM-OPERATIONS.md` is authoritative. Key gaps include rich drag/drop homepage editing and visual previews; full navigation editing/reordering/mobile preview; rescheduling and full calendar/communications/reminder automation; member-authorized private gallery; automated malware scanning; full site-wide translation coverage and localized SEO/hreflang; complete blog editing/scheduling/taxonomy and translated content; public testimonial withdrawal/consent evidence lifecycle; automated privacy export/erasure and retention; MFA runtime and broader anomaly monitoring; advanced analytics/funnels; and encrypted/off-site file plus database backup with restore rehearsal.
+
+Do not merge or deploy until the new branch CI is green, the migration sequence is reviewed, and the new workflows have been tested on staging. Production deployment remains owner-controlled.
