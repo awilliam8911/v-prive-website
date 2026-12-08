@@ -34,7 +34,7 @@ The application bootstrap is `includes/database.php`; it returns a singleton PDO
 
 The phpMyAdmin installation path is supported without shell access. Import `database/schema.sql`, then `database/seed.sql`. The versioned migrations live in `database/migrations/`; the initial migration is a complete `CREATE TABLE IF NOT EXISTS` baseline matching `schema.sql`, and later numbered migrations add incremental changes.
 
-After the baseline import, apply numbered migrations in order: `002_membership_requested_plan.sql`, `003_faq_management_permission.sql`, and `004_admin_password_resets.sql`. The first adds the requested monthly/annual plan key, the second adds FAQ administration permission, and the fourth creates the single-use administrator password-reset token table. Import each migration through phpMyAdmin's SQL tab, or a hosting operator with shell access can run `php scripts/migrate.php` from CLI. The runner is CLI-only and must never be exposed over HTTP.
+After the baseline import, apply numbered migrations in order: `002_membership_requested_plan.sql`, `003_faq_management_permission.sql`, `004_admin_password_resets.sql`, and `005_member_accounts.sql`. The first adds the requested monthly/annual plan key, the second adds FAQ administration permission, the fourth creates the single-use administrator password-reset token table, and the fifth creates SQL member accounts plus a one-time legacy import marker. Import each migration through phpMyAdmin's SQL tab, or a hosting operator with shell access can run `php scripts/migrate.php` from CLI. The runner is CLI-only and must never be exposed over HTTP.
 
 Never edit an already-applied migration. Add a new numbered migration and verify it on a restored staging database before production use.
  
@@ -74,7 +74,7 @@ Before schema changes, use cPanel Backup Wizard or phpMyAdmin Export (SQL, struc
 
 ## Current implementation boundary
 
-The relational schema, baseline seed data, PDO bootstrap and migration runner are implemented. Contact, booking, comment and membership requests are stored in SQL; public locations and booking service/profile selectors have partial SQL integration. Legacy member login and private gallery remain filesystem-backed, and most profile/service detail pages remain static. Do not describe every site feature as fully database-powered until the remaining integrations and their security/browser tests are complete.
+The relational schema, baseline seed data, PDO bootstrap and migration runner are implemented. Contact, booking, comment and membership requests are stored in SQL; public locations and booking service/profile selectors have partial SQL integration. Member login and account setup now use SQL after migration 005; an existing private members.json file is imported once with password hashes preserved, then archived as members.json.imported. The private gallery and login-attempt limiter remain filesystem-backed, and most profile/service detail pages remain static. Do not describe every site feature as fully database-powered until the remaining integrations and their security/browser tests are complete.
 
 
 ### Additional membership plan migration
@@ -86,4 +86,4 @@ After importing the baseline schema and seed, run the migration runner again to 
 The remediation branch adds permission-gated admin screens for services, enquiries, destinations, profiles, administrators, public media, memberships, audit history and system health. Public media upload requires a writable `uploads/media/` directory and PHP GD WebP support. Private gallery media is not uploaded through this module. Admin profile records are not automatically imported from the existing public profile pages; publication requires an authorised adult-status and consent confirmation. Membership application approval is not payment activation.
 
 
-Migration `003_faq_management_permission.sql` adds the FAQ management permission. Migration `004_admin_password_resets.sql` creates the administrator password-reset token table. Apply both in order on existing installations before opening those features.
+Migration `003_faq_management_permission.sql` adds the FAQ management permission. Migration `004_admin_password_resets.sql` creates the administrator password-reset token table. Migration `005_member_accounts.sql` creates the SQL member-account tables and import marker. Apply all migrations in order on existing installations before opening those features.
