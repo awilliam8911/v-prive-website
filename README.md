@@ -6,7 +6,7 @@ A static HTML and vanilla JavaScript public website with PHP endpoints and a MyS
 
 1. In cPanel Domains, confirm the domain document root. Upload the contents of this folder, including hidden files such as .htaccess, into that document root.
 2. In MultiPHP Manager, select PHP 8.4 or 8.5. Confirm PDO MySQL, fileinfo and GD/WebP support are available.
-3. Create a dedicated MySQL database and user. Import database/schema.sql and database/seed.sql through phpMyAdmin. Apply pending migrations, including database/migrations/002_membership_requested_plan.sql, through the CLI migration runner or phpMyAdmin SQL tab. Configure velora-private/database.php using config/database.example.php, with restrictive file permissions. Verify the private URL returns 403/404.
+3. Create a dedicated MySQL database and user. Import database/schema.sql and database/seed.sql through phpMyAdmin. Apply migrations 002–005 in order through the CLI migration runner or phpMyAdmin SQL tab. Prefer a database config file outside the document root and set VELORA_DB_CONFIG to its absolute path; the protected project-local velora-private/database.php remains a compatibility fallback.
 4. In includes/contact-config.php, enter the recipient and sender addresses with mailboxes you control on the domain. Configure SPF and DKIM and test delivery. Public enquiries are stored in SQL first; email notification is separate. The forms return an error when mail is not configured.
 5. Issue an SSL certificate in cPanel. After HTTPS works, turn on Force HTTPS Redirect in Domains.
 6. Verify Apache .htaccess overrides and mod_rewrite are enabled. They provide clean directory URLs and redirect explicit .html requests. If the host returns an HTTP 500, ask which directive it rejected before changing the rules.
@@ -16,7 +16,7 @@ A static HTML and vanilla JavaScript public website with PHP endpoints and a MyS
 
 - The booking form accepts a profile, service, preferred date/time, duration, general area, and reply details. A request is not a confirmed booking; the team must confirm availability and quote.
 - Model pages link to the booking form with the profile preselected. The models directory supports the fields already in the project (language, gender, service), search, and sorting.
-- Optional location, availability, and profile badges appear when those fields have verified values in assets/data/model-search.json. All booking and membership pricing is provided on request; do not publish numeric rates.
+- Optional location, availability, and profile badges appear when those fields have verified values in assets/data/model-search.json. All booking and membership prices are private and must never be published as numeric amounts. Public profile metadata must not contain price, rate, fee or currency fields.
 - Optional direct messaging links are controlled by assets/data/contact-channels.json. Enter the business WhatsApp number in international digits and/or a Telegram username only when those channels are active.
 - Public forms use server-side validation, a session-bound CSRF token, a honeypot, a short hashed-IP submission throttle and SQL persistence. If SQL storage fails, the form reports an unavailable state rather than silently treating an untracked request as received. Configure includes/contact-config.php for email notifications.
 
