@@ -15,7 +15,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
   if($action==='save'){
    $id=filter_var($_POST['id']??'0',FILTER_VALIDATE_INT);$countryId=filter_var($_POST['country_id']??'',FILTER_VALIDATE_INT);$name=trim((string)($_POST['name']??''));$slug=strtolower(trim((string)($_POST['slug']??'')));$availability=(string)($_POST['availability']??'coming_soon');$status=(string)($_POST['status']??'draft');$verified=isset($_POST['confirm_verified'])&&(string)$_POST['confirm_verified']==='1';
    if(!is_int($id)||$id<0||!is_int($countryId)||$countryId<1||$name===''||strlen($name)>120||!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$slug)||strlen($slug)>140)$errors[]='Enter a valid city name, slug and country.';
-   if(!in_array($availability,$availabilityOptions,true)||!in_array($status,$statuses,true))$errors[]='Choose valid availability, publication status and sort order.';
+   if(!in_array($availability,$availabilityOptions,true)||!in_array($status,$statuses,true))$errors[]='Choose valid availability and publication status.';
    $countryQuery=$pdo->prepare('SELECT availability,verified_at FROM countries WHERE id=:id AND status=\'published\'');$countryQuery->execute(['id'=>$countryId]);$country=$countryQuery->fetch();
    if(!$country)$errors[]='Choose a published country.';
    if($availability==='available'&&(!$verified||$country['availability']!=='available'||empty($country['verified_at'])))$errors[]='A city can be marked Available only after you confirm verification and its country is already Available.';
@@ -28,7 +28,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
      $stmt=$pdo->prepare('UPDATE cities SET country_id=:country,name=:name,slug=:slug,availability=:availability,status=:status,verified_at=:verified WHERE id=:id');
      $stmt->execute(['country'=>$countryId,'name'=>$name,'slug'=>$slug,'availability'=>$availability,'status'=>$status,'verified'=>$verifiedAt,'id'=>$id]);$saved=$id;$event='city.updated';
     }else{
-     $stmt=$pdo->prepare('INSERT INTO cities(country_id,name,slug,availability,status,verified_at) VALUES(:country,:name,:slug,:availability,:status,:sort,:verified)');
+     $stmt=$pdo->prepare('INSERT INTO cities(country_id,name,slug,availability,status,verified_at) VALUES(:country,:name,:slug,:availability,:status,:verified)');
      $stmt->execute(['country'=>$countryId,'name'=>$name,'slug'=>$slug,'availability'=>$availability,'status'=>$status,'verified'=>$availability==='available'?date('Y-m-d H:i:s'):null]);$saved=(int)$pdo->lastInsertId();$event='city.created';
     }
     velora_admin_audit((int)$actor['id'],$event,'city',(string)$saved,'success',['availability'=>$availability,'status'=>$status]);header('Location:/admin/cities.php?saved=1',true,303);exit;
