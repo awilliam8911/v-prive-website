@@ -122,7 +122,7 @@
           const contact = h('div', 'velora-managed-footer__contact');
           if (footerConfig.contact_email) { const a = h('a', '', footerConfig.contact_email); a.href = 'mailto:' + footerConfig.contact_email; contact.append(a); }
           if (footerConfig.telephone) { const a = h('a', '', footerConfig.telephone); a.href = 'tel:' + String(footerConfig.telephone).replace(/[^+0-9]/g, ''); contact.append(a); }
-          [['whatsapp_url','WhatsApp'],['instagram_url','Instagram'],['facebook_url','Facebook'],['linkedin_url','LinkedIn']].forEach(([key,label]) => { if (footerConfig[key] && safePath(footerConfig[key])) { const a = h('a', '', label); a.href = footerConfig[key]; a.rel = 'noopener noreferrer'; a.target = '_blank'; contact.append(a); } else if (footerConfig[key] && /^https:\\/\\//.test(footerConfig[key])) { const a = h('a', '', label); a.href = footerConfig[key]; a.rel = 'noopener noreferrer'; a.target = '_blank'; contact.append(a); } });
+          [['whatsapp_url','WhatsApp'],['instagram_url','Instagram'],['facebook_url','Facebook'],['linkedin_url','LinkedIn']].forEach(([key,label]) => { if (!footerConfig[key]) return; try { const external = new URL(footerConfig[key]); if (external.protocol !== 'https:' || external.username || external.password) return; const a = h('a', '', label); a.href = external.href; a.rel = 'noopener noreferrer'; a.target = '_blank'; contact.append(a); } catch (_) {} });
           if (footerConfig.show_address && footerConfig.address) contact.append(h('p', 'velora-managed-footer__address', footerConfig.address));
           if (contact.childNodes.length) brandPanel.append(contact);
           if (payment && payment.parentNode === footer) footer.insertBefore(brandPanel, payment); else footer.prepend(brandPanel);
