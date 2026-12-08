@@ -13,10 +13,10 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 ## Hosting and deployment
 
 - [ ] Confirm the domain document root and that the site is deployed to the intended host.
-- [ ] Confirm Apache/cPanel and PHP 8.1+ are active.
+- [ ] Confirm Apache/cPanel and PHP 8.4 or newer are active; verify PDO MySQL and fileinfo, plus GD/WebP for media uploads.
 - [ ] Confirm `.htaccess` overrides, `mod_rewrite`, and `mod_headers` work on the host.
 - [ ] Confirm HTTPS works and Force HTTPS Redirect is enabled.
-- [ ] Configure `VELORA_PRIVATE_DIR` as an absolute writable path outside the document root; the application reads this host environment variable. Verify it resolves outside the web root and is not shared with another application.
+- [ ] Keep `velora-private/` in the project directory with its `.htaccess` protections; set directory permissions to 0700 and populated PHP config files to 0600 where supported. The project-root and private-folder rules must continue to deny direct web access. The `VELORA_PRIVATE_DIR` environment override is optional and must not be used unless the owner explicitly chooses a different protected path.
 - [ ] Verify directory/file permissions and direct URL denial for protected storage.
 - [ ] Back up the current site and protected member data before deployment.
 - [ ] Deploy to staging first; do not use production member records for tests.
@@ -25,7 +25,7 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 
 - [ ] Set `VELORA_SETUP_KEY` for the existing member-account setup only if that legacy flow remains enabled; it is separate from SQL administrator provisioning.
 - [ ] Set `VELORA_ADMIN_SETUP_KEY` to a unique random secret of at least 32 characters for one-time SQL Super Admin provisioning, then remove it immediately after creating the first administrator.
-- [ ] Set `VELORA_DB_CONFIG` to the absolute path of the populated PDO config outside the document root (or use the documented private default path).
+- [ ] Configure `velora-private/database.php` using the documented project-local private path. `VELORA_DB_CONFIG` is an optional host override, not a requirement.
 - [ ] Never commit the setup key or member records; do not paste secrets into GitHub issues, PR comments, or chat.
 - [ ] Create the first administrator over HTTPS.
 - [ ] Test invalid login, rate limiting, valid login, session timeout, logout, and password change.
@@ -81,12 +81,12 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 
 - [ ] Create a separate staging MySQL/MariaDB database and restricted database user in cPanel.
 - [ ] Back up staging files and data before schema import.
-- [ ] Import `database/schema.sql` then `database/seed.sql` through phpMyAdmin.
+- [ ] Import `database/schema.sql` then `database/seed.sql` through phpMyAdmin.\n- [ ] Apply pending numbered migrations, including `002_membership_requested_plan.sql`, through phpMyAdmin SQL tab or the CLI-only migration runner.
 - [ ] Place populated `config/database.example.php` copy outside `public_html`; set `VELORA_DB_CONFIG` privately if needed.
 - [ ] Verify PHP PDO MySQL extension and database connectivity on staging.
 - [ ] Verify all expected tables, foreign keys, indexes, baseline roles, five languages and five payment preferences.
 - [ ] Test migration runner on a restored staging copy and verify checksum behavior.
-- [ ] Implement and test database-backed Super Admin provisioning, login, role/permission checks and audit logging before replacing JSON authentication.
+- [ ] Test database-backed Super Admin provisioning, login, role/permission checks, first-login password change, last-Super-Admin safeguards and audit logging.
 - [ ] Import existing location JSON, profile metadata/pages/media references and editable website content using an idempotent reviewed importer; compare source/destination counts and preserve stable slugs/media references.
 - [ ] Convert each dashboard-managed module to transactional PDO CRUD with server-side permission checks.
 - [ ] Test database outage, duplicate submissions, concurrent edits, backup, restore and rollback.
