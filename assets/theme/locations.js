@@ -43,7 +43,7 @@
   const featured = document.querySelector('[data-featured-locations]');
   if (featured) fetchData().then(data => {
     const countries = (data.countries || []).filter(c => c.featured).slice(0, 8);
-    featured.innerHTML = countries.map(c => `<div class="location-featured-card"><span class="location-flag" aria-hidden="true">${flagOf(c.code)}</span><span class="location-country">${escapeHtml(nameOf(c.code))}</span></div>`).join('') || '<p class="locations-empty">Please contact us to discuss destinations.</p>';
+    featured.innerHTML = countries.map(c => `<div class="location-featured-card"><span class="location-flag" aria-hidden="true">${flagOf(c.code)}</span><span class="location-country">${escapeHtml(typeof c.name === 'string' && c.name.trim() ? c.name : nameOf(c.code))}</span></div>`).join('') || '<p class="locations-empty">Please contact us to discuss destinations.</p>';
   }).catch(() => { featured.innerHTML = '<p class="locations-empty">Please contact us to discuss destinations.</p>'; });
   function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
 })();
