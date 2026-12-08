@@ -1,3 +1,39 @@
 .velora-homepage-builder{display:grid;gap:1.5rem;margin:1.5rem auto;max-width:1180px;padding:0 1rem}.velora-homepage-block{padding:clamp(1.5rem,4vw,3.5rem);border:1px solid rgba(160,137,105,.25);border-radius:1.25rem;background:rgba(255,255,255,.78);box-shadow:0 16px 44px rgba(20,20,20,.05)}.velora-homepage-block--hero{background:linear-gradient(135deg,#191817,#35302a);color:#fff}.velora-homepage-block--notice{border-left:4px solid #b49a71}.velora-homepage-eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:.72rem}.velora-homepage-block h2{margin:.4rem 0 1rem;font-family:Georgia,serif;font-weight:400;font-size:clamp(1.8rem,4vw,3.2rem)}.velora-homepage-block p{max-width:70ch;line-height:1.75}.velora-homepage-button{display:inline-flex;margin-top:1rem;padding:.8rem 1.2rem;border:1px solid currentColor;border-radius:999px;text-decoration:none}.velora-managed-navigation{margin-top:1rem}.velora-managed-navigation__list{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;list-style:none;margin:0;padding:0}.velora-managed-navigation a,.velora-managed-footer-navigation a{color:inherit;text-decoration:none}.velora-managed-navigation li{position:relative}.velora-managed-navigation ul ul{display:grid;gap:.5rem;list-style:none;margin:.5rem 0 0;padding:.7rem 1rem;border:1px solid rgba(160,137,105,.25);border-radius:.75rem}.velora-managed-footer-navigation{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1rem}.velora-managed-footer-submenu{display:grid;gap:.4rem;padding-left:1rem}.velora-announcement{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem 1rem;margin:1rem auto;padding:1rem 1.25rem;max-width:1180px;border:1px solid rgba(160,137,105,.35);border-radius:.8rem;background:#f7f2e9;color:#282522}.velora-announcement span{flex:1 1 18rem}.velora-announcement a{font-weight:600}.velora-announcement__close{border:0;background:transparent;text-decoration:underline;cursor:pointer}.velora-testimonial{margin:1rem 0;padding:1.5rem;border-left:3px solid #b49a71;background:rgba(255,255,255,.7)}[data-velora-language-switcher]{margin:.4rem .6rem;padding:.45rem .65rem;max-width:12rem;border:1px solid rgba(160,137,105,.55);border-radius:999px;background:transparent;color:inherit}@media(max-width:640px){.velora-managed-navigation__list{display:grid;gap:.7rem}.velora-announcement{align-items:flex-start}.velora-homepage-block{border-radius:.85rem}}
 
 .velora-testimonials{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));max-width:1180px;margin:2rem auto;padding:0 1rem}.velora-testimonials>h2{grid-column:1/-1;font-family:Georgia,serif;font-weight:400}.velora-testimonial{margin:0;padding:1.5rem;border:1px solid rgba(160,137,105,.25);border-radius:1rem;background:rgba(255,255,255,.8)}.velora-testimonial p{line-height:1.7}.velora-testimonial cite{font-style:normal;font-weight:600}
+
+/* Shared header/footer components. Static theme remains the graceful no-JS fallback. */
+.velora-header-bar--sticky{position:sticky;top:0;z-index:1000}
+.velora-header-bar--transparent{background:linear-gradient(180deg,rgba(0,0,0,.62),transparent)!important}
+.velora-site-navigation{display:flex;align-items:center;gap:1rem;color:inherit}
+.velora-site-navigation__toggle{display:none;border:1px solid currentColor;border-radius:999px;padding:.65rem 1rem;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.velora-site-navigation__panel{display:flex;align-items:center;gap:1.2rem}
+.velora-menu-list{display:flex;align-items:center;gap:clamp(.6rem,1.4vw,1.35rem);list-style:none;margin:0;padding:0}
+.velora-menu-item{position:relative}
+.velora-menu-item>a,.velora-menu-children summary,.velora-site-navigation__member{color:inherit;text-decoration:none;font-size:.92rem;letter-spacing:.025em}
+.velora-menu-children summary{cursor:pointer;list-style:none;padding:.3rem .2rem}
+.velora-menu-children summary::-webkit-details-marker{display:none}
+.velora-menu-children>.velora-menu-list{display:grid;position:absolute;top:100%;left:0;min-width:13rem;gap:.65rem;padding:1rem;background:#171614;color:#f7f3ed;border:1px solid rgba(196,169,125,.35);box-shadow:0 18px 36px rgba(0,0,0,.22)}
+.velora-site-navigation__cta{display:inline-flex;align-items:center;justify-content:center;border:1px solid #c9ad7b;border-radius:999px;padding:.75rem 1.15rem;color:inherit;text-decoration:none;white-space:nowrap}
+.velora-header-tagline{display:block;margin-top:.2rem;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase}
+.velora-skip-link{position:fixed;z-index:10000;left:1rem;top:1rem;transform:translateY(-180%);padding:.8rem 1rem;background:#fff;color:#171614;border:2px solid #171614}
+.velora-skip-link:focus{transform:translateY(0)}
+.velora-managed-footer{display:grid;grid-template-columns:minmax(15rem,1.5fr) minmax(14rem,1fr);gap:2rem;padding:clamp(1.5rem,4vw,3rem);border-bottom:1px solid rgba(196,169,125,.3)}
+.velora-managed-footer__brand p{max-width:55ch;line-height:1.75}
+.velora-managed-footer__tagline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem}
+.velora-managed-footer__contact{display:flex;flex-wrap:wrap;align-content:start;gap:.8rem 1.2rem}
+.velora-managed-footer__contact a{color:inherit;text-decoration:none}
+.velora-managed-footer__address{flex-basis:100%;font-size:.9rem;opacity:.85}
+.velora-luxury-footer-links>.velora-menu-list{display:flex;flex-wrap:wrap;gap:.7rem 1.2rem;list-style:none;margin:0;padding:0}
+.velora-luxury-footer-links .velora-menu-children{display:none}
+@media(max-width:900px){
+ .velora-site-navigation{position:relative}
+ .velora-site-navigation__toggle{display:inline-flex}
+ .velora-site-navigation__panel{position:absolute;right:0;top:calc(100% + .75rem);z-index:1200;display:grid;align-items:stretch;min-width:min(88vw,22rem);max-height:80vh;overflow:auto;padding:1.25rem;background:#171614;color:#f7f3ed;border:1px solid rgba(196,169,125,.4);box-shadow:0 20px 44px rgba(0,0,0,.28)}
+ .velora-site-navigation__panel[hidden]{display:none}
+ .velora-menu-list{display:grid;align-items:stretch;gap:.7rem}
+ .velora-menu-children>.velora-menu-list{position:static;min-width:0;margin:.6rem 0 0 .8rem;box-shadow:none}
+ .velora-site-navigation__cta{justify-self:start}
+ .velora-managed-footer{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.velora-skip-link{transition:none}}
