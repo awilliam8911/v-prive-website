@@ -36,3 +36,13 @@
 
 ## Deployment decision
 **NOT READY.** Do not merge or deploy production until current CI passes, staging acceptance evidence is recorded, owner/legal decisions are resolved, and the owner explicitly authorizes release. A green CI run alone is not sufficient.
+
+## Forensic follow-up — 2026-12-08
+
+- Latest branch head: 861568a76470d10668ffd3bbb630fc39fcad3aec.
+- Latest CI run 48047071058 passed both PHP 8.4 and 8.5. Each job ran 26 regression test commands, PHP lint, JavaScript syntax validation and project-data validation.
+- A root .htaccess regex escaping regression was corrected and a regression guard was added. This is source/CI evidence only; Apache behavior must still be tested on HostSailor staging.
+- Initial setup-disabled guidance now documents the external setup-key environment variables.
+- PR #1 is still draft, unmerged and not mergeable; current branch comparison is diverged (537 ahead, 7 behind). Do not merge until history is reconciled.
+- Current main still contains textual “Pricing on request” labels; the remediation branch changes them to “Private enquiry”. Production/live content remains unverified.
+- Release remains NOT READY until HostSailor staging acceptance, owner data/legal decisions, and explicit release approval are complete.
