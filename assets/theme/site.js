@@ -291,3 +291,63 @@
     })
     .catch(() => {});
 })();
+
+
+// The SQL profile catalogue becomes the source of truth for the public models directory.
+// Existing cards are reused by slug; new records use a neutral copy of the card layout.
+(() => {
+  if (window.location.pathname.replace(/\\/+$/, '/') !== '/models/') return;
+  const list = document.querySelector('.wp-block-query ul.wp-block-post-template');
+  if (!list) return;
+  const routeSlug = (href) => {
+    try {
+      const path = new URL(href, window.location.href).pathname;
+      const match = path.match(/^\\/model\\/([a-z0-9-]+)\\/?$/i);
+      return match ? match[1].toLowerCase() : '';
+    } catch (_) { return ''; }
+  };
+  const originalCards = [...list.querySelectorAll(':scope > li')];
+  const cardBySlug = new Map();
+  originalCards.forEach((card) => {
+    const link = [...card.querySelectorAll('a[href]')].find((item) => routeSlug(item.getAttribute('href')));
+    const slug = link ? routeSlug(link.getAttribute('href')) : '';
+    if (slug) cardBySlug.set(slug, card);
+  });
+  const template = originalCards[0] ? originalCards[0].cloneNode(true) : null;
+  fetch('/profiles-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    .then((response) => response.ok ? response.json() : Promise.reject(new Error('Profile directory unavailable')))
+    .then((payload) => {
+      if (!Array.isArray(payload.profiles)) return;
+      const nextCards = [];
+      payload.profiles.forEach((profile) => {
+        if (!profile || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(profile.slug || '') || !profile.name) return;
+        let card = cardBySlug.get(profile.slug);
+        if (card) card = card.cloneNode(true);
+        else if (template) {
+          card = template.cloneNode(true);
+          card.className = 'wp-block-post model type-model status-publish has-post-thumbnail hentry';
+          card.querySelectorAll('.is-acf-field,.wp-block-mfb-meta-field-block').forEach((node) => node.remove());
+        }
+        if (!card) return;
+        card.querySelectorAll('a[href]').forEach((link) => { link.href = '/model/' + profile.slug + '/'; });
+        const heading = card.querySelector('.wp-block-post-title a, h2 a, h2');
+        if (heading) heading.textContent = profile.name;
+        const image = card.querySelector('figure img, img.wp-post-image, img');
+        if (image && profile.image) {
+          image.src = profile.image;
+          image.removeAttribute('srcset');
+          image.removeAttribute('sizes');
+          image.alt = profile.alt || profile.name;
+        }
+        card.dataset.profileSlug = profile.slug;
+        nextCards.push(card);
+      });
+      if (nextCards.length) {
+        list.replaceChildren(...nextCards);
+        list.dataset.sqlManaged = 'true';
+      }
+    })
+    .catch(() => {
+      // Keep the original static directory as a graceful fallback if SQL is unavailable.
+    });
+})();
