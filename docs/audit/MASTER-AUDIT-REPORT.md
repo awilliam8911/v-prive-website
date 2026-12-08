@@ -32,6 +32,7 @@ The branch is materially improved, but the project is not complete or production
 | F-009 | Medium | Multilingual system is not first-party complete | Partially remediated | Admin translation catalog and revision history now exist; public first-party runtime, reviewed locale content, persistence, hreflang and RTL remain open |
 | F-010 | High | Live runtime and staging acceptance unavailable | Blocked | Production and staging hosts inaccessible to browser inspection; owner/host-side verification required |
 | F-011 | Medium | SEO, accessibility and performance baselines not measured | Partially remediated | Route SEO metadata editor and public metadata hydration added; no Lighthouse, WCAG manual review, Core Web Vitals, server-rendered crawler validation or complete crawl evidence recorded |
+| F-012 | Medium | Curated homepage profile cards had mismatched alt text and one incorrect profile route | Fixed in source | Corrected alt text and Nicole card route; regression test added. Browser verification remains outstanding |
 
 ## Features implemented on the branch
 - 43-table relational schema, seed data, PDO bootstrap and CLI migration runner; migration 002 retains requested membership plan keys.
@@ -41,6 +42,7 @@ The branch is materially improved, but the project is not complete or production
 - Email-based admin password recovery with migration 004, hashed single-use tokens and session revocation.
 - SQL-backed approved public contact-channel settings and a strict public allowlist endpoint.
 - A unified responsive profile-directory filter UI with progressive disclosure and empty states.
+- Corrected curated homepage profile-card image names and a mismatched Nicole profile link, with regression coverage.
 - SQL-backed published country/service endpoints with safe fallback behavior.
 - Preservation checks for the five payment preferences and approved published address.
 - Removed `well-known-sanitized.zip` from both `main` and the remediation branch; extracted site files remain. Main deletion commit: `199ddbaf9188cf218a74dac7386d7c434350ec8b`.
@@ -52,7 +54,7 @@ Outstanding: verify migration 004 and actual password-reset email delivery on st
 
 ## Quality assurance
 - GitHub Actions validates PHP 8.4 and 8.5, JavaScript syntax, member-storage/form-redirect/schema regressions, admin module assertions, booking directory assertions, enquiry storage assertions and project JSON/protected content.
-- Run `48040691455` passed on PHP 8.4 and PHP 8.5 at branch head `a196f127241604155da9e8411caa26490fd84b67`, including 24 configured PHP regression tests, JavaScript syntax checks and project-data validation. This remains repository-level evidence only; live MySQL and browser acceptance are not covered.
+- Run `48041134461` passed on PHP 8.4 and PHP 8.5 at code commit `08d1269585481e806f326bb44ae4605722ac4b25`, including 25 configured PHP regression tests, JavaScript syntax checks and project-data validation. This remains repository-level evidence only; live MySQL and browser acceptance are not covered.
 - These tests are repository-level regression checks, not real MySQL integration tests or browser E2E tests.
 
 ## Performance, SEO and accessibility
