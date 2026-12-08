@@ -7,5 +7,6 @@ declare(strict_types=1);
  */
 return [
  'private_media_path' => '/home/CPANEL_USER/velora-private-media',
+ 'backup_path' => '/home/CPANEL_USER/velora-backups',
  'max_upload_bytes' => 15728640,
 ];
