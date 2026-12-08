@@ -81,7 +81,8 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 
 - [ ] Create a separate staging MySQL/MariaDB database and restricted database user in cPanel.
 - [ ] Back up staging files and data before schema import.
-- [ ] Import `database/schema.sql` then `database/seed.sql` through phpMyAdmin.\n- [ ] Apply pending numbered migrations, including `002_membership_requested_plan.sql`, through phpMyAdmin SQL tab or the CLI-only migration runner.
+- [ ] Import `database/schema.sql` then `database/seed.sql` through phpMyAdmin.
+- [ ] Apply pending numbered migrations, including `002_membership_requested_plan.sql`, through phpMyAdmin SQL tab or the CLI-only migration runner.
 - [ ] Place populated `config/database.example.php` copy outside `public_html`; set `VELORA_DB_CONFIG` privately if needed.
 - [ ] Verify PHP PDO MySQL extension and database connectivity on staging.
 - [ ] Verify all expected tables, foreign keys, indexes, baseline roles, five languages and five payment preferences.
