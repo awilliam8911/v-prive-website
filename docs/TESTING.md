@@ -20,6 +20,7 @@ php tests/admin-memberships-test.php
 php tests/admin-audit-health-test.php
 php tests/frontend-directory-test.php
 php tests/form-enquiry-storage-test.php
+php tests/admin-faqs-test.php
 python scripts/validate_project.py
 ```
 
