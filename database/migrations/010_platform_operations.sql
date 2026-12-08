@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS booking_messages (
 
 CREATE TABLE IF NOT EXISTS private_media_assets (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  storage_key CHAR(64) NOT NULL,
+  storage_key VARCHAR(80) NOT NULL,
   original_name VARCHAR(255) NOT NULL,
   mime_type VARCHAR(120) NOT NULL,
   file_size BIGINT UNSIGNED NOT NULL,
