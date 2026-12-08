@@ -5,17 +5,17 @@ Working branch: `audit/remediation`
 
 | ID | Priority | Finding | Status | Next action / evidence required |
 |---|---|---|---|---|
-| BASE-001 | P1 | Locations are country-only; no city/profile relationships | Open | Country-level status management now includes Requires Confirmation; city/profile relationships still need a verified schema and real data |
+| BASE-001 | P1 | Locations are country-only; no city/profile relationships | Partially remediated | SQL-backed country management and public directory endpoint added; cities and profile-location relationships still need verified source data |
 | BASE-002 | P1 | All 237 countries are Coming Soon | Owner input | Operator must identify actual serviceable destinations; do not set Available without verification |
 | BASE-003 | P1 | All 24 profile metadata records are blank | Owner input | Business must supply approved location and availability data; do not invent profile details |
-| BASE-004 | P1 | Language support appears to rely partly on a Google Translate proxy, not a first-party complete translation catalog | Open | Inspect all language UI paths; implement first-party catalogs only with reviewed translations |
+| BASE-004 | P1 | Language support relies partly on a Google Translate proxy, not a first-party complete translation catalog | Open | First-party catalogs, full UI coverage, preference persistence, translated routes/SEO and reviewed legal translations remain outstanding |
 | BASE-005 | — | Existing payment methods and presentation | Owner decision recorded | Preserve all five existing methods and current payment presentation exactly; no removal or rewrite authorised |
 | BASE-006 | — | Published address | Owner decision recorded | Preserve the currently published address exactly; no replacement or removal authorised |
-| BASE-007 | P1 | First-admin setup is disabled while setup key is a placeholder | Partially remediated | App now reads `VELORA_SETUP_KEY` from the host environment and remains disabled if absent; owner must provision a 32+ character secret privately on staging |
+| BASE-007 | P1 | Initial admin setup and secret handling | Partially remediated | SQL Super Admin setup uses `VELORA_ADMIN_SETUP_KEY` or project-local `velora-private/admin-setup.php`; remove the one-time file after provisioning. Legacy member setup remains separate |
 | BASE-008 | P2 | Security headers lack repository-level CSP/HSTS | Open | Review inline scripts, external assets, HTTPS and host configuration before deploying compatible headers |
-| BASE-009 | P3 | 23.47 MB sanitized ZIP committed alongside extracted site | Open | Confirm artifact retention need; avoid destructive deletion without approval |
-| BASE-010 | P0 | Live site/runtime cannot currently be reached from audit environment | Blocked | Retry from browser/Codespaces or obtain staging access; capture HTTP, console, network and responsive evidence |
-| QA-001 | P1 | No test suite or CI workflow was visible in the repository inventory | In progress / runner blocked | CI and regression tests exist; latest head `35417ef` ended `startup_failure` before tests. GitHub refused rerun (403); verify fresh run on current head after runner recovery |
+| BASE-009 | P3 | 23.47 MB sanitized ZIP committed alongside extracted site | Removed from remediation branch | `well-known-sanitized.zip` is absent from the current `audit/remediation` tree; extracted site files remain. Production/main branch was not modified |
+| BASE-010 | P0 | Live site/runtime cannot currently be reached from audit environment | Blocked | Both production and staging URLs were inaccessible to the available browser inspection tool; owner/host-side browser verification is required |
+| QA-001 | P1 | Baseline had no test suite or CI workflow | In progress | CI now runs PHP 8.4/8.5 syntax, regression and data checks. Latest run results must be verified on the current PR head; CI is not browser or staging proof |
 
 ## Rules
 
@@ -44,7 +44,7 @@ Working branch: `audit/remediation`
 ## Follow-up from 2026-12-08
 
 - `includes/member-config.php` now reads `VELORA_SETUP_KEY` and `VELORA_PRIVATE_DIR` from the hosting environment. If the setup key is absent, the placeholder still disables first-admin setup. No live secrets were created or committed.
-- The release checklist now names both host variables and requires out-of-web-root storage. This is a repository-side enablement only; the hosting operator must set and verify the values on staging.
+- The SQL setup supports a project-local protected `velora-private/` directory, matching the owner's hosting preference. Environment variables remain optional overrides; the host operator must verify 0600/0700 permissions and direct URL denial.
 - Current PR head requires a fresh CI run. GitHub Actions run `47899819370` for prior head `35417ef` concluded `startup_failure`; a retry request was rejected by GitHub with HTTP 403. No test failure was reported by that run because the runner did not start.
 - External blockers remain: verified coverage/profile source data, reviewed translations, hosting environment, mail/DNS verification, browser/accessibility/performance testing, and owner approval. Do not infer or fabricate these values.
 
@@ -55,7 +55,7 @@ Working branch: `audit/remediation`
 - Added `database/seed.sql` for baseline roles/permissions, English/French/German/Spanish/Portuguese and all five existing payment preference methods.
 - Added a PDO bootstrap with native prepared statements and private configuration loading, plus a CLI migration runner and cPanel/phpMyAdmin installation instructions.
 - Added a schema regression test to CI.
-- Not complete: public pages and the existing JSON-backed account/location flows have not yet been switched to SQL. No existing JSON or HTML content has been migrated. The initial Super Admin setup and admin login/RBAC foundation now exist, but password reset, optional TOTP MFA, administrator management, last-Super-Admin safeguards, dashboard CRUD modules, data import, live MySQL execution, backup/restore verification and staging browser tests remain open. The documented phpMyAdmin installation is the current no-shell setup path.
+- Partial integration now exists: public forms persist enquiries and membership applications to SQL; public locations read SQL with JSON fallback; booking services can read published SQL service records. The legacy member JSON store and most static HTML/profile content remain unchanged. Admin modules are implemented for services, enquiries, destinations, profiles, users/roles, public media, memberships, audit history and system health. Password reset, MFA, private media, page/content CMS, translation manager, SEO manager, city/profile associations, live MySQL execution, backup/restore and staging browser tests remain open. The documented phpMyAdmin installation is the current no-shell setup path.
 - The initial schema intentionally contains no invented profile, testimonial, customer or enquiry rows. Existing approved address and payment methods remain protected by CI checks.
 
 
@@ -65,8 +65,8 @@ Working branch: `audit/remediation`
 - Initial setup requires HTTPS, a host-only `VELORA_ADMIN_SETUP_KEY` (32+ characters), an empty admin table, a 14+ character password, CSRF token and a per-IP setup attempt throttle. A locked installation-state row serializes first-account creation. Setup returns HTTP 410 after the first admin is provisioned.
 - Added database-backed password verification, session ID regeneration, strict/HTTP-only/SameSite cookies, idle expiry, session revocation, login throttling, audit events and server-side role/permission evaluation.
 - The Super Admin seed role receives the permission catalogue. Other roles start with no grants (least privilege).
-- Remaining security work: password reset, optional TOTP MFA, account/role management UI, sensitive-change approval, last active Super Admin protection, session monitoring UI and full endpoint-level CRUD tests.
-- Dashboard currently reports live table counts only and explicitly labels unimplemented modules; no fake records are displayed.
+- Remaining security work: password reset, optional TOTP MFA, sensitive-change approval, session monitoring UI, full endpoint-level authorization tests and concurrent transaction verification on the HostSailor database.
+- Dashboard now links only to permission-gated modules that have handlers. It reports live counts and does not fabricate operational records.
 
 
 ## Full completion audit — 2026-12-08
@@ -74,8 +74,8 @@ Working branch: `audit/remediation`
 The original master execution directive in the project Library is the acceptance baseline. The following gaps remain open until implemented and evidenced:
 
 - **Public UX/UI:** route-by-route review of homepage, services, directory, profile details, locations, booking, membership, contact, member pages, FAQ, journal and legal pages; responsive browser checks and consistent design system still required.
-- **Administration UX:** the initial dashboard was unstyled and only showed database counts. A first responsive admin design layer has now been added in `assets/theme/admin.css`, and the login, setup and overview screens use it. This is a presentation improvement only; CRUD modules remain unimplemented.
-- **Database cutover:** schema, seed, PDO bootstrap and migration runner exist, but HTML/JSON-backed public content, location data, member workflows and enquiries have not been imported or migrated to transactional SQL CRUD. No staging MySQL migration or restore test is evidenced.
+- **Administration UX:** responsive shared admin styling and permission-gated modules now exist for services, enquiries, destinations, profiles, users/roles, public media, memberships, audit history and system health. Remaining modules and visual/browser verification are still required.
+- **Database cutover:** enquiry and membership forms, country directory, booking service selector and admin modules are partially integrated with SQL. Static page/profile content and legacy member JSON remain. No staging MySQL migration, backup/restore or full CRUD test is evidenced.
 - **Internationalisation:** the five-language selector is not proof of complete translation. First-party locale catalogs, complete UI coverage, persisted language preference, translated route/SEO metadata, reviewed contractual translations and RTL readiness remain open.
 - **Locations and profiles:** all destination availability and profile-location metadata require owner-verified source data. Do not publish inferred availability or create synthetic records.
 - **Security operations:** password recovery, MFA option, admin/role management, last-Super-Admin protection, session monitoring, sensitive-operation approvals, upload hardening review and endpoint-level authorisation tests remain open.
