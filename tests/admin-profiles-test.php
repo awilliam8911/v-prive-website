@@ -12,6 +12,7 @@ foreach ([
     "availability==='not_listed'",
     'velora_admin_audit',
     'htmlspecialchars',
+    'existing public profile route',
 ] as $needle) {
     if (!str_contains($source, $needle)) throw new RuntimeException('Profile module is missing required safeguard: ' . $needle);
 }
@@ -21,4 +22,5 @@ if (!str_contains($source, '$status') || !str_contains($source, "==='published'"
 if (preg_match('/DELETE\\s+FROM\\s+profiles/i', $source)) {
     throw new RuntimeException('Profile module must not hard-delete profile records.');
 }
-echo "Profile administration consent and persistence checks passed.\n";
+echo "Profile administration consent and persistence checks passed.
+";
