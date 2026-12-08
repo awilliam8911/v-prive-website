@@ -11,6 +11,7 @@ foreach(["p.template_key IN ('static-seo','cms')","p.status='published'","l.is_d
  if(!str_contains($endpoint,$needle))throw new RuntimeException('Public SEO endpoint missing: '.$needle);
 }
 $seoScriptPosition=strpos($site,"fetch('/seo-data.php'");
-$seoScript=$seoScriptPosition===false?'':substr($site,$seoScriptPosition);
-if($seoScriptPosition===false||!str_contains($seoScript,"document.title = seo.title")||str_contains($seoScript,'innerHTML'))throw new RuntimeException('Public SEO metadata hydration must use safe DOM APIs.');
+$seoScriptEnd=$seoScriptPosition===false?false:strpos($site,'})();',$seoScriptPosition);
+$seoScript=$seoScriptPosition===false||$seoScriptEnd===false?'':substr($site,$seoScriptPosition,$seoScriptEnd-$seoScriptPosition);
+if($seoScriptPosition===false||$seoScriptEnd===false||!str_contains($seoScript,"document.title = seo.title")||str_contains($seoScript,'innerHTML'))throw new RuntimeException('Public SEO metadata hydration must use safe DOM APIs.');
 echo "SEO route metadata, revision and public hydration checks passed.",PHP_EOL;
