@@ -302,7 +302,7 @@
       return match ? match[1].toLowerCase() : '';
     } catch (_) { return ''; }
   };
-  const updateCard = (card, profile) => {
+  const updateCard = (card, profile, directoryCard = false) => {
     card.querySelectorAll('a[href]').forEach((link) => { link.href = '/model/' + profile.slug + '/'; });
     const heading = card.querySelector('.vip-model-details h3, .wp-block-post-title a, h2 a, h2, h3');
     if (heading) heading.textContent = profile.name;
@@ -313,7 +313,46 @@
       image.removeAttribute('sizes');
       image.alt = profile.alt || profile.name;
     } else if (image) {
-      image.remove();
+      const figure = image.closest('figure');
+      if (figure) figure.remove(); else image.remove();
+    }
+    if (directoryCard) {
+      const attributes = profile.attributes || {};
+      card.className = 'wp-block-post model type-model status-publish hentry' + (profile.image ? ' has-post-thumbnail' : '');
+      const slugify = (value) => String(value).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      ['gender','eyes','hair','language','service'].forEach((key) => {
+        (Array.isArray(attributes[key]) ? attributes[key] : []).forEach((value) => {
+          const token = slugify(value);
+          if (token) card.classList.add(key + '-' + token);
+        });
+      });
+      const specs = card.querySelector('.wp-block-group.has-contrast-color.has-text-color');
+      if (specs) {
+        specs.replaceChildren();
+        ['age','height','weight'].forEach((key) => {
+          const value = Array.isArray(attributes[key]) ? attributes[key][0] : '';
+          if (!value) return;
+          const match = String(value).trim().match(/^([0-9]+(?:\\.[0-9]+)?)\\s*(.*)$/);
+          if (!match) return;
+          if (specs.childElementCount) {
+            const separator = document.createElement('p');
+            separator.className = 'has-accent-3-color has-text-color has-link-color has-medium-font-size wp-elements-4 wp-block-paragraph';
+            separator.textContent = '/';
+            specs.appendChild(separator);
+          }
+          const field = document.createElement('div');
+          field.className = 'is-display-inline-block is-acf-field has-text-align-left wp-block-mfb-meta-field-block';
+          const number = document.createElement('div');
+          number.className = 'value';
+          number.textContent = match[1];
+          const unit = document.createElement('div');
+          unit.className = 'suffix';
+          unit.textContent = match[2];
+          field.append(number,unit);
+          specs.appendChild(field);
+        });
+        if (!specs.childElementCount) specs.remove();
+      }
     }
     card.dataset.profileSlug = profile.slug;
     return card;
@@ -368,7 +407,7 @@
               card.className = 'wp-block-post model type-model status-publish hentry';
               card.querySelectorAll('.is-acf-field,.wp-block-mfb-meta-field-block').forEach((node) => node.remove());
             }
-            if (card) cards.push(updateCard(card, profile));
+            if (card) cards.push(updateCard(card, profile, true));
           });
           list.replaceChildren(...cards);
           list.dataset.sqlManaged = 'true';
