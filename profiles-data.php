@@ -21,11 +21,23 @@ try {
     $profiles = [];
     foreach ($rows as $row) {
         $slug = (string)$row['slug'];
-        if (!isset($profiles[$slug])) $profiles[$slug] = ['slug'=>$slug,'name'=>(string)$row['display_name'],'directory_visible'=>(bool)$row['is_directory_visible'],'featured'=>(bool)$row['is_featured'],'image'=>null,'alt'=>''];
+        if (!isset($profiles[$slug])) $profiles[$slug] = ['id'=>(int)$row['id'],'slug'=>$slug,'name'=>(string)$row['display_name'],'directory_visible'=>(bool)$row['is_directory_visible'],'featured'=>(bool)$row['is_featured'],'image'=>null,'alt'=>'','attributes'=>[]];
         $path = (string)($row['image_path'] ?? '');
         if ($profiles[$slug]['image'] === null && (str_starts_with($path,'/assets/uploads/') || str_starts_with($path,'/uploads/media/'))) {
             $profiles[$slug]['image'] = $path;
             $profiles[$slug]['alt'] = (string)($row['image_alt'] ?? '');
+        }
+    }
+    if ($profiles) {
+        $ids = array_map(static fn(array $profile): int => (int)$profile['id'],array_values($profiles));
+        $placeholders = implode(',',array_fill(0,count($ids),'?'));
+        $attributeQuery = $pdo->prepare("SELECT profile_id,attribute_key,attribute_value FROM profile_attributes WHERE is_excluded=0 AND profile_id IN ($placeholders) ORDER BY sort_order,id");
+        $attributeQuery->execute($ids);
+        $slugById = [];
+        foreach ($profiles as $slug=>$profile) $slugById[(int)$profile['id']] = $slug;
+        foreach ($attributeQuery->fetchAll(PDO::FETCH_ASSOC) as $attribute) {
+            $profileSlug = $slugById[(int)$attribute['profile_id']] ?? null;
+            if ($profileSlug !== null) $profiles[$profileSlug]['attributes'][(string)$attribute['attribute_key']][] = (string)$attribute['attribute_value'];
         }
     }
     echo json_encode(['managed'=>$imported,'profiles'=>array_values($profiles)], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
