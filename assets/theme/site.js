@@ -56,52 +56,6 @@
     });
   });
 
-  const modelForm = document.querySelector('#model-filter');
-  const modelList = document.querySelector('.wp-block-post-template');
-  if (modelForm && modelList) {
-    const cards = Array.from(modelList.children).filter((item) => item.matches('li'));
-    const fields = [
-      ['language', 'language-', 'Language'],
-      ['gender', 'gender-', 'Gender'],
-      ['service', 'service-', 'Service'],
-    ];
-    const selects = new Map();
-    fields.forEach(([name, prefix, label]) => {
-      const select = modelForm.elements.namedItem(name);
-      if (!select) return;
-      const values = new Set();
-      cards.forEach((card) => card.classList.forEach((className) => {
-        if (className.startsWith(prefix)) values.add(className.slice(prefix.length));
-      }));
-      Array.from(values).sort().forEach((value) => {
-        const option = document.createElement('option');
-        option.value = value;
-        option.textContent = value.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
-        select.append(option);
-      });
-      select.setAttribute('aria-label', label);
-      selects.set(name, prefix);
-    });
-    const count = modelForm.querySelector('[data-model-count]');
-    const applyFilters = () => {
-      let visible = 0;
-      cards.forEach((card) => {
-        const matches = Array.from(selects.entries()).every(([name, prefix]) => {
-          const value = modelForm.elements.namedItem(name).value;
-          return !value || card.classList.contains(prefix + value);
-        });
-        card.hidden = !matches;
-        if (matches) visible += 1;
-      });
-      if (count) count.textContent = `Showing ${visible} of ${cards.length} profiles.`;
-    };
-    modelForm.hidden = false;
-    modelForm.addEventListener('submit', (event) => { event.preventDefault(); applyFilters(); });
-    modelForm.addEventListener('change', applyFilters);
-    modelForm.addEventListener('reset', () => window.setTimeout(applyFilters, 0));
-    applyFilters();
-  }
-
   const status = new URLSearchParams(window.location.search).get('form_status');
   const messages = {
     sent: 'Thank you. Your message was sent for review.',
