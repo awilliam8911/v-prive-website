@@ -62,6 +62,8 @@ jobs:
 
       - name: Run member-storage regression tests
         run: php tests/member-storage-test.php
+      - name: Run SQL member account regression tests
+        run: php tests/member-sql-test.php
 
       - name: Run form redirect regression tests
         run: php tests/form-redirect-test.php
