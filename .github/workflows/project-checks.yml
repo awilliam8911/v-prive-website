@@ -82,6 +82,8 @@ jobs:
 
       - name: Run profile administration regression tests
         run: php tests/admin-profiles-test.php
+      - name: Run profile location association regression tests
+        run: php tests/admin-profile-locations-test.php
 
       - name: Run administrator access regression tests
         run: php tests/admin-users-test.php
