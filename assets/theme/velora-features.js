@@ -40,7 +40,7 @@ const status=new URLSearchParams(location.search).get('form_status');const login
         const selected=select.value;
         while(select.options.length>1)select.remove(1);
         const values=new Set();cards.forEach(card=>card.classList.forEach(token=>{if(token.startsWith(prefix))values.add(token.slice(prefix.length));}));
-        [...values].sort().forEach(value=>select.add(new Option(value.replaceAll('-',' ').replace(/\\b\\w/g,char=>char.toUpperCase()),value)));
+        [...values].sort().forEach(value=>select.add(new Option(value.replaceAll('-',' ').replace(/\b\w/g,char=>char.toUpperCase()),value)));
         select.value=selected;
       });
       apply();
