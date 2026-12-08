@@ -16,7 +16,7 @@ $errors=[];$notice='';
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
  if(!velora_admin_check_csrf($_POST['csrf_token']??null))$errors[]='The request expired. Reload and try again.';
  else{
-  $input=[];foreach($definitions as $key=>$definition)$input[$key]=trim((string)($_POST[$key]??''));
+  $input=[];foreach($definitions as $key=>$definition){$raw=$_POST[$key]??'';if(!is_string($raw)){$errors[]='Enter text values for contact channels.';$input[$key]='';}else $input[$key]=trim($raw);}
   $whatsapp=$input['contact.whatsapp_number'];
   if($whatsapp!==''&&(!preg_match('/^[+0-9 ()-]+$/',$whatsapp)||strlen(preg_replace('/\D/','',$whatsapp)??'')<8||strlen(preg_replace('/\D/','',$whatsapp)??'')>15))$errors[]='Enter a valid international WhatsApp number or leave it blank.';
   $telegram=ltrim($input['contact.telegram_username'],'@');
