@@ -79,8 +79,8 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
 
         try {
             $pdo->beginTransaction();
-            $find = $pdo->prepare('SELECT id FROM profiles WHERE slug=:slug LIMIT 1 FOR UPDATE');
-            $find->execute(['slug'=>$slug]);
+            $find = $pdo->prepare('SELECT p.id FROM profiles p LEFT JOIN profile_source_pages sp ON sp.profile_id=p.id WHERE p.slug=:slug OR sp.source_path=:source_path OR p.profile_key=:legacy_key LIMIT 1 FOR UPDATE');
+            $find->execute(['slug'=>$slug,'source_path'=>'model/' . $slug . '/index.html','legacy_key'=>'legacy-' . $slug]);
             $profileId = (int)$find->fetchColumn();
             if ($profileId < 1) {
                 $insert = $pdo->prepare("INSERT INTO profiles(profile_key,slug,display_name,biography,age_statement,availability,profile_status,is_directory_visible,consent_confirmed) VALUES(:key,:slug,:name,:bio,NULL,'not_listed','legacy_review',:directory_visible,0)");
@@ -130,11 +130,17 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                         $result['media_created']++;
                     } else {
                         $mediaId = (int)$media['id'];
-                        if ($media['media_status'] === 'deleted') { $result['skipped_images']++; continue; }
+                        if ($media['media_status'] !== 'active') { $result['skipped_images']++; continue; }
                     }
-                    $attach = $pdo->prepare('INSERT IGNORE INTO profile_media(profile_id,media_id,sort_order,is_primary) VALUES(:profile,:media,:sort,:primary)');
-                    $attach->execute(['profile'=>$profileId,'media'=>$mediaId,'sort'=>$order,'primary'=>$order===0?1:0]);
-                    if ($attach->rowCount() > 0) $result['media_linked']++;
+                    $sourceMedia = $pdo->prepare('INSERT IGNORE INTO profile_source_media(profile_id,media_id,source_path,sort_order,is_excluded) VALUES(:profile,:media,:path,:sort,0)');
+                    $sourceMedia->execute(['profile'=>$profileId,'media'=>$mediaId,'path'=>$relativeAsset,'sort'=>$order]);
+                    $excludedQuery = $pdo->prepare('SELECT is_excluded FROM profile_source_media WHERE profile_id=:profile AND media_id=:media LIMIT 1');
+                    $excludedQuery->execute(['profile'=>$profileId,'media'=>$mediaId]);
+                    if (!(int)$excludedQuery->fetchColumn()) {
+                        $attach = $pdo->prepare('INSERT IGNORE INTO profile_media(profile_id,media_id,sort_order,is_primary) VALUES(:profile,:media,:sort,:primary)');
+                        $attach->execute(['profile'=>$profileId,'media'=>$mediaId,'sort'=>$order,'primary'=>$order===0?1:0]);
+                        if ($attach->rowCount() > 0) $result['media_linked']++;
+                    }
                     $order++;
                 }
             }
