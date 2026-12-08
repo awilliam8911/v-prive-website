@@ -109,3 +109,16 @@ This branch materially advances the requested platform, but the following are st
 ## Release safety
 
 Deploy to staging first. Back up the existing database and files, apply migrations, configure private storage, import existing approved content, then test all permissions with separate Super Admin and restricted accounts. Never use real payment details or real identity documents for test runs. Production deployment requires a separate explicit approval.
+
+
+## Booking reminder delivery
+
+The CRM can schedule either a manual reminder task or an email reminder. Email reminders are accepted only for confirmed bookings with a valid customer email and recorded enquiry privacy consent. The CLI worker rechecks confirmation and consent under row locks immediately before sending, excludes private location notes and pricing, logs successful outbound messages and records failed/cancelled jobs.
+
+Configure a cPanel Cron Job after testing the host mail transport:
+
+```sh
+php /home/CPANEL_USER/staging.velorapriveag.com/scripts/send-booking-reminders.php
+```
+
+Run it every minute. The worker is protected by a database advisory lock and processes at most 25 due messages per run. Confirm the configured sender and reply-to mailboxes in `includes/contact-config.php`, SPF/DKIM alignment and delivery to a controlled test mailbox before enabling customer reminders. The worker does not send reminders for held, cancelled or otherwise unconfirmed bookings.
