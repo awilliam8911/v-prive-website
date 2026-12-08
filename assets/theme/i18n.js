@@ -29,15 +29,15 @@
         });
       };
       translate(document);
-      const names = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', it: 'Italiano', pt: 'Português', nl: 'Nederlands', ar: 'العربية', ru: 'Русский', ja: '日本語', 'zh-CN': '中文（简体）', ko: '한국어', hi: 'हिन्दी' };
+      const languages = Array.isArray(payload.languages) ? payload.languages : [{ locale: payload.locale, language_name: payload.locale }];
       const host = document.querySelector('header nav') || document.querySelector('header') || document.querySelector('nav');
       if (host && !host.querySelector('[data-velora-language-switcher]')) {
         const select = document.createElement('select');
         select.setAttribute('data-velora-language-switcher', 'true');
         select.setAttribute('aria-label', 'Select language');
-        Object.keys(names).forEach((code) => {
-          const option = document.createElement('option'); option.value = code; option.textContent = names[code];
-          option.selected = code === payload.locale; select.append(option);
+        languages.forEach((language) => {
+          const option = document.createElement('option'); option.value = language.locale; option.textContent = language.language_name;
+          option.selected = language.locale === payload.locale; select.append(option);
         });
         select.addEventListener('change', () => {
           const url = new URL(location.href); url.searchParams.set('lang', select.value); location.assign(url.toString());
