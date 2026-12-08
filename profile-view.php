@@ -86,6 +86,11 @@ $renderTaxonomy = static function(string $class,string $key) use ($xpath,$dom,$p
     $values = $profileAttributes[$key] ?? [];
     $container = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," ' . $class . ' ")]')->item(0);
     if (!$container) return;
+    if (!$values) {
+        $wrapper = $container->parentNode?->parentNode;
+        if ($wrapper && $wrapper->parentNode) $wrapper->parentNode->removeChild($wrapper);
+        return;
+    }
     while ($container->firstChild) $container->removeChild($container->firstChild);
     foreach (array_values(array_unique($values)) as $index=>$value) {
         if ($index > 0) {
@@ -114,6 +119,12 @@ foreach ($media as $item) {
     $validMedia[] = ['src'=>$path,'alt'=>(string)($item['alt_text'] ?? '')];
 }
 if (!$hasOwnSource) {
+    $head = $dom->getElementsByTagName('head')->item(0);
+    if ($head) {
+        $style = $dom->createElement('style');
+        $style->appendChild($dom->createTextNode('.velora-managed-profile{max-width:1200px;margin:0 auto;padding:clamp(24px,5vw,64px) 20px}.velora-managed-profile-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:32px 0}.velora-managed-profile-gallery a{display:block}.velora-managed-profile-gallery img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px}.velora-managed-profile-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:28px 0}.velora-managed-profile-detail{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(128,128,128,.25);border-radius:8px}.profile-gallery-empty{padding:24px;border:1px dashed rgba(128,128,128,.5);text-align:center}.velora-managed-profile .profile-booking-cta{display:inline-flex;margin-top:20px;padding:14px 22px;border:1px solid currentColor;border-radius:4px;text-decoration:none}');
+        $head->appendChild($style);
+    }
     $main = $xpath->query('//main')->item(0);
     if ($main) {
         while ($main->firstChild) $main->removeChild($main->firstChild);
@@ -125,11 +136,16 @@ if (!$hasOwnSource) {
         $gallery = $dom->createElement('div');
         $gallery->setAttribute('class','velora-managed-profile-gallery');
         foreach ($validMedia as $item) {
+            $imageLink = $dom->createElement('a');
+            $imageLink->setAttribute('href',$item['src']);
+            $imageLink->setAttribute('target','_blank');
+            $imageLink->setAttribute('rel','noopener');
             $image = $dom->createElement('img');
             $image->setAttribute('src',$item['src']);
             $image->setAttribute('alt',$item['alt']);
             $image->setAttribute('loading','lazy');
-            $gallery->appendChild($image);
+            $imageLink->appendChild($image);
+            $gallery->appendChild($imageLink);
         }
         if (!$validMedia) {
             $empty = $dom->createElement('p');
