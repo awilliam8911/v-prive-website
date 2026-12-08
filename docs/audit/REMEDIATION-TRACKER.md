@@ -102,3 +102,12 @@ The original master execution directive in the project Library is the acceptance
 - Added a permission-aware dashboard entry and responsive table/form styling.
 - Validation still required: PHP 8.4/8.5 CI on the new commit, staging database CRUD smoke test, permission-denial test using a non-privileged account, and visual mobile/desktop review.
 - Removed the 23.47 MB well-known-sanitized.zip legacy archive from the remediation branch. Extracted website files remain unchanged.
+
+
+## Enquiries administration module — 2026-12-08
+
+- Added /admin/enquiries.php with separate enquiries.read and enquiries.manage permission checks.
+- Permitted staff can review recent enquiry details and filter by status. Staff with manage permission can update the workflow status and add private internal notes.
+- Uses prepared statements, CSRF validation, escaped output, audit events and bounded result sets. The screen does not send email, confirm bookings, delete enquiries or claim availability.
+- Added static security/privacy regression checks to CI.
+- Staging verification remains required for actual DB access, permission-denial cases, responsive rendering and a controlled enquiry test using an owner-approved test record.
