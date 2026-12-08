@@ -17,6 +17,9 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
         throw new RuntimeException('The PHP DOM extension is required to safely inspect existing profile pages.');
     }
     $directorySlugs = [];
+    $directoryImages = [];
+    $featuredSlugs = [];
+    $featuredImages = [];
     $directoryFile = $root . '/models/index.html';
     if (is_file($directoryFile)) {
         $directoryHtml = file_get_contents($directoryFile);
@@ -25,14 +28,44 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
             $directoryPrevious = libxml_use_internal_errors(true);
             if ($directoryDom->loadHTML('<?xml encoding="utf-8" ?>' . $directoryHtml, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR)) {
                 $directoryXpath = new DOMXPath($directoryDom);
-                foreach ($directoryXpath->query('//a[@href]') ?: [] as $directoryLink) {
-                    $href = (string)$directoryLink->getAttribute('href');
-                    $path = parse_url($href, PHP_URL_PATH);
-                    if (is_string($path) && preg_match('~(?:^|/)model/([a-z0-9]+(?:-[a-z0-9]+)*)/?$~', $path, $match)) $directorySlugs[$match[1]] = true;
+                foreach ($directoryXpath->query('//li') ?: [] as $card) {
+                    foreach ($directoryXpath->query('.//a[@href]',$card) ?: [] as $directoryLink) {
+                        $path = parse_url((string)$directoryLink->getAttribute('href'), PHP_URL_PATH);
+                        if (!is_string($path) || !preg_match('~(?:^|/)model/([a-z0-9]+(?:-[a-z0-9]+)*)/?$~',$path,$match)) continue;
+                        $cardSlug = $match[1];
+                        $directorySlugs[$cardSlug] = true;
+                        $image = $directoryXpath->query('.//img[@src]',$card)->item(0);
+                        if ($image && !isset($directoryImages[$cardSlug])) $directoryImages[$cardSlug] = ['src'=>(string)$image->getAttribute('src'),'alt'=>(string)$image->getAttribute('alt')];
+                        break;
+                    }
                 }
             }
             libxml_clear_errors();
             libxml_use_internal_errors($directoryPrevious);
+        }
+    }
+    $homepageFile = $root . '/index.html';
+    if (is_file($homepageFile)) {
+        $homepageHtml = file_get_contents($homepageFile);
+        if (is_string($homepageHtml)) {
+            $homepageDom = new DOMDocument('1.0', 'UTF-8');
+            $homepagePrevious = libxml_use_internal_errors(true);
+            if ($homepageDom->loadHTML('<?xml encoding="utf-8" ?>' . $homepageHtml, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR)) {
+                $homepageXpath = new DOMXPath($homepageDom);
+                foreach ($homepageXpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," vip-model-card ")]') ?: [] as $card) {
+                    foreach ($homepageXpath->query('.//a[@href]',$card) ?: [] as $featuredLink) {
+                        $path = parse_url((string)$featuredLink->getAttribute('href'), PHP_URL_PATH);
+                        if (!is_string($path) || !preg_match('~(?:^|/)model/([a-z0-9]+(?:-[a-z0-9]+)*)/?$~',$path,$match)) continue;
+                        $cardSlug = $match[1];
+                        $featuredSlugs[$cardSlug] = true;
+                        $image = $homepageXpath->query('.//img[@src]',$card)->item(0);
+                        if ($image && !isset($featuredImages[$cardSlug])) $featuredImages[$cardSlug] = ['src'=>(string)$image->getAttribute('src'),'alt'=>(string)$image->getAttribute('alt')];
+                        break;
+                    }
+                }
+            }
+            libxml_clear_errors();
+            libxml_use_internal_errors($homepagePrevious);
         }
     }
     $files = glob($root . '/model/*/index.html') ?: [];
@@ -88,8 +121,8 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                 $profileId = (int)$findBySlug->fetchColumn();
             }
             if ($profileId < 1) {
-                $insert = $pdo->prepare("INSERT INTO profiles(profile_key,slug,display_name,biography,age_statement,availability,profile_status,is_directory_visible,consent_confirmed) VALUES(:key,:slug,:name,:bio,NULL,'not_listed','legacy_review',:directory_visible,0)");
-                $insert->execute(['key'=>'legacy-' . $slug,'slug'=>$slug,'name'=>$name,'bio'=>$biography !== '' ? $biography : null,'directory_visible'=>isset($directorySlugs[$slug]) ? 1 : 0]);
+                $insert = $pdo->prepare("INSERT INTO profiles(profile_key,slug,display_name,biography,age_statement,availability,profile_status,is_featured,is_directory_visible,consent_confirmed) VALUES(:key,:slug,:name,:bio,NULL,'not_listed','legacy_review',:featured,:directory_visible,0)");
+                $insert->execute(['key'=>'legacy-' . $slug,'slug'=>$slug,'name'=>$name,'bio'=>$biography !== '' ? $biography : null,'featured'=>isset($featuredSlugs[$slug]) ? 1 : 0,'directory_visible'=>isset($directorySlugs[$slug]) ? 1 : 0]);
                 $profileId = (int)$pdo->lastInsertId();
                 $result['profiles_created']++;
             } else {
@@ -104,11 +137,14 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
             if (!$imageNodes || $imageNodes->length === 0) {
                 $imageNodes = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," gallery-image ")][@src]');
             }
+            $imageEntries = [];
+            $cover = $featuredImages[$slug] ?? $directoryImages[$slug] ?? null;
+            if (is_array($cover)) $imageEntries[] = $cover;
+            foreach ($imageNodes ?: [] as $imageNode) $imageEntries[] = ['src'=>(string)$imageNode->getAttribute('src'),'alt'=>(string)$imageNode->getAttribute('alt')];
             $seenPaths = [];
             $order = 0;
-            if ($imageNodes) {
-                foreach ($imageNodes as $imageNode) {
-                    $src = trim((string)$imageNode->getAttribute('src'));
+            foreach ($imageEntries as $imageEntry) {
+                    $src = trim((string)$imageEntry['src']);
                     if ($src === '' || preg_match('/^(?:https?:|\/\/|data:)/i', $src)) { $result['skipped_images']++; continue; }
                     $urlPath = parse_url($src, PHP_URL_PATH);
                     if (!is_string($urlPath) || $urlPath === '') { $result['skipped_images']++; continue; }
@@ -124,7 +160,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                     if (!in_array($mime, ['image/jpeg','image/png','image/webp'], true)) { $result['skipped_images']++; continue; }
                     $dimensions = @getimagesize($absolute);
                     if (!is_array($dimensions) || (int)$dimensions[0] < 1 || (int)$dimensions[1] < 1 || (int)$dimensions[0] > 12000 || (int)$dimensions[1] > 12000) { $result['skipped_images']++; continue; }
-                    $alt = trim((string)$imageNode->getAttribute('alt'));
+                    $alt = trim((string)$imageEntry['alt']);
                     $lookup = $pdo->prepare('SELECT id,media_status FROM media_assets WHERE storage_name=:storage LIMIT 1');
                     $lookup->execute(['storage'=>$storage]);
                     $media = $lookup->fetch(PDO::FETCH_ASSOC);
@@ -151,7 +187,6 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                     if ((int)$primaryCheck->fetchColumn() === 0) $pdo->prepare('UPDATE profile_media SET is_primary=1 WHERE profile_id=:profile AND media_id=:media')->execute(['profile'=>$profileId,'media'=>$mediaId]);
                     $order++;
                 }
-            }
             $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
