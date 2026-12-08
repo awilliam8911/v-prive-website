@@ -36,7 +36,7 @@ function velora_file_backup_restore(PDO $pdo,int $backupId,?int $actorId=null):v
  $dir=velora_backup_directory();$name=(string)$record['storage_reference'];if(!preg_match('/^velora-files-[A-Za-z0-9-]+\.zip$/',$name))throw new RuntimeException('Invalid file backup reference.');
  $path=realpath($dir.DIRECTORY_SEPARATOR.$name);if($path===false||strpos($path,rtrim($dir,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)!==0||!is_file($path))throw new RuntimeException('File archive not found.');
  $hash=hash_file('sha256',$path);if(!is_string($hash)||!hash_equals((string)$record['checksum_sha256'],$hash))throw new RuntimeException('File backup checksum verification failed.');
- $config=require dirname(__DIR__).'/velora-private/private-storage.php';$privatePath=realpath((string)($config['private_media_path']??''));$root=realpath(dirname(__DIR__));if($privatePath===false||$root===false)throw new RuntimeException('Private media or project path is unavailable.');
+ $config=require dirname(__DIR__).'/velora-private/private-storage.php';$privatePath=realpath((string)($config['private_media_path']??''));$root=realpath(dirname(__DIR__));if($privatePath===false||$root===false||strpos($privatePath,rtrim($root,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)===0)throw new RuntimeException('Private media or project path is unavailable or unsafe.');
  $preId=velora_file_backup_create($pdo,$actorId);$pre=$pdo->prepare('SELECT storage_reference,checksum_sha256,file_size FROM backup_records WHERE id=:id');$pre->execute(['id'=>$preId]);$preRecord=$pre->fetch();if(!$preRecord)throw new RuntimeException('Pre-restore file snapshot failed.');
  $zip=new ZipArchive();if($zip->open($path)!==true)throw new RuntimeException('File archive could not be opened.');
  try{
@@ -44,7 +44,7 @@ function velora_file_backup_restore(PDO $pdo,int $backupId,?int $actorId=null):v
    $entry=$zip->getNameIndex($i);if(!is_string($entry)||$entry===''||$entry==='backup-manifest.json')continue;
    $opsys=0;$attributes=0;if($zip->getExternalAttributesIndex($i,$opsys,$attributes)&&$opsys===ZipArchive::OPSYS_UNIX&&((($attributes>>16)&0170000)===0120000))throw new RuntimeException('Archive contains a symbolic link.');
    $entry=str_replace('\\','/',$entry);if(str_starts_with($entry,'/')||preg_match('~(^|/)\.\.(?:/|$)~',$entry))throw new RuntimeException('Archive contains an unsafe path.');
-   if($entry==='velora-private/private-storage.php'||$entry==='velora-private/database.php'||$entry==='velora-private/admin-setup.php')continue;
+   if(str_starts_with($entry,'velora-private/'))continue;
    $destinationRoot=$root;$relative=$entry;
    if(str_starts_with($entry,'private-media/')){$destinationRoot=$privatePath;$relative=substr($entry,14);}
    if($relative===''||str_contains($relative,'\\'))throw new RuntimeException('Archive path is invalid.');
