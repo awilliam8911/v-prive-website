@@ -122,3 +122,12 @@ The original master execution directive in the project Library is the acceptance
 - Updated the public location script to use the endpoint and redirected the legacy member-area JSON editor to the permission-protected SQL administration page.
 - Added destination import/verification/public-fallback regression checks.
 - Still required: run the one-time import on staging after SQL migration, verify public directory parity, test permission denial, and confirm location changes on mobile/desktop. City-level records and profile-to-location relationships remain unpopulated until supplied and verified.
+
+
+## Profile administration module — 2026-12-08
+
+- Added `/admin/profiles.php` with `profiles.manage` permission enforcement, CSRF validation, prepared statements, escaped output and audit events.
+- Supports draft/published/archived records, availability status, biography, sort order and featured flag. Archiving is non-destructive; no hard-delete path is provided.
+- Publication is blocked unless the administrator confirms documented adult (18+) status and written publication consent, supplies an age-status statement, and explicitly selects an availability status other than Not Listed.
+- No existing profile pages or profile data were automatically imported, and no profile record has been fabricated. Public profile pages are not yet wired to this SQL module; media and destination relationships remain future work.
+- Added static consent/persistence regression checks to CI. Staging database and permission tests remain required.
