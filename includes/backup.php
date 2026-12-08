@@ -7,7 +7,7 @@ function velora_backup_directory(): string {
  $cfg=require $file;$path=is_array($cfg)?($cfg['backup_path']??''):null;
  if(!is_string($path)||$path===''||$path[0]!==DIRECTORY_SEPARATOR)throw new RuntimeException('Configure an absolute backup_path outside the document root.');
  if(!is_dir($path)&&!mkdir($path,0700,true)&&!is_dir($path))throw new RuntimeException('Backup directory could not be created.');
- $real=realpath($path);$doc=isset($_SERVER['DOCUMENT_ROOT'])?realpath((string)$_SERVER['DOCUMENT_ROOT']):false;
+ $real=realpath($path);$doc=PHP_SAPI==='cli'?realpath(dirname(__DIR__)):(isset($_SERVER['DOCUMENT_ROOT'])?realpath((string)$_SERVER['DOCUMENT_ROOT']):false);
  if($real===false||($doc!==false&&($real===$doc||strpos($real,rtrim($doc,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)===0)))throw new RuntimeException('Backup storage must be outside the public document root.');
  if(DIRECTORY_SEPARATOR==='/'&&((fileperms($real)&0077)!==0))throw new RuntimeException('Backup directory permissions must be 0700.');
  return $real;
