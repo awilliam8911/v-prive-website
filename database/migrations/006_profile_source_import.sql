@@ -2,6 +2,9 @@
 -- Existing public routes are marked legacy_review: visible as before, but not evidence
 -- of written consent or verified adult status. New publication still requires review.
 ALTER TABLE profiles
+  ADD COLUMN is_directory_visible TINYINT(1) NOT NULL DEFAULT 0 AFTER is_featured;
+
+ALTER TABLE profiles
   MODIFY profile_status ENUM('draft','published','legacy_review','archived','deleted')
   NOT NULL DEFAULT 'draft';
 
