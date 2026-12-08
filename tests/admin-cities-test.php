@@ -8,4 +8,5 @@ foreach(["velora_admin_require('locations.manage')",'velora_admin_check_csrf','I
 if(!str_contains($source,"availability']!=='available'")&&!str_contains($source,"availability'] !== 'available'")){
  throw new RuntimeException('A city must not be marked Available while its parent country is not Available.');
 }
+if(str_contains($source,'sort_order'))throw new RuntimeException('City management must match the current schema without sort_order.');
 echo "City management and parent-country verification checks passed.",PHP_EOL;
