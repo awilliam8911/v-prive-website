@@ -8,6 +8,9 @@ function velora_mfa_key():string{
  $dir=dirname($path);if(!is_dir($dir)||is_link($dir))throw new RuntimeException('The private MFA key directory is unavailable.');
  $mode=fileperms($dir);if($mode===false||($mode&0077)!==0)throw new RuntimeException('The private MFA directory must have permissions 0700.');
  if(!is_file($path)){
+  try{$enabled=(int)velora_db()->query("SELECT COUNT(*) FROM admin_mfa_methods WHERE method='totp' AND is_enabled=1")->fetchColumn();}
+  catch(PDOException $e){if((string)$e->getCode()!=='42S02')throw $e;$enabled=0;}
+  if($enabled>0)throw new RuntimeException('The existing MFA encryption key is missing. Restore the original private key file before allowing administrator sign-in.');
   $handle=@fopen($path,'x');if(!$handle){if(!is_file($path))throw new RuntimeException('Could not create the private MFA encryption key.');}
   else{fwrite($handle,random_bytes(32));fclose($handle);@chmod($path,0600);}
  }
