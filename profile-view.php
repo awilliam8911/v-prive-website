@@ -31,6 +31,7 @@ if ($profile['profile_status'] === 'published' && (empty($profile['consent_confi
 $sourceQuery = $pdo->prepare('SELECT source_html FROM profile_source_pages WHERE profile_id=:id LIMIT 1');
 $sourceQuery->execute(['id'=>(int)$profile['id']]);
 $sourceHtml = $sourceQuery->fetchColumn();
+$hasOwnSource = is_string($sourceHtml) && $sourceHtml !== '';
 if (!is_string($sourceHtml) || $sourceHtml === '') {
     if (is_file($staticFile)) $sourceHtml = (string)file_get_contents($staticFile);
     else {
@@ -80,7 +81,57 @@ foreach ($media as $item) {
     if (!str_starts_with($path,'/assets/uploads/') && !str_starts_with($path,'/uploads/media/')) continue;
     $validMedia[] = ['src'=>$path,'alt'=>(string)($item['alt_text'] ?? '')];
 }
-if ($validMedia) {
+if (!$hasOwnSource) {
+    $main = $xpath->query('//main')->item(0);
+    if ($main) {
+        while ($main->firstChild) $main->removeChild($main->firstChild);
+        $article = $dom->createElement('article');
+        $article->setAttribute('class','velora-managed-profile');
+        $heading = $dom->createElement('h1');
+        $heading->appendChild($dom->createTextNode($name));
+        $article->appendChild($heading);
+        $gallery = $dom->createElement('div');
+        $gallery->setAttribute('class','velora-managed-profile-gallery');
+        foreach ($validMedia as $item) {
+            $image = $dom->createElement('img');
+            $image->setAttribute('src',$item['src']);
+            $image->setAttribute('alt',$item['alt']);
+            $image->setAttribute('loading','lazy');
+            $gallery->appendChild($image);
+        }
+        if (!$validMedia) {
+            $empty = $dom->createElement('p');
+            $empty->appendChild($dom->createTextNode('No approved photographs are available.'));
+            $gallery->appendChild($empty);
+        }
+        $article->appendChild($gallery);
+        $copy = $dom->createElement('div');
+        $copy->setAttribute('class','entry-content');
+        foreach (preg_split('/\\R{2,}/u', trim((string)$profile['biography'])) ?: [] as $paragraphText) {
+            $paragraphText = trim($paragraphText);
+            if ($paragraphText === '') continue;
+            $paragraph = $dom->createElement('p');
+            $paragraph->appendChild($dom->createTextNode($paragraphText));
+            $copy->appendChild($paragraph);
+        }
+        $article->appendChild($copy);
+        $book = $dom->createElement('a');
+        $book->setAttribute('class','profile-booking-cta');
+        $book->setAttribute('href','/booking/?companion=' . rawurlencode($slug));
+        $book->appendChild($dom->createTextNode('Request availability & rates'));
+        $article->appendChild($book);
+        $main->appendChild($article);
+    }
+}
+if ($hasOwnSource && !$validMedia) {
+    foreach (['gallery-main','gallery-side','lightbox-images'] as $galleryClass) {
+        $nodes = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," ' . $galleryClass . ' ")]');
+        foreach ($nodes ?: [] as $node) {
+            foreach ($xpath->query('.//img',$node) ?: [] as $image) $image->parentNode?->removeChild($image);
+        }
+    }
+}
+if ($validMedia && $hasOwnSource) {
     $mainImage = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," gallery-main ")]//img')->item(0);
     if ($mainImage) {
         $mainImage->setAttribute('src',$validMedia[0]['src']);
