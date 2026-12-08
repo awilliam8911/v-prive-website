@@ -8,7 +8,8 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 - [ ] All five current payment methods remain in the membership form.
 - [ ] Existing footer payment marks and payment wording remain.
 - [ ] The currently published address remains unchanged.
-- [ ] No profile availability, location, badge, testimonial, rate, or coverage claim is invented.\n- [ ] CI public-pricing guard passes; no numeric prices appear in public HTML/JSON or public data endpoints, and administrator-only plan amounts are not exposed.
+- [ ] No profile availability, location, badge, testimonial, rate, or coverage claim is invented.
+- [ ] CI public-pricing guard passes; no numeric prices appear in public HTML/JSON or public data endpoints, and administrator-only plan amounts are not exposed.
 
 ## Hosting and deployment
 
