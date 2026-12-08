@@ -10,7 +10,7 @@
   };
   const slug = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const statusLabel = status => status;
-  const fetchData = () => fetch('/assets/data/locations.json', { headers: { Accept: 'application/json' } }).then(r => { if (!r.ok) throw new Error('Directory unavailable'); return r.json(); });
+  const fetchData = () => fetch('/locations-data.php', { headers: { Accept: 'application/json' } }).then(r => { if (!r.ok) throw new Error('Directory unavailable'); return r.json(); });
   const directory = document.querySelector('.locations-page');
   if (directory) fetchData().then(data => {
     const countries = Array.isArray(data.countries) ? data.countries.map(item => ({ ...item, name: nameOf(item.code) })).sort((a,b) => a.name.localeCompare(b.name)) : [];
