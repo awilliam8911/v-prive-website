@@ -80,30 +80,49 @@ for relative in ("booking/index.html", "membership/index.html", "send-message.ph
 # Public pages and public profile metadata must never disclose numeric prices.
 # Admin-only membership_plans.price_amount remains private and is deliberately not scanned.
 public_price_pattern = re.compile(
-    r"(?:[$£€₦]\s*\d|\b(?:USD|GBP|EUR|NGN|NAIRA)\s*[\d,]+|\b[\d,]+(?:\.\d{1,2})?\s*(?:USD|GBP|EUR|NGN)\b)",
+    r"(?:[$£€₦¥₹₱₩₫₽₺฿]\s*\d|\b(?:USD|GBP|EUR|NGN|NAIRA|CAD|AUD|JPY|INR|AED|SAR)\s*[\d,]+|\b[\d,]+(?:\.\d{1,2})?\s*(?:USD|GBP|EUR|NGN|CAD|AUD|JPY|INR|AED|SAR)\b)",
     re.IGNORECASE,
 )
-public_html = [
-    path for path in ROOT.rglob("*.html")
-    if not any(part in {"admin", "docs", "tests"} for part in path.relative_to(ROOT).parts)
+# Scan every public-renderable source type, not only static HTML. Exclude code and
+# data that is intentionally administrator-only or operationally private.
+private_parts = {"admin", "docs", "tests", "includes", "config", "database", "scripts", "velora-private"}
+public_sources = [
+    path for path in ROOT.rglob("*")
+    if path.is_file()
+    and path.suffix.lower() in {".html", ".php", ".js", ".json"}
+    and not private_parts.intersection(path.relative_to(ROOT).parts)
 ]
-public_json = sorted((ROOT / "assets" / "data").glob("*.json"))
-for path in public_html + public_json:
+for path in public_sources:
     try:
         content = path.read_text(encoding="utf-8")
         if public_price_pattern.search(content):
             errors.append(f"{path.relative_to(ROOT)}: numeric public pricing must remain private")
-    except OSError as exc:
-        errors.append(f"{path.relative_to(ROOT)}: unable to scan public content ({exc})")
+    except (OSError, UnicodeDecodeError) as exc:
+        errors.append(f"{path.relative_to(ROOT)}: unable to scan public source ({exc})")
 
-# Public JSON endpoints must not query or serialize administrator-only membership prices.
-for path in sorted(ROOT.glob("*-data.php")):
+# Public data endpoints must not query or serialize administrator-only membership prices.
+for path in sorted(p for p in ROOT.rglob("*-data.php") if p.is_file()):
+    if private_parts.intersection(path.relative_to(ROOT).parts):
+        continue
     try:
         endpoint = path.read_text(encoding="utf-8")
-        if "membership_plans" in endpoint or "price_amount" in endpoint or "currency" in endpoint:
+        if any(field in endpoint for field in ("membership_plans", "price_amount", "currency")):
             errors.append(f"{path.relative_to(ROOT)}: private membership pricing fields must not be exposed publicly")
     except OSError as exc:
         errors.append(f"{path.relative_to(ROOT)}: unable to scan public endpoint ({exc})")
+
+# Keep the public payment explanation accurate: these are preferences arranged
+# privately, not a payment gateway or a claim that the site accepts payments.
+for relative in ("index.html", "booking/index.html", "membership/index.html", "privacy-policy/index.html"):
+    try:
+        content = (ROOT / relative).read_text(encoding="utf-8")
+        if "Payment preferences are arranged privately." not in content:
+            errors.append(f"{relative}: payment caption must state that arrangements are private")
+        if "Secure payments accepted" in content:
+            errors.append(f"{relative}: misleading on-site payment claim remains")
+    except OSError as exc:
+        errors.append(f"{relative}: unable to validate payment caption ({exc})")
+
 
 # Public profile metadata is allowlisted; private price fields must never be added here.
 if isinstance(profiles, dict):
@@ -129,6 +148,8 @@ try:
     expected_apache_rules = [
         r'<FilesMatch "(^\.|^contact-config\.php$|^member-config\.php$|^member-lib\.php$)">',
         r"RewriteRule ^velora-private(?:/|$) - [F,L,NC]",
+        r"RewriteRule (^|/)\\.git(?:/|$) - [F,L,NC]",
+        r"RewriteRule ^(?:config|database|tests|scripts|docs)/ - [F,L,NC]",
         r"RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.(?:htm|html)(?:[\s?]|$) [NC]",
         r"RewriteRule ^(.*/)?index\.(?:htm|html)$ /$1 [R=301,L,NE]",
         r"RewriteCond %{THE_REQUEST} \s/+(.+)\.html(?:[\s?]|$) [NC]",
