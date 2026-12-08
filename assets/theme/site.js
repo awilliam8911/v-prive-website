@@ -1,4 +1,23 @@
 (() => {
+  // The original site appearance remains the default unless the Super Admin selects an alternate theme.
+  fetch('/appearance-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    .then((response) => response.ok ? response.json() : null)
+    .then((payload) => {
+      const theme = payload && ['discovery-noir', 'concierge-ivory'].includes(payload.theme) ? payload.theme : 'classic';
+      if (theme === 'classic') {
+        delete document.documentElement.dataset.veloraTheme;
+        return;
+      }
+      const stylesheet = document.createElement('link');
+      stylesheet.rel = 'stylesheet';
+      stylesheet.href = '/assets/theme/themes.css?v=20261208-appearance';
+      stylesheet.onload = () => { document.documentElement.dataset.veloraTheme = theme; };
+      document.head.appendChild(stylesheet);
+    })
+    .catch(() => {
+      // A failed settings request leaves the existing public design untouched.
+    });
+
   // Payment options are preferences for private arrangements; this site does not process payments.
   document.querySelectorAll('.velora-payment-caption').forEach((caption) => {
     caption.textContent = 'Payment preferences are arranged privately.';
