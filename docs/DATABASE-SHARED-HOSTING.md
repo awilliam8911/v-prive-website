@@ -84,3 +84,6 @@ After importing the baseline schema and seed, run the migration runner again to 
 ## Current admin modules and limits
 
 The remediation branch adds permission-gated admin screens for services, enquiries, destinations, profiles, administrators, public media, memberships, audit history and system health. Public media upload requires a writable `uploads/media/` directory and PHP GD WebP support. Private gallery media is not uploaded through this module. Admin profile records are not automatically imported from the existing public profile pages; publication requires an authorised adult-status and consent confirmation. Membership application approval is not payment activation.
+
+
+The next incremental migration, `003_faq_management_permission.sql`, adds the FAQ management permission and grants it to the seeded Super Admin role. Apply this migration on existing installations before opening the FAQ administration module.
