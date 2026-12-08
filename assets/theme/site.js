@@ -293,6 +293,27 @@
 })();
 
 
+// SQL-backed static page content loads before profile cards so the homepage remains consistent.
+(() => {
+  const path = window.location.pathname.replace(/\/+$/, '/') || '/';
+  const blocked = ['/model/','/service/','/models/','/services/','/faq/','/booking/','/contact/','/login/','/register/','/member/','/locations/','/admin/'];
+  if (blocked.some((prefix) => path.startsWith(prefix))) {
+    window.veloraStaticPageReady = Promise.resolve(false);
+    return;
+  }
+  window.veloraStaticPageReady = fetch('/static-page-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    .then((response) => response.ok ? response.json() : null)
+    .then((payload) => {
+      if (!payload || payload.managed !== true || typeof payload.html !== 'string') return false;
+      const main = document.querySelector('main');
+      if (!main) return false;
+      main.innerHTML = payload.html;
+      main.dataset.staticCmsManaged = 'true';
+      return true;
+    })
+    .catch(() => false);
+})();
+
 // SQL-backed profile cards keep the directory, homepage VIP selection and related cards in sync.
 (() => {
   const routeSlug = (href) => {
@@ -357,7 +378,7 @@
     card.dataset.profileSlug = profile.slug;
     return card;
   };
-  fetch('/profiles-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+  Promise.resolve(window.veloraStaticPageReady).then(() => fetch('/profiles-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } }))
     .then((response) => response.ok ? response.json() : Promise.reject(new Error('Profile directory unavailable')))
     .then((payload) => {
       if (payload.managed !== true || !Array.isArray(payload.profiles)) return;
