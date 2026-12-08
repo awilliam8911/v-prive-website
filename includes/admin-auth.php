@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/admin-mfa.php';
 
 function velora_admin_session_start(): void {
     if (session_status() === PHP_SESSION_ACTIVE) return;
@@ -82,6 +83,17 @@ function velora_admin_login(string $email, string $password): bool {
         $rehash->execute(['hash' => password_hash($password, PASSWORD_DEFAULT), 'id' => (int)$user['id']]);
     }
     $pdo->prepare('DELETE FROM admin_login_attempts WHERE identity_hash = :identity')->execute(['identity' => velora_admin_identity_hash($email)]);
+    if (velora_mfa_enabled((int)$user['id'])) {
+        velora_admin_session_start();
+        session_regenerate_id(true);
+        unset($_SESSION['admin_user_id']);
+        $_SESSION['admin_mfa_pending_user_id'] = (int)$user['id'];
+        $_SESSION['admin_mfa_pending_at'] = time();
+        $_SESSION['admin_mfa_attempts'] = 0;
+        $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
+        velora_admin_audit((int)$user['id'], 'auth.mfa_challenge_required', 'admin_user', (string)$user['id'], 'success');
+        return true;
+    }
     velora_admin_session_start();
     session_regenerate_id(true);
     $_SESSION['admin_user_id'] = (int)$user['id'];
@@ -93,6 +105,19 @@ function velora_admin_login(string $email, string $password): bool {
     $pdo->prepare('UPDATE admin_users SET last_login_at = NOW() WHERE id = :id')->execute(['id' => (int)$user['id']]);
     velora_admin_audit((int)$user['id'], 'auth.login', 'admin_user', (string)$user['id'], 'success');
     return true;
+}
+
+function velora_admin_complete_mfa_login(int $adminId): void {
+    $pdo=velora_db();
+    $stmt=$pdo->prepare("SELECT id,email,display_name,status,must_change_password FROM admin_users WHERE id=:id AND status='active' LIMIT 1");
+    $stmt->execute(['id'=>$adminId]);$user=$stmt->fetch();
+    if(!$user)throw new RuntimeException('Administrator account is unavailable.');
+    velora_admin_session_start();session_regenerate_id(true);
+    unset($_SESSION['admin_mfa_pending_user_id'],$_SESSION['admin_mfa_pending_at'],$_SESSION['admin_mfa_attempts']);
+    $_SESSION['admin_user_id']=(int)$user['id'];$_SESSION['admin_last_activity']=time();$_SESSION['admin_csrf']=bin2hex(random_bytes(32));
+    $pdo->prepare('INSERT INTO admin_sessions (admin_user_id,session_hash,ip_hash,user_agent,last_seen_at,expires_at) VALUES (:admin,:hash,:ip,:ua,NOW(),DATE_ADD(NOW(), INTERVAL 30 MINUTE))')->execute(['admin'=>(int)$user['id'],'hash'=>hash('sha256',session_id()),'ip'=>velora_admin_ip_hash(),'ua'=>substr((string)($_SERVER['HTTP_USER_AGENT']??''),0,255)]);
+    $pdo->prepare('UPDATE admin_users SET last_login_at=NOW() WHERE id=:id')->execute(['id'=>(int)$user['id']]);
+    velora_admin_audit((int)$user['id'],'auth.login_mfa','admin_user',(string)$user['id'],'success');
 }
 
 function velora_admin_current(): ?array {

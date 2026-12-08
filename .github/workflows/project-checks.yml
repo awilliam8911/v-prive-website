@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ["8.4", "8.5"]
+        php-version: ["8.1", "8.4", "8.5"]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -113,6 +113,8 @@ jobs:
         run: php tests/admin-audit-health-test.php
       - name: Run administrator session regression tests
         run: php tests/admin-sessions-test.php
+      - name: Run administrator TOTP MFA regression tests
+        run: php tests/admin-mfa-test.php
 
       - name: Run frontend directory regression tests
         run: php tests/frontend-directory-test.php
@@ -142,8 +144,12 @@ jobs:
         run: php tests/frontend-cms-test.php
       - name: Run platform operations regression tests
         run: php tests/platform-operations-test.php
+      - name: Run blog taxonomy and SEO regression tests
+        run: php tests/blog-taxonomy-test.php
       - name: Run public localization and runtime regression tests
         run: php tests/public-runtime-test.php
+      - name: Run managed header/footer and navigation regression tests
+        run: php tests/site-chrome-test.php
 
       - name: Validate JSON data and protected site content
         run: python scripts/validate_project.py

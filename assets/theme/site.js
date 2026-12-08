@@ -563,4 +563,4 @@
 
 
 // Load the first-party localization, homepage builder, managed navigation and announcement runtime.
-(() => { const script = document.createElement('script'); script.src = '/assets/theme/platform-runtime.js?v=20261208-ops'; script.defer = true; document.head.append(script); })();
+(() => { const script = document.createElement('script'); script.src = '/assets/theme/platform-runtime.js?v=20261208-chrome1'; script.defer = true; document.head.append(script); })();

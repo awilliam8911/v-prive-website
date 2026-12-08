@@ -51,3 +51,25 @@
 .theme-preview--concierge-ivory{background:#f5f1e9;color:#29251f;border:1px solid #ded4c4}
 .theme-preview--concierge-ivory .theme-preview-button{background:#302b25;color:#fffaf2}
 @media(max-width:600px){.theme-choice-list{grid-template-columns:1fr}.theme-preview{min-height:145px}}
+
+.chrome-admin-preview{max-width:100%;margin:1rem auto;border:1px solid rgba(174,151,115,.45);border-radius:1rem;overflow:hidden;background:#171614;color:#f8f4ec;transition:max-width .2s ease}
+.chrome-admin-preview[data-size="desktop"]{max-width:100%}
+.chrome-admin-preview[data-size="tablet"]{max-width:768px}
+.chrome-admin-preview[data-size="mobile"]{max-width:390px}
+.chrome-admin-preview__header{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 1.25rem;border-bottom:1px solid rgba(174,151,115,.35)}
+.chrome-admin-preview__header img{max-width:110px;max-height:42px;object-fit:contain}
+.chrome-admin-preview__header small{display:block;color:#cbb895;font-size:.65rem;letter-spacing:.14em;text-transform:uppercase}
+.chrome-admin-preview__menu{margin-left:auto}
+.chrome-admin-preview__cta{border:1px solid #cbb895;border-radius:999px;padding:.5rem .85rem}
+.chrome-admin-preview__footer{padding:1.5rem;display:grid;gap:.55rem}
+.chrome-admin-preview__footer p{margin:.2rem 0;overflow-wrap:anywhere}
+.admin-help{font-size:.85rem;opacity:.8}
+.admin-form input[type="checkbox"]{width:auto;min-height:auto;margin-right:.45rem}
+:focus-visible{outline:3px solid #b89b6b;outline-offset:3px}
+
+.admin-booking-reschedule,.admin-booking-history{margin:.65rem 0;padding:.65rem;border:1px solid rgba(174,151,115,.35);border-radius:.6rem}
+.admin-booking-reschedule summary,.admin-booking-history summary{cursor:pointer;font-weight:600}
+.admin-booking-history{max-width:52rem}
+.admin-booking-history ul{padding-left:1.2rem}
+.admin-booking-history li{margin:.5rem 0;overflow-wrap:anywhere}
+.admin-booking-history pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font:inherit;font-size:.85rem;padding:.6rem;background:rgba(127,127,127,.08);border-radius:.35rem}

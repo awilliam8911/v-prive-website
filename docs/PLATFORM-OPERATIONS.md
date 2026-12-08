@@ -1,6 +1,6 @@
 # Velora Privé — Platform operations implementation and deployment notes
 
-This document describes the new operations work on branch `feat/complete-operations-cms-security-analytics`. It is not a statement that production deployment or host acceptance has happened.
+This document describes the operations and Super Admin blueprint work on branch `feat/velora-blueprint-continuation-main`. It is not a statement that production deployment or host acceptance has happened.
 
 ## Database updates
 
@@ -11,14 +11,21 @@ After taking a database backup, apply new migrations in order:
 3. `012_privacy_intake_controls.sql`
 4. `013_privacy_identity_audit.sql`
 5. `014_member_private_gallery_access.sql`
+6. `015_site_chrome_management.sql`
+7. `016_translation_workflow.sql`
+8. `017_privacy_export_audit.sql`
+9. `018_blog_taxonomy_revisions.sql`
+10. `019_blog_draft_publication_safety.sql`
+11. `020_admin_totp_replay_protection.sql`
 
 Do not edit or rerun an already-recorded migration with a changed checksum. The existing migration runner will reject checksum drift. Migrations 010–012 and 014 are additive; migration 013 adds identity-verification audit columns to the privacy-request table.
 
 ## New administration areas
 
-- `/admin/site-builder.php`: create homepage sections, set display order, publish/archive them, add primary/footer navigation items, and hide/show links.
+- `/admin/site-builder.php`: create and edit homepage sections, set display order and publication state, add/edit/reparent/reorder/hide/show/delete primary/footer links, and create nested menus with cycle/dependency safeguards.
+- `/admin/site-chrome.php`: edit structured header/footer drafts, logo path and accessible brand name, enquiry CTA, sticky/transparent behavior, verified optional contact/social links, responsive draft preview; the exact published address is fixed and cannot be hidden or edited; publish separately, inspect revision history and restore a prior snapshot to draft. The exact current address and five payment methods are preserved. Search, language selector and newsletter remain disabled until their full backend workflows exist.
 - `/admin/calendar.php`: timezone-aware monthly booking calendar; `/admin/platform.php?tab=calendar`: schedule a held slot from a stored booking enquiry, assign an eligible published/consented profile and active administrator, check overlapping profile/administrator slots, record status events, private CRM notes and manual reminders.
-- `/admin/platform.php?tab=privacy`: process privacy requests, record identity-verification status, and prevent completion/rejection before identity is verified.
+- `/admin/platform.php?tab=privacy`: process privacy requests, record identity-verification and decision/delivery notes, prevent completion/rejection before identity is verified, and require verified exports for access/portability completion. `/admin/privacy-export.php` streams a scoped JSON export only after identity verification and records SHA-256, record counts, actor and event history. Erasure completion remains blocked pending a separately reviewed erasure execution workflow.
 - `/admin/platform.php?tab=security`: triage security events. Repeated failed administrator sign-ins and permission denials are recorded for investigation.
 - `/admin/editorial.php`: create/edit journal articles and announcement content in enabled languages, maintain SEO fields, publish now or queue future article publication; `/admin/platform.php?tab=publishing` retains consent-gated testimonial review.
 - `/admin/platform.php?tab=analytics`: review operational counts and first-party page-view totals; export a privacy-minimised CSV from `/admin/report-export.php`.
@@ -89,15 +96,15 @@ The worker publishes scheduled journal posts, announcements and CMS pages; faile
 
 This branch materially advances the requested platform, but the following are still partial or require another implementation pass before the full blueprint can be certified:
 
-- Homepage builder supports ordered section creation/editing and publication state, but not drag-and-drop, rich block types, visual preview, page-version comparison, scheduled section publication or per-locale section editing. The original homepage remains intact.
-- Navigation/footer supports add, edit, numeric reorder, hide/show and nested rendering. Parent reassignment for existing links, safe deletion, multiple menu locations and mobile-specific previews remain incomplete.
-- Booking operations provide a timezone-aware monthly calendar, slot creation, overlap checks, assignment, status events, private notes and manual reminder scheduling. Weekly/day views, rescheduling existing slots from the calendar, automated reminder delivery, outbound communication delivery, conflict rules across all resources and a complete booking history UI remain incomplete.
+- Homepage builder supports ordered section creation/editing and publication state, but not drag-and-drop, rich block types, full-page visual preview, page-version comparison, scheduled section publication or per-locale section editing. The original homepage remains intact.
+- Header/footer management has draft/publish separation, revision snapshots, rollback-to-draft and a responsive identity/contact preview. Primary/footer menu items support add/edit/reparent/reorder/hide/show and safe leaf deletion; the public header renders an accessible responsive menu and footer. Remaining gaps include separate mobile/desktop menu configurations, a full visual preview of every public route, per-locale chrome content and multiple custom menu locations.
+- Booking operations provide timezone-aware month/week/day calendar views, slot creation, overlap checks, assignment, conflict-checked rescheduling/reassignment, status events, private notes and a per-booking activity/communication/reminder history. A CLI email reminder worker rechecks current booking confirmation, consent and start time before delivery; it requires a tested cPanel cron job and host mail transport. Broader outbound communication channels and conflict rules across all service/resource availability constraints remain incomplete.
 - Private gallery assets can be explicitly released to individually authorized member accounts, but only after a clean manual scan, confirmed profile consent and a current verified safeguarding record whose scope explicitly names the private/member gallery. Gallery sharing links, malware scanner integration, document expiry automation and automated emergency takedown are not complete. The legacy file-based gallery remains compatible and is still available to signed-in members; audit and migrate those legacy files to profile-specific SQL grants before relying on the new per-member authorization model.
-- Translation runtime supports reviewed keys marked with `data-i18n`, an enabled-language selector, translated homepage/announcement/blog content and default-language fallback. Existing static site copy is not yet fully tagged/translated; complete translated route coverage, localized navigation and full localized SEO remain incomplete.
-- Journal articles and announcements now have a multilingual editor and basic scheduled publication worker. Category/tag taxonomy, article revision comparison, media-led editorial layouts, full editorial approval stages and scheduled notification delivery remain incomplete.
+- Translation keys now have draft/review/approved/published states, revision snapshots and Super Admin-only publishing permission. Public translation lookups return published entries only; the language selector remains disabled until the header setting is explicitly enabled after route coverage is reviewed. The runtime supports `data-i18n` keys, translated homepage/announcement/blog content and default-language fallback. Existing static site copy is not yet fully tagged/translated; complete translated route coverage, localized navigation and full localized SEO remain incomplete.
+- Journal articles and announcements have a multilingual editor and CLI scheduler. Category/tag taxonomy supports localized create/edit/archive, journal revisions are stored as draft/scheduled/published snapshots, draft edits do not replace public content, rollback creates a new draft, and scheduled publication applies the saved snapshot transactionally. Visual revision diffs, media-led editorial layouts, full author/reviewer approval stages and scheduled notification delivery remain incomplete.
 - Testimonials are consent-gated for approval; consent-document capture, public withdrawal intake and proof retention policy need a complete legal workflow.
-- Privacy request intake and administrative status/identity review exist; the identity check is a staff-recorded verification method/reference, not an integrated identity-verification provider. Data export/erasure execution, legal deadline automation, policy versioning and retention schedules remain outstanding.
-- Security event triage and login-threshold monitoring exist; MFA enrollment/challenge/recovery, anomaly detection coverage, malware scanning, incident playbooks and independent penetration testing remain outstanding.
+- Privacy request intake and administrative status/identity review exist; the identity check is a staff-recorded verification method/reference, not an integrated identity-verification provider. Automated erasure execution, legal deadline automation, policy versioning and retention schedules remain outstanding. Access/portability export generation and audit are implemented; the administrator must securely deliver the file to the verified requester outside the admin session.
+- Optional administrator TOTP MFA now has encrypted seed storage, a password-then-code challenge, replay-resistant single-use TOTP counters, single-use recovery codes, recovery rotation and self-service disable. Enabling MFA requires current-password reauthentication; recovery-code use is audited. Its encryption key is generated host-locally under the restricted `velora-private/` directory (or a private `VELORA_MFA_KEY_FILE` path); the directory must be 0700 and the key file 0600. Because private configuration is deliberately excluded from project/file archives, back up `velora-private/admin-mfa.key` separately to encrypted offline storage and restore that exact key before restoring a database backup. Never commit or include the key in a public release ZIP. Losing it blocks enabled MFA accounts and requires the verified account-recovery process. MFA is not yet centrally required for every administrator. Broader anomaly detection, malware scanning, incident playbooks and independent penetration testing remain outstanding.
 - Analytics currently counts first-party page views and basic operational events; full funnels, attribution, cohorting, consent-aware analytics controls, scheduled report delivery and file exports beyond CSV are incomplete.
 - Backup/restore now covers database records and project/private-media files through CLI runners. Encryption at rest, off-site storage, retention policy and automated restore rehearsal are still required.
 - All new routes require staging verification on HostSailor PHP/MySQL, including permissions, SQL migrations, file permissions, upload limits, cron availability, email delivery and mobile/accessibility behavior.
@@ -105,3 +112,16 @@ This branch materially advances the requested platform, but the following are st
 ## Release safety
 
 Deploy to staging first. Back up the existing database and files, apply migrations, configure private storage, import existing approved content, then test all permissions with separate Super Admin and restricted accounts. Never use real payment details or real identity documents for test runs. Production deployment requires a separate explicit approval.
+
+
+## Booking reminder delivery
+
+The CRM can schedule either a manual reminder task or an email reminder. Email reminders are accepted only for confirmed bookings with a valid customer email and recorded enquiry privacy consent. The CLI worker rechecks confirmation and consent under row locks immediately before sending, excludes private location notes and pricing, logs successful outbound messages and records failed/cancelled jobs.
+
+Configure a cPanel Cron Job after testing the host mail transport:
+
+```sh
+php /home/CPANEL_USER/staging.velorapriveag.com/scripts/send-booking-reminders.php
+```
+
+Run it every minute. The worker is protected by a database advisory lock and processes at most 25 due messages per run. Confirm the configured sender and reply-to mailboxes in `includes/contact-config.php`, SPF/DKIM alignment and delivery to a controlled test mailbox before enabling customer reminders. The worker does not send reminders for held, cancelled or otherwise unconfirmed bookings.
