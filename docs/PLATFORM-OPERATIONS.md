@@ -20,7 +20,7 @@ Do not edit or rerun an already-recorded migration with a changed checksum. The 
 - `/admin/platform.php?tab=calendar`: schedule a held booking slot from a stored booking enquiry, assign an eligible published/consented profile and active administrator, check overlapping profile/administrator slots, and record booking status events.
 - `/admin/platform.php?tab=privacy`: process privacy requests, record identity-verification status, and prevent completion/rejection before identity is verified.
 - `/admin/platform.php?tab=security`: triage security events. Repeated failed administrator sign-ins and permission denials are recorded for investigation.
-- `/admin/platform.php?tab=publishing`: create default-language announcement and blog drafts, review testimonials, and approve testimonials only when consent is recorded.
+- `/admin/editorial.php`: create/edit journal articles and announcement content in enabled languages, maintain SEO fields, publish now or queue future article publication; `/admin/platform.php?tab=publishing` retains consent-gated testimonial review.
 - `/admin/platform.php?tab=analytics`: review operational counts and first-party page-view totals; export a privacy-minimised CSV from `/admin/report-export.php`.
 - `/admin/private-media.php`: upload restricted images/PDFs to quarantine, associate gallery assets with a profile, record safeguarding evidence, and review records. Files are never placed in public uploads.
 - `/privacy-request.php`: public privacy-request intake, with CSRF protection and a hashed-IP hourly submission limit.
@@ -59,6 +59,16 @@ php /home/CPANEL_USER/staging.velorapriveag.com/scripts/restore.php --backup-id=
 
 The restore runner verifies the archive checksum and creates a pre-restore database snapshot before replacing database table contents. Test restoration on a separate staging database before any production recovery. This runner currently backs up/restores database records only; public and private file archives, encryption at rest, off-site replication, retention scheduling and automated restore rehearsal remain outstanding acceptance work.
 
+## Scheduled publishing
+
+The CLI worker at `scripts/publish-scheduled.php` processes approved due jobs in `scheduled_content`. Configure a cPanel Cron Job to run it once per minute after testing the PHP CLI path:
+
+```sh
+php /home/CPANEL_USER/staging.velorapriveag.com/scripts/publish-scheduled.php
+```
+
+The worker publishes scheduled journal posts, announcements and CMS pages; failed jobs are marked for review. It does not send email notifications.
+
 ## Important current limitations — do not treat as complete
 
 This branch materially advances the requested platform, but the following are still partial or require another implementation pass before the full blueprint can be certified:
@@ -67,8 +77,8 @@ This branch materially advances the requested platform, but the following are st
 - Navigation/footer supports adding and hiding links; full edit/reorder/recursive menu authoring and mobile-specific previews remain incomplete.
 - Booking operations provide slot creation, overlap checks, assignment and status events. Full calendar UI, rescheduling, automated reminders, outbound communication delivery, conflict rules across all resources and booking history UI remain incomplete.
 - Private gallery assets are staff-only and securely downloadable after manual scan approval. Member-specific authorization, gallery sharing links, malware scanner integration, document expiry automation and automated emergency takedown are not complete.
-- Translation runtime supports reviewed keys marked with `data-i18n`, a language selector, translated homepage/announcement/blog content and default-language fallback. Existing static site copy is not yet fully tagged/translated; translated route coverage, complete hreflang, localized navigation and full localized SEO remain incomplete.
-- Blog and announcements can be drafted; full editorial editing, category/tag workflow, scheduled publishing execution, article revision comparison and translation editing remain incomplete.
+- Translation runtime supports reviewed keys marked with `data-i18n`, an enabled-language selector, translated homepage/announcement/blog content and default-language fallback. Existing static site copy is not yet fully tagged/translated; complete translated route coverage, localized navigation and full localized SEO remain incomplete.
+- Journal articles and announcements now have a multilingual editor and basic scheduled publication worker. Category/tag taxonomy, article revision comparison, media-led editorial layouts, full editorial approval stages and scheduled notification delivery remain incomplete.
 - Testimonials are consent-gated for approval; consent-document capture, public withdrawal intake and proof retention policy need a complete legal workflow.
 - Privacy request intake and administrative status/identity review exist; secure identity verification, data export/erasure execution, legal deadline automation, policy versioning and retention schedules remain outstanding.
 - Security event triage and login-threshold monitoring exist; MFA enrollment/challenge/recovery, anomaly detection coverage, malware scanning, incident playbooks and independent penetration testing remain outstanding.
