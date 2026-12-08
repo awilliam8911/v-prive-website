@@ -7,7 +7,8 @@ $migration = file_get_contents($root . '/database/migrations/001_initial_schema.
 $seed = file_get_contents($root . '/database/seed.sql');
 $membershipMigration = file_get_contents($root . '/database/migrations/002_membership_requested_plan.sql');
 $faqMigration = file_get_contents($root . '/database/migrations/003_faq_management_permission.sql');
-if ($schema === false || $migration === false || $seed === false || $membershipMigration === false || $faqMigration === false) {
+$passwordResetMigration = file_get_contents($root . '/database/migrations/004_admin_password_resets.sql');
+if ($schema === false || $migration === false || $seed === false || $membershipMigration === false || $faqMigration === false || $passwordResetMigration === false) {
     throw new RuntimeException('Database SQL assets are missing.');
 }
 if (!hash_equals(hash('sha256', $schema), hash('sha256', $migration))) {
@@ -57,6 +58,9 @@ if (str_contains($seed, chr(92) . 'n')) {
 }
 if (!str_contains($seed, "'faqs.manage'")) {
     throw new RuntimeException('FAQ management permission is missing from seed data.');
+}
+if (!str_contains($passwordResetMigration, 'admin_password_resets') || !str_contains($passwordResetMigration, 'token_hash CHAR(64)') || !str_contains($passwordResetMigration, 'expires_at DATETIME') || !str_contains($passwordResetMigration, 'used_at DATETIME')) {
+    throw new RuntimeException('Administrator password reset migration is missing required fields.');
 }
 if (!str_contains($faqMigration, 'faqs.manage') || !str_contains($faqMigration, 'role_permissions')) {
     throw new RuntimeException('FAQ management permission migration is missing.');
