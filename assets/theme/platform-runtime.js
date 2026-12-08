@@ -55,10 +55,14 @@
             if (header) header.append(nav);
           }
           const list = nav.querySelector('ul') || nav;
-          primary.filter((item) => !item.parent_id).forEach((item) => {
-            if ([...list.querySelectorAll('a')].some((a) => a.getAttribute('href') === item.url)) return;
-            const li = h('li'); const a = h('a', '', item.label); a.href = item.url; li.append(a); list.append(li);
+          const appendTree = (container, parentId, source) => source.filter((item) => String(item.parent_id || '') === String(parentId || '')).forEach((item) => {
+            if ([...container.querySelectorAll(':scope > li > a')].some((a) => a.getAttribute('href') === item.url)) return;
+            const li = h('li'); const a = h('a', '', item.label); a.href = item.url; li.append(a);
+            const children = source.filter((child) => String(child.parent_id || '') === String(item.id));
+            if (children.length) { const nested = h('ul'); li.append(nested); appendTree(nested, item.id, source); }
+            container.append(li);
           });
+          appendTree(list, null, primary);
         }
         const footerItems = groups.get('footer') || [];
         if (footerItems.length) {
@@ -67,10 +71,13 @@
             const host = document.querySelector('footer');
             if (host) { footer = h('nav', 'velora-managed-footer-navigation'); footer.setAttribute('aria-label', 'Footer links'); host.append(footer); }
           }
-          if (footer) footerItems.filter((item) => !item.parent_id).forEach((item) => {
-            if ([...footer.querySelectorAll('a')].some((a) => a.getAttribute('href') === item.url)) return;
-            const a = h('a', '', item.label); a.href = item.url; footer.append(a);
+          if (footer) const appendFooterTree = (container, parentId) => footerItems.filter((item) => String(item.parent_id || '') === String(parentId || '')).forEach((item) => {
+            if ([...container.querySelectorAll(':scope > a')].some((a) => a.getAttribute('href') === item.url)) return;
+            const a = h('a', '', item.label); a.href = item.url; container.append(a);
+            const children = footerItems.filter((child) => String(child.parent_id || '') === String(item.id));
+            if (children.length) { const nested = h('div', 'velora-managed-footer-submenu'); appendFooterTree(nested, item.id); container.append(nested); }
           });
+          appendFooterTree(footer, null);
         }
       }
     }).catch(() => {});
