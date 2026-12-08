@@ -6,7 +6,7 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 
 - [ ] All five current payment methods remain in the booking form: Cryptocurrency, Bank card, Bank transfer, Zelle, and PayPal.
 - [ ] All five current payment methods remain in the membership form.
-- [ ] Existing footer payment marks and payment wording remain.
+- [ ] All five footer payment marks remain; the caption explains that payment preferences are arranged privately and does not imply on-site processing.
 - [ ] The currently published address remains unchanged.
 - [ ] No profile availability, location, badge, testimonial, rate, or coverage claim is invented.
 - [ ] CI public-pricing guard passes; no numeric prices appear in public HTML/JSON or public data endpoints, and administrator-only plan amounts are not exposed.
@@ -20,7 +20,7 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 - [ ] Prefer database and setup-key PHP files outside the document root, configured through `VELORA_DB_CONFIG` and `VELORA_ADMIN_SETUP_KEY_FILE`; use 0700 directory and 0600 file permissions. The project-local `velora-private/` paths are compatibility fallbacks only and must retain their `.htaccess` protections.
 - [ ] Verify directory/file permissions and direct URL denial for protected storage.
 - [ ] Back up the current site and protected member data before deployment.
-- [ ] Deploy to staging first; do not use production member records for tests.
+- [ ] Deploy the merged main commit to staging first; do not use production member records for tests.
 
 ## Secrets and member access
 
@@ -75,7 +75,7 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 - [ ] Owner authorizes production deployment.
 - [ ] Post-deployment smoke tests and rollback plan are completed.
 
-**Release status:** Not ready until the blocking items above are verified and approved. Repository configuration now supports `VELORA_SETUP_KEY` and `VELORA_PRIVATE_DIR`; the owner/host administrator must set and verify both privately on staging.
+**Release status:** Not ready until all staging, security, backup, legal/content and owner-approval gates above are evidenced. GitHub CI passing is necessary but not sufficient. A merged main branch is not a hosting deployment.
 
 
 ## Database installation and cutover (new blocking section)
@@ -83,7 +83,7 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 - [ ] Create a separate staging MySQL/MariaDB database and restricted database user in cPanel.
 - [ ] Back up staging files and data before schema import.
 - [ ] Import `database/schema.sql` then `database/seed.sql` through phpMyAdmin.
-- [ ] Apply pending numbered migrations, including `002_membership_requested_plan.sql` and `003_faq_management_permission.sql`, through phpMyAdmin SQL tab or the CLI-only migration runner.
+- [ ] Apply migrations 002, 003, 004 and 005 in order after the baseline schema/seed import, through phpMyAdmin SQL tab or the CLI-only migration runner. Migration 001 is the baseline schema, not an additional incremental import.
 - [ ] Place populated `config/database.example.php` copy outside `public_html`; set `VELORA_DB_CONFIG` privately if needed.
 - [ ] Verify PHP PDO MySQL extension and database connectivity on staging.
 - [ ] Verify all expected tables, foreign keys, indexes, baseline roles, five languages and five payment preferences.
