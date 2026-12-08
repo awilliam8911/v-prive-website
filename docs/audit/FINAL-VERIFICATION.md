@@ -28,7 +28,7 @@
 - Public first-party translation runtime and complete translated route/content coverage; the admin translation catalog is available but public pages are not consistently wired to it.
 - Full settings management beyond approved public contact channels, legal content versioning, and profile publication/consent verification.
 - Public profile rendering from SQL or an explicitly reviewed static publishing workflow.
-- Private media upload/delivery, media assignment, password reset, MFA, sensitive-change approvals and session monitoring.
+- Private media upload/delivery, media assignment, MFA, sensitive-change approvals and session monitoring. Administrator password-reset migration and email delivery still require staging verification.
 - Full security endpoint tests, accessibility review, SEO crawl, and measured LCP/INP/CLS and Lighthouse baselines.
 - Owner verification of legal operator/jurisdiction, retention, contact channels, profile consent, availability, membership benefits and prices.
 
