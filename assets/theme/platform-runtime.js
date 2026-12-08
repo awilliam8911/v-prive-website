@@ -107,11 +107,15 @@
       (document.querySelector('main') || document.body).prepend(banner);
     }).catch(() => {});
 
-  const testimonialHost = document.querySelector('[data-velora-testimonials]');
+  let testimonialHost = document.querySelector('[data-velora-testimonials]');
+  if (!testimonialHost) { const main = document.querySelector('main') || document.querySelector('.wp-site-blocks'); if (main) { testimonialHost = h('section', 'velora-testimonials'); testimonialHost.setAttribute('data-velora-testimonials', 'true'); main.append(testimonialHost); } }
   if (testimonialHost) fetch('/testimonials-data.php', { headers: { Accept: 'application/json' } })
     .then((r) => r.ok ? r.json() : Promise.reject())
     .then((data) => {
-      (data.testimonials || []).forEach((item) => {
+      const items = data.testimonials || [];
+      if (!items.length) { testimonialHost.remove(); return; }
+      testimonialHost.append(h('h2', '', 'Kind words'));
+      items.forEach((item) => {
         const card = h('blockquote', 'velora-testimonial');
         card.append(h('p', '', item.quote_text));
         if (item.display_name) card.append(h('cite', '', item.display_name));
