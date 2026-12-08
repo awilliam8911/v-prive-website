@@ -36,11 +36,11 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     $q=$pdo->prepare($conflictSql);$q->execute(['ends'=>$endUtc->format('Y-m-d H:i:s'),'starts'=>$startUtc->format('Y-m-d H:i:s'),'id'=>$existing,'profile_check'=>$profileId,'profile_match'=>$profileId,'assignee_check'=>$assignee,'assignee_match'=>$assignee]);if($q->fetchColumn())throw new RuntimeException('Calendar conflict: the selected profile or administrator already has an overlapping booking.');
     if($existing){
      $q=$pdo->prepare("UPDATE booking_operations SET assigned_admin_id=:assignee,profile_id=:profile,starts_at=:starts,ends_at=:ends,timezone_name=:timezone,private_location_notes=:notes,status='held' WHERE id=:id");
-     $q->execute(['assignee'=>$assignee,'profile'=>$profileId,'starts'=>$startDt->format('Y-m-d H:i:s'),'ends'=>$endDt->format('Y-m-d H:i:s'),'timezone'=>$timezone,'notes'=>$location,'id'=>$existing]);$bookingId=$existing;$event='booking.rescheduled';
+     $q->execute(['assignee'=>$assignee,'profile'=>$profileId,'starts'=>$startUtc->format('Y-m-d H:i:s'),'ends'=>$endUtc->format('Y-m-d H:i:s'),'timezone'=>$timezone,'notes'=>$location,'id'=>$existing]);$bookingId=$existing;$event='booking.rescheduled';
     }else{
      $reference='VP-'.strtoupper(bin2hex(random_bytes(5)));
      $q=$pdo->prepare("INSERT INTO booking_operations(enquiry_id,assigned_admin_id,profile_id,starts_at,ends_at,timezone_name,status,internal_reference,private_location_notes,created_by) VALUES(:enquiry,:assignee,:profile,:starts,:ends,:timezone,'held',:reference,:notes,:actor)");
-     $q->execute(['enquiry'=>$enquiryId,'assignee'=>$assignee,'profile'=>$profileId,'starts'=>$startDt->format('Y-m-d H:i:s'),'ends'=>$endDt->format('Y-m-d H:i:s'),'timezone'=>$timezone,'reference'=>$reference,'notes'=>$location,'actor'=>(int)$actor['id']]);$bookingId=(int)$pdo->lastInsertId();$event='booking.scheduled';
+     $q->execute(['enquiry'=>$enquiryId,'assignee'=>$assignee,'profile'=>$profileId,'starts'=>$startUtc->format('Y-m-d H:i:s'),'ends'=>$endUtc->format('Y-m-d H:i:s'),'timezone'=>$timezone,'reference'=>$reference,'notes'=>$location,'actor'=>(int)$actor['id']]);$bookingId=(int)$pdo->lastInsertId();$event='booking.scheduled';
     }
     $pdo->prepare("INSERT INTO booking_events(booking_id,actor_admin_id,event_key,from_status,to_status,note) VALUES(:booking,:actor,:event,NULL,'held','Calendar slot created or updated')")->execute(['booking'=>$bookingId,'actor'=>(int)$actor['id'],'event'=>$event]);
     velora_admin_audit((int)$actor['id'],$event,'booking',(string)$bookingId,'success',['enquiry_id'=>$enquiryId]);
