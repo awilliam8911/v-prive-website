@@ -14,5 +14,5 @@ if ($action === 'change_password') {
 $email = strtolower(trim((string)($_POST['email'] ?? ''))); $password = (string)($_POST['password'] ?? ''); if(strlen($password)>200) member_redirect('/login/?status=invalid'); $users = member_users(); $record = $users[$email] ?? null;
 $ip=(string)($_SERVER['REMOTE_ADDR']??'unknown'); if(!member_login_allowed($ip)) member_redirect('/login/?status=rate_limited');
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !is_array($record) || !($record['active'] ?? false) || !password_verify($password, (string)($record['password_hash'] ?? ''))) { usleep(250000); member_redirect('/login/?status=invalid'); }
-member_login_clear($ip); session_regenerate_id(true); $_SESSION['member_email'] = $email; $_SESSION['member_last']=time(); $_SESSION['member_rotated']=time(); $_SESSION['csrf'] = bin2hex(random_bytes(32)); member_redirect('/member-area.php');
+member_login_clear($ip); member_record_login($email); session_regenerate_id(true); $_SESSION['member_email'] = $email; $_SESSION['member_last']=time(); $_SESSION['member_rotated']=time(); $_SESSION['csrf'] = bin2hex(random_bytes(32)); member_redirect('/member-area.php');
 ?>

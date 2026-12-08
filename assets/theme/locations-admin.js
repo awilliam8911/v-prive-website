@@ -1,6 +1,6 @@
 (() => {
  const table=document.querySelector('[data-location-admin]'); if(!table)return;
- const regionOptions=['Europe','Asia','Africa','Americas','Oceania']; const statusOptions=['Available','Coming Soon','Unavailable'];
+ const regionOptions=['Europe','Asia','Africa','Americas','Oceania']; const statusOptions=['Available','Requires Confirmation','Coming Soon','Unavailable'];
  const names=new Intl.DisplayNames(['en'],{type:'region'});
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const form=table.closest('form'); const renumber=()=>{};

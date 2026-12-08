@@ -1,35 +1,45 @@
 # Velora Privé — cPanel website template
 
-A static HTML site with a small PHP layer for enquiry forms and invitation-only member access. It needs no WordPress, Node.js, database, or build process. It is designed for Apache/cPanel shared hosting with PHP 8.1+.
+A static HTML and vanilla JavaScript public website with PHP endpoints and a MySQL/MariaDB-backed administration area. It requires no WordPress, frontend framework, Node.js build, Docker or Redis. It is designed for Apache/cPanel shared hosting; PHP 8.4+ is recommended and CI checks PHP 8.4 and 8.5.
 
 ## Deploy to cPanel
 
 1. In cPanel Domains, confirm the domain document root. Upload the contents of this folder, including hidden files such as .htaccess, into that document root.
-2. In MultiPHP Manager, select PHP 8.1 or newer for the domain. The PHP layer uses sessions, JSON files, and PHP password hashing functions.
-3. In includes/contact-config.php, enter the recipient and sender addresses with mailboxes you control on the domain. Confirm the host allows PHP mail(); configure SPF and DKIM for the domain and verify that messages arrive. The forms return an error when mail is not configured.
-4. Issue an SSL certificate in cPanel. After HTTPS works, turn on Force HTTPS Redirect in Domains.
-5. Verify Apache .htaccess overrides and mod_rewrite are enabled. They provide clean directory URLs and redirect explicit .html requests. If the host returns an HTTP 500, ask which directive it rejected before changing the rules.
-6. Replace the privacy notice operator details and confirm its data, retention, legal basis, and third-party descriptions match your actual business.
+2. In MultiPHP Manager, select PHP 8.4 or 8.5. Confirm PDO MySQL, fileinfo and GD/WebP support are available.
+3. Create a dedicated MySQL database and user. Import database/schema.sql and database/seed.sql through phpMyAdmin. Apply migrations 002–005 in order through the CLI migration runner or phpMyAdmin SQL tab. Prefer a database config file outside the document root and set VELORA_DB_CONFIG to its absolute path; the protected project-local velora-private/database.php remains a compatibility fallback.
+4. In includes/contact-config.php, enter the recipient and sender addresses with mailboxes you control on the domain. Configure SPF and DKIM and test delivery. Public enquiries are stored in SQL first; email notification is separate. The forms return an error when mail is not configured.
+5. Issue an SSL certificate in cPanel. After HTTPS works, turn on Force HTTPS Redirect in Domains.
+6. Verify Apache .htaccess overrides and mod_rewrite are enabled. They provide clean directory URLs and redirect explicit .html requests. If the host returns an HTTP 500, ask which directive it rejected before changing the rules.
+7. Replace the privacy notice operator details and confirm its data, retention, legal basis, and third-party descriptions match your actual business.
 
 ## Booking and enquiries
 
 - The booking form accepts a profile, service, preferred date/time, duration, general area, and reply details. A request is not a confirmed booking; the team must confirm availability and quote.
 - Model pages link to the booking form with the profile preselected. The models directory supports the fields already in the project (language, gender, service), search, and sorting.
-- Optional location, availability, and profile badges appear when those fields have verified values in assets/data/model-search.json. All booking and membership pricing is provided on request; do not publish numeric rates.
+- Optional location, availability, and profile badges appear when those fields have verified values in assets/data/model-search.json. All booking and membership prices are private and must never be published as numeric amounts. Public profile metadata must not contain price, rate, fee or currency fields.
 - Optional direct messaging links are controlled by assets/data/contact-channels.json. Enter the business WhatsApp number in international digits and/or a Telegram username only when those channels are active.
-- Public forms use server-side validation, a session-bound CSRF token, a honeypot, and a short hashed-IP submission throttle. Configure the recipient in includes/contact-config.php before accepting enquiries.
+- Public forms use server-side validation, a session-bound CSRF token, a honeypot, a short hashed-IP submission throttle and SQL persistence. If SQL storage fails, the form reports an unavailable state rather than silently treating an untracked request as received. Configure includes/contact-config.php for email notifications.
+
+
+## SQL administration
+
+The administration area is available at /admin/login.php after database installation and one-time Super Admin provisioning at /admin/setup.php. Prefer `VELORA_ADMIN_SETUP_KEY_FILE` pointing to a 0600 PHP file outside the document root, or set `VELORA_ADMIN_SETUP_KEY` privately in the hosting environment. The project-local protected setup file remains a compatibility fallback and must be deleted immediately after provisioning. New staff accounts must change their initial password at first sign-in.
+
+Current permission-gated modules include services, enquiries, destinations/cities, profiles and profile locations, administrators/roles, public media uploads, memberships, FAQs, SEO metadata, audit history, system health and admin sessions. The public country directory and booking service selector can read published SQL data. Existing profile pages and most page content remain static and have not been fully migrated to SQL. Member account authentication and records are SQL-backed after migration 005; existing JSON accounts are imported once and the source is archived in protected storage. Member-area administrators remain separate from Super Admin identities.
+
+SEO metadata can be managed for existing static routes and is hydrated by the global script after page load; server-rendered crawler metadata, hreflang and a full SEO crawl still require verification. Media uploads support public JPEG, PNG and WebP only. The page CMS can edit an existing route's main content using versioned plain-text body copy and structured sections; it does not automatically import static copy and should be previewed on staging before publishing. General translation catalogs, private gallery uploads and backup/restore UI remain outstanding. Do not treat a dashboard link as evidence that a workflow is fully integrated unless this README and the remediation tracker say so.
 
 ## Membership and private gallery
 
-The membership page presents monthly and annual plans with pricing on request and accepts applications for either plan. Pricing and listed benefits must be confirmed by the business before launch. Member accounts are invitation-only; there is no public registration, checkout, subscription billing, or card-data collection.
+The membership page presents monthly and annual enquiry options and accepts applications for either plan. No numeric prices or rate information are displayed publicly; all prices and commercial terms are handled privately. Membership plan amounts, where entered, are administrator-only and must never be exposed through public pages or endpoints. Member accounts are invitation-only; there is no public registration, checkout, subscription billing, or card-data collection.
 
-1. Before deployment, replace setup_key in includes/member-config.php with a unique random secret at least 32 characters long. Do not publish or reuse it.
-2. Set private_dir to a writable absolute path outside the domain document root if your hosting account permits it. When left blank, protected records are stored in includes/.private/, which is denied by the included .htaccess file.
-3. Visit /member-setup.php over HTTPS and create the first administrator with a unique password of at least 12 characters. The setup route then requires an administrator login to create member accounts.
+1. Set `VELORA_SETUP_KEY` privately in the hosting environment to a unique random secret of at least 32 characters for the separate member-area administrator setup. Do not publish or reuse it.
+2. Set `VELORA_PRIVATE_DIR` to a writable absolute path outside the domain document root. This directory is used for protected gallery files, rate-limit data and the one-time legacy member-account archive.
+3. Visit `/member-setup.php` over HTTPS and create the first member-area administrator with a unique password of at least 12 characters. This account is separate from the SQL Super Admin created at `/admin/setup.php`.
 4. Remove image location metadata before upload, then place approved .jpg, .jpeg, .png, or .webp images into the private directory's gallery subfolder using cPanel File Manager. The gallery is shared with all active member accounts. Use a separate system if members need different access to different files.
-5. Create member accounts from the administrator member area and share temporary passwords through a separate secure channel. Members can change their passwords after signing in. Deactivate an account by setting its active value to false in the protected members JSON file.
+5. Create member accounts through the member-area administration screen and share temporary passwords through a separate secure channel. Member accounts are stored in SQL; do not edit the archived JSON file. Members can change their passwords after signing in.
 
-No payment processing or checkout endpoint is included. If you add billing, choose a payment provider and use its hosted checkout, then publish accurate plan prices/terms. Never collect or store payment card data in these PHP forms.
+No payment processing or checkout endpoint is included. The five existing payment methods are preference options only; instructions are shared privately after the request and terms are confirmed. Never collect or store payment card data in these PHP forms.
 
 ## Live chat (tawk.to)
 

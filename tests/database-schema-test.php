@@ -60,7 +60,7 @@ if (!str_contains($seed, "'faqs.manage'")) {
     throw new RuntimeException('FAQ management permission is missing from seed data.');
 }
 if (!str_contains($passwordResetMigration, 'admin_password_resets') || !str_contains($passwordResetMigration, 'token_hash CHAR(64)') || !str_contains($passwordResetMigration, 'expires_at DATETIME') || !str_contains($passwordResetMigration, 'used_at DATETIME')) {
-    throw new RuntimeException('Administrator password reset token migration is missing required fields.');
+    throw new RuntimeException('Administrator password reset migration is missing required fields.');
 }
 if (!str_contains($faqMigration, 'faqs.manage') || !str_contains($faqMigration, 'role_permissions')) {
     throw new RuntimeException('FAQ management permission migration is missing.');

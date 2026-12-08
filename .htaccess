@@ -1,5 +1,7 @@
 # Static PHP/HTML template for Apache on cPanel shared hosting.
-DirectoryIndex index.html
+# Keep index.html first for the public homepage; allow PHP index files in
+# application subdirectories such as /admin/.
+DirectoryIndex index.html index.php
 Options -Indexes
 ErrorDocument 404 /404.html
 
@@ -12,6 +14,7 @@ AddType font/woff2 .woff2
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteRule ^velora-private(?:/|$) - [F,L,NC]
   RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.(?:htm|html)(?:[\s?]|$) [NC]
   RewriteRule ^(.*/)?index\.(?:htm|html)$ /$1 [R=301,L,NE]
   RewriteCond %{THE_REQUEST} \s/+(.+)\.html(?:[\s?]|$) [NC]
