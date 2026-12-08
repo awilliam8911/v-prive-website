@@ -15,7 +15,7 @@ Working branch: `audit/remediation`
 | BASE-008 | P2 | Security headers lack repository-level CSP/HSTS | Open | Review inline scripts, external assets, HTTPS and host configuration before deploying compatible headers |
 | BASE-009 | P3 | 23.47 MB sanitized ZIP committed alongside extracted site | Removed from main and remediation | `well-known-sanitized.zip` is absent from both trees. Main deletion commit: `199ddbaf9188cf218a74dac7386d7c434350ec8b`; extracted site files remain |
 | BASE-010 | P0 | Live site/runtime cannot currently be reached from audit environment | Blocked | Both production and staging URLs were inaccessible to the available browser inspection tool; owner/host-side browser verification is required |
-| QA-001 | P1 | Baseline had no test suite or CI workflow | CI passing; staging open | Run `48021001205` passed both PHP 8.4 and 8.5 with all 18 configured regression tests; subsequent commits were documentation-only. Live MySQL, browser, accessibility, performance and backup/restore checks remain open |
+| QA-001 | P1 | Baseline had no test suite or CI workflow | CI passing; staging open | Run `48022647314` passed both PHP 8.4 and 8.5 with all 21 configured regression tests. Live MySQL, browser, accessibility, performance and backup/restore checks remain open |
 
 ## Rules
 
