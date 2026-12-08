@@ -159,3 +159,11 @@ The original master execution directive in the project Library is the acceptance
 - Application status controls deliberately exclude `active`; approval does not imply payment receipt. Membership activation requires a verified payment or owner-approved activation workflow that is not yet integrated.
 - All existing payment methods are displayed read-only. Cryptocurrency, Visa/Mastercard, Bank Transfer, Zelle and PayPal remain in the database seed and are not altered by this module.
 - Added static membership/payment preservation checks to CI. Staging CRUD and permissions testing remain required.
+
+
+## Membership, audit history and system health — 2026-12-08
+
+- Added membership plan management and application review, preserving the five existing payment methods in a read-only panel. The UI cannot activate a membership because there is no verified payment integration.
+- Added a searchable, paginated, read-only audit history interface. It omits source IP and sensitive authentication material from display.
+- Added a restricted system health overview for PHP runtime, PDO MySQL, fileinfo, GD/WebP support, DB connectivity and media storage readiness. It does not expose credentials or infrastructure paths.
+- Added CI regression checks for these modules. Staging still needs real database, hosting extension, upload and browser verification.
