@@ -48,6 +48,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         if (!in_array($availability,$availabilityOptions,true) || !in_array($status,$profileStatuses,true)) $errors[] = 'Choose valid profile status and availability values.';
         if (!is_int($sort) || $sort<0 || $sort>100000) $errors[] = 'Sort order must be between 0 and 100000.';
         if ($status==='published' && (!$consent || $age==='' || $availability==='not_listed')) $errors[] = 'Publishing requires documented adult status, written publication consent and an explicitly reviewed availability status.';
+        if ($status==='published' && !is_file(dirname(__DIR__) . '/model/' . $slug . '/index.html')) $errors[] = 'Publishing requires an existing public profile route. The public profile pages are not generated from this database module.';
 
         if ($errors===[]) {
             try {
