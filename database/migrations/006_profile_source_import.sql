@@ -29,3 +29,15 @@ CREATE TABLE IF NOT EXISTS content_import_runs (
   KEY idx_content_import_key_time (import_key, created_at),
   CONSTRAINT fk_content_import_actor FOREIGN KEY (created_by) REFERENCES admin_users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS profile_source_media (
+  profile_id BIGINT UNSIGNED NOT NULL,
+  media_id BIGINT UNSIGNED NOT NULL,
+  source_path VARCHAR(500) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  is_excluded TINYINT(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (profile_id, media_id),
+  KEY idx_profile_source_media_order (profile_id, sort_order),
+  CONSTRAINT fk_psm_profile FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE,
+  CONSTRAINT fk_psm_media FOREIGN KEY (media_id) REFERENCES media_assets(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
