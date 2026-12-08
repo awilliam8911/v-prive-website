@@ -17,10 +17,10 @@ function velora_file_backup_create(PDO $pdo,?int $actorId=null):int{
    if(!$file->isFile()||$file->isLink())continue;$absolute=$file->getPathname();$relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($absolute,strlen($root)+1));
    if(str_starts_with($relative,'.git/')||str_starts_with($relative,'node_modules/')||str_starts_with($relative,'velora-private/'))continue;
    if(str_starts_with($relative,'vendor/')||str_starts_with($relative,'cache/'))continue;
-   $zip->addFile($absolute,$relative);$manifest[]=$relative;
+   if(!$zip->addFile($absolute,$relative))throw new RuntimeException('Could not add project file to archive.');$manifest[]=$relative;
   }
   $privateIterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($privatePath,FilesystemIterator::SKIP_DOTS),RecursiveIteratorIterator::LEAVES_ONLY);
-  foreach($privateIterator as $file){if(!$file->isFile()||$file->isLink())continue;$relative='private-media/'.basename($file->getFilename());$zip->addFile($file->getPathname(),$relative);$manifest[]=$relative;}
+  foreach($privateIterator as $file){if(!$file->isFile()||$file->isLink())continue;$relative='private-media/'.basename($file->getFilename());if(!$zip->addFile($file->getPathname(),$relative))throw new RuntimeException('Could not add private media file to archive.');$manifest[]=$relative;}
   $zip->addFromString('backup-manifest.json',json_encode(['format'=>1,'created_at'=>gmdate('c'),'files'=>$manifest],JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
   $zip->close();@chmod($path,0600);$hash=hash_file('sha256',$path);$size=filesize($path);if(!is_string($hash)||$size===false)throw new RuntimeException('File archive checksum could not be verified.');
   $pdo->prepare("INSERT INTO backup_records(backup_type,storage_reference,checksum_sha256,file_size,status,created_by,verified_at) VALUES('files',:ref,:hash,:size,'verified',:actor,NOW())")->execute(['ref'=>$name,'hash'=>$hash,'size'=>$size,'actor'=>$actorId]);$id=(int)$pdo->lastInsertId();
@@ -42,6 +42,7 @@ function velora_file_backup_restore(PDO $pdo,int $backupId,?int $actorId=null):v
  try{
   for($i=0;$i<$zip->numFiles;$i++){
    $entry=$zip->getNameIndex($i);if(!is_string($entry)||$entry===''||$entry==='backup-manifest.json')continue;
+   $opsys=0;$attributes=0;if($zip->getExternalAttributesIndex($i,$opsys,$attributes)&&$opsys===ZipArchive::OPSYS_UNIX&&((($attributes>>16)&0170000)===0120000))throw new RuntimeException('Archive contains a symbolic link.');
    $entry=str_replace('\\','/',$entry);if(str_starts_with($entry,'/')||preg_match('~(^|/)\.\.(?:/|$)~',$entry))throw new RuntimeException('Archive contains an unsafe path.');
    if($entry==='velora-private/private-storage.php'||$entry==='velora-private/database.php'||$entry==='velora-private/admin-setup.php')continue;
    $destinationRoot=$root;$relative=$entry;
@@ -55,8 +56,6 @@ function velora_file_backup_restore(PDO $pdo,int $backupId,?int $actorId=null):v
   }
   $zip->close();
   $pdo->prepare("UPDATE backup_records SET status='restored' WHERE id=:id")->execute(['id'=>$backupId]);
-  $pdo->prepare("INSERT INTO backup_records(backup_type,storage_reference,checksum_sha256,file_size,status,created_by,verified_at) VALUES('files',:ref,:hash,:size,'verified',:actor,NOW())")->execute(['ref'=>$preRecord['storage_reference'],'hash'=>$preRecord['checksum_sha256'],'size'=>$preRecord['file_size'],'actor'=>$actorId]);$preRecordId=(int)$pdo->lastInsertId();
-  $pdo->prepare("INSERT INTO backup_job_runs(backup_record_id,job_type,trigger_type,status,started_at,finished_at,log_summary,initiated_by) VALUES(:id,'files','manual','verified',NOW(),NOW(),'Automatic pre-restore file snapshot',:actor)")->execute(['id'=>$preRecordId,'actor'=>$actorId]);
   $pdo->prepare("INSERT INTO backup_job_runs(backup_record_id,job_type,trigger_type,status,started_at,finished_at,log_summary,initiated_by) VALUES(:id,'files','manual','restored',NOW(),NOW(),'File restore completed; private configuration was excluded',:actor)")->execute(['id'=>$backupId,'actor'=>$actorId]);
   if($actorId!==null&&function_exists('velora_admin_audit'))velora_admin_audit($actorId,'backup.files_restored','backup_record',(string)$backupId,'success');
  }catch(Throwable $e){$zip->close();throw $e;}
