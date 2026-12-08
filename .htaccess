@@ -38,7 +38,7 @@ AddType font/woff2 .woff2
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   # site.js is the shared runtime; force revalidation so CMS/theme updates reach older HTML cache-busters.
-  <FilesMatch "^site\\.js$">
+  <FilesMatch "^(?:site\\.js|admin\\.css)$">
     Header always set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 </IfModule>
