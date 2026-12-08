@@ -8,7 +8,8 @@ $identityMigration=$read('database/migrations/013_privacy_identity_audit.sql');f
 $admin=$read('admin/platform.php');
 foreach(['GET_LOCK','booking.status_changed','privacy.request_status_changed','security.event_triaged','testimonial.reviewed','consent_reference_hash','analytics_events'] as $needle)if(strpos($admin,$needle)===false)throw new RuntimeException('Missing platform workflow '.$needle);
 $private=$read('includes/private-media.php');
-foreach(['DOCUMENT_ROOT','private_media_path','is_uploaded_file','finfo','scan_status'] as $needle)if(strpos($private,$needle)===false)throw new RuntimeException('Missing private-media safeguard '.$needle);
+foreach(['DOCUMENT_ROOT','private_media_path','is_uploaded_file','finfo'] as $needle)if(strpos($private,$needle)===false)throw new RuntimeException('Missing private-media safeguard '.$needle);
+$privateAdmin=$read('admin/private-media.php');if(strpos($privateAdmin,'scan_status')===false)throw new RuntimeException('Missing private-media quarantine workflow.');
 $download=$read('private-media-download.php');
 foreach(["velora_admin_require('safeguarding.manage')","scan_status!=='clean'","private_media_access_logs",'no-store'] as $needle)if(strpos($download,$needle)===false)throw new RuntimeException('Missing private download safeguard '.$needle);
 $editorial=$read('admin/editorial.php');foreach(['blog_translations','announcement_translations','scheduled_content','seo_description'] as $needle)if(strpos($editorial,$needle)===false)throw new RuntimeException('Missing editorial workflow '.$needle);
