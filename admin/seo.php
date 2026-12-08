@@ -23,8 +23,8 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
   $id=filter_var($_POST['id']??'0',FILTER_VALIDATE_INT);$slug=trim((string)($_POST['slug']??''));$slug=trim($slug,'/');$title=trim((string)($_POST['title']??''));$seoTitle=trim((string)($_POST['seo_title']??''));$description=trim((string)($_POST['description']??''));$canonical=trim((string)($_POST['canonical_url']??''));$robots=(string)($_POST['robots']??'index,follow');$ogTitle=trim((string)($_POST['og_title']??''));$ogDescription=trim((string)($_POST['og_description']??''));$ogImage=trim((string)($_POST['og_image']??''));$status=(string)($_POST['status']??'draft');
   if(!is_int($id)||$id<0||!admin_seo_route_exists($slug))$errors[]='Choose an existing public route using its path without leading/trailing slashes (use index for the homepage).';
   if($title===''||strlen($title)>220||strlen($seoTitle)>220||strlen($description)>320||strlen($ogTitle)>220||strlen($ogDescription)>320)$errors[]='Enter a page title and keep metadata within the displayed limits.';
-  if($canonical!==''&&(!preg_match('/^\/[a-zA-Z0-9\/_-]*$/',$canonical)||str_contains($canonical,'..')))$errors[]='Canonical URL must be a same-site path beginning with a single slash.';
-  if($ogImage!==''&&(!preg_match('/^\/[a-zA-Z0-9\/_\-.%]+$/',$ogImage)||str_contains($ogImage,'..')))$errors[]='Open Graph image must be a same-site image path.';
+  if($canonical!==''&&(!preg_match('/^\/[a-zA-Z0-9\/_-]*$/',$canonical)||str_contains($canonical,'..')||str_starts_with($canonical,'//')))$errors[]='Canonical URL must be a same-site path beginning with a single slash.';
+  if($ogImage!==''&&(!preg_match('/^\/[a-zA-Z0-9\/_\-.%]+$/',$ogImage)||str_contains($ogImage,'..')||str_starts_with($ogImage,'//')))$errors[]='Open Graph image must be a same-site image path.';
   if(!in_array($robots,['index,follow','noindex,follow','noindex,nofollow'],true)||!in_array($status,['draft','published','archived'],true))$errors[]='Choose valid robots and publication settings.';
   if($errors===[])try{
    $pdo->beginTransaction();
