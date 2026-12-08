@@ -13,10 +13,10 @@ $errors = [];
 $notice = '';
 $statuses = ['draft', 'published', 'archived'];
 $editingId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: 0;
-$form = ['name' => '', 'slug' => '', 'description' => '', 'category_id' => '', 'sort_order' => '0', 'status' => 'draft'];
+$form = ['name' => '', 'slug' => '', 'description' => '', 'image_path' => '', 'category_id' => '', 'sort_order' => '0', 'status' => 'draft'];
 
 if ($editingId > 0) {
-    $stmt = $pdo->prepare('SELECT id,name,slug,description,category_id,sort_order,status FROM services WHERE id=:id LIMIT 1');
+    $stmt = $pdo->prepare('SELECT id,name,slug,description,image_path,category_id,sort_order,status FROM services WHERE id=:id LIMIT 1');
     $stmt->execute(['id' => $editingId]);
     $record = $stmt->fetch();
     if (!$record) {
@@ -37,6 +37,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $name = trim((string)($_POST['name'] ?? ''));
         $slug = strtolower(trim((string)($_POST['slug'] ?? '')));
         $description = trim((string)($_POST['description'] ?? ''));
+        $imagePath = trim((string)($_POST['image_path'] ?? ''));
         $categoryRaw = (string)($_POST['category_id'] ?? '');
         $categoryId = $categoryRaw === '' ? null : filter_var($categoryRaw, FILTER_VALIDATE_INT);
         $sortOrder = filter_var($_POST['sort_order'] ?? '0', FILTER_VALIDATE_INT);
@@ -71,13 +72,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             if ($errors === []) {
                 try {
                     if (is_int($id) && $id > 0) {
-                        $stmt = $pdo->prepare('UPDATE services SET category_id=:category,slug=:slug,name=:name,description=:description,sort_order=:sort_order,status=:status WHERE id=:id');
-                        $stmt->execute(['category' => $categoryId, 'slug' => $slug, 'name' => $name, 'description' => $description !== '' ? $description : null, 'sort_order' => $sortOrder, 'status' => $status, 'id' => $id]);
+                        $stmt = $pdo->prepare('UPDATE services SET category_id=:category,slug=:slug,name=:name,description=:description,image_path=:image_path,sort_order=:sort_order,status=:status WHERE id=:id');
+                        $stmt->execute(['category' => $categoryId, 'slug' => $slug, 'name' => $name, 'description' => $description !== '' ? $description : null, 'image_path' => $imagePath !== '' ? $imagePath : null, 'sort_order' => $sortOrder, 'status' => $status, 'id' => $id]);
                         $savedId = $id;
                         $event = 'service.updated';
                     } else {
-                        $stmt = $pdo->prepare('INSERT INTO services (category_id,slug,name,description,sort_order,status) VALUES (:category,:slug,:name,:description,:sort_order,:status)');
-                        $stmt->execute(['category' => $categoryId, 'slug' => $slug, 'name' => $name, 'description' => $description !== '' ? $description : null, 'sort_order' => $sortOrder, 'status' => $status]);
+                        $stmt = $pdo->prepare('INSERT INTO services (category_id,slug,name,description,image_path,sort_order,status) VALUES (:category,:slug,:name,:description,:image_path,:sort_order,:status)');
+                        $stmt->execute(['category' => $categoryId, 'slug' => $slug, 'name' => $name, 'description' => $description !== '' ? $description : null, 'image_path' => $imagePath !== '' ? $imagePath : null, 'sort_order' => $sortOrder, 'status' => $status]);
                         $savedId = (int)$pdo->lastInsertId();
                         $event = 'service.created';
                     }
@@ -96,7 +97,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 }
             }
             $editingId = is_int($id) && $id > 0 ? $id : 0;
-            $form = ['name' => $name, 'slug' => $slug, 'description' => $description, 'category_id' => $categoryRaw, 'sort_order' => (string)$sortOrder, 'status' => $status];
+            $form = ['name' => $name, 'slug' => $slug, 'description' => $description, 'image_path' => $imagePath, 'category_id' => $categoryRaw, 'sort_order' => (string)$sortOrder, 'status' => $status];
         }
     }
 }
