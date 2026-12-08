@@ -43,5 +43,11 @@ function velora_mfa_recovery_codes(int $count=10):array{$codes=[];for($i=0;$i<$c
 function velora_mfa_enabled(int $adminId):bool{$q=velora_db()->prepare("SELECT 1 FROM admin_mfa_methods WHERE admin_user_id=:id AND method='totp' AND is_enabled=1 LIMIT 1");$q->execute(['id'=>$adminId]);return (bool)$q->fetchColumn();}
 function velora_mfa_verify_recovery(int $adminId,string $code):bool{
  $hash=hash('sha256',strtoupper(trim($code)));$pdo=velora_db();$q=$pdo->prepare("SELECT id,recovery_code_hash FROM admin_mfa_methods WHERE admin_user_id=:id AND method='recovery_code' AND is_enabled=1");$q->execute(['id'=>$adminId]);
- foreach($q->fetchAll() as $row)if(is_string($row['recovery_code_hash'])&&hash_equals((string)$row['recovery_code_hash'],$hash)){$pdo->prepare('DELETE FROM admin_mfa_methods WHERE id=:id')->execute(['id'=>(int)$row['id']]);return true;}return false;
+ foreach($q->fetchAll() as $row){
+  if(!is_string($row['recovery_code_hash'])||!hash_equals((string)$row['recovery_code_hash'],$hash))continue;
+  $delete=$pdo->prepare("DELETE FROM admin_mfa_methods WHERE id=:id AND admin_user_id=:admin AND method='recovery_code' AND is_enabled=1 AND recovery_code_hash=:hash LIMIT 1");
+  $delete->execute(['id'=>(int)$row['id'],'admin'=>$adminId,'hash'=>$hash]);
+  return $delete->rowCount()===1;
+ }
+ return false;
 }
