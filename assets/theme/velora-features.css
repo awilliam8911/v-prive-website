@@ -90,3 +90,5 @@
 .location-status--requires-confirmation{color:#e7c47b}
 
 .location-city-list,.location-profile-links{display:block;margin-top:.45rem;font-size:.82rem;line-height:1.5;color:var(--wp--preset--color--contrast-2,#777)}.location-profile-links a{color:inherit;text-decoration:underline;text-underline-offset:2px}.location-profile-links a:hover{color:var(--wp--preset--color--accent-1,#b99b65)}
+
+.cms-page{max-width:76rem;margin-inline:auto;padding:clamp(1.5rem,4vw,3rem);color:inherit}.cms-page>h1{margin:0 0 1.5rem;font-size:clamp(2rem,4vw,3.5rem);line-height:1.1}.cms-page p{max-width:72ch;line-height:1.75}.cms-section{margin-block:2rem}.cms-section h2{font-size:clamp(1.35rem,2.5vw,2rem)}.cms-section ul{padding-inline-start:1.4rem;line-height:1.8}.cms-section figure{margin:0}.cms-section img{display:block;max-width:100%;height:auto;border-radius:12px}.cms-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.75rem 1.2rem;border-radius:999px;background:var(--wp--preset--color--contrast,#171717);color:var(--wp--preset--color--base,#fff);text-decoration:none}.cms-button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
