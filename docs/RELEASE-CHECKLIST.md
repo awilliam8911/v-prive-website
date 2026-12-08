@@ -93,6 +93,7 @@ Use this checklist on the staging copy before production deployment. The remedia
 - [ ] Confirm the original 24 directory entries remain visible and the 11 other profile routes are not added to the directory without an owner decision.
 - [ ] Test adding, editing, soft-deleting/restoring and publishing profiles; verify consent, adult-status and photo requirements.
 - [ ] Test adding, replacing, reordering, removing and deleting individual profile photographs; verify public profile routes and directory cards update from SQL.
+- [ ] Test editing and removing imported profile attributes (age display, measurements, country, languages, services and appearance); rerun the importer and verify owner edits/exclusions remain intact.
 - [ ] Import the 237-country JSON directory separately through /admin/locations.php; preserve all Coming Soon statuses.
 - [ ] Continue the separate reviewed migration of services, FAQs, page content, SEO, translations and other static website records.
 - [ ] Convert each dashboard-managed module to transactional PDO CRUD with server-side permission checks.
