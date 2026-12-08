@@ -5,8 +5,8 @@ $root = dirname(__DIR__);
 $schema = file_get_contents($root . '/database/schema.sql');
 $migration = file_get_contents($root . '/database/migrations/001_initial_schema.sql');
 $seed = file_get_contents($root . '/database/seed.sql');
-$membershipMigration = file_get_contents($root . '/database/migrations/002_membership_requested_plan.sql');
-if ($schema === false || $migration === false || $seed === false || $membershipMigration === false) {
+$membershipMigration = file_get_contents($root . '/database/migrations/002_membership_requested_plan.sql');\n$faqMigration = file_get_contents($root . '/database/migrations/003_faq_management_permission.sql');
+if ($schema === false || $migration === false || $seed === false || $membershipMigration === false || $faqMigration === false) {
     throw new RuntimeException('Database SQL assets are missing.');
 }
 if (!hash_equals(hash('sha256', $schema), hash('sha256', $migration))) {
@@ -51,7 +51,7 @@ foreach (['en','fr','de','es','pt'] as $locale) {
         throw new RuntimeException('Required language missing from SQL seed: ' . $locale);
     }
 }
-if (!str_contains($membershipMigration, 'requested_plan_key') || !str_contains($membershipMigration, 'information_schema.columns')) {
+if (!str_contains($faqMigration, 'faqs.manage') || !str_contains($faqMigration, 'role_permissions')) {\n    throw new RuntimeException('FAQ management permission migration is missing.');\n}\nif (!str_contains($membershipMigration, 'requested_plan_key') || !str_contains($membershipMigration, 'information_schema.columns')) {
     throw new RuntimeException('Membership plan migration must safely add requested_plan_key.');
 }
 if (preg_match('/(password|secret|private_key)\s*=\s*[\'\"][^\'\"]{8,}/i', $schema . $seed)) {
