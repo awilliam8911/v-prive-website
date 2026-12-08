@@ -18,8 +18,8 @@ if((string)$service['status']!=='published')velora_service_404();
 try{
     $sourceQuery=$pdo->prepare('SELECT source_html FROM service_source_pages WHERE service_id=:id LIMIT 1');
     $sourceQuery->execute(['id'=>(int)$service['id']]);$html=$sourceQuery->fetchColumn();
-    if(!is_string($html)||$html==='')$html='';
-    if($html===''){
+    $hasOwnSource=is_string($html)&&$html!=='';
+    if(!$hasOwnSource){
         $template=$pdo->query('SELECT source_html FROM service_source_pages ORDER BY service_id ASC LIMIT 1')->fetchColumn();
         $html=is_string($template)?$template:'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Velora Privé</title></head><body><header><a href="/">Velora Privé</a></header><main></main><footer><a href="/contact/">Contact</a></footer></body></html>';
     }
@@ -41,7 +41,7 @@ if(!$main){
     $main=$dom->createElement('main');$body->appendChild($main);
 }
 $headings=$xpath->query('.//h1',$main);
-if($headings&&$headings->length){
+if($hasOwnSource&&$headings&&$headings->length){
     $headings->item(0)->textContent=(string)$service['name'];
     $paragraph=$xpath->query('.//p',$main)->item(0);
     if($paragraph&&$description!=='')$paragraph->textContent=$description;
