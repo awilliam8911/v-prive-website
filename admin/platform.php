@@ -179,7 +179,7 @@ if($tab==='analytics'&&$canAnalytics){
  foreach(['enquiries','booking_operations','privacy_requests','site_announcements','blog_posts','testimonials'] as $table)$metrics[$table]=(int)$pdo->query('SELECT COUNT(*) FROM '.$table)->fetchColumn();
  $metrics['published_profiles']=(int)$pdo->query("SELECT COUNT(*) FROM profiles WHERE profile_status='published' AND consent_confirmed=1")->fetchColumn();
  $metrics['enquiries_30d']=(int)$pdo->query("SELECT COUNT(*) FROM enquiries WHERE created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 30 DAY)")->fetchColumn();
- $metrics['bookings_30d']=(int)$pdo->query("SELECT COUNT(*) FROM booking_operations WHERE created_at>=DATE_SUB(NOW(),INTERVAL 30 DAY)")->fetchColumn();
+ $metrics['bookings_30d']=(int)$pdo->query("SELECT COUNT(*) FROM booking_operations WHERE created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 30 DAY)")->fetchColumn();
  $metrics['analytics_events_30d']=(int)$pdo->query("SELECT COUNT(*) FROM analytics_events WHERE occurred_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 30 DAY)")->fetchColumn();
  $metrics['confirmed_bookings_30d']=(int)$pdo->query("SELECT COUNT(*) FROM booking_operations WHERE status='confirmed' AND created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 30 DAY)")->fetchColumn();
  $metrics['completed_bookings_30d']=(int)$pdo->query("SELECT COUNT(*) FROM booking_operations WHERE status='completed' AND created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 30 DAY)")->fetchColumn();
