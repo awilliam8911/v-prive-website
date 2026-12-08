@@ -20,7 +20,8 @@
     .then((r) => r.ok ? r.json() : Promise.reject())
     .then((data) => {
       const main = document.querySelector('main') || document.querySelector('.wp-site-blocks');
-      if (main && Array.isArray(data.blocks) && data.blocks.length && !document.querySelector('[data-velora-home-builder]')) {
+      const isHomeRoute = location.pathname === '/' || location.pathname === '/index.html';
+      if (isHomeRoute && main && Array.isArray(data.blocks) && data.blocks.length && !document.querySelector('[data-velora-home-builder]')) {
         const wrapper = h('div', 'velora-homepage-builder');
         wrapper.setAttribute('data-velora-home-builder', 'true');
         data.blocks.forEach((block) => {
