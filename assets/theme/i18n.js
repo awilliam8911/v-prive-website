@@ -29,7 +29,7 @@
       translate(document);
       const languages = Array.isArray(payload.languages) ? payload.languages : [{ locale: payload.locale, language_name: payload.locale }];
       const host = document.querySelector('header nav') || document.querySelector('header') || document.querySelector('nav');
-      if (host && !host.querySelector('[data-velora-language-switcher]')) {
+      if (payload.languageSelectorEnabled === true && languages.length > 1 && host && !host.querySelector('[data-velora-language-switcher]')) {
         const select = document.createElement('select');
         select.setAttribute('data-velora-language-switcher', 'true');
         select.setAttribute('aria-label', 'Select language');
