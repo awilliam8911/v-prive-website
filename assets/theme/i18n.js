@@ -1,11 +1,9 @@
 (() => {
   'use strict';
-  const supported = new Set(['en','es','fr','de','it','pt','nl','ar','ru','ja','zh-CN','ko','hi']);
   const params = new URLSearchParams(location.search);
   const requested = params.get('lang');
   const stored = (() => { try { return sessionStorage.getItem('velora-locale'); } catch (_) { return null; } })();
-  const locale = supported.has(requested) ? requested : (supported.has(stored) ? stored : (document.documentElement.lang || 'en'));
-  if (!supported.has(locale)) return;
+  const locale = requested || stored || document.documentElement.lang || 'en';
   if (requested && requested === locale) {
     try { sessionStorage.setItem('velora-locale', locale); } catch (_) {}
     document.cookie = 'velora_locale=' + encodeURIComponent(locale) + '; Path=/; Max-Age=2592000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
