@@ -7,7 +7,7 @@ function velora_file_backup_create(PDO $pdo,?int $actorId=null):int{
  $configFile=dirname(__DIR__).'/velora-private/private-storage.php';$config=is_file($configFile)?require $configFile:[];
  if(!is_array($config)||empty($config['private_media_path']))throw new RuntimeException('Private media storage must be configured before file backup.');
  $privatePath=realpath((string)$config['private_media_path']);$root=realpath(dirname(__DIR__));$backupDir=velora_backup_directory();
- if($privatePath===false||$root===false||strpos($privatePath,rtrim($root,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)===0)throw new RuntimeException('Private media must be stored outside the project root.');
+ if($privatePath===false||$root===false||$privatePath===$root||strpos($privatePath,rtrim($root,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)===0)throw new RuntimeException('Private media must be stored outside the project root.');
  $name='velora-files-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4)).'.zip';$path=$backupDir.DIRECTORY_SEPARATOR.$name;
  $zip=new ZipArchive();if($zip->open($path,ZipArchive::CREATE|ZipArchive::OVERWRITE)!==true)throw new RuntimeException('File archive could not be created.');
  $manifest=[];
@@ -36,7 +36,7 @@ function velora_file_backup_restore(PDO $pdo,int $backupId,?int $actorId=null):v
  $dir=velora_backup_directory();$name=(string)$record['storage_reference'];if(!preg_match('/^velora-files-[A-Za-z0-9-]+\.zip$/',$name))throw new RuntimeException('Invalid file backup reference.');
  $path=realpath($dir.DIRECTORY_SEPARATOR.$name);if($path===false||strpos($path,rtrim($dir,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)!==0||!is_file($path))throw new RuntimeException('File archive not found.');
  $hash=hash_file('sha256',$path);if(!is_string($hash)||!hash_equals((string)$record['checksum_sha256'],$hash))throw new RuntimeException('File backup checksum verification failed.');
- $config=require dirname(__DIR__).'/velora-private/private-storage.php';$privatePath=realpath((string)($config['private_media_path']??''));$root=realpath(dirname(__DIR__));if($privatePath===false||$root===false||strpos($privatePath,rtrim($root,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)===0)throw new RuntimeException('Private media or project path is unavailable or unsafe.');
+ $config=require dirname(__DIR__).'/velora-private/private-storage.php';$privatePath=realpath((string)($config['private_media_path']??''));$root=realpath(dirname(__DIR__));if($privatePath===false||$root===false||$privatePath===$root||strpos($privatePath,rtrim($root,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)===0)throw new RuntimeException('Private media or project path is unavailable or unsafe.');
  $preId=velora_file_backup_create($pdo,$actorId);$pre=$pdo->prepare('SELECT storage_reference,checksum_sha256,file_size FROM backup_records WHERE id=:id');$pre->execute(['id'=>$preId]);$preRecord=$pre->fetch();if(!$preRecord)throw new RuntimeException('Pre-restore file snapshot failed.');
  $zip=new ZipArchive();if($zip->open($path)!==true)throw new RuntimeException('File archive could not be opened.');
  try{
