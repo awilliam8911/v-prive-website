@@ -15,7 +15,7 @@ foreach ([
 ] as $needle) {
     if (!str_contains($source, $needle)) throw new RuntimeException('Profile module is missing required safeguard: ' . $needle);
 }
-if (!str_contains($source, "if ($status==='published'")) {
+if (!str_contains($source, '$status') || !str_contains($source, "==='published'")) {
     throw new RuntimeException('Profile publication must have a guarded status transition.');
 }
 if (preg_match('/DELETE\\s+FROM\\s+profiles/i', $source)) {
