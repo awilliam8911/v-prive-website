@@ -201,3 +201,13 @@ The original master execution directive in the project Library is the acceptance
 
 - The role row is now locked with `SELECT ... FOR UPDATE` during administrator role/status changes, serializing concurrent attempts to demote or suspend multiple Super Admin accounts. This reduces the race in which two concurrent operations could otherwise both observe the other account as active.
 - The static regression test asserts the role-row lock. A real concurrent transaction test against the HostSailor MySQL/MariaDB version remains outstanding.
+
+
+## Competitive UX benchmark — 2026-12-08
+
+- Reviewed Dolls & Roses homepage/gallery/destination/companionship pages and XO Love homepage/model directory/membership pages.
+- Recorded findings and a Velora-specific implementation direction in `docs/audit/COMPETITIVE-BENCHMARKS.md`.
+- Recommended combining Dolls & Roses' discovery depth with XO Love's focused curated presentation and concierge path, while avoiding Dolls' excessive default filter density.
+- No competitor copy, images, profiles, testimonials, prices, locations or unsupported privacy/availability claims are to be copied.
+- Existing Velora profile filtering, SQL enquiry storage, verified destination associations and membership application foundation should be completed and visually tested rather than replaced with fabricated content.
+- Next priorities: progressive directory filters, profile-to-booking continuity, coherent responsive visual audit, CMS/translations, consent-aware media publication and full staging acceptance.
