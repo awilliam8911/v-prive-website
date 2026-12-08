@@ -188,3 +188,10 @@ The original master execution directive in the project Library is the acceptance
 - SQL persistence is now required for a successful submission. If the database insert fails, the visitor receives an unavailable response rather than an untracked email-only success. Email notification is attempted separately; if email delivery fails after SQL persistence, the request remains recorded and the visitor still receives an honest receipt confirmation.
 - No booking is auto-confirmed and no payment is processed. Location text is retained in enquiry details; structured country/city IDs remain unavailable because the current public booking form does not collect them.
 - Added static regression checks. Real MySQL insert/rollback behavior, mail delivery and the full public form flow still require staging verification.
+
+
+## Membership application data integrity follow-up — 2026-12-08
+
+- Added idempotent migration `002_membership_requested_plan.sql` to preserve the visitor's selected monthly/annual plan key even when no matching published plan catalogue record exists.
+- Updated the membership application insert and admin listing to retain and display that request without inventing a plan, fee or benefit.
+- Documented the required migration step and added a schema regression assertion.
