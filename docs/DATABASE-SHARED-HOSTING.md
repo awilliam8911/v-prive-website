@@ -34,7 +34,7 @@ The application bootstrap is `includes/database.php`; it returns a singleton PDO
 
 The phpMyAdmin installation path is supported without shell access. Import `database/schema.sql`, then `database/seed.sql`. The versioned migrations live in `database/migrations/`; the initial migration is a complete `CREATE TABLE IF NOT EXISTS` baseline matching `schema.sql`, and later numbered migrations add incremental changes.
 
-After the baseline import, apply `002_membership_requested_plan.sql` through phpMyAdmin's SQL tab. It is idempotent and adds the nullable `requested_plan_key` field so membership requests retain the selected monthly/annual option even when a plan catalogue row has not yet been created. Alternatively, a hosting operator with shell access can run `php scripts/migrate.php` from CLI; the runner is CLI-only and must never be exposed over HTTP.
+After the baseline import, apply numbered migrations in order: `002_membership_requested_plan.sql`, `003_faq_management_permission.sql`, and `004_admin_password_resets.sql`. The first adds the requested monthly/annual plan key, the second adds FAQ administration permission, and the fourth creates the single-use administrator password-reset token table. Import each migration through phpMyAdmin's SQL tab, or a hosting operator with shell access can run `php scripts/migrate.php` from CLI. The runner is CLI-only and must never be exposed over HTTP.
 
 Never edit an already-applied migration. Add a new numbered migration and verify it on a restored staging database before production use.
  
@@ -55,7 +55,7 @@ Use HTTPS to visit `/admin/setup.php`, enter the setup key, administrator email,
 
 Administrators sign in at `/admin/login.php`. Authentication uses PHP password hashing, session ID regeneration, strict/HTTP-only/SameSite cookies, a 30-minute idle timeout, database-backed session revocation, CSRF-protected logout, database-backed login throttling and server-side permission checks. The Super Admin role receives the seeded permissions. Do not create admin users manually with SQL.
 
-The admin foundation includes login/logout, password hashing, session revocation, CSRF, throttling, audit events, role-based permissions and first-login password change. Admin user/role management, last-Super-Admin safeguards, services, enquiries, destinations, profiles, media, memberships, audit history and system-health screens are implemented on the remediation branch. Password reset by email and MFA are not yet implemented; several CMS, translation, SEO, city/profile relationship and recovery modules remain outstanding.
+The admin foundation includes login/logout, password hashing, session revocation, CSRF, throttling, audit events, role-based permissions, first-login password change and email-based password reset. Reset links use single-use SHA-256 token hashes with a 30-minute expiry; verify PHP mail delivery on staging. Optional MFA remains outstanding. Admin user/role management, last-Super-Admin safeguards, services, enquiries, destinations, cities, profiles, profile locations, public media, memberships, FAQs, page content/sections, translation catalog administration, SEO metadata, audit history and system-health screens are implemented on the remediation branch. Public first-party translation runtime and several operational workflows remain incomplete.
 
 ## Existing content and safe migration
 
@@ -74,7 +74,7 @@ Before schema changes, use cPanel Backup Wizard or phpMyAdmin Export (SQL, struc
 
 ## Current implementation boundary
 
-This phase adds the relational schema, baseline seed data, PDO bootstrap, migration scaffolding and shared-hosting instructions. The existing public pages, member login, contact handler and location editor have not yet been converted to database-backed CRUD. Do not describe the platform as fully database-powered until those integrations and their security/browser tests are complete.
+The relational schema, baseline seed data, PDO bootstrap and migration runner are implemented. Contact, booking, comment and membership requests are stored in SQL; public locations and booking service/profile selectors have partial SQL integration. Legacy member login and private gallery remain filesystem-backed, and most profile/service detail pages remain static. Do not describe every site feature as fully database-powered until the remaining integrations and their security/browser tests are complete.
 
 
 ### Additional membership plan migration
@@ -86,4 +86,4 @@ After importing the baseline schema and seed, run the migration runner again to 
 The remediation branch adds permission-gated admin screens for services, enquiries, destinations, profiles, administrators, public media, memberships, audit history and system health. Public media upload requires a writable `uploads/media/` directory and PHP GD WebP support. Private gallery media is not uploaded through this module. Admin profile records are not automatically imported from the existing public profile pages; publication requires an authorised adult-status and consent confirmation. Membership application approval is not payment activation.
 
 
-The next incremental migration, `003_faq_management_permission.sql`, adds the FAQ management permission and grants it to the seeded Super Admin role. Apply this migration on existing installations before opening the FAQ administration module.
+Migration `003_faq_management_permission.sql` adds the FAQ management permission. Migration `004_admin_password_resets.sql` creates the administrator password-reset token table. Apply both in order on existing installations before opening those features.
