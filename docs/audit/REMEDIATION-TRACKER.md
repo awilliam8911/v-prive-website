@@ -242,3 +242,12 @@ The original master execution directive in the project Library is the acceptance
 - Completing a reset enforces the existing 14-character admin password policy, consumes all outstanding reset tokens, revokes active admin sessions and records an audit event.
 - Added regression coverage for token storage, expiry, single use, throttling, CSRF, session revocation and migration fields. GitHub Actions run 48038417061 passed both PHP 8.4 and PHP 8.5.
 - Still open: verify migration application and actual email delivery on HostSailor staging; optional TOTP MFA and recovery codes remain outstanding.
+
+
+## Public contact-channel settings — 2026-12-08
+
+- Added a permission-gated Contact Channels admin screen backed by the existing site_settings table. It manages only approved WhatsApp, Telegram, Instagram, Facebook and LinkedIn links; empty values remain unpublished.
+- Server-side validation normalises phone/username values and restricts social URLs to exact HTTPS host allowlists. Writes are transactional and audited.
+- Added a public JSON endpoint with a strict allowlist of non-sensitive keys and updated the frontend to consume it, retaining the existing JSON fallback when SQL is unavailable.
+- Added malformed-input and endpoint allowlist regression checks. Current CI run is pending at the time of this tracker update; do not mark the feature verified until it passes.
+- **Still open:** populate only owner-approved contact links and verify the SQL endpoint and navigation links in staging browsers.
