@@ -1,6 +1,6 @@
 # Release Checklist — Velora Privé
 
-Use this checklist on a staging copy before merging or deploying. Keep production and member records backed up.
+Use this checklist on the staging copy before production deployment. The remediation source is already merged to `main`; keep production and member records backed up.
 
 ## Owner-approved content that must be preserved
 
@@ -20,7 +20,7 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 - [ ] Prefer database and setup-key PHP files outside the document root, configured through `VELORA_DB_CONFIG` and `VELORA_ADMIN_SETUP_KEY_FILE`; use 0700 directory and 0600 file permissions. The project-local `velora-private/` paths are compatibility fallbacks only and must retain their `.htaccess` protections.
 - [ ] Verify directory/file permissions and direct URL denial for protected storage.
 - [ ] Back up the current site and protected member data before deployment.
-- [ ] Deploy the merged main commit to staging first; do not use production member records for tests.
+- [ ] Deploy the exact reviewed `main` commit to staging first; do not use production member records for tests.
 
 ## Secrets and member access
 
