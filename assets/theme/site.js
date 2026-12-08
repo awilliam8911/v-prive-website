@@ -417,10 +417,15 @@
         // Remove deleted/archived companions from related-profile lists without touching unrelated page links.
         document.querySelectorAll('a[href]').forEach((link) => {
           const slug = routeSlug(link.getAttribute('href'));
-          if (!slug || bySlug.has(slug)) return;
+          if (!slug) return;
           if (link.closest('.vip-models-grid') || link.closest('.wp-block-post-template')) return;
           const item = link.closest('li');
-          if (item) item.remove();
+          const profile = bySlug.get(slug);
+          if (!profile) {
+            if (item) item.remove();
+          } else if (item && (item.classList.contains('model') || item.querySelector('figure img'))) {
+            updateCard(item,profile);
+          }
         });
       }
     })
