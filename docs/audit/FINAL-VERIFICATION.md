@@ -32,7 +32,7 @@
 - Full security endpoint tests, accessibility review, SEO crawl, and measured LCP/INP/CLS and Lighthouse baselines.
 - Owner verification of legal operator/jurisdiction, retention, contact channels, profile consent, availability, membership benefits and prices.
 
-- Verify the 35 static profile routes against the 24 search metadata records; the 11-route mismatch must be reconciled without fabricating profile data.
+- Verify the 35 static profile routes against the 24 public directory/search metadata records. The 11 additional routes are not currently listed; confirm whether they are intentionally unlisted or should be published, without fabricating profile data.
 
 ## Deployment decision
 **NOT READY.** Do not merge or deploy production until current CI passes, staging acceptance evidence is recorded, owner/legal decisions are resolved, and the owner explicitly authorizes release. A green CI run alone is not sufficient.
