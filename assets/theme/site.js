@@ -411,6 +411,7 @@
           });
           list.replaceChildren(...cards);
           list.dataset.sqlManaged = 'true';
+          window.dispatchEvent(new CustomEvent('velora:profiles-updated'));
         }
       } else {
         // Remove deleted/archived companions from related-profile lists without touching unrelated page links.
