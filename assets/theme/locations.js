@@ -23,7 +23,7 @@
       const pages = Math.max(1, Math.ceil(filtered.length / pageSize)); page = Math.min(page, pages);
       const shown = filtered.slice((page - 1) * pageSize, page * pageSize);
       grid.innerHTML = shown.length ? shown.map(c => {
-        const cityNames = c.cities.map(city => escapeHtml(city.name)).join(', ');
+        const cityNames = c.cities.map(city => escapeHtml(city.name) + ' (' + escapeHtml(city.status) + ')').join(', ');
         const cityMarkup = cityNames ? '<span class="location-city-list">Cities: ' + cityNames + '</span>' : '';
         const profiles = [...c.profiles, ...c.cities.flatMap(city => Array.isArray(city.profiles) ? city.profiles : [])];
         const uniqueProfiles = [...new Map(profiles.filter(profile => profile && profile.slug && profile.name).map(profile => [profile.slug, profile])).values()];
@@ -43,7 +43,7 @@
   const featured = document.querySelector('[data-featured-locations]');
   if (featured) fetchData().then(data => {
     const countries = (data.countries || []).filter(c => c.featured).slice(0, 8);
-    featured.innerHTML = countries.map(c => `<div class="location-featured-card"><span class="location-flag" aria-hidden="true">${flagOf(c.code)}</span><span class="location-country">${escapeHtml(typeof c.name === 'string' && c.name.trim() ? c.name : nameOf(c.code))}</span></div>`).join('') || '<p class="locations-empty">Please contact us to discuss destinations.</p>';
+    featured.innerHTML = countries.map(c => `<div class="location-featured-card"><span class="location-flag" aria-hidden="true">${flagOf(c.code)}</span><span class="location-country">${escapeHtml(typeof c.name === 'string' && c.name.trim() ? c.name : nameOf(c.code))}</span><span class="location-status location-status--${slug(c.status)}">${escapeHtml(statusLabel(c.status))}</span></div>`).join('') || '<p class="locations-empty">Please contact us to discuss destinations.</p>';
   }).catch(() => { featured.innerHTML = '<p class="locations-empty">Please contact us to discuss destinations.</p>'; });
   function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
 })();
