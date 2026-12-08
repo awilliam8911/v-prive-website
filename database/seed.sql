@@ -18,7 +18,7 @@ INSERT INTO permissions (permission_key,description) VALUES
 ('content.read','Read website content'),('content.create','Create website content'),('content.update','Edit website content'),('content.publish','Publish or unpublish content'),('content.archive','Archive and restore content'),('content.delete','Permanently delete approved content'),
 ('profiles.read','Read profiles'),('profiles.manage','Manage profiles'),
 ('locations.read','Read locations'),('locations.manage','Manage locations'),
-('services.manage','Manage services and categories'),
+('services.manage','Manage services and categories'),\n('faqs.manage','Manage frequently asked questions'),
 ('enquiries.read','Read enquiries'),('enquiries.manage','Manage enquiries and notes'),
 ('memberships.manage','Manage membership applications and status'),
 ('media.manage','Manage media assets'),
