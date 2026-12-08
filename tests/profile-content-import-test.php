@@ -25,7 +25,7 @@ $checks=[
  [$media,'INSERT INTO profile_media'],[$media,'profile_id'],
  [$renderer,'profile_source_pages'],[$renderer,'legacy_review'],[$renderer,'profile_media'],[$renderer,'profile-gallery-empty'],[$renderer,'profile_attributes'],[$renderer,'taxonomy-language'],[$renderer,'taxonomy-service'],
  [$directory,'is_directory_visible'],[$directory,'content_import_runs'],[$directory,'managed'],[$directory,'profile_attributes'],[$directory,"'legacy_review'"],
- [$rewrite,'profile-view.php?slug=$1'],[$site,"fetch('/profiles-data.php'"],[$site,'SQL profile catalogue becomes the source of truth']
+ [$rewrite,'profile-view.php?slug=$1'],[$site,"fetch('/profiles-data.php'"],[$site,'SQL-backed profile cards keep the directory']
 ];
 foreach($checks as [$source,$needle])if(!str_contains($source,$needle))throw new RuntimeException('Profile CMS migration requirement missing: '.$needle);
 if(preg_match('/DELETE\\s+FROM\\s+profiles/i',$profiles))throw new RuntimeException('Profile removal must retain the profile row and enquiry relationships.');
