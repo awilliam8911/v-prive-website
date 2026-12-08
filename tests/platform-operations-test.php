@@ -1,0 +1,16 @@
+<?php
+declare(strict_types=1);
+$root=dirname(__DIR__);
+$read=static function(string $path)use($root):string{$v=file_get_contents($root.'/'.$path);if($v===false)throw new RuntimeException('Missing '.$path);return $v;};
+$migration=$read('database/migrations/010_platform_operations.sql');
+foreach(['booking_operations','booking_events','booking_messages','private_media_assets','private_gallery_items','safeguarding_records','private_media_access_logs','privacy_requests','security_events','admin_mfa_methods','analytics_events','analytics_daily','backup_job_runs','site_announcements','testimonial_reviews'] as $table)if(strpos($migration,'CREATE TABLE IF NOT EXISTS '.$table)===false)throw new RuntimeException('Missing platform table '.$table);
+$admin=$read('admin/platform.php');
+foreach(['GET_LOCK','booking.status_changed','privacy.request_status_changed','security.event_triaged','testimonial.reviewed','analytics_daily'] as $needle)if(strpos($admin,$needle)===false)throw new RuntimeException('Missing platform workflow '.$needle);
+$private=$read('includes/private-media.php');
+foreach(['DOCUMENT_ROOT','private_media_path','is_uploaded_file','finfo','scan_status'] as $needle)if(strpos($private,$needle)===false)throw new RuntimeException('Missing private-media safeguard '.$needle);
+$download=$read('private-media-download.php');
+foreach(["velora_admin_require('safeguarding.manage')","scan_status!=='clean'","private_media_access_logs",'no-store'] as $needle)if(strpos($download,$needle)===false)throw new RuntimeException('Missing private download safeguard '.$needle);
+$backup=$read('includes/backup.php');
+foreach(['hash_file','hash_equals','pre-restore','FOREIGN_KEY_CHECKS','backup_records'] as $needle)if(strpos($backup,$needle)===false)throw new RuntimeException('Missing backup safeguard '.$needle);
+foreach(['scripts/backup.php','scripts/restore.php'] as $path)if(strpos($read($path),'PHP_SAPI!==\'cli\'')===false)throw new RuntimeException('Backup scripts must be CLI-only.');
+echo "Platform operations regression tests passed.\n";
