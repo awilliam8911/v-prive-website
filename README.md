@@ -1,15 +1,15 @@
 # Velora Privé — cPanel website template
 
-A static HTML site with a small PHP layer for enquiry forms and invitation-only member access. It needs no WordPress, Node.js, database, or build process. It is designed for Apache/cPanel shared hosting with PHP 8.1+.
+A static HTML and vanilla JavaScript public website with PHP endpoints and a MySQL/MariaDB-backed administration area. It requires no WordPress, frontend framework, Node.js build, Docker or Redis. It is designed for Apache/cPanel shared hosting; PHP 8.4+ is recommended and CI checks PHP 8.4 and 8.5.
 
 ## Deploy to cPanel
 
 1. In cPanel Domains, confirm the domain document root. Upload the contents of this folder, including hidden files such as .htaccess, into that document root.
-2. In MultiPHP Manager, select PHP 8.1 or newer for the domain. The PHP layer uses sessions, JSON files, and PHP password hashing functions.
-3. In includes/contact-config.php, enter the recipient and sender addresses with mailboxes you control on the domain. Confirm the host allows PHP mail(); configure SPF and DKIM for the domain and verify that messages arrive. The forms return an error when mail is not configured.
-4. Issue an SSL certificate in cPanel. After HTTPS works, turn on Force HTTPS Redirect in Domains.
-5. Verify Apache .htaccess overrides and mod_rewrite are enabled. They provide clean directory URLs and redirect explicit .html requests. If the host returns an HTTP 500, ask which directive it rejected before changing the rules.
-6. Replace the privacy notice operator details and confirm its data, retention, legal basis, and third-party descriptions match your actual business.
+2. In MultiPHP Manager, select PHP 8.4 or 8.5. Confirm PDO MySQL, fileinfo and GD/WebP support are available.
+3. Create a dedicated MySQL database and user. Import database/schema.sql and database/seed.sql through phpMyAdmin. Apply pending migrations, including database/migrations/002_membership_requested_plan.sql, through the CLI migration runner or phpMyAdmin SQL tab. Configure velora-private/database.php using config/database.example.php, with restrictive file permissions. Verify the private URL returns 403/404.\n4. In includes/contact-config.php, enter the recipient and sender addresses with mailboxes you control on the domain. Configure SPF and DKIM and test delivery. Public enquiries are stored in SQL first; email notification is separate. The forms return an error when mail is not configured.
+5. Issue an SSL certificate in cPanel. After HTTPS works, turn on Force HTTPS Redirect in Domains.
+6. Verify Apache .htaccess overrides and mod_rewrite are enabled. They provide clean directory URLs and redirect explicit .html requests. If the host returns an HTTP 500, ask which directive it rejected before changing the rules.
+7. Replace the privacy notice operator details and confirm its data, retention, legal basis, and third-party descriptions match your actual business.
 
 ## Booking and enquiries
 
@@ -17,7 +17,16 @@ A static HTML site with a small PHP layer for enquiry forms and invitation-only 
 - Model pages link to the booking form with the profile preselected. The models directory supports the fields already in the project (language, gender, service), search, and sorting.
 - Optional location, availability, and profile badges appear when those fields have verified values in assets/data/model-search.json. All booking and membership pricing is provided on request; do not publish numeric rates.
 - Optional direct messaging links are controlled by assets/data/contact-channels.json. Enter the business WhatsApp number in international digits and/or a Telegram username only when those channels are active.
-- Public forms use server-side validation, a session-bound CSRF token, a honeypot, and a short hashed-IP submission throttle. Configure the recipient in includes/contact-config.php before accepting enquiries.
+- Public forms use server-side validation, a session-bound CSRF token, a honeypot, a short hashed-IP submission throttle and SQL persistence. If SQL storage fails, the form reports an unavailable state rather than silently treating an untracked request as received. Configure includes/contact-config.php for email notifications.
+
+
+## SQL administration
+
+The administration area is available at /admin/login.php after database installation and one-time Super Admin provisioning at /admin/setup.php. The project-local setup key file must be deleted immediately after provisioning. New staff accounts must change their initial password at first sign-in.
+
+Current permission-gated modules include services, enquiries, destinations, profiles, administrators/roles, public media uploads, memberships, audit history and system health. The public country directory and booking service selector can read published SQL data. Existing profile pages and most page content remain static and have not been fully migrated to SQL. The legacy member system remains filesystem-backed and separate from admin identities.
+
+Media uploads support public JPEG, PNG and WebP only. Private gallery uploads, content-page CMS, translation editing, SEO management and backup/restore UI are not yet complete. Do not treat a dashboard link as evidence that a workflow is fully integrated unless this README and the remediation tracker say so.
 
 ## Membership and private gallery
 
