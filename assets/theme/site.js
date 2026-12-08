@@ -1,4 +1,9 @@
 (() => {
+  // Payment options are preferences for private arrangements; this site does not process payments.
+  document.querySelectorAll('.velora-payment-caption').forEach((caption) => {
+    caption.textContent = 'Payment preferences are arranged privately.';
+  });
+
   const toggleMenu = (nav, open) => {
     const panel = nav.querySelector('.wp-block-navigation__responsive-container');
     const opener = nav.querySelector('.wp-block-navigation__responsive-container-open');
