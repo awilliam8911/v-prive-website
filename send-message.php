@@ -50,7 +50,7 @@ if($type==='booking'){
     if($cityRaw!==''){
       $cityIdValue=filter_var($cityRaw,FILTER_VALIDATE_INT);if(!is_int($cityIdValue)||$cityIdValue<1)form_done('invalid',$ret);
       $cityQuery=$pdo->prepare("SELECT id,name,availability FROM cities WHERE id=:id AND country_id=:country AND status='published' LIMIT 1");$cityQuery->execute(['id'=>$cityIdValue,'country'=>$countryId]);$cityRow=$cityQuery->fetch();
-      if(!$cityRow||$cityRow['availability']==='unavailable')form_done('invalid',$ret);
+      if(!$cityRow||$cityRow['availability']==='unavailable'||($cityRow['availability']==='available'&&$countryRow['availability']!=='available'))form_done('invalid',$ret);
       $cityId=(int)$cityRow['id'];$extra[]='City requested: '.$cityRow['name'].' ('.$cityRow['availability'].')';
     }
   }
