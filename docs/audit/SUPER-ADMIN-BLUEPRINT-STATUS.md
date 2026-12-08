@@ -59,7 +59,7 @@ Research reviewed the public homepages of [Dolls & Roses](https://www.dollsandro
 ### Not yet implemented as dedicated end-to-end modules
 
 - Analytics and reporting: privacy-minimised page views, operational CSV, same-window enquiry-to-booking/confirmation indicators, service breakdown and top-route counts are implemented. Cohort-based funnels, attribution, retention cohorts and scheduled reports remain outstanding.
-- Full editorial lifecycle: blog and announcement authoring/publishing exist; taxonomy, author roles, revision comparison, advanced approval and content withdrawal remain incomplete.
+- Editorial: multilingual blog and announcement authoring, category/tag taxonomy with localized labels, per-language revision snapshots, scheduled publishing and public category/tag filters exist. Separate author profiles/roles, revision diff/restore, multi-stage approval and content withdrawal remain incomplete.
 - Full booking CRM: month/week/day calendar views, conflict-checked rescheduling/reassignment, booking notes, status events and manual reminders exist. Consent-gated email reminders have a CLI delivery worker; WhatsApp/SMS integrations, provider webhooks, retry management, multi-resource conflict rules and external WhatsApp/SMS/provider delivery integrations remain incomplete. Booking events, private notes, outbound email records and reminder statuses are visible in the CRM history.
 - Complete safeguarding automation: private files and member-specific gallery grants exist; automated malware scanning, expiry enforcement, incident playbooks and emergency takedown automation remain outstanding.
 - Full multilingual publishing: translation catalog/runtime foundations exist; complete static-route translation coverage, translated navigation/footer, full translation coverage reports, reciprocal hreflang, locale-specific URL routing and localized sitemaps remain incomplete.
@@ -77,7 +77,7 @@ A feature is not production-accepted merely because its PHP file exists or its C
 
 The following database-backed foundations and admin/public workflows have now been added on a separate branch. They remain subject to CI and HostSailor staging verification and must not be described as production-complete:
 
-- Additive migrations 010–017 add booking operations/events/messages/reminders, restricted private media and safeguarding records, testimonial review decisions, announcements, privacy requests, identity verification evidence and audit, security events and MFA storage, first-party analytics, report exports, backup job history and homepage blocks.
+- Additive migrations 010–018 add booking operations/events/messages/reminders, restricted private media and safeguarding records, testimonial review decisions, announcements, privacy requests, identity verification evidence and audit, security events and MFA storage, first-party analytics, report exports, backup job history and homepage blocks.
 - Homepage section creation/order/status, primary/footer navigation add/edit/reparent/reorder/hide/show/safe leaf deletion, versioned header/footer settings, public section/menu/chrome endpoint and first-party responsive renderer.
 - Booking slot creation from stored booking enquiries, overlap checks for assigned profile/admin, held status and event history.
 - Public privacy request intake with CSRF and hashed-IP throttling; admin identity-state and request-status review.
