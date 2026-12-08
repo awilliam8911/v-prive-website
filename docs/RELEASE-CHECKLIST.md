@@ -83,13 +83,13 @@ Use this checklist on the staging copy before production deployment. The remedia
 - [ ] Create a separate staging MySQL/MariaDB database and restricted database user in cPanel.
 - [ ] Back up staging files and data before schema import.
 - [ ] Import `database/schema.sql` then `database/seed.sql` through phpMyAdmin.
-- [ ] Apply migrations 002, 003, 004, 005 and 006 in order after the baseline schema/seed import, through phpMyAdmin SQL tab or the CLI-only migration runner. Migration 001 is the baseline schema, not an additional incremental import.
+- [ ] Apply migrations 002, 003, 004, 005, 006, 007, 008 and 009 in order after the baseline schema/seed import, through phpMyAdmin SQL tab or the CLI-only migration runner. Migration 001 is the baseline schema, not an additional incremental import.
 - [ ] Configure `velora-private/database.php` in the uploaded project-local directory; confirm directory mode 0700, file mode 0600, and HTTP denial before adding credentials.
 - [ ] Verify PHP PDO MySQL extension and database connectivity on staging.
 - [ ] Verify all expected tables, foreign keys, indexes, baseline roles, five languages and five payment preferences.
 - [ ] Test migration runner on a restored staging copy and verify checksum behavior.
 - [ ] Test database-backed Super Admin provisioning, login, role/permission checks, first-login password change, last-Super-Admin safeguards and audit logging.
-- [ ] Run /admin/import-content.php after migration 006; compare all discovered profile routes, source snapshots, media asset counts and profile-photo relationships.
+- [ ] Run /admin/import-content.php after migrations 006–008; compare all discovered profile routes, source snapshots, media asset counts and profile-photo relationships.
 - [ ] Confirm all 35 profile routes are accounted for, the original 24 directory entries and four homepage VIP cards remain intact, and the other seven routes are not silently added to curated lists.
 - [ ] Test adding, editing, soft-deleting/restoring and publishing profiles; verify consent, adult-status and photo requirements.
 - [ ] Test adding, replacing, reordering, removing and deleting individual profile photographs; verify public profile routes and directory cards update from SQL.
@@ -100,3 +100,4 @@ Use this checklist on the staging copy before production deployment. The remedia
 - [ ] Test database outage, duplicate submissions, concurrent edits, backup, restore and rollback.
 - [ ] Keep existing public routes, approved address and all five payment methods unchanged during cutover.
 - [ ] Do not merge or deploy until staging verification and owner approval.
+\n- [ ] Confirm `appearance.theme` is seeded as `classic` and the original current design remains the default.\n- [ ] Verify only the Super Admin can switch to `discovery-noir` or `concierge-ivory`; verify the public pages load the chosen theme without changing content, routes, profiles, photographs or payment preferences.\n- [ ] Switch back to `classic` and verify the original appearance is restored exactly.\n

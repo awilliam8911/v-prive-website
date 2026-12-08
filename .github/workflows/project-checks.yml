@@ -93,6 +93,10 @@ jobs:
         run: php tests/profile-content-import-test.php
       - name: Run profile detail attribute regression tests
         run: php tests/profile-details-test.php
+      - name: Run FAQ and SEO import regression tests
+        run: php tests/site-content-import-test.php
+      - name: Run static page HTML sanitizer tests
+        run: php tests/static-page-cms-test.php
       - name: Run profile location association regression tests
         run: php tests/admin-profile-locations-test.php
 
@@ -124,6 +128,8 @@ jobs:
         run: php tests/admin-password-reset-test.php
       - name: Run public contact settings regression tests
         run: php tests/admin-settings-test.php
+      - name: Run Super Admin website themes regression tests
+        run: php tests/admin-themes-test.php
       - name: Run homepage content consistency regression tests
         run: php tests/homepage-content-test.php
       - name: Run SEO metadata regression tests

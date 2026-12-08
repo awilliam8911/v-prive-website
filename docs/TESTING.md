@@ -49,4 +49,4 @@ These repository tests include static regression assertions. The pricing guard s
 - Test mobile and desktop layouts, keyboard-only use, focus states, form errors, screen-reader announcements and reduced motion.
 - Restore a backup into a separate staging database and verify table counts and critical relationships.
 
-Never use real customer data, real payments or unsolicited emails for QA.
+Never use real customer data, real payments or unsolicited emails for QA.\nWebsite appearance coverage includes `tests/admin-themes-test.php`: Super Admin-only permission, allowlisted public theme response, current-theme default and both theme styles. Browser QA must still check all public templates, mobile navigation, profile pages, forms and contrast under each theme.\n
