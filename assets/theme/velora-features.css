@@ -92,3 +92,19 @@
 .location-city-list,.location-profile-links{display:block;margin-top:.45rem;font-size:.82rem;line-height:1.5;color:var(--wp--preset--color--contrast-2,#777)}.location-profile-links a{color:inherit;text-decoration:underline;text-underline-offset:2px}.location-profile-links a:hover{color:var(--wp--preset--color--accent-1,#b99b65)}
 
 .cms-page{max-width:76rem;margin-inline:auto;padding:clamp(1.5rem,4vw,3rem);color:inherit}.cms-page>h1{margin:0 0 1.5rem;font-size:clamp(2rem,4vw,3.5rem);line-height:1.1}.cms-page p{max-width:72ch;line-height:1.75}.cms-section{margin-block:2rem}.cms-section h2{font-size:clamp(1.35rem,2.5vw,2rem)}.cms-section ul{padding-inline-start:1.4rem;line-height:1.8}.cms-section figure{margin:0}.cms-section img{display:block;max-width:100%;height:auto;border-radius:12px}.cms-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.75rem 1.2rem;border-radius:999px;background:var(--wp--preset--color--contrast,#171717);color:var(--wp--preset--color--base,#fff);text-decoration:none}.cms-button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+
+/* Profile directory: primary search first, advanced filters progressively disclosed. */
+.model-filter[hidden],.model-filter-empty[hidden]{display:none!important}
+.model-filter{display:grid;grid-template-columns:minmax(0,2fr) minmax(12rem,1fr);gap:.85rem;align-items:end;margin:1.5rem auto 2rem;padding:clamp(1rem,2vw,1.5rem);max-width:82rem;background:#111;border:1px solid rgba(197,164,109,.34);color:#f5f1e9}
+.model-filter>label,.model-filter-advanced-fields>label{display:grid;gap:.4rem;color:#d8cbb4;font-size:.82rem;letter-spacing:.035em}
+.model-filter input,.model-filter select{width:100%;min-height:46px;padding:.7rem .8rem;border:1px solid #514735;border-radius:2px;background:#090909;color:#f7f3eb;font:inherit}
+.model-filter input:focus-visible,.model-filter select:focus-visible,.model-filter button:focus-visible,.model-filter-advanced summary:focus-visible{outline:2px solid #d7b777;outline-offset:3px}
+.model-filter-advanced{grid-column:1/-1;border-top:1px solid rgba(197,164,109,.22);padding-top:.8rem}
+.model-filter-advanced summary{width:max-content;max-width:100%;min-height:44px;display:flex;align-items:center;cursor:pointer;color:#e4cc9c;font-size:.9rem}
+.model-filter-advanced-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;padding:.7rem 0 .2rem}
+.model-filter-actions{grid-column:1/-1;display:flex;gap:.65rem;flex-wrap:wrap}
+.model-filter-actions button{min-height:44px;padding:.7rem 1.15rem;border:1px solid #c5a46d;background:#c5a46d;color:#111;font:inherit;cursor:pointer}
+.model-filter-actions button[type=reset]{background:transparent;color:#e4cc9c}
+.model-filter [data-model-count]{grid-column:1/-1;margin:0;color:#c5bcae;font-size:.85rem}
+.model-filter-empty{max-width:82rem;margin:0 auto 1.5rem;padding:1rem;border:1px solid rgba(197,164,109,.28);color:#d8cbb4}
+@media(max-width:650px){.model-filter{grid-template-columns:1fr;margin-inline:1rem}.model-filter-advanced-fields{grid-template-columns:1fr}.model-filter-actions button{flex:1 1 9rem}}
