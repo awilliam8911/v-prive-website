@@ -35,6 +35,7 @@ function velora_t(string $key, ?string $fallback=null, ?string $locale=null): st
                 $q->execute(['key'=>$key]);$value=$q->fetchColumn();
             }
         }catch(PDOException $workflowUnavailable){
+            if((string)$workflowUnavailable->getCode()!=='42S22')throw $workflowUnavailable;
             $q=$pdo->prepare('SELECT t.translation_text FROM translations t JOIN languages l ON l.id=t.language_id WHERE t.translation_key=:key AND l.locale=:locale AND l.is_enabled=1 LIMIT 1');
             $q->execute(['key'=>$key,'locale'=>$locale]);$value=$q->fetchColumn();
             if(!is_string($value)||$value===''){$q=$pdo->prepare('SELECT t.translation_text FROM translations t JOIN languages l ON l.id=t.language_id WHERE t.translation_key=:key AND l.is_default=1 AND l.is_enabled=1 LIMIT 1');$q->execute(['key'=>$key]);$value=$q->fetchColumn();}
