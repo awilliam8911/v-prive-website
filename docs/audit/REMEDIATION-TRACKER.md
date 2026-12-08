@@ -167,3 +167,13 @@ The original master execution directive in the project Library is the acceptance
 - Added a searchable, paginated, read-only audit history interface. It omits source IP and sensitive authentication material from display.
 - Added a restricted system health overview for PHP runtime, PDO MySQL, fileinfo, GD/WebP support, DB connectivity and media storage readiness. It does not expose credentials or infrastructure paths.
 - Added CI regression checks for these modules. Staging still needs real database, hosting extension, upload and browser verification.
+
+
+## Public booking and profile directory synchronization — 2026-12-08
+
+- Removed a duplicate profile-filter controller from `assets/theme/site.js`; the richer filter/search/sort implementation in `assets/theme/velora-features.js` remains the single controller.
+- Removed the second `velora-features.js` include from the booking page, preventing duplicate event handlers and repeated profile requests.
+- Replaced the hard-coded 24-name booking profile dropdown with a same-origin fetch of the public `/models/` directory. It derives selectable profile slugs and display names from public profile links, so the booking form no longer silently omits public profile routes or maintains a second stale name list.
+- Preserves a requested `?companion=` selection after the public directory loads and shows an honest message if the directory cannot be loaded.
+- Corrected the booking minimum-date calculation to use the visitor's local calendar date rather than UTC.
+- Added static regression checks. Browser verification is still required to confirm the HostSailor route resolves, the profile list populates, and booking submission retains the selected profile.
