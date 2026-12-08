@@ -4,7 +4,7 @@
 - Added PDO/MySQL schema, seed data, migration runner and shared-hosting documentation.
 - Added Super Admin setup/login/logout, session controls, CSRF, throttling, RBAC and audit logging.
 - Added responsive admin UX and live database dashboard.
-- Added SQL admin modules for services, enquiries, destinations, profiles, administrator accounts/roles, public media, memberships, audit history and system health.
+- Added SQL admin modules for services, enquiries, destinations, profiles, administrator accounts/roles, public media, memberships, multilingual FAQs, audit history and system health.
 - Connected public contact/booking/comment/membership submissions to SQL enquiry and membership records; email notification is separate.
 - Connected public country and booking service data to SQL with safe fallbacks.
 - Replaced the booking form's hard-coded partial profile selector with the public profile directory and removed duplicate frontend controllers/script loading.
