@@ -1,49 +1,57 @@
-# Security Audit — Initial Source Review
+# Security Audit — Remediation Branch
 
 **Baseline:** `main@4d50615c85c56ac36c93b924640869688c2773a1`  
-**Status:** Partial source review only. No intrusive testing or production mutation was performed.
+**Working branch:** `audit/remediation`  
+**Status:** Partial source review and regression testing; no penetration-test or staging-runtime claim.
 
-## Positive controls observed
+## Scope and method
+Reviewed PHP authentication, session handling, form processing, database access, admin RBAC, upload handling, protected configuration, `.htaccess` rules and public data endpoints. OWASP Top 10:2025 and ASVS 5.0.0 are reference frameworks. This is not a certification or complete ASVS assessment.
 
-- `send-message.php` requires POST for submissions and validates a session-bound CSRF token.
-- Public forms have server-side field cleaning, allowlisted form types/topics/services/payment preferences, a honeypot, and a short IP throttle.
-- Member authentication uses password hashing/verification, strict session mode, HTTP-only cookies, SameSite Strict, session ID rotation, inactivity timeout, and a login-attempt throttle.
-- `private-gallery.php` requires an authenticated member, validates a conservative filename pattern, resolves real paths, checks path containment, and sends private/no-store and nosniff headers.
-- `locations-admin.php` checks an authenticated admin role and CSRF token before accepting a bounded JSON payload.
-- `includes/.htaccess` denies direct access to files under the includes directory on Apache.
+## Implemented controls
+- SQL Super Admin setup is HTTPS-only, requires a one-time high-entropy setup key, an empty admin table, CSRF validation, a 14+ character password and a serialized first-account lock. Setup becomes unavailable after the first account.
+- SQL admin authentication uses PHP password hashing/verification, session ID regeneration, strict/HTTP-only/SameSite cookies, a 30-minute idle timeout, database-backed session revocation and login throttling.
+- Server-side permission checks guard admin modules. Writes use CSRF validation and prepared statements; admin output is escaped.
+- First-login password change is enforced by `velora_admin_require()`. Password change verifies the current password, updates the hash and revokes all sessions.
+- Admin user management blocks self-modification, restricts Super Admin assignment to a current Super Admin, serializes last-Super-Admin changes with a role-row lock, and suspends/disables rather than hard-deletes accounts.
+- Privileged operations write audit events. Audit History is read-only through the UI.
+- Public forms validate POST, CSRF, a honeypot, allowed form types/payment preferences and a short hashed-IP throttle. Requests are stored transactionally in SQL before successful receipt is reported. Email notification is separate.
+- SQL queries use PDO prepared statements. The location import is transactional and only allowed when the SQL countries table is empty.
+- Public media accepts JPEG/PNG/WebP only, verifies PHP upload provenance and MIME/signature, limits size/dimensions/pixel count, re-encodes image bytes and uses random filenames. Media is public only; private upload is disabled.
+- The public FAQ hydrator renders text using `textContent`, not `innerHTML`.
+- `velora-private/` is project-local, protected by both project-root and directory `.htaccess` rules, and populated PHP config files use restrictive permissions. The one-time admin setup file must be deleted after provisioning.
 
-## Initial findings requiring follow-up
-
-| ID | Severity | Finding | Evidence | Remediation / verification |
+## Findings and status
+| ID | Severity | Finding | Status | Remaining evidence |
 |---|---|---|---|---|
-| SEC-001 | High | First-admin setup requires a high-entropy secret | `includes/member-config.php`, `member-setup.php` | Improved in source: config reads `VELORA_SETUP_KEY` from the host environment and defaults to a disabled placeholder. Owner must set a unique 32+ character value privately on staging and verify first-admin setup over HTTPS |
-| SEC-002 | High | Member private storage defaults to `includes/.private`, relying on Apache access denial when no host path is configured | `includes/member-lib.php`, `includes/member-config.php` | Improved in source: config reads `VELORA_PRIVATE_DIR`; owner must set an absolute writable path outside the document root and verify URL denial and filesystem permissions on staging |
-| SEC-003 | Medium | Login rate-limit state and form throttle use local filesystem/temp storage; behavior across multiple servers and retention/locking should be reviewed | `includes/member-lib.php`, `send-message.php` | Test concurrency, cleanup, and shared-host behavior; document single-host assumption |
-| SEC-004 | Medium | HTTPS detection controls Secure cookie attribute based on `$_SERVER['HTTPS']`; reverse-proxy behavior is host-dependent | `includes/member-lib.php`, `member-auth.php`, `send-message.php` | Verify TLS termination and proxy headers with hosting provider; do not trust arbitrary forwarded headers |
-| SEC-005 | Medium | No CSP or HSTS is set in repository `.htaccess` | `.htaccess` | Inventory inline scripts and external assets, then stage a compatible policy and HTTPS-only HSTS |
-| SEC-006 | Medium | Public form redirects report success for a populated honeypot, which is a deliberate anti-bot response but must be verified not to trigger real mail | `send-message.php` | Regression test that honeypot submissions never call mail() |
-| SEC-007 | Low | Login limiter clears the IP bucket on successful login; consider whether shared-IP abuse behavior is acceptable | `includes/member-lib.php`, `member-auth.php` | Threat-model shared IPs and test intended rate-limiting behavior |
-| SEC-008 | ~~Medium~~ Fixed in source | Location admin status enum omitted `Requires Confirmation` | `locations-admin.php`, `member-area.php`, `locations-admin.js`, `velora-features.css` | Added the status consistently to admin validation, UI, and frontend styling; existing country records were not reclassified |
+| SEC-001 | High | Legacy member setup uses a setup secret | Partially remediated | `VELORA_SETUP_KEY` remains separate from `VELORA_ADMIN_SETUP_KEY`; verify the legacy flow on staging |
+| SEC-002 | High | Private member files rely on configured storage and web-server denial | Partially remediated | Legacy member store remains filesystem-backed; verify actual document-root boundary, permissions and direct URL denial |
+| SEC-003 | Medium | Rate-limit state uses local filesystem storage | Open | Test concurrent submissions, cleanup and multi-process behavior on HostSailor |
+| SEC-004 | Medium | Secure-cookie behavior depends on PHP HTTPS detection | Open | Verify TLS termination and cookie flags on the actual host; do not trust arbitrary forwarded headers |
+| SEC-005 | Medium | CSP/HSTS are not enabled in repository configuration | Open | Inventory inline scripts/external assets, stage compatible CSP, then confirm HSTS policy with host |
+| SEC-006 | Medium | Honeypot response path requires a no-side-effect regression test | In progress | Verify honeypot submissions create no SQL row and send no email |
+| SEC-007 | Medium | Password reset and MFA are not implemented | Open | Implement a verified reset channel and optional TOTP/recovery workflow before higher-risk production use |
+| SEC-008 | Medium | Sensitive-operation approval and session monitoring UI are absent | Open | Add approval/revocation workflow and admin session review |
+| SEC-009 | High | Member JSON storage previously failed open on malformed input | Fixed in source | Fail-closed decoding and regression tests exist; staging file-permission tests remain |
+| SEC-010 | Medium | Protocol-relative form return URLs | Fixed in source | Same-site redirect validation and regression tests exist |
+| SEC-011 | Medium | Stale/unlocked member login limiter state | Fixed in source | Locked reads/writes, stale-entry pruning and regression test exist |
+| SEC-012 | Low | Location status used unsafe CSS class interpolation | Fixed in source | Class tokens restricted to safe characters |
+| SEC-013 | Low | Mobile navigation lacked focus containment and dialog semantics | Fixed in source | Keyboard focus trap, Escape close and focus return implemented; browser test remains |
+| SEC-014 | High | Public forms previously lacked SQL persistence | Partially remediated | Transactional SQL storage added; real database insert/rollback and mail tests remain |
+| SEC-015 | Medium | Public media upload path did not have a complete admin-safe flow | Partially remediated | Public-only image re-encoding added; private media, antivirus scanning and recovery remain disabled |
 
-## Important commercial/privacy consistency risk
+## Important privacy/commercial consistency risks
+- Payment method names remain preferences only; no website checkout/payment processing is implemented. The existing public badges and payment wording require owner review to ensure they do not imply a processor integration that is not present.
+- The current language selector uses a Google Translate proxy, which must be disclosed accurately. A complete first-party translation catalog is not implemented.
+- Profile consent, adult-status evidence, legal operator identity, jurisdiction, retention, actual communication providers and third-party disclosures require owner evidence and professional review.
+- Existing static profile and testimonial content has not been independently verified. Do not treat it as confirmed or fabricate replacements.
 
-Public content displays payment-provider marks and “Secure payments accepted”, while README/FAQ state that the site does not process payments. The privacy notice states that payment preference is collected but no payment is taken. Booking policy also describes deposits. This requires content and operational reconciliation, not an invented payment integration.
+## ASVS / OWASP coverage status
+- Authentication/session management: source controls implemented; reset/MFA and live-host verification outstanding.
+- Access control: module permission checks exist; complete route/IDOR matrix and database integration tests outstanding.
+- Injection/output encoding: prepared statements and escaped admin output observed; full sink-by-sink review outstanding.
+- CSRF: tokens are checked on privileged writes; browser integration tests outstanding.
+- File handling: public media re-encoding exists; private media and malware scanning are not implemented.
+- Security configuration: `.htaccess` and private path protections exist; CSP/HSTS and proxy/TLS behavior need staging validation.
+- Logging/privacy: audit records exist; retention, tamper resistance and data minimisation require further review.
 
-| SEC-010 | Medium | Form handler accepted protocol-relative return paths beginning with `//` | `includes/form-lib.php`, `send-message.php` | Fixed in source: shared return-path validation rejects protocol-relative destinations; regression tests added |\n| SEC-011 | Medium | Login-attempt JSON retained stale IP keys and clear/write operations were not consistently locked | `includes/member-lib.php` | Fixed in source: stale/malformed entries are pruned; reads and writes are locked; malformed/unreadable state fails closed; regression test added |\n\n| SEC-013 | Low | Responsive navigation did not contain keyboard focus or identify itself as a modal dialog while open | `assets/theme/site.js` | Fixed in source: dialog semantics, Tab focus containment, Escape close, and focus return added; JS syntax checks passed |\n\n## Remediation applied\n\n- **SEC-009 — High, fixed and tested:** member account storage previously treated unreadable or malformed JSON as an empty user list. That could make a damaged store appear to be a fresh installation if a setup key had been provisioned. `member_decode_users()` now fails closed on invalid JSON, invalid top-level data, and malformed account records. PHP regression tests cover valid, empty, and malformed stores.\n\n| SEC-012 | Low | Location status text was interpolated into a CSS class using whitespace-only normalization | `assets/theme/locations.js` | Fixed in source: class tokens are now restricted to lowercase alphanumeric/hyphen characters; JavaScript syntax check passed |\n\n## ASVS / OWASP coverage status
-
-OWASP Top 10:2025 and ASVS 5.0.0 are the requested assessment frameworks. At this stage only a preliminary mapping is possible:
-
-- Authentication and session management: source reviewed; host/runtime tests outstanding.
-- Access control: source reviewed for member/admin endpoints; full route/role matrix outstanding.
-- Injection and output encoding: partial review; all endpoints and dynamic HTML sinks need systematic inspection.
-- CSRF: token checks observed on form, auth and location-admin writes; browser and integration tests outstanding.
-- File handling: private gallery path checks observed; upload workflow and hosting access checks outstanding.
-- Security configuration: root headers and includes access rules reviewed; production headers and server configuration unknown.
-- Logging/privacy: logging and retention review incomplete.
-
-No Critical finding is asserted from the current evidence. This document is not a penetration-test certificate or a declaration of compliance.
-
-
-## 2026-12-08 configuration update
-
-`includes/member-config.php` now sources the initial setup secret and private storage path from `VELORA_SETUP_KEY` and `VELORA_PRIVATE_DIR`. This reduces the need to edit or commit secrets in PHP source. It does not itself configure the hosting account, validate the host's real document-root boundary, or prove that the selected directory is private. Those remain staging verification requirements. No CSP/HSTS policy was added blindly because the site's inline scripts and third-party assets must first be inventoried and tested against a staged policy.
+No Critical finding is asserted from current source evidence. High and Medium findings remain open or partially remediated. No destructive, denial-of-service or unauthorised testing was performed.
