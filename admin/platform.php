@@ -63,7 +63,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     $status=(string)($_POST['status']??'');$statusNote=trim((string)($_POST['status_note']??''));if(!is_int($id)||$id<1||!in_array($status,$statuses,true)||strlen($statusNote)>5000)throw new RuntimeException('Invalid booking or status.');if(in_array($status,['confirmed','cancelled','no_show'],true)&&$statusNote==='')throw new RuntimeException('Add an internal note documenting the confirmation, cancellation or no-show decision.');
     $pdo->beginTransaction();$q=$pdo->prepare('SELECT status FROM booking_operations WHERE id=:id FOR UPDATE');$q->execute(['id'=>$id]);$old=$q->fetchColumn();if($old===false)throw new RuntimeException('Booking not found.');
     $pdo->prepare('UPDATE booking_operations SET status=:status WHERE id=:id')->execute(['status'=>$status,'id'=>$id]);
-    $pdo->prepare('INSERT INTO booking_events(booking_id,actor_admin_id,event_key,from_status,to_status) VALUES(:id,:actor,\'booking.status_changed\',:old,:new)')->execute(['id'=>$id,'actor'=>(int)$actor['id'],'old'=>$old,'new'=>$status,'note'=>$statusNote!==''?$statusNote:null]);
+    $pdo->prepare('INSERT INTO booking_events(booking_id,actor_admin_id,event_key,from_status,to_status,note) VALUES(:id,:actor,\'booking.status_changed\',:old,:new,:note)')->execute(['id'=>$id,'actor'=>(int)$actor['id'],'old'=>$old,'new'=>$status,'note'=>$statusNote!==''?$statusNote:null]);
     velora_admin_audit((int)$actor['id'],'booking.status_changed','booking',(string)$id,'success',['from'=>$old,'to'=>$status]);$pdo->commit();
     header('Location:/admin/platform.php?tab=calendar&saved=1',true,303);exit;
    }elseif($action==='privacy_status'){
