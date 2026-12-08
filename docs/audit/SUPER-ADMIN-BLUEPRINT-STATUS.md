@@ -81,7 +81,7 @@ The following database-backed foundations and admin/public workflows have now be
 - Homepage section creation/order/status, primary/footer navigation add/edit/reparent/reorder/hide/show/safe leaf deletion, versioned header/footer settings, public section/menu/chrome endpoint and first-party responsive renderer.
 - Booking slot creation from stored booking enquiries, overlap checks for assigned profile/admin, held status and event history.
 - Public privacy request intake with CSRF and hashed-IP throttling; admin identity-state and request-status review.
-- Security-event queue and triage; repeated failed admin sign-ins create high-severity events; permission denials enter audit history; optional encrypted TOTP MFA and one-time recovery-code workflows.
+- Security-event queue and triage; repeated failed admin sign-ins create high-severity events; permission denials enter audit history; optional encrypted TOTP MFA with current-password enrollment reauthentication, replay-resistant counters, one-time recovery-code workflows and audited recovery sign-ins.
 - Staff-only private file quarantine, checksum, outside-document-root storage, clean/rejected scan-state recording, private gallery associations, safeguarding review and audited downloads.
 - Reviewed translation lookup/fallback endpoint and client runtime for explicitly tagged strings; migration 016 adds draft/review/approved/published workflow, version tracking and published-only public lookup. Translated blog, homepage blocks and announcements use default-language fallback.
 - Database-backed journal pages, published announcement rendering and consent-gated testimonial output.
