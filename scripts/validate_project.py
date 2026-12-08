@@ -96,6 +96,15 @@ for path in public_html + public_json:
     except OSError as exc:
         errors.append(f"{path.relative_to(ROOT)}: unable to scan public content ({exc})")
 
+# Public JSON endpoints must not query or serialize administrator-only membership prices.
+for path in sorted(ROOT.glob("*-data.php")):
+    try:
+        endpoint = path.read_text(encoding="utf-8")
+        if "membership_plans" in endpoint or "price_amount" in endpoint or "currency" in endpoint:
+            errors.append(f"{path.relative_to(ROOT)}: private membership pricing fields must not be exposed publicly")
+    except OSError as exc:
+        errors.append(f"{path.relative_to(ROOT)}: unable to scan public endpoint ({exc})")
+
 # Public profile metadata is allowlisted; private price fields must never be added here.
 if isinstance(profiles, dict):
     private_price_fields = {"price", "price_amount", "currency", "rate", "hourly_rate", "fee"}
