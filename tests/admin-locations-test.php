@@ -15,6 +15,9 @@ foreach ([
     'confirm_verified',
     'SELECT COUNT(*) FROM countries',
     'verified_at',
+    'FOR UPDATE',
+    "UPDATE cities SET availability='requires_confirmation'",
+    'cities_downgraded',
 ] as $needle) {
     if (!str_contains($admin, $needle)) throw new RuntimeException('Destination module is missing required safeguard: ' . $needle);
 }
