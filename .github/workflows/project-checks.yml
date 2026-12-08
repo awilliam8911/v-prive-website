@@ -128,6 +128,8 @@ jobs:
         run: php tests/admin-password-reset-test.php
       - name: Run public contact settings regression tests
         run: php tests/admin-settings-test.php
+      - name: Run Super Admin website themes regression tests
+        run: php tests/admin-themes-test.php
       - name: Run homepage content consistency regression tests
         run: php tests/homepage-content-test.php
       - name: Run SEO metadata regression tests
