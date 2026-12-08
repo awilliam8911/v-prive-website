@@ -20,15 +20,20 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
    $countryQuery=$pdo->prepare("SELECT id FROM countries WHERE id=:id AND status='published'");$countryQuery->execute(['id'=>$countryId]);if(!$countryQuery->fetchColumn())$errors[]='Choose a published country.';
    if($cityId!==null){$cityQuery=$pdo->prepare("SELECT id FROM cities WHERE id=:id AND country_id=:country AND status='published'");$cityQuery->execute(['id'=>$cityId,'country'=>$countryId]);if(!$cityQuery->fetchColumn())$errors[]='Choose a published city within the selected country.';}
    if($errors===[])try{
+    $pdo->beginTransaction();
+    $profileLock=$pdo->prepare("SELECT id,slug FROM profiles WHERE id=:id AND profile_status='published' AND consent_confirmed=1 AND age_statement IS NOT NULL AND availability<>'not_listed' FOR UPDATE");
+    $profileLock->execute(['id'=>$profileId]);$lockedProfile=$profileLock->fetch();
+    if(!$lockedProfile||!preg_match('/^[a-z0-9-]+$/',(string)$lockedProfile['slug'])||!is_file(dirname(__DIR__).'/model/'.(string)$lockedProfile['slug'].'/index.html'))throw new RuntimeException('The profile is no longer eligible for public location assignment.');
+    $countryLock=$pdo->prepare("SELECT id FROM countries WHERE id=:id AND status='published' FOR UPDATE");$countryLock->execute(['id'=>$countryId]);if(!$countryLock->fetchColumn())throw new RuntimeException('The selected country is no longer published.');
+    if($cityId!==null){$cityLock=$pdo->prepare("SELECT id FROM cities WHERE id=:id AND country_id=:country AND status='published' FOR UPDATE");$cityLock->execute(['id'=>$cityId,'country'=>$countryId]);if(!$cityLock->fetchColumn())throw new RuntimeException('The selected city is no longer published in that country.');}
     if($cityId===null){$exists=$pdo->prepare('SELECT id FROM profile_locations WHERE profile_id=:profile AND country_id=:country AND city_id IS NULL LIMIT 1');$exists->execute(['profile'=>$profileId,'country'=>$countryId]);}
     else{$exists=$pdo->prepare('SELECT id FROM profile_locations WHERE profile_id=:profile AND country_id=:country AND city_id=:city LIMIT 1');$exists->execute(['profile'=>$profileId,'country'=>$countryId,'city'=>$cityId]);}
-    if($exists->fetchColumn())$errors[]='That profile location is already assigned.';
-    else{
-     $insert=$pdo->prepare('INSERT INTO profile_locations(profile_id,country_id,city_id) VALUES(:profile,:country,:city)');$insert->execute(['profile'=>$profileId,'country'=>$countryId,'city'=>$cityId]);
-     $id=(int)$pdo->lastInsertId();velora_admin_audit((int)$actor['id'],'profile_location.created','profile_location',(string)$id,'success',['profile_id'=>$profileId,'country_id'=>$countryId,'city_id'=>$cityId]);
-     header('Location:/admin/profile-locations.php?saved=1',true,303);exit;
-    }
-   }catch(PDOException $e){if((string)$e->getCode()==='23000')$errors[]='That profile location already exists or violates the country/city relationship.';else{error_log('Profile location save failed: '.$e->getMessage());$errors[]='The profile location could not be saved.';}}
+    if($exists->fetchColumn())throw new RuntimeException('That profile location is already assigned.');
+    $insert=$pdo->prepare('INSERT INTO profile_locations(profile_id,country_id,city_id) VALUES(:profile,:country,:city)');$insert->execute(['profile'=>$profileId,'country'=>$countryId,'city'=>$cityId]);
+    $id=(int)$pdo->lastInsertId();velora_admin_audit((int)$actor['id'],'profile_location.created','profile_location',(string)$id,'success',['profile_id'=>$profileId,'country_id'=>$countryId,'city_id'=>$cityId]);
+    $pdo->commit();header('Location:/admin/profile-locations.php?saved=1',true,303);exit;
+   }catch(PDOException $e){if($pdo->inTransaction())$pdo->rollBack();if((string)$e->getCode()==='23000')$errors[]='That profile location already exists or violates the country/city relationship.';else{error_log('Profile location save failed: '.$e->getMessage());$errors[]='The profile location could not be saved.';}}
+   catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();$errors[]=$e->getMessage();error_log('Profile location save failed: '.$e->getMessage());}
   }elseif($action==='remove'){
    $id=filter_var($_POST['id']??'',FILTER_VALIDATE_INT);if(!is_int($id)||$id<1)$errors[]='Invalid profile location.';
    else{$stmt=$pdo->prepare('DELETE FROM profile_locations WHERE id=:id');$stmt->execute(['id'=>$id]);if($stmt->rowCount())velora_admin_audit((int)$actor['id'],'profile_location.removed','profile_location',(string)$id,'success');header('Location:/admin/profile-locations.php?removed=1',true,303);exit;}
