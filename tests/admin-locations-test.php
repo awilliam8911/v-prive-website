@@ -18,7 +18,7 @@ foreach ([
 ] as $needle) {
     if (!str_contains($admin, $needle)) throw new RuntimeException('Destination module is missing required safeguard: ' . $needle);
 }
-if (!str_contains($endpoint, "WHERE status='published'") || !str_contains($endpoint, 'locations_data_fallback')) {
+if (!str_contains($endpoint, "WHERE status='published'") || !str_contains($endpoint, 'locations_data_fallback') || !str_contains($endpoint, 'FROM cities') || !str_contains($endpoint, 'FROM profile_locations pl') || !str_contains($endpoint, 'p.consent_confirmed=1')) {
     throw new RuntimeException('Public destination endpoint must query published SQL rows and retain static fallback.');
 }
 if (!str_contains($client, "fetch('/locations-data.php'")) {
