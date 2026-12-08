@@ -93,3 +93,12 @@ The original master execution directive in the project Library is the acceptance
 - Applied the shared admin stylesheet and semantic layout to `admin/login.php`, `admin/setup.php` and `admin/index.php`.
 - The dashboard continues to label missing CRUD modules honestly and does not create fake management controls or operational records.
 - Visual verification on the actual staging host is still required.
+
+
+## Services administration module — 2026-12-08
+
+- Added /admin/services.php with server-side services.manage permission enforcement, CSRF validation, prepared statements, slug validation, optional category association, draft/published/archived status, sort order, and audit events.
+- Service records can be created, edited and archived; the module intentionally does not hard-delete records. It does not invent/import existing public service content and does not automatically alter static public pages.
+- Added a permission-aware dashboard entry and responsive table/form styling.
+- Validation still required: PHP 8.4/8.5 CI on the new commit, staging database CRUD smoke test, permission-denial test using a non-privileged account, and visual mobile/desktop review.
+- Removed the 23.47 MB well-known-sanitized.zip legacy archive from the remediation branch. Extracted website files remain unchanged.
