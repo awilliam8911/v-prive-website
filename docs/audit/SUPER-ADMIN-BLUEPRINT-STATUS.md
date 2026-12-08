@@ -37,6 +37,7 @@ Research reviewed the public homepages of [Dolls & Roses](https://www.dollsandro
 - Structured header/footer manager with draft/published separation, revision history, restore-to-draft, responsive identity/contact preview and public rendering of the published configuration. Existing payment methods and exact published address are retained.
 - Primary/footer menu management with nested links, add/edit/reparent/reorder/hide/show and safe leaf deletion; public responsive navigation with keyboard handling, focus containment and skip link.
 - Optional administrator TOTP MFA with encrypted host-local secret storage, post-password challenge, one-time recovery codes, rotation and self-service disable.
+- Translation lifecycle with draft/review/approved/published states, revision snapshots, reviewer/publisher permissions and published-only public translation lookup.
 
 ### Partial or incomplete — do not describe as fully delivered
 
@@ -60,7 +61,7 @@ Research reviewed the public homepages of [Dolls & Roses](https://www.dollsandro
 - Full editorial lifecycle: blog and announcement authoring/publishing exist; taxonomy, author roles, revision comparison, advanced approval and content withdrawal remain incomplete.
 - Full booking CRM: calendar, held slots, conflict checks, notes and manual reminders exist; delivery integrations, automated reminders, weekly/day rescheduling workflows and full customer communication history remain incomplete.
 - Complete safeguarding automation: private files and member-specific gallery grants exist; automated malware scanning, expiry enforcement, incident playbooks and emergency takedown automation remain outstanding.
-- Full multilingual publishing: translation catalog/runtime foundations exist; complete static-route translation coverage, translated navigation/footer, translation approvals, reciprocal hreflang and localized sitemaps remain incomplete.
+- Full multilingual publishing: translation catalog/runtime foundations exist; complete static-route translation coverage, translated navigation/footer, full translation coverage reports, reciprocal hreflang, locale-specific URL routing and localized sitemaps remain incomplete.
 - SEO diagnostics and Search Console integration, including broken-link, duplicate metadata, missing-alt and crawl diagnostics.
 - Privacy/data-request execution: intake and identity review exist; export/erasure execution, policy versioning, legal deadline and retention automation remain outstanding.
 - Database/file backup: CLI backup and restore exist; encrypted off-site replication, automated retention and restore rehearsals remain outstanding.
@@ -75,13 +76,13 @@ A feature is not production-accepted merely because its PHP file exists or its C
 
 The following database-backed foundations and admin/public workflows have now been added on a separate branch. They remain subject to CI and HostSailor staging verification and must not be described as production-complete:
 
-- Additive migrations 010–015 add booking operations/events/messages/reminders, restricted private media and safeguarding records, testimonial review decisions, announcements, privacy requests, identity verification evidence and audit, security events and MFA storage, first-party analytics, report exports, backup job history and homepage blocks.
+- Additive migrations 010–016 add booking operations/events/messages/reminders, restricted private media and safeguarding records, testimonial review decisions, announcements, privacy requests, identity verification evidence and audit, security events and MFA storage, first-party analytics, report exports, backup job history and homepage blocks.
 - Homepage section creation/order/status, primary/footer navigation add/edit/reparent/reorder/hide/show/safe leaf deletion, versioned header/footer settings, public section/menu/chrome endpoint and first-party responsive renderer.
 - Booking slot creation from stored booking enquiries, overlap checks for assigned profile/admin, held status and event history.
 - Public privacy request intake with CSRF and hashed-IP throttling; admin identity-state and request-status review.
 - Security-event queue and triage; repeated failed admin sign-ins create high-severity events; permission denials enter audit history; optional encrypted TOTP MFA and one-time recovery-code workflows.
 - Staff-only private file quarantine, checksum, outside-document-root storage, clean/rejected scan-state recording, private gallery associations, safeguarding review and audited downloads.
-- Reviewed translation lookup/fallback endpoint and client runtime for explicitly tagged strings; translated blog, homepage blocks and announcements use default-language fallback.
+- Reviewed translation lookup/fallback endpoint and client runtime for explicitly tagged strings; migration 016 adds draft/review/approved/published workflow, version tracking and published-only public lookup. Translated blog, homepage blocks and announcements use default-language fallback.
 - Database-backed journal pages, published announcement rendering and consent-gated testimonial output.
 - Dynamic sitemap augmentation for existing sitemap URLs plus eligible SQL-managed pages, profiles and journal entries.
 - Privacy-minimised page-view event counting, operational metrics and CSV reporting.
