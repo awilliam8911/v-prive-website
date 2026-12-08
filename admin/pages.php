@@ -26,6 +26,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
   if(!in_array($status,['draft','published','archived'],true))$errors[]='Choose a valid publication status.';
   if($id>0&&!velora_admin_can('content.update')){http_response_code(403);exit('Forbidden');}
   if($id===0&&!velora_admin_can('content.create')){http_response_code(403);exit('Forbidden');}
+  if($id>0){$currentStatusQuery=$pdo->prepare("SELECT status FROM content_pages WHERE id=:id AND template_key IN ('cms','static-seo') LIMIT 1");$currentStatusQuery->execute(['id'=>$id]);$currentStatus=$currentStatusQuery->fetchColumn();if($currentStatus==='published'&&$status!=='published'&&!velora_admin_can('content.publish')){http_response_code(403);exit('Forbidden');}}
   if($status==='published'&&!velora_admin_can('content.publish')){http_response_code(403);exit('Forbidden');}
   if($status==='archived'&&!velora_admin_can('content.archive')){http_response_code(403);exit('Forbidden');}
   if($errors===[])try{
