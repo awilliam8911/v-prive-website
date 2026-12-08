@@ -36,7 +36,7 @@ php tests/homepage-content-test.php
 python scripts/validate_project.py
 ```
 
-These repository tests include static regression assertions. They do not constitute a live MySQL integration test, browser end-to-end test, accessibility conformance audit, performance measurement, backup/restore proof or mail-delivery test.
+These repository tests include static regression assertions. The pricing guard scans public HTML, PHP, JavaScript and JSON source for numeric currency amounts and checks the private-payment caption on the principal public routes. They do not constitute a live MySQL integration test, browser end-to-end test, accessibility conformance audit, performance measurement, backup/restore proof, DNS verification or mail-delivery test.
 
 ## Required staging checks
 - Apply all SQL migrations, including 005_member_accounts.sql, and verify PDO MySQL connectivity.
