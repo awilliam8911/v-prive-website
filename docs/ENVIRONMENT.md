@@ -12,5 +12,6 @@ The default private configuration location is `velora-private/` inside the proje
 | `VELORA_ADMIN_SETUP_KEY` | Optional environment override for the one-time admin setup key; takes precedence when valid. |
 | `VELORA_PRIVATE_DIR` | Optional storage path override for the legacy member filesystem store. |
 | `VELORA_SETUP_KEY` | Setup key for the legacy member account setup flow; separate from SQL Super Admin provisioning. |
+| `includes/contact-config.php` | Mail recipient and sender used by public enquiry notifications and administrator password-reset messages. The sender must be a valid domain mailbox; PHP `mail()` delivery must be verified on staging. |
 
 Do not paste secrets into chat, commit them to Git, or include them in screenshots or tickets. The SQL admin and legacy member systems have separate setup keys and account stores.
