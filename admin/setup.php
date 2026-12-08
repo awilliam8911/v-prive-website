@@ -22,11 +22,22 @@ function velora_admin_setup_key(): ?string {
     $key = getenv('VELORA_ADMIN_SETUP_KEY');
     if (is_string($key) && strlen($key) >= 32) return $key;
 
-    $configPath = dirname(__DIR__) . '/velora-private/admin-setup.php';
-    $privateDir = realpath(dirname(__DIR__) . '/velora-private');
-    $realConfig = realpath($configPath);
-    if ($privateDir === false || $realConfig === false || !is_file($realConfig) || !is_readable($realConfig)) return null;
-    if (!str_starts_with($realConfig, rtrim($privateDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) return null;
+    $configuredPath = getenv('VELORA_ADMIN_SETUP_KEY_FILE');
+    if (is_string($configuredPath) && trim($configuredPath) !== '') {
+        // Preferred shared-hosting configuration: an absolute PHP file outside the web root.
+        if (!str_starts_with($configuredPath, DIRECTORY_SEPARATOR)) return null;
+        $realConfig = realpath($configuredPath);
+        $documentRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string)$_SERVER['DOCUMENT_ROOT']) : false;
+        if ($realConfig === false || !is_file($realConfig) || !is_readable($realConfig)) return null;
+        if ($documentRoot !== false && ($realConfig === $documentRoot || str_starts_with($realConfig, rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR))) return null;
+    } else {
+        // Backwards-compatible fallback for installations using the protected project-local directory.
+        $configPath = dirname(__DIR__) . '/velora-private/admin-setup.php';
+        $privateDir = realpath(dirname(__DIR__) . '/velora-private');
+        $realConfig = realpath($configPath);
+        if ($privateDir === false || $realConfig === false || !is_file($realConfig) || !is_readable($realConfig)) return null;
+        if (!str_starts_with($realConfig, rtrim($privateDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) return null;
+    }
 
     // On Unix-like shared hosting, reject files accessible to group/others.
     if (DIRECTORY_SEPARATOR === '/') {
