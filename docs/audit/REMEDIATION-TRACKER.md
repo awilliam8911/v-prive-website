@@ -140,3 +140,13 @@ The original master execution directive in the project Library is the acceptance
 - Added protection against suspending or demoting the last active Super Admin. A Super Admin role cannot be assigned by a non-Super-Admin. Role changes clear prior individual permission overrides to avoid stale privileges.
 - Self-modification is disallowed in the staff manager. Accounts are suspended/disabled rather than hard-deleted.
 - Added static regression checks to CI. Staging verification is still needed for transaction locking/concurrency, actual role authorization, session revocation and browser flows. Password reset by email and MFA remain outstanding; no mail provider or MFA secret-delivery flow has been verified.
+
+
+## Administrator roles and public media — 2026-12-08
+
+- Added `/admin/users.php` to create staff accounts, assign seeded roles and suspend/disable accounts with server-side `admins.manage` enforcement, CSRF protection, prepared statements and audit logging.
+- New staff must change their initial password before continuing. The forced-change gate applies to protected admin pages and the dashboard. Password changes verify the current password, require 14+ characters, update the hash and revoke all sessions for that account.
+- Prevented self-modification and protected the last active Super Admin against demotion or suspension. Role changes clear stale individual permission overrides.
+- Added `/admin/media.php` for public image uploads and reversible archival. Uploads are restricted to JPEG/PNG/WebP, MIME and image signatures are checked, file size/dimensions/pixel count are bounded, images are decoded and re-encoded to remove embedded metadata, filenames are randomised, and output is stored under a script-restricted public media directory.
+- Private media uploads and delivery remain disabled; this is intentional until an authenticated private asset endpoint and access model are implemented. Media-to-profile/page assignment and deletion/recovery workflows remain open.
+- Added administrator and media regression checks to CI. Staging must still verify GD/WebP availability, file permissions, upload limits, script execution denial, session revocation and UI behavior.
