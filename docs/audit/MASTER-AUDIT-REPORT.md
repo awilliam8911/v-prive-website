@@ -49,7 +49,7 @@ Outstanding: password reset, MFA, sensitive-operation approvals, full per-endpoi
 
 ## Quality assurance
 - GitHub Actions validates PHP 8.4 and 8.5, JavaScript syntax, member-storage/form-redirect/schema regressions, admin module assertions, booking directory assertions, enquiry storage assertions and project JSON/protected content.
-- Run `48019767521` passed on PHP 8.4 and PHP 8.5 at commit `2715e295c5988192ac68c672b06c89c1638297fb`, including all 17 configured regression tests. This remains repository-level evidence only; live MySQL and browser acceptance are not covered.
+- Run `48020699235` passed on PHP 8.4 and PHP 8.5 at commit `bd7007cf8c5f141cd8d8977e039153d4a7e7e278`, including all 18 configured regression tests. This remains repository-level evidence only; live MySQL and browser acceptance are not covered.
 - These tests are repository-level regression checks, not real MySQL integration tests or browser E2E tests.
 
 ## Performance, SEO and accessibility
