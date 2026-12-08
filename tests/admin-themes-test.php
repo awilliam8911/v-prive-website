@@ -29,4 +29,14 @@ foreach([
  [$settings,"href=\"/admin/themes.php\""]
 ] as [$source,$needle])if(!str_contains((string)$source,$needle))throw new RuntimeException('Website theme control requirement missing: '.$needle);
 if(str_contains($script,"data-velora-theme = 'classic'"))throw new RuntimeException('The original design must remain the unmodified default without an override.');
-echo "Super Admin theme permissions, classic default, public allowlist and theme loading checks passed.",PHP_EOL;
+$excluded=['admin','assets','database','docs','tests','uploads','velora-private','.github'];
+$iterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root,FilesystemIterator::SKIP_DOTS));
+foreach($iterator as $entry){
+ if(!$entry->isFile()||strtolower($entry->getExtension())!=='html')continue;
+ $relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($entry->getPathname(),strlen($root)+1));
+ $parts=explode('/',$relative);
+ if(in_array($parts[0],$excluded,true))continue;
+ $html=file_get_contents($entry->getPathname());
+ if(!is_string($html)||!str_contains($html,'/assets/theme/site.js'))throw new RuntimeException('The public theme loader is missing from '.$relative);
+}
+echo "Super Admin theme permissions, classic default, public allowlist and public-route theme-loader checks passed.",PHP_EOL;
