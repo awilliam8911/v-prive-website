@@ -249,7 +249,7 @@ The original master execution directive in the project Library is the acceptance
 - Added a permission-gated Contact Channels admin screen backed by the existing site_settings table. It manages only approved WhatsApp, Telegram, Instagram, Facebook and LinkedIn links; empty values remain unpublished.
 - Server-side validation normalises phone/username values and restricts social URLs to exact HTTPS host allowlists. Writes are transactional and audited.
 - Added a public JSON endpoint with a strict allowlist of non-sensitive keys and updated the frontend to consume it, retaining the existing JSON fallback when SQL is unavailable.
-- Added malformed-input and endpoint allowlist regression checks. Current CI run is pending at the time of this tracker update; do not mark the feature verified until it passes.
+- Added malformed-input, exact social-host allowlist, form-name mapping and semantic navigation regression checks; both PHP 8.4 and PHP 8.5 passed in run 48040401336.
 - **Still open:** populate only owner-approved contact links and verify the SQL endpoint and navigation links in staging browsers.
 
 
