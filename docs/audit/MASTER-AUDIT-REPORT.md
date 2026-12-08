@@ -31,7 +31,7 @@ The branch is materially improved, but the project is not complete or production
 | F-008 | High | Public/private media handling not integrated with admin | Partially remediated | Public-only JPEG/PNG/WebP re-encoding and script restrictions; private media and assignment/recovery remain disabled |
 | F-009 | Medium | Multilingual system is not first-party complete | Open | Google Translate proxy and language landing pages remain; reviewed locale catalogs, persistence, hreflang and RTL work open |
 | F-010 | High | Live runtime and staging acceptance unavailable | Blocked | Production and staging hosts inaccessible to browser inspection; owner/host-side verification required |
-| F-011 | Medium | SEO, accessibility and performance baselines not measured | Open | No Lighthouse, WCAG manual review, Core Web Vitals or complete crawl evidence recorded |
+| F-011 | Medium | SEO, accessibility and performance baselines not measured | Partially remediated | Route SEO metadata editor and public metadata hydration added; no Lighthouse, WCAG manual review, Core Web Vitals, server-rendered crawler validation or complete crawl evidence recorded |
 
 ## Features implemented on the branch
 - 43-table relational schema, seed data, PDO bootstrap and CLI migration runner; migration 002 retains requested membership plan keys.
