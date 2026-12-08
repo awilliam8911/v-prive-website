@@ -79,9 +79,14 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
 
         try {
             $pdo->beginTransaction();
-            $find = $pdo->prepare('SELECT p.id FROM profiles p LEFT JOIN profile_source_pages sp ON sp.profile_id=p.id WHERE p.slug=:slug OR sp.source_path=:source_path OR p.profile_key=:legacy_key LIMIT 1 FOR UPDATE');
-            $find->execute(['slug'=>$slug,'source_path'=>'model/' . $slug . '/index.html','legacy_key'=>'legacy-' . $slug]);
+            $find = $pdo->prepare('SELECT p.id FROM profiles p LEFT JOIN profile_source_pages sp ON sp.profile_id=p.id WHERE sp.source_path=:source_path OR p.profile_key=:legacy_key LIMIT 1 FOR UPDATE');
+            $find->execute(['source_path'=>'model/' . $slug . '/index.html','legacy_key'=>'legacy-' . $slug]);
             $profileId = (int)$find->fetchColumn();
+            if ($profileId < 1) {
+                $findBySlug = $pdo->prepare('SELECT id FROM profiles WHERE slug=:slug LIMIT 1 FOR UPDATE');
+                $findBySlug->execute(['slug'=>$slug]);
+                $profileId = (int)$findBySlug->fetchColumn();
+            }
             if ($profileId < 1) {
                 $insert = $pdo->prepare("INSERT INTO profiles(profile_key,slug,display_name,biography,age_statement,availability,profile_status,is_directory_visible,consent_confirmed) VALUES(:key,:slug,:name,:bio,NULL,'not_listed','legacy_review',:directory_visible,0)");
                 $insert->execute(['key'=>'legacy-' . $slug,'slug'=>$slug,'name'=>$name,'bio'=>$biography !== '' ? $biography : null,'directory_visible'=>isset($directorySlugs[$slug]) ? 1 : 0]);
