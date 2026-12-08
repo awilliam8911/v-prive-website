@@ -1,0 +1,107 @@
+# Velora Privé — Platform operations implementation and deployment notes
+
+This document describes the new operations work on branch `feat/complete-operations-cms-security-analytics`. It is not a statement that production deployment or host acceptance has happened.
+
+## Database updates
+
+After taking a database backup, apply new migrations in order:
+
+1. `010_platform_operations.sql`
+2. `011_homepage_navigation_builder.sql`
+3. `012_privacy_intake_controls.sql`
+4. `013_privacy_identity_audit.sql`
+5. `014_member_private_gallery_access.sql`
+
+Do not edit or rerun an already-recorded migration with a changed checksum. The existing migration runner will reject checksum drift. Migrations 010–012 and 014 are additive; migration 013 adds identity-verification audit columns to the privacy-request table.
+
+## New administration areas
+
+- `/admin/site-builder.php`: create homepage sections, set display order, publish/archive them, add primary/footer navigation items, and hide/show links.
+- `/admin/calendar.php`: timezone-aware monthly booking calendar; `/admin/platform.php?tab=calendar`: schedule a held slot from a stored booking enquiry, assign an eligible published/consented profile and active administrator, check overlapping profile/administrator slots, record status events, private CRM notes and manual reminders.
+- `/admin/platform.php?tab=privacy`: process privacy requests, record identity-verification status, and prevent completion/rejection before identity is verified.
+- `/admin/platform.php?tab=security`: triage security events. Repeated failed administrator sign-ins and permission denials are recorded for investigation.
+- `/admin/editorial.php`: create/edit journal articles and announcement content in enabled languages, maintain SEO fields, publish now or queue future article publication; `/admin/platform.php?tab=publishing` retains consent-gated testimonial review.
+- `/admin/platform.php?tab=analytics`: review operational counts and first-party page-view totals; export a privacy-minimised CSV from `/admin/report-export.php`.
+- `/admin/private-media.php`: upload restricted images/PDFs to quarantine, associate gallery assets with a profile, record safeguarding evidence, approve member-gallery visibility and grant/revoke profile-specific member access. Files are never placed in public uploads. The member area only serves clean images when the member grant is active and a current verified consent record explicitly names the private/member gallery scope.
+- `/privacy-request.php`: public privacy-request intake, with CSRF protection and a hashed-IP hourly submission limit.
+- `/journal/` and `/journal/{slug}/`: public journal listing and article rendering for published database records.
+- `/sitemap.xml`: database-aware sitemap extension that retains the existing static sitemap URLs and adds eligible published profiles, CMS pages and journal posts.
+
+All new administration areas use server-side permissions and CSRF protection. The new permissions are granted to the Super Admin role by migration. The public runtime consumes allowlisted data endpoints and does not expose private records.
+
+## Private media setup on HostSailor
+
+1. Create a directory outside the website document root, for example `/home/CPANEL_USER/velora-private-media`.
+2. Set its permissions to `0700`.
+3. Copy `velora-private/private-storage.example.php` to `velora-private/private-storage.php` on the server only.
+4. Set `private_media_path` to the actual absolute directory outside the document root.
+5. Create a separate backup directory outside the document root, for example `/home/CPANEL_USER/velora-backups`, set it to `0700`, and set `backup_path` in the private config.
+6. Keep `private-storage.php` at `0600`. Never upload the real configuration into GitHub.
+7. Test direct web requests to both the private directory and private file path; they must not be web-accessible.
+
+Uploads are quarantined as `pending`. This build does not contain an on-host antivirus engine. A designated reviewer must complete an independent malware scan and explicitly record its result before a file becomes downloadable. This manual process is a compensating control, not automated malware scanning.
+
+## Database backup and restore
+
+The database and file backup runners are CLI-only. File archives require the PHP `ZipArchive` extension and include project files plus the external private-media directory; private database/storage configuration files are deliberately excluded.
+
+Database backup:
+
+```sh
+php /home/CPANEL_USER/staging.velorapriveag.com/scripts/backup.php
+```
+
+The runner creates a compressed JSONL database archive, calculates SHA-256, and stores a verified record in `backup_records`. Schedule it through cPanel Cron Jobs only after confirming PHP CLI path, storage permissions and successful test runs.
+
+Restore is deliberately not exposed as a browser action. It requires a verified backup record and an explicit CLI confirmation:
+
+```sh
+php /home/CPANEL_USER/staging.velorapriveag.com/scripts/restore.php --backup-id=BACKUP_RECORD_ID --confirm=RESTORE
+```
+
+The database restore runner verifies the archive checksum and creates a pre-restore database snapshot before replacing database table contents. Test restoration on a separate staging database before any production recovery.
+
+File backup:
+
+```sh
+php /home/CPANEL_USER/staging.velorapriveag.com/scripts/backup-files.php
+```
+
+File restore is a CLI-only merge operation and preserves server-only private configuration:
+
+```sh
+php /home/CPANEL_USER/staging.velorapriveag.com/scripts/restore-files.php --backup-id=FILE_BACKUP_RECORD_ID --confirm=RESTORE-FILES
+```
+
+File restore validates the archive checksum and rejects path traversal and symbolic links. It creates a pre-restore file snapshot and merges archived files into the installation; it does not delete files created after the archive. Review restored code, permissions, `.htaccess` and private-media access before reopening traffic. Encryption at rest, off-site replication, retention scheduling and automated restore rehearsal remain outstanding acceptance work.
+
+## Scheduled publishing
+
+The CLI worker at `scripts/publish-scheduled.php` processes approved due jobs in `scheduled_content`. Configure a cPanel Cron Job to run it once per minute after testing the PHP CLI path:
+
+```sh
+php /home/CPANEL_USER/staging.velorapriveag.com/scripts/publish-scheduled.php
+```
+
+The worker publishes scheduled journal posts, announcements and CMS pages; failed jobs are marked for review. It does not send email notifications.
+
+## Important current limitations — do not treat as complete
+
+This branch materially advances the requested platform, but the following are still partial or require another implementation pass before the full blueprint can be certified:
+
+- Homepage builder supports ordered section creation/editing and publication state, but not drag-and-drop, rich block types, visual preview, page-version comparison, scheduled section publication or per-locale section editing. The original homepage remains intact.
+- Navigation/footer supports add, edit, numeric reorder, hide/show and nested rendering. Parent reassignment for existing links, safe deletion, multiple menu locations and mobile-specific previews remain incomplete.
+- Booking operations provide a timezone-aware monthly calendar, slot creation, overlap checks, assignment, status events, private notes and manual reminder scheduling. Weekly/day views, rescheduling existing slots from the calendar, automated reminder delivery, outbound communication delivery, conflict rules across all resources and a complete booking history UI remain incomplete.
+- Private gallery assets can be explicitly released to individually authorized member accounts, but only after a clean manual scan, confirmed profile consent and a current verified safeguarding record whose scope explicitly names the private/member gallery. Gallery sharing links, malware scanner integration, document expiry automation and automated emergency takedown are not complete. The legacy file-based gallery remains compatible and is still available to signed-in members; audit and migrate those legacy files to profile-specific SQL grants before relying on the new per-member authorization model.
+- Translation runtime supports reviewed keys marked with `data-i18n`, an enabled-language selector, translated homepage/announcement/blog content and default-language fallback. Existing static site copy is not yet fully tagged/translated; complete translated route coverage, localized navigation and full localized SEO remain incomplete.
+- Journal articles and announcements now have a multilingual editor and basic scheduled publication worker. Category/tag taxonomy, article revision comparison, media-led editorial layouts, full editorial approval stages and scheduled notification delivery remain incomplete.
+- Testimonials are consent-gated for approval; consent-document capture, public withdrawal intake and proof retention policy need a complete legal workflow.
+- Privacy request intake and administrative status/identity review exist; the identity check is a staff-recorded verification method/reference, not an integrated identity-verification provider. Data export/erasure execution, legal deadline automation, policy versioning and retention schedules remain outstanding.
+- Security event triage and login-threshold monitoring exist; MFA enrollment/challenge/recovery, anomaly detection coverage, malware scanning, incident playbooks and independent penetration testing remain outstanding.
+- Analytics currently counts first-party page views and basic operational events; full funnels, attribution, cohorting, consent-aware analytics controls, scheduled report delivery and file exports beyond CSV are incomplete.
+- Backup/restore now covers database records and project/private-media files through CLI runners. Encryption at rest, off-site storage, retention policy and automated restore rehearsal are still required.
+- All new routes require staging verification on HostSailor PHP/MySQL, including permissions, SQL migrations, file permissions, upload limits, cron availability, email delivery and mobile/accessibility behavior.
+
+## Release safety
+
+Deploy to staging first. Back up the existing database and files, apply migrations, configure private storage, import existing approved content, then test all permissions with separate Super Admin and restricted accounts. Never use real payment details or real identity documents for test runs. Production deployment requires a separate explicit approval.

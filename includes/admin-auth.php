@@ -48,9 +48,10 @@ function velora_admin_rate_allowed(string $email): bool {
 
 function velora_admin_record_attempt(string $email): void {
     $stmt = velora_db()->prepare('INSERT INTO admin_login_attempts (identity_hash) VALUES (:identity)');
-    $stmt->execute(['identity' => velora_admin_identity_hash($email)]);
+    $identity=velora_admin_identity_hash($email);$stmt->execute(['identity' => $identity]);
     $pdo = velora_db();
     $pdo->exec('DELETE FROM admin_login_attempts WHERE attempted_at < (NOW() - INTERVAL 1 DAY)');
+    try{$count=$pdo->prepare('SELECT COUNT(*) FROM admin_login_attempts WHERE identity_hash=:identity AND attempted_at>=DATE_SUB(NOW(),INTERVAL 15 MINUTE)');$count->execute(['identity'=>$identity]);if((int)$count->fetchColumn()===5){$pdo->prepare("INSERT INTO security_events(event_key,severity,source_type,ip_hash,details) VALUES('admin.login_threshold','high','admin_auth',:ip,'Repeated failed administrator sign-in attempts')")->execute(['ip'=>velora_admin_ip_hash()]);}}catch(Throwable $e){error_log('Security event recording unavailable: '.$e->getMessage());}
 }
 
 function velora_admin_audit(?int $adminId, string $action, string $entityType, ?string $entityId, string $result, array $metadata = []): void {
@@ -136,6 +137,7 @@ function velora_admin_require(string $permission): array {
         exit;
     }
     if (!velora_admin_can($permission)) {
+        try { velora_admin_audit((int)$user['id'], 'auth.permission_denied', 'permission', $permission, 'denied'); } catch (Throwable $e) { error_log('Permission denial audit failed: '.$e->getMessage()); }
         http_response_code(403);
         exit('Forbidden');
     }
