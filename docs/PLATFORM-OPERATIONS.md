@@ -10,6 +10,7 @@ After taking a database backup, apply new migrations in order:
 2. `011_homepage_navigation_builder.sql`
 3. `012_privacy_intake_controls.sql`
 4. `013_privacy_identity_audit.sql`
+5. `014_member_private_gallery_access.sql`
 4. `013_privacy_identity_audit.sql`
 
 Do not edit or rerun an already-recorded migration with a changed checksum. The existing migration runner will reject checksum drift. Migrations 010–012 are additive and use `CREATE TABLE IF NOT EXISTS` for their new structures.
@@ -92,7 +93,7 @@ This branch materially advances the requested platform, but the following are st
 - Homepage builder currently supports ordered section creation and publication state, not drag-and-drop, rich block editing, visual preview, page-version comparison or per-locale section editing. The original homepage remains intact.
 - Navigation/footer supports adding and hiding links; full edit/reorder/recursive menu authoring and mobile-specific previews remain incomplete.
 - Booking operations provide slot creation, overlap checks, assignment and status events. Weekly/day views, rescheduling existing slots from the calendar, automated reminder delivery, outbound communication delivery, conflict rules across all resources and a complete booking history UI remain incomplete.
-- Private gallery assets are staff-only and securely downloadable after manual scan approval. Member-specific authorization, gallery sharing links, malware scanner integration, document expiry automation and automated emergency takedown are not complete.
+- Private gallery assets are staff-only and securely downloadable after manual scan approval. Gallery sharing links, malware scanner integration, document expiry automation and automated emergency takedown are not complete.
 - Translation runtime supports reviewed keys marked with `data-i18n`, an enabled-language selector, translated homepage/announcement/blog content and default-language fallback. Existing static site copy is not yet fully tagged/translated; complete translated route coverage, localized navigation and full localized SEO remain incomplete.
 - Journal articles and announcements now have a multilingual editor and basic scheduled publication worker. Category/tag taxonomy, article revision comparison, media-led editorial layouts, full editorial approval stages and scheduled notification delivery remain incomplete.
 - Testimonials are consent-gated for approval; consent-document capture, public withdrawal intake and proof retention policy need a complete legal workflow.
