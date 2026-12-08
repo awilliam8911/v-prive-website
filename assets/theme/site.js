@@ -213,7 +213,7 @@
         }
         element.setAttribute(attribute, value);
       };
-      if (seo.title) document.title = seo.title;
+      if (seo.title) { document.title = seo.title; document.documentElement.dataset.seoManaged = 'true'; }
       setMeta('meta[name="description"]', 'content', seo.description);
       setMeta('meta[name="robots"]', 'content', seo.robots);
       setMeta('meta[property="og:title"]', 'content', seo.og_title);
@@ -239,6 +239,7 @@
       const page = data && data.page;
       const main = document.querySelector('main');
       if (!page || !main || main.dataset.cmsRendered === 'true') return;
+      if (!document.documentElement.dataset.seoManaged && page.title) document.title = page.title;
       const article = document.createElement('article');
       article.className = 'cms-page';
       const heading = document.createElement('h1');
