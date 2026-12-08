@@ -253,6 +253,13 @@ function velora_content_import_faqs(PDO $pdo,string $root,int $actorId): array {
     $xpath=new DOMXPath($dom);$nodes=$loaded?$xpath->query('//main//details'):false;
     libxml_clear_errors();libxml_use_internal_errors($previous);
     if (!$nodes || $nodes->length<1 || $nodes->length>100) throw new RuntimeException('No valid FAQ items were found in the existing FAQ page.');
+    $sourceHash=hash_file('sha256',$file)?:hash('sha256',$raw);
+    $previous=$pdo->prepare("SELECT source_sha256,result_data FROM content_import_runs WHERE import_key='legacy_faqs' ORDER BY id DESC LIMIT 1");
+    $previous->execute();$previousRun=$previous->fetch(PDO::FETCH_ASSOC);
+    if ($previousRun && hash_equals((string)$previousRun['source_sha256'],$sourceHash)) {
+        $previousData=json_decode((string)$previousRun['result_data'],true);
+        if (is_array($previousData) && empty($previousData['errors'])) return array_merge($previousData,['already_imported'=>1,'created'=>0,'skipped'=>$previousData['source_items']??$nodes->length]);
+    }
     $result=['source_items'=>$nodes->length,'created'=>0,'skipped'=>0,'errors'=>[]];
     $pdo->beginTransaction();
     try {
@@ -268,7 +275,7 @@ function velora_content_import_faqs(PDO $pdo,string $root,int $actorId): array {
             }
             $answer=trim(implode("\\n\\n",$answerParts));
             if ($question==='' || $answer==='' || strlen($question)>500 || strlen($answer)>30000) throw new RuntimeException('An existing FAQ item is empty or exceeds the database limits.');
-            $slug=strtolower(trim(preg_replace('/[^a-z0-9]+/','-',iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$question)?:$question),'-'));
+            $slug=strtolower(trim(preg_replace('/[^a-z0-9]+/','-',(function_exists('iconv') ? (iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$question) ?: $question) : $question)),'-'));
             if ($slug==='') $slug='legacy-faq-'.str_pad((string)($index+1),3,'0',STR_PAD_LEFT);
             $slug=substr($slug,0,150);
             $exists->execute(['slug'=>$slug,'language'=>$language]);
@@ -281,9 +288,8 @@ function velora_content_import_faqs(PDO $pdo,string $root,int $actorId): array {
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $e;
     }
-    $hash=hash_file('sha256',$file)?:hash('sha256',$raw);
     $log=$pdo->prepare("INSERT INTO content_import_runs(import_key,source_sha256,result_data,created_by) VALUES('legacy_faqs',:hash,:result,:actor)");
-    $log->execute(['hash'=>$hash,'result'=>json_encode($result,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),'actor'=>$actorId>0?$actorId:null]);
+    $log->execute(['hash'=>$sourceHash,'result'=>json_encode($result,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),'actor'=>$actorId>0?$actorId:null]);
     velora_admin_audit($actorId>0?$actorId:null,'content.legacy_faqs_imported','faq',null,'success',['created'=>$result['created'],'skipped'=>$result['skipped']]);
     return $result;
 }
@@ -303,8 +309,16 @@ function velora_content_import_seo(PDO $pdo,string $root,int $actorId): array {
         $files[]=$entry->getPathname();
     }
     sort($files);
-    $result=['source_routes'=>count($files),'created'=>0,'skipped'=>0,'errors'=>[]];
     $sourceHashes=[];
+    foreach ($files as $sourceFile) { $rawHash=file_get_contents($sourceFile); if (is_string($rawHash)) { $relativeHash=str_replace(DIRECTORY_SEPARATOR,'/',substr($sourceFile,strlen($root)+1)); $sourceHashes[]=$relativeHash.':'.hash('sha256',$rawHash); } }
+    $sourceHash=hash('sha256',implode("\\n",$sourceHashes));
+    $previous=$pdo->prepare("SELECT source_sha256,result_data FROM content_import_runs WHERE import_key='legacy_seo' ORDER BY id DESC LIMIT 1");
+    $previous->execute();$previousRun=$previous->fetch(PDO::FETCH_ASSOC);
+    if ($previousRun && hash_equals((string)$previousRun['source_sha256'],$sourceHash)) {
+        $previousData=json_decode((string)$previousRun['result_data'],true);
+        if (is_array($previousData) && empty($previousData['errors'])) return array_merge($previousData,['already_imported'=>1,'created'=>0,'skipped'=>$previousData['source_routes']??count($files)]);
+    }
+    $result=['source_routes'=>count($files),'created'=>0,'skipped'=>0,'errors'=>[]];
     $pdo->beginTransaction();
     try {
         $existing=$pdo->prepare('SELECT id FROM content_pages WHERE slug=:slug LIMIT 1');
@@ -354,9 +368,8 @@ function velora_content_import_seo(PDO $pdo,string $root,int $actorId): array {
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $e;
     }
-    $hash=hash('sha256',implode("\\n",$sourceHashes));
     $log=$pdo->prepare("INSERT INTO content_import_runs(import_key,source_sha256,result_data,created_by) VALUES('legacy_seo',:hash,:result,:actor)");
-    $log->execute(['hash'=>$hash,'result'=>json_encode($result,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),'actor'=>$actorId>0?$actorId:null]);
+    $log->execute(['hash'=>$sourceHash,'result'=>json_encode($result,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),'actor'=>$actorId>0?$actorId:null]);
     velora_admin_audit($actorId>0?$actorId:null,'content.legacy_seo_imported','content_page',null,'success',['created'=>$result['created'],'skipped'=>$result['skipped'],'routes'=>$result['source_routes']]);
     return $result;
 }
