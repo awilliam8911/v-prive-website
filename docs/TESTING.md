@@ -28,6 +28,8 @@ php tests/frontend-cms-test.php
 php tests/frontend-directory-test.php
 php tests/form-enquiry-storage-test.php
 php tests/admin-faqs-test.php
+php tests/admin-translations-test.php
+php tests/admin-password-reset-test.php
 python scripts/validate_project.py
 ```
 
