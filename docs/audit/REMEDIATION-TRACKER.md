@@ -232,3 +232,13 @@ The original master execution directive in the project Library is the acceptance
 - Profile-to-booking continuity already passes the selected profile slug through the booking URL; the booking selector resolves the slug from the published public directory rather than trusting an arbitrary display name.
 - GitHub Actions run `48037391471` passed both PHP 8.4 and PHP 8.5, including JavaScript syntax and the expanded frontend directory regression test.
 - **Still open:** verify this UI in desktop/mobile browsers on HostSailor staging, test with keyboard/screen reader, and confirm real owner-approved profile metadata before enabling location/availability filters with live data.
+
+
+## Administrator password recovery — 2026-12-08
+
+- Added migration 004_admin_password_resets.sql with single-use token records; only SHA-256 token hashes are stored.
+- Added HTTPS-only /admin/forgot-password.php and /admin/reset-password.php routes, linked from the admin login page.
+- Reset requests use generic responses, the existing hashed email/IP rate limiter, CSRF validation, 256-bit random tokens, 30-minute expiry and invalidation of previous tokens. Reset links are sent through the configured sender only on an allowlisted production/staging host.
+- Completing a reset enforces the existing 14-character admin password policy, consumes all outstanding reset tokens, revokes active admin sessions and records an audit event.
+- Added regression coverage for token storage, expiry, single use, throttling, CSRF, session revocation and migration fields. GitHub Actions run 48038417061 passed both PHP 8.4 and PHP 8.5.
+- Still open: verify migration application and actual email delivery on HostSailor staging; optional TOTP MFA and recovery codes remain outstanding.
