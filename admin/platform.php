@@ -30,8 +30,8 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     $pdo->beginTransaction();
     $pdo->query("SELECT GET_LOCK('velora_booking_calendar',5)");
     $q=$pdo->prepare("SELECT id FROM booking_operations WHERE enquiry_id=:enquiry LIMIT 1 FOR UPDATE");$q->execute(['enquiry'=>$enquiryId]);$existing=(int)($q->fetchColumn()?:0);
-    $conflictSql="SELECT id FROM booking_operations WHERE status NOT IN ('cancelled','completed','no_show') AND starts_at < :ends AND ends_at > :starts AND (:id=0 OR id<>:id) AND ((:profile IS NOT NULL AND profile_id=:profile) OR (:assignee IS NOT NULL AND assigned_admin_id=:assignee)) LIMIT 1";
-    $q=$pdo->prepare($conflictSql);$q->execute(['ends'=>$endDt->format('Y-m-d H:i:s'),'starts'=>$startDt->format('Y-m-d H:i:s'),'id'=>$existing,'profile'=>$profileId,'assignee'=>$assignee]);if($q->fetchColumn())throw new RuntimeException('Calendar conflict: the selected profile or administrator already has an overlapping booking.');
+    $conflictSql="SELECT id FROM booking_operations WHERE status NOT IN ('cancelled','completed','no_show') AND starts_at < :ends AND ends_at > :starts AND (:id=0 OR id<>:id) AND ((:profile_check IS NOT NULL AND profile_id=:profile_match) OR (:assignee_check IS NOT NULL AND assigned_admin_id=:assignee_match)) LIMIT 1";
+    $q=$pdo->prepare($conflictSql);$q->execute(['ends'=>$endDt->format('Y-m-d H:i:s'),'starts'=>$startDt->format('Y-m-d H:i:s'),'id'=>$existing,'profile_check'=>$profileId,'profile_match'=>$profileId,'assignee_check'=>$assignee,'assignee_match'=>$assignee]);if($q->fetchColumn())throw new RuntimeException('Calendar conflict: the selected profile or administrator already has an overlapping booking.');
     if($existing){
      $q=$pdo->prepare("UPDATE booking_operations SET assigned_admin_id=:assignee,profile_id=:profile,starts_at=:starts,ends_at=:ends,timezone_name=:timezone,private_location_notes=:notes,status='held' WHERE id=:id");
      $q->execute(['assignee'=>$assignee,'profile'=>$profileId,'starts'=>$startDt->format('Y-m-d H:i:s'),'ends'=>$endDt->format('Y-m-d H:i:s'),'timezone'=>$timezone,'notes'=>$location,'id'=>$existing]);$bookingId=$existing;$event='booking.rescheduled';
