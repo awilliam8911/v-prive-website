@@ -1,0 +1,28 @@
+-- Preserve the original public profile pages as editable database source records.
+-- Existing public routes are marked legacy_review: visible as before, but not evidence
+-- of written consent or verified adult status. New publication still requires review.
+ALTER TABLE profiles
+  MODIFY profile_status ENUM('draft','published','legacy_review','archived','deleted')
+  NOT NULL DEFAULT 'draft';
+
+CREATE TABLE IF NOT EXISTS profile_source_pages (
+  profile_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+  source_path VARCHAR(500) NOT NULL,
+  source_sha256 CHAR(64) NOT NULL,
+  source_html MEDIUMTEXT NOT NULL,
+  imported_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_profile_source_profile FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_profile_source_path (source_path)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS content_import_runs (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  import_key VARCHAR(80) NOT NULL,
+  source_sha256 CHAR(64) NOT NULL,
+  result_data MEDIUMTEXT NOT NULL,
+  created_by BIGINT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_content_import_key_time (import_key, created_at),
+  CONSTRAINT fk_content_import_actor FOREIGN KEY (created_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
