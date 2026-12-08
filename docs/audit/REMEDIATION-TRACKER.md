@@ -13,7 +13,7 @@ Working branch: `audit/remediation`
 | BASE-006 | — | Published address | Owner decision recorded | Preserve the currently published address exactly; no replacement or removal authorised |
 | BASE-007 | P1 | Initial admin setup and secret handling | Partially remediated | SQL Super Admin setup uses `VELORA_ADMIN_SETUP_KEY` or project-local `velora-private/admin-setup.php`; remove the one-time file after provisioning. Legacy member setup remains separate |
 | BASE-008 | P2 | Security headers lack repository-level CSP/HSTS | Open | Review inline scripts, external assets, HTTPS and host configuration before deploying compatible headers |
-| BASE-009 | P3 | 23.47 MB sanitized ZIP committed alongside extracted site | Removed from remediation branch | `well-known-sanitized.zip` is absent from the current `audit/remediation` tree; extracted site files remain. Production/main branch was not modified |
+| BASE-009 | P3 | 23.47 MB sanitized ZIP committed alongside extracted site | Removed from main and remediation | `well-known-sanitized.zip` is absent from both trees. Main deletion commit: `199ddbaf9188cf218a74dac7386d7c434350ec8b`; extracted site files remain |
 | BASE-010 | P0 | Live site/runtime cannot currently be reached from audit environment | Blocked | Both production and staging URLs were inaccessible to the available browser inspection tool; owner/host-side browser verification is required |
 | QA-001 | P1 | Baseline had no test suite or CI workflow | CI passing; staging open | Run `48020699235` passed both PHP 8.4 and 8.5 with all 18 configured regression tests. Live MySQL, browser, accessibility, performance and backup/restore checks remain open |
 
@@ -101,7 +101,7 @@ The original master execution directive in the project Library is the acceptance
 - Service records can be created, edited and archived; the module intentionally does not hard-delete records. It does not invent/import existing public service content and does not automatically alter static public pages.
 - Added a permission-aware dashboard entry and responsive table/form styling.
 - Validation still required: PHP 8.4/8.5 CI on the new commit, staging database CRUD smoke test, permission-denial test using a non-privileged account, and visual mobile/desktop review.
-- Removed the 23.47 MB well-known-sanitized.zip legacy archive from the remediation branch. Extracted website files remain unchanged.
+- Removed the 23.47 MB well-known-sanitized.zip legacy archive from both `main` and the remediation branch. Extracted website files remain unchanged.
 
 
 ## Enquiries administration module — 2026-12-08
