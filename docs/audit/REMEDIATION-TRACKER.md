@@ -270,3 +270,13 @@ GitHub Actions run 48040691455 passed on both PHP 8.4 and PHP 8.5 at branch head
 - Added a regression test that checks all four curated cards for matching alt text and profile route slugs.
 - GitHub Actions run 48041134461 passed both PHP 8.4 and PHP 8.5, including the expanded 25-test suite, JavaScript syntax and project-data validation.
 - Browser verification of the homepage remains outstanding.
+
+
+## SQL member-account migration — 2026-12-08
+
+- Added migration 005_member_accounts.sql with SQL member_accounts and a singleton import marker.
+- Member login, account creation and password changes now read/write SQL via the existing PDO connection. Admin accounts remain a separate authentication domain.
+- Existing private members.json data is validated, normalised and imported once inside a transaction; password hashes are preserved, a SHA-256 source marker prevents duplicate imports, and the source file is archived as members.json.imported with restrictive permissions. Conflicting SQL/JSON stores or duplicate source/archive files fail closed and require manual reconciliation.
+- Member login timestamps are recorded in SQL. The member login-attempt limiter and private gallery storage remain filesystem-backed; member password-reset and private-media administration are still open.
+- Added SQL member-account regression coverage and legacy-format compatibility checks. GitHub Actions run 48042454434 passed PHP 8.4 and PHP 8.5 with 26 PHP regression tests, JavaScript syntax and project-data validation.
+- **Staging action:** apply migration 005 before deploying this code, then verify legacy import count, archive permissions, member login, password change and fail-closed behavior with the real HostSailor database.
