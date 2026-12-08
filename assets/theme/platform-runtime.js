@@ -75,8 +75,9 @@
           const nav = h('nav', 'velora-site-navigation'); nav.setAttribute('aria-label', 'Primary navigation');
           const toggle = h('button', 'velora-site-navigation__toggle', 'Menu'); toggle.type = 'button'; toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-controls', 'velora-primary-menu');
           const panel = h('div', 'velora-site-navigation__panel'); panel.id = 'velora-primary-menu'; panel.hidden = true;
-          panel.append(buildTree(menuGroups.primary, null));
-          const memberAlreadyInMenu = menuGroups.primary.some((item) => item.url === '/login/');
+          const primaryItems = menuGroups.primary.filter((item) => headerConfig.show_member_login !== false || item.url !== '/login/');
+          panel.append(buildTree(primaryItems, null));
+          const memberAlreadyInMenu = primaryItems.some((item) => item.url === '/login/');
           const memberLink = headerConfig.show_member_login && !memberAlreadyInMenu ? h('a', 'velora-site-navigation__member', 'Member Login') : null;
           if (memberLink) { memberLink.href = '/login/'; panel.append(memberLink); }
           const ctaLabel = String(headerConfig.cta_label || 'Make an Enquiry');
