@@ -29,7 +29,7 @@ The branch is materially improved, but the project is not complete or production
 | F-006 | High | Location directory lacked SQL integration and city/profile relationships | Partially remediated | 237-country one-time import, SQL public endpoint and JSON fallback; cities/associations require verified data |
 | F-007 | Medium | Public booking service list was disconnected from admin service publishing | Partially remediated | Published SQL services populate booking select; static options remain fallback; static service-detail pages not yet DB-driven |
 | F-008 | High | Public/private media handling not integrated with admin | Partially remediated | Public-only JPEG/PNG/WebP re-encoding and script restrictions; private media and assignment/recovery remain disabled |
-| F-009 | Medium | Multilingual system is not first-party complete | Open | Google Translate proxy and language landing pages remain; reviewed locale catalogs, persistence, hreflang and RTL work open |
+| F-009 | Medium | Multilingual system is not first-party complete | Partially remediated | Admin translation catalog and revision history now exist; public first-party runtime, reviewed locale content, persistence, hreflang and RTL remain open |
 | F-010 | High | Live runtime and staging acceptance unavailable | Blocked | Production and staging hosts inaccessible to browser inspection; owner/host-side verification required |
 | F-011 | Medium | SEO, accessibility and performance baselines not measured | Partially remediated | Route SEO metadata editor and public metadata hydration added; no Lighthouse, WCAG manual review, Core Web Vitals, server-rendered crawler validation or complete crawl evidence recorded |
 
@@ -48,7 +48,7 @@ The branch is materially improved, but the project is not complete or production
 ## Security assessment
 Implemented controls include password hashing, HTTPS-only admin login/setup, session ID regeneration, strict/HTTP-only/SameSite cookies, 30-minute idle timeout, database session revocation, login throttling, CSRF tokens, prepared SQL statements, escaped admin output, server-side permission checks, audit records, forced first-login password change and protection against removing the last active Super Admin.
 
-Outstanding: password reset, MFA, sensitive-operation approvals, full per-endpoint authorization/IDOR tests, private media delivery, upload malware scanning, audit tamper resistance beyond database permissions, full security-header compatibility, and real concurrent transaction tests on the hosting database. OWASP Top 10:2025 and ASVS 5.0.0 are reference frameworks; this report does not claim full conformance.
+Outstanding: verify migration 004 and actual password-reset email delivery on staging; MFA, sensitive-operation approvals, full per-endpoint authorization/IDOR tests, private media delivery, upload malware scanning, audit tamper resistance beyond database permissions, full security-header compatibility, and real concurrent transaction tests on the hosting database. OWASP Top 10:2025 and ASVS 5.0.0 are reference frameworks; this report does not claim full conformance.
 
 ## Quality assurance
 - GitHub Actions validates PHP 8.4 and 8.5, JavaScript syntax, member-storage/form-redirect/schema regressions, admin module assertions, booking directory assertions, enquiry storage assertions and project JSON/protected content.
