@@ -3,7 +3,7 @@
 ## Public enquiries
 Contact, booking, comment and membership forms validate inputs server-side, require CSRF protection and applicable privacy consent, and use a short hashed-IP submission throttle. Requests are stored in the SQL `enquiries` table before successful receipt is reported. Membership submissions also create a row in `memberships`. Email notification is attempted separately through PHP `mail()`; mail failure does not erase a successfully stored enquiry.
 
-Booking records may contain name, email, optional phone, selected profile/service references where available, preferred date/time, duration, payment preference and visitor-supplied location/message details. The current form does not collect structured country/city IDs. Do not collect card numbers, CVVs, passwords, wallet keys or identity documents through these forms.
+Booking records may contain name, email, optional phone, selected profile/service references where available, preferred date/time, duration, payment preference and visitor-supplied location/message details. The booking form can store structured country/city IDs when the visitor selects published records; free-text location details remain available. Do not collect card numbers, CVVs, passwords, wallet keys or identity documents through these forms.
 
 ## Administration
 Admin authentication uses hashed passwords, database-backed sessions, session expiry/revocation, login throttling, CSRF protection and role/permission checks. Admin activity is recorded in `audit_logs`. Login attempts store a hash of the email/IP identity; admin sessions store IP hashes and bounded user-agent values. Audit logs may store an administrator source IP where configured. The audit UI does not display raw IP addresses.
