@@ -60,12 +60,19 @@ function velora_backup_restore(PDO $pdo,int $backupId,?int $actorId=null): void 
  try{
   $tables=$pdo->query("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME")->fetchAll(PDO::FETCH_COLUMN);
   foreach($tables as $table){$safe=chr(96).str_replace(chr(96),chr(96).chr(96),(string)$table).chr(96);$pdo->exec('DELETE FROM '.$safe);}
+  $restoredTables=[];
   while(!gzeof($gz)){
    $line=gzgets($gz);if(!is_string($line)||trim($line)==='')continue;
    $item=json_decode($line,true);if(!is_array($item))throw new RuntimeException('Backup archive contains an invalid record.');
-   if(($item['kind']??'')==='ddl'){$pdo->exec((string)$item['sql']);}
+   if(($item['kind']??'')==='ddl'){
+    $table=(string)($item['table']??'');$sql=(string)($item['sql']??'');
+    if(!preg_match('/^[A-Za-z0-9_]+$/',$table)||!preg_match('/^CREATE TABLE `'.preg_quote($table,'/').'`\\s*\\(/i',$sql))throw new RuntimeException('Backup contains an invalid table definition.');
+    $safeSql=preg_replace('/^CREATE TABLE\\s+/i','CREATE TABLE IF NOT EXISTS ',$sql,1);
+    if(!is_string($safeSql))throw new RuntimeException('Backup table definition could not be validated.');
+    $pdo->exec($safeSql);$restoredTables[$table]=true;
+   }
    elseif(($item['kind']??'')==='row'){
-    $table=(string)$item['table'];if(!in_array($table,$tables,true))throw new RuntimeException('Backup contains an unknown table.');
+    $table=(string)$item['table'];if(!isset($restoredTables[$table]))throw new RuntimeException('Backup contains a row before its validated table definition.');
     $values=$item['values']??null;if(!is_array($values)||!$values)continue;
     $columns=array_keys($values);foreach($columns as $column)if(!preg_match('/^[A-Za-z0-9_]+$/',$column))throw new RuntimeException('Backup contains an invalid column.');
     $quoted=array_map(static fn($v)=>chr(96).$v.chr(96),$columns);$params=[];$holders=[];
