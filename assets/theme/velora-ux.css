@@ -94,3 +94,13 @@ body{font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothin
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .vip-model-card:hover,.velora-service-card:hover,.wp-block-query .wp-block-post-template>li:hover{transform:none}
 }
+
+/* Premium motion control for the full-bleed homepage film. */
+.site-header-hero .velora-motion-toggle{
+  position:absolute;z-index:5;right:clamp(1rem,3vw,2.5rem);bottom:clamp(1rem,3vw,2rem);
+  min-height:2.65rem;padding:.55rem .9rem;border:1px solid rgba(239,222,190,.65);
+  background:rgba(15,14,13,.72);backdrop-filter:blur(10px);color:#f8f5ef;
+  font:600 .78rem/1.2 "PT Sans",Arial,sans-serif;letter-spacing:.045em;cursor:pointer
+}
+.site-header-hero .velora-motion-toggle:hover{background:rgba(198,168,120,.94);color:#171615}
+.wp-block-query .wp-block-post-template>li[hidden]{display:none!important}
