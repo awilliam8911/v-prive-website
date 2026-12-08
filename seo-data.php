@@ -14,7 +14,7 @@ try{
  $canonical=(string)($row['canonical_url']??'');
  if($canonical!==''&&(!preg_match('/^\/[a-zA-Z0-9\/_-]*$/',$canonical)||str_contains($canonical,'..')||str_starts_with($canonical,'//')))$canonical='';
  $ogImage=(string)($row['og_image']??'');
- if($ogImage!==''&&(!preg_match('/^\/[a-zA-Z0-9\/_\-.%]+$/',$ogImage)||str_contains($ogImage,'..')||str_starts_with($ogImage,'//')))$ogImage='';
+ if($ogImage!==''&&(!preg_match('/^\/[a-zA-Z0-9\/_\-.%]+$/',$ogImage)||!preg_match('/\.(?:jpe?g|png|webp)$/i',$ogImage)||str_contains($ogImage,'..')||str_starts_with($ogImage,'//')))$ogImage='';
  $robots=in_array((string)($row['robots']??''),['index,follow','noindex,follow','noindex,nofollow'],true)?(string)$row['robots']:'index,follow';
  echo json_encode(['seo'=>['title'=>(string)($row['seo_title']?:$row['title']),'description'=>(string)($row['seo_description']??''),'canonical'=>$canonical,'robots'=>$robots,'og_title'=>(string)($row['og_title']?:($row['seo_title']?:$row['title'])),'og_description'=>(string)($row['og_description']?:($row['seo_description']??'')),'og_image'=>$ogImage]],JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE);
 }catch(Throwable $e){error_log('Velora SEO metadata lookup failed.');echo json_encode(['seo'=>null]);}
