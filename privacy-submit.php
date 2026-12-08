@@ -10,7 +10,7 @@ $types=['access','rectification','erasure','restriction','objection','portabilit
 if($name===''||strlen($name)>120||!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($email)>254||!in_array($type,$types,true)||$details===''||strlen($details)>10000){http_response_code(400);exit('Please check the request details and try again.');}
 require __DIR__.'/includes/database.php';
 try{
- $pdo=velora_db();$ipHash=hash('sha256',(string)($_SERVER['REMOTE_ADDR']??'unknown'));
+ $pdo=velora_db();$pdo->exec('DELETE FROM privacy_request_attempts WHERE attempted_at<DATE_SUB(NOW(),INTERVAL 30 DAY)');$ipHash=hash('sha256',(string)($_SERVER['REMOTE_ADDR']??'unknown'));
  $q=$pdo->prepare('SELECT COUNT(*) FROM privacy_request_attempts WHERE ip_hash=:ip AND attempted_at>=DATE_SUB(NOW(),INTERVAL 1 HOUR)');$q->execute(['ip'=>$ipHash]);if((int)$q->fetchColumn()>=5){http_response_code(429);exit('Please wait before submitting another privacy request.');}
  $pdo->prepare('INSERT INTO privacy_request_attempts(ip_hash) VALUES(:ip)')->execute(['ip'=>$ipHash]);
  $reference=strtoupper(bin2hex(random_bytes(12)));
