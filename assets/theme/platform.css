@@ -3,7 +3,7 @@
 .velora-testimonials{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));max-width:1180px;margin:2rem auto;padding:0 1rem}.velora-testimonials>h2{grid-column:1/-1;font-family:Georgia,serif;font-weight:400}.velora-testimonial{margin:0;padding:1.5rem;border:1px solid rgba(160,137,105,.25);border-radius:1rem;background:rgba(255,255,255,.8)}.velora-testimonial p{line-height:1.7}.velora-testimonial cite{font-style:normal;font-weight:600}
 
 /* Shared header/footer components. Static theme remains the graceful no-JS fallback. */
-.velora-header-bar--sticky{position:sticky;top:0;z-index:1000}
+.velora-header-bar--sticky{position:fixed;top:0;left:0;right:0;width:100%;z-index:1000;background:rgba(18,17,16,.96);backdrop-filter:blur(14px)}
 .velora-header-bar--transparent{background:linear-gradient(180deg,rgba(0,0,0,.62),transparent)!important}
 .velora-site-navigation{display:flex;align-items:center;gap:1rem;color:inherit}
 .velora-site-navigation__toggle{display:none;border:1px solid currentColor;border-radius:999px;padding:.65rem 1rem;background:transparent;color:inherit;font:inherit;cursor:pointer}
@@ -37,3 +37,5 @@
  .velora-managed-footer{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.velora-skip-link{transition:none}}
+
+body.velora-nav-open{overflow:hidden}
