@@ -1,6 +1,6 @@
 # Velora Privé — cPanel website template
 
-A static HTML and vanilla JavaScript public website with PHP endpoints and a MySQL/MariaDB-backed administration area. It requires no WordPress, frontend framework, Node.js build, Docker or Redis. It is designed for Apache/cPanel shared hosting; PHP 8.4+ is recommended and CI checks PHP 8.4 and 8.5.
+A static HTML and vanilla JavaScript public website with PHP endpoints and a MySQL/MariaDB-backed administration area. It requires no WordPress, frontend framework, Node.js build, Docker or Redis. It is designed for Apache/cPanel shared hosting; PHP 8.4+ is recommended; CI checks PHP 8.1, 8.4 and 8.5.
 
 ## Deploy to cPanel
 
