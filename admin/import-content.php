@@ -17,7 +17,7 @@ try {
     $pdo->query('SELECT id FROM static_page_sources LIMIT 0');
     $migrationReady = true;
 } catch (Throwable $e) {
-    $errors[] = 'The profile source migration is not installed. Apply migrations 006_profile_source_import.sql, 007_service_source_import.sql and 008_static_page_cms.sql before importing.';
+    $errors[] = 'The content import migrations are not installed. Apply migrations 006_profile_source_import.sql, 007_service_source_import.sql and 008_static_page_cms.sql before importing.';
 }
 $sourceFiles = glob($root . '/model/*/index.html') ?: [];
 $sourceCount = count($sourceFiles);
