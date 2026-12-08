@@ -21,6 +21,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $attributeId=filter_var($_POST['attribute_id']??'',FILTER_VALIDATE_INT);
         if (!in_array($key,$allowed,true)) $errors[]='Choose a valid profile detail type.';
         if ($value==='' || strlen($value)>255) $errors[]='Enter a value of 1 to 255 characters.';
+        if ($key==='age' && preg_match('/^\s*(\d{1,3})/',$value,$ageMatch) && (int)$ageMatch[1]<18) $errors[]='A public profile age must be 18 or older.';
         if ($errors===[]) try {
             $pdo->beginTransaction();
             if ($action==='delete') {
