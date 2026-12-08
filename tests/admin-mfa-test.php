@@ -14,4 +14,5 @@ foreach(['velora_mfa_enabled','admin_mfa_pending_user_id','velora_admin_complete
 foreach(['velora_mfa_verify_totp','velora_mfa_verify_recovery','admin_mfa_attempts'] as $needle)if(!str_contains($challenge,$needle))throw new RuntimeException('MFA challenge safeguard missing: '.$needle);
 $mfa=file_get_contents(dirname(__DIR__).'/includes/admin-mfa.php');if(!is_string($mfa)||!str_contains($mfa,'$delete->rowCount()===1')||!str_contains($mfa,"recovery_code_hash=:hash LIMIT 1"))throw new RuntimeException('Recovery codes must be consumed atomically and only once.');
 foreach(['velora_mfa_encrypt','recovery_code_hash','confirm_setup','rotate_recovery','security.mfa_enabled'] as $needle)if(!str_contains($page,$needle))throw new RuntimeException('MFA enrollment workflow missing: '.$needle);
+if(!str_contains($mfa,'The existing MFA encryption key is missing')||!str_contains($mfa,'is_enabled=1'))throw new RuntimeException('Existing MFA records must not be stranded by silently replacing a lost encryption key.');
 echo "Administrator TOTP and recovery-code regression tests passed.",PHP_EOL;
