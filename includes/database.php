@@ -68,5 +68,8 @@ function velora_db(): PDO {
     ];
     if (defined('PDO::ATTR_TIMEOUT')) $options[PDO::ATTR_TIMEOUT] = max(1, min(10, (int)($c['options']['timeout'] ?? 5)));
     $pdo = new PDO($dsn, $c['username'], $c['password'], $options);
+    // Normalize connection-scoped CURRENT_TIMESTAMP, NOW() and TIMESTAMP conversion to UTC.
+    // The fixed offset avoids relying on MySQL timezone tables on shared hosting.
+    $pdo->exec("SET time_zone = '+00:00'");
     return $pdo;
 }
