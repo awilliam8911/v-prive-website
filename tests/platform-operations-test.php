@@ -14,6 +14,8 @@ $download=$read('private-media-download.php');
 foreach(["velora_admin_require('safeguarding.manage')","scan_status!=='clean'","private_media_access_logs",'no-store'] as $needle)if(strpos($download,$needle)===false)throw new RuntimeException('Missing private download safeguard '.$needle);
 $editorial=$read('admin/editorial.php');foreach(['blog_translations','announcement_translations','scheduled_content','seo_description'] as $needle)if(strpos($editorial,$needle)===false)throw new RuntimeException('Missing editorial workflow '.$needle);
 $scheduler=$read('scripts/publish-scheduled.php');foreach(['PHP_SAPI!==\'cli\'','scheduled_content','UTC_TIMESTAMP','processed','failed'] as $needle)if(strpos($scheduler,$needle)===false)throw new RuntimeException('Missing scheduled publishing safeguard '.$needle);
+$fileBackup=$read('includes/file-backup.php');foreach(['ZipArchive','hash_equals','private-media/','symbolic link','..'] as $needle)if(strpos($fileBackup,$needle)===false)throw new RuntimeException('Missing file backup safeguard '.$needle);
+foreach(['scripts/backup-files.php','scripts/restore-files.php'] as $path)if(strpos($read($path),"PHP_SAPI!=='cli'")===false)throw new RuntimeException('File backup scripts must be CLI-only.');
 $backup=$read('includes/backup.php');
 foreach(['hash_file','hash_equals','pre-restore','FOREIGN_KEY_CHECKS','backup_records'] as $needle)if(strpos($backup,$needle)===false)throw new RuntimeException('Missing backup safeguard '.$needle);
 foreach(['scripts/backup.php','scripts/restore.php'] as $path)if(strpos($read($path),"PHP_SAPI!=='cli'")===false)throw new RuntimeException('Backup scripts must be CLI-only.');
