@@ -11,5 +11,10 @@ try{
  $q=$pdo->prepare("SELECT t.title,t.seo_title,t.seo_description,t.canonical_url,t.robots,t.og_title,t.og_description,t.og_image FROM content_pages p JOIN page_translations t ON t.page_id=p.id JOIN languages l ON l.id=t.language_id WHERE p.slug=:slug AND p.template_key='static-seo' AND p.status='published' AND l.is_default=1 AND l.is_enabled=1 LIMIT 1");
  $q->execute(['slug'=>$slug]);$row=$q->fetch();
  if(!$row){echo json_encode(['seo'=>null]);exit;}
- echo json_encode(['seo'=>['title'=>(string)($row['seo_title']?:$row['title']),'description'=>(string)($row['seo_description']??''),'canonical'=>(string)($row['canonical_url']??''),'robots'=>(string)($row['robots']??'index,follow'),'og_title'=>(string)($row['og_title']?:($row['seo_title']?:$row['title'])),'og_description'=>(string)($row['og_description']?:($row['seo_description']??'')),'og_image'=>(string)($row['og_image']??'')]],JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE);
+ $canonical=(string)($row['canonical_url']??'');
+ if($canonical!==''&&(!preg_match('/^\/[a-zA-Z0-9\/_-]*$/',$canonical)||str_contains($canonical,'..')||str_starts_with($canonical,'//')))$canonical='';
+ $ogImage=(string)($row['og_image']??'');
+ if($ogImage!==''&&(!preg_match('/^\/[a-zA-Z0-9\/_\-.%]+$/',$ogImage)||str_contains($ogImage,'..')||str_starts_with($ogImage,'//')))$ogImage='';
+ $robots=in_array((string)($row['robots']??''),['index,follow','noindex,follow','noindex,nofollow'],true)?(string)$row['robots']:'index,follow';
+ echo json_encode(['seo'=>['title'=>(string)($row['seo_title']?:$row['title']),'description'=>(string)($row['seo_description']??''),'canonical'=>$canonical,'robots'=>$robots,'og_title'=>(string)($row['og_title']?:($row['seo_title']?:$row['title'])),'og_description'=>(string)($row['og_description']?:($row['seo_description']??'')),'og_image'=>$ogImage]],JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE);
 }catch(Throwable $e){error_log('Velora SEO metadata lookup failed.');echo json_encode(['seo'=>null]);}
