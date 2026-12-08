@@ -48,7 +48,7 @@ Security administrators can review the 100 most recently active admin sessions a
 Audit History is read-only and searchable. System Health shows limited runtime, database, extension and media-storage checks without exposing credentials or infrastructure paths.
 
 ## Important boundaries
-- The legacy member account system remains separate and filesystem-backed.
+- Member accounts are now SQL-backed and remain a separate authentication system from SQL administrator accounts. Existing private JSON accounts are imported once by migration 005 with password hashes preserved; the original file is archived privately. The private gallery and member login-attempt limiter remain filesystem-backed.
 - The Pages CMS can manage selected route body content; original static HTML remains the fallback. The translation catalog is an admin editing foundation but is not yet wired throughout public pages. SEO metadata is applied client-side, and most profile pages remain static.
 - There is no payment gateway or card processing. Cryptocurrency, Visa/Mastercard, Bank Transfer, Zelle and PayPal remain preference choices only.
 - Database backups and restore operations are not managed from this dashboard. Use cPanel/phpMyAdmin backup procedures and verify restores on a separate staging database.
