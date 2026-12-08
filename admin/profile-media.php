@@ -28,6 +28,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $max = $pdo->prepare('SELECT COALESCE(MAX(sort_order),-1)+1 FROM profile_media WHERE profile_id=:profile');
                 $max->execute(['profile'=>$id]);
                 $order = (int)$max->fetchColumn();
+                $pdo->prepare('UPDATE profile_source_media SET is_excluded=0 WHERE profile_id=:profile AND media_id=:media')->execute(['profile'=>$id,'media'=>$mediaId]);
                 $pdo->prepare('INSERT IGNORE INTO profile_media(profile_id,media_id,sort_order,is_primary) VALUES(:profile,:media,:sort,0)')->execute(['profile'=>$id,'media'=>$mediaId,'sort'=>$order]);
                 if ($action === 'replace') {
                     $oldPrimaryQuery = $pdo->prepare('SELECT media_id FROM profile_media WHERE profile_id=:profile AND is_primary=1 AND media_id<>:new_id LIMIT 1 FOR UPDATE');
@@ -35,7 +36,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     $oldPrimaryId = $oldPrimaryQuery->fetchColumn();
                     $pdo->prepare('UPDATE profile_media SET is_primary=0 WHERE profile_id=:profile')->execute(['profile'=>$id]);
                     $pdo->prepare('UPDATE profile_media SET is_primary=1 WHERE profile_id=:profile AND media_id=:media')->execute(['profile'=>$id,'media'=>$mediaId]);
-                    if ($oldPrimaryId) $pdo->prepare('DELETE FROM profile_media WHERE profile_id=:profile AND media_id=:old_id')->execute(['profile'=>$id,'old_id'=>(int)$oldPrimaryId]);
+                    if ($oldPrimaryId) {
+                        $pdo->prepare('DELETE FROM profile_media WHERE profile_id=:profile AND media_id=:old_id')->execute(['profile'=>$id,'old_id'=>(int)$oldPrimaryId]);
+                        $pdo->prepare('UPDATE profile_source_media SET is_excluded=1 WHERE profile_id=:profile AND media_id=:old_id')->execute(['profile'=>$id,'old_id'=>(int)$oldPrimaryId]);
+                    }
                 } else {
                     $hasPrimary = $pdo->prepare('SELECT COUNT(*) FROM profile_media WHERE profile_id=:profile AND is_primary=1');
                     $hasPrimary->execute(['profile'=>$id]);
@@ -58,6 +62,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 } else {
                     $pdo->prepare('UPDATE profile_media SET media_id=:new_id WHERE profile_id=:profile AND media_id=:old_id')->execute(['new_id'=>$mediaId,'profile'=>$id,'old_id'=>$oldId]);
                 }
+                $pdo->prepare('UPDATE profile_source_media SET is_excluded=1 WHERE profile_id=:profile AND media_id=:old_id')->execute(['profile'=>$id,'old_id'=>$oldId]);
+                $pdo->prepare('UPDATE profile_source_media SET is_excluded=0 WHERE profile_id=:profile AND media_id=:new_id')->execute(['profile'=>$id,'new_id'=>$mediaId]);
                 velora_admin_audit((int)$actor['id'],'profile.photo_replaced','profile',(string)$id,'success',['old_media_id'=>$oldId,'new_media_id'=>$mediaId]);
                 $notice = 'Photograph replaced.';
             } elseif ($action === 'move') {
@@ -96,6 +102,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $seoRefs = $pdo->prepare('SELECT COUNT(*) FROM seo_metadata WHERE og_image=:path'); $seoRefs->execute(['path'=>$storage]);
                 if ((int)$blogRefs->fetchColumn()+(int)$serviceRefs->fetchColumn()+(int)$pageRefs->fetchColumn()+(int)$seoRefs->fetchColumn() > 0) throw new RuntimeException('This photograph is still used by another website content record.');
                 $pdo->prepare('DELETE FROM profile_media WHERE profile_id=:profile AND media_id=:media')->execute(['profile'=>$id,'media'=>$mediaId]);
+                $pdo->prepare('UPDATE profile_source_media SET is_excluded=1 WHERE profile_id=:profile AND media_id=:media')->execute(['profile'=>$id,'media'=>$mediaId]);
                 $pdo->prepare("UPDATE media_assets SET media_status='deleted' WHERE id=:id")->execute(['id'=>$mediaId]);
                 velora_admin_audit((int)$actor['id'],'profile.photo_deleted','profile',(string)$id,'success',['media_id'=>$mediaId,'storage'=>$storage]);
                 $pdo->commit();
@@ -106,6 +113,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 }
                 header('Location: /admin/profile-media.php?id='.$id.'&deleted=1',true,303); exit;
             } elseif ($action === 'detach') {
+                $pdo->prepare('UPDATE profile_source_media SET is_excluded=1 WHERE profile_id=:profile AND media_id=:media')->execute(['profile'=>$id,'media'=>$mediaId]);
                 $stmt = $pdo->prepare('DELETE FROM profile_media WHERE profile_id=:profile AND media_id=:media');
                 $stmt->execute(['profile'=>$id,'media'=>$mediaId]);
                 if ($stmt->rowCount() < 1) throw new RuntimeException('That photograph is not attached to this profile.');
