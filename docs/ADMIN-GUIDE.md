@@ -35,6 +35,9 @@ Create/edit/archive membership plan records and review applications. Benefits an
 ### FAQs
 Create, edit and archive plain-text FAQ records by enabled language. Published records replace the static FAQ list for that locale; if no published records exist, the existing static FAQ content remains. The public endpoint renders question and answer text without injecting HTML.
 
+### Page Content
+The Pages module can convert an existing static route into a CMS-managed route. Edit the page title/body, then add ordered heading, paragraph, list, button or image sections. Publishing replaces only that route's main content; the shared header/footer remain. Draft or archived CMS pages fall back to the original static HTML. Every save creates a revision. The editor currently manages the default language; do not publish until the entire route has been reviewed on staging.
+
 ### SEO Metadata
 Manage titles, descriptions, canonical paths, robots directives and Open Graph fields for existing static routes. Published metadata is applied by the global site script after page load; static HTML metadata remains the fallback. This does not edit page content or guarantee server-rendered crawler metadata.
 
