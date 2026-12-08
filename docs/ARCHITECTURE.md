@@ -31,7 +31,8 @@ flowchart TD
 - Static HTML pages and directory-style routes.
 - Vanilla JavaScript and CSS; no frontend build tool was found in the repository inventory.
 - PHP 8.4+ recommended runtime, Apache/cPanel and `.htaccess`; CI checks PHP 8.4 and 8.5.
-- MySQL/MariaDB via PDO for admin accounts/RBAC, audit/session records, services, enquiries, membership applications, countries, profiles and media metadata.\n- JSON files remain for some public metadata and as the locations directory fallback.
+- MySQL/MariaDB via PDO for admin accounts/RBAC, audit/session records, services, enquiries, membership applications, countries, profiles and media metadata.
+- JSON files remain for some public metadata and as the locations directory fallback.
 - PHP `mail()` as a separate enquiry-notification channel; SQL persistence occurs first.
 - No database, Composer manifest, package manifest, or framework was identified in the initial tree inventory.
 - Optional tawk.to integration is disabled by default and configured through JSON.
