@@ -2,7 +2,7 @@
 
 ## Compatibility
 
-- PHP 8.1 or newer with PDO and `pdo_mysql` enabled.
+- PHP 8.4 or newer recommended (CI validates 8.4 and 8.5), with PDO and `pdo_mysql` enabled. `fileinfo` is required for media validation; GD with WebP support is required for media uploads.
 - MySQL 5.7+ or MariaDB 10.3+ with InnoDB and utf8mb4.
 - No Docker, Redis, Node.js, Composer, shell access, or paid external service is required for the phpMyAdmin path.
 - The schema uses ordinary InnoDB tables, foreign keys, indexes, prepared-statement-compatible columns and conservative SQL features.
@@ -32,10 +32,12 @@ The application bootstrap is `includes/database.php`; it returns a singleton PDO
 
 ## Migrations
 
-The phpMyAdmin installation above is the no-shell path. The versioned migration runner `scripts/migrate.php` is CLI-only and can be run by a hosting operator with shell access. For a future browser-based migration screen, access must be restricted to a one-time installer secret and disabled after setup; do not expose the CLI runner over HTTP.
+The phpMyAdmin installation path is supported without shell access. Import `database/schema.sql`, then `database/seed.sql`. The versioned migrations live in `database/migrations/`; the initial migration is a complete `CREATE TABLE IF NOT EXISTS` baseline matching `schema.sql`, and later numbered migrations add incremental changes.
 
-The first migration is intentionally a baseline marker only because the phpMyAdmin path imports `schema.sql` directly. After import, record the matching migration checksum through the migration process before applying later incremental migrations. Never edit an already-applied migration; add a new numbered migration.
+After the baseline import, apply `002_membership_requested_plan.sql` through phpMyAdmin's SQL tab. It is idempotent and adds the nullable `requested_plan_key` field so membership requests retain the selected monthly/annual option even when a plan catalogue row has not yet been created. Alternatively, a hosting operator with shell access can run `php scripts/migrate.php` from CLI; the runner is CLI-only and must never be exposed over HTTP.
 
+Never edit an already-applied migration. Add a new numbered migration and verify it on a restored staging database before production use.
+ 
 ## First Super Admin and administration login
 
 After importing schema and seed data, use the same project-local `velora-private/` directory described above. Create `admin-setup.php` inside it with permissions 0600. The file must return this array, with a unique random secret of at least 32 characters in place of the placeholder:
@@ -53,7 +55,7 @@ Use HTTPS to visit `/admin/setup.php`, enter the setup key, administrator email,
 
 Administrators sign in at `/admin/login.php`. Authentication uses PHP password hashing, session ID regeneration, strict/HTTP-only/SameSite cookies, a 30-minute idle timeout, database-backed session revocation, CSRF-protected logout, database-backed login throttling and server-side permission checks. The Super Admin role receives the seeded permissions. Do not create admin users manually with SQL.
 
-This is the authentication/RBAC foundation only. Password reset, optional TOTP MFA, admin-user management screens, last-Super-Admin safeguards and complete CRUD modules remain in the implementation queue.
+The admin foundation includes login/logout, password hashing, session revocation, CSRF, throttling, audit events, role-based permissions and first-login password change. Admin user/role management, last-Super-Admin safeguards, services, enquiries, destinations, profiles, media, memberships, audit history and system-health screens are implemented on the remediation branch. Password reset by email and MFA are not yet implemented; several CMS, translation, SEO, city/profile relationship and recovery modules remain outstanding.
 
 ## Existing content and safe migration
 
@@ -78,3 +80,7 @@ This phase adds the relational schema, baseline seed data, PDO bootstrap, migrat
 ### Additional membership plan migration
 
 After importing the baseline schema and seed, run the migration runner again to apply all pending migrations, including `002_membership_requested_plan.sql`. This adds a nullable `requested_plan_key` to retain a visitor's monthly/annual request even when the corresponding plan catalogue record has not yet been configured. The migration checks the column first and is safe to rerun.
+
+## Current admin modules and limits
+
+The remediation branch adds permission-gated admin screens for services, enquiries, destinations, profiles, administrators, public media, memberships, audit history and system health. Public media upload requires a writable `uploads/media/` directory and PHP GD WebP support. Private gallery media is not uploaded through this module. Admin profile records are not automatically imported from the existing public profile pages; publication requires an authorised adult-status and consent confirmation. Membership application approval is not payment activation.
