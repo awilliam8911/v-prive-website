@@ -5,7 +5,7 @@ Working branch: `audit/remediation`
 
 | ID | Priority | Finding | Status | Next action / evidence required |
 |---|---|---|---|---|
-| BASE-001 | P1 | Locations are country-only; no city/profile relationships | Partially remediated | SQL-backed country management and public directory endpoint added; cities and profile-location relationships still need verified source data |
+| BASE-001 | P1 | Locations are country-only; no city/profile relationships | Partially remediated | SQL-backed country and city management plus public consented profile links added; owner-supplied city/profile associations and staging verification still required |
 | BASE-002 | P1 | All 237 countries are Coming Soon | Owner input | Operator must identify actual serviceable destinations; do not set Available without verification |
 | BASE-003 | P1 | All 24 profile metadata records are blank | Owner input | Business must supply approved location and availability data; do not invent profile details |
 | BASE-004 | P1 | Language support relies partly on a Google Translate proxy, not a first-party complete translation catalog | Open | First-party catalogs, full UI coverage, preference persistence, translated routes/SEO and reviewed legal translations remain outstanding |
