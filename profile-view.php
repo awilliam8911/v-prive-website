@@ -47,6 +47,10 @@ if (!class_exists(DOMDocument::class) || !class_exists(DOMXPath::class)) {
 $mediaQuery = $pdo->prepare("SELECT m.storage_name,m.alt_text FROM profile_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.profile_id=:id AND m.visibility='public' AND m.media_status='active' ORDER BY pm.is_primary DESC,pm.sort_order ASC,m.id ASC");
 $mediaQuery->execute(['id'=>(int)$profile['id']]);
 $media = $mediaQuery->fetchAll(PDO::FETCH_ASSOC);
+$attributeQuery = $pdo->prepare('SELECT attribute_key,attribute_value FROM profile_attributes WHERE profile_id=:id AND is_excluded=0 ORDER BY sort_order,id');
+$attributeQuery->execute(['id'=>(int)$profile['id']]);
+$profileAttributes = [];
+foreach ($attributeQuery->fetchAll(PDO::FETCH_ASSOC) as $attribute) $profileAttributes[(string)$attribute['attribute_key']][] = (string)$attribute['attribute_value'];
 $dom = new DOMDocument('1.0','UTF-8');
 $previous = libxml_use_internal_errors(true);
 $loaded = $dom->loadHTML('<?xml encoding="utf-8" ?>' . $sourceHtml, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR);
@@ -71,6 +75,34 @@ if ($bioNode) {
         $bioNode->appendChild($p);
     }
 }
+$locationValues = $profileAttributes['location'] ?? [];
+if ($locationValues) {
+    $locationNode = $xpath->query('//h3[contains(concat(" ",normalize-space(@class)," ")," wp-block-mfb-meta-field-block ")]')->item(0);
+    if ($locationNode) $locationNode->textContent = $locationValues[0];
+}
+$renderTaxonomy = static function(string $class,string $key) use ($xpath,$dom,$profileAttributes): void {
+    $values = $profileAttributes[$key] ?? [];
+    if (!$values) return;
+    $container = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," ' . $class . ' ")]')->item(0);
+    if (!$container) return;
+    while ($container->firstChild) $container->removeChild($container->firstChild);
+    foreach (array_values(array_unique($values)) as $index=>$value) {
+        if ($index > 0) {
+            $separator = $dom->createElement('span');
+            $separator->setAttribute('class','wp-block-post-terms__separator');
+            $separator->appendChild($dom->createTextNode(', '));
+            $container->appendChild($separator);
+        }
+        $slugValue = strtolower(trim(preg_replace('/[^a-z0-9]+/i','-', $value) ?? '', '-'));
+        $link = $dom->createElement('a');
+        if ($slugValue !== '') $link->setAttribute('href','/' . ($key==='language'?'language':'service') . '/' . $slugValue . '/');
+        $link->setAttribute('rel','tag');
+        $link->appendChild($dom->createTextNode($value));
+        $container->appendChild($link);
+    }
+};
+$renderTaxonomy('taxonomy-language','language');
+$renderTaxonomy('taxonomy-service','service');
 foreach ($xpath->query('//a[contains(concat(" ",normalize-space(@class)," ")," profile-booking-cta ")]') ?: [] as $link) {
     $link->setAttribute('href','/booking/?companion=' . rawurlencode($slug));
 }
@@ -114,6 +146,23 @@ if (!$hasOwnSource) {
             $copy->appendChild($paragraph);
         }
         $article->appendChild($copy);
+        $factKeys = ['location','age','height','weight','gender','eyes','hair','language','service','nationality','badge'];
+        $facts = $dom->createElement('section');
+        $facts->setAttribute('class','velora-managed-profile-details');
+        foreach ($factKeys as $factKey) {
+            $values = $profileAttributes[$factKey] ?? [];
+            if (!$values) continue;
+            $fact = $dom->createElement('div');
+            $fact->setAttribute('class','velora-managed-profile-detail');
+            $label = $dom->createElement('strong');
+            $label->appendChild($dom->createTextNode(ucwords(str_replace('_',' ',$factKey))));
+            $fact->appendChild($label);
+            $valueNode = $dom->createElement('span');
+            $valueNode->appendChild($dom->createTextNode(implode(', ',array_unique($values))));
+            $fact->appendChild($valueNode);
+            $facts->appendChild($fact);
+        }
+        if ($facts->hasChildNodes()) $article->appendChild($facts);
         $book = $dom->createElement('a');
         $book->setAttribute('class','profile-booking-cta');
         $book->setAttribute('href','/booking/?companion=' . rawurlencode($slug));
