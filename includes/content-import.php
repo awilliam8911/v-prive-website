@@ -330,7 +330,6 @@ function velora_content_import_seo(PDO $pdo,string $root,int $actorId): array {
             $relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($file,strlen($root)+1));
             $slug=$relative==='index.html'?'index':preg_replace('~/index\\.html$~','',$relative);
             if (!is_string($slug) || $slug==='' || !preg_match('/^[a-z0-9][a-z0-9\\/-]*$/',$slug)) { $result['errors'][]='A public route has an invalid path.'; continue; }
-            $sourceHashes[]=$relative.':'.hash('sha256',$raw);
             $exists->execute(['slug'=>$slug]);
             if ($exists->fetchColumn()) { $result['skipped']++; continue; }
             $dom=new DOMDocument('1.0','UTF-8');$previous=libxml_use_internal_errors(true);
@@ -350,13 +349,17 @@ function velora_content_import_seo(PDO $pdo,string $root,int $actorId): array {
             if (!in_array($robots,['index,follow','noindex,follow','noindex,nofollow'],true)) $robots='index,follow';
             $canonicalNode=$xpath->query("//link[translate(@rel,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='canonical']")->item(0);
             $canonical=(string)($canonicalNode?->getAttribute('href')??'');
-            $canonicalPath=parse_url($canonical,PHP_URL_PATH);
-            if (is_string($canonicalPath) && $canonicalPath!=='' && str_starts_with($canonicalPath,'/') && !str_contains($canonicalPath,'..')) $canonical=$canonicalPath; else $canonical='';
+            $canonicalParts=parse_url($canonical);
+            $canonicalHost=strtolower((string)($canonicalParts['host']??''));
+            $canonicalPath=$canonicalParts['path']??'';
+            if (is_string($canonicalPath) && $canonicalPath!=='' && str_starts_with($canonicalPath,'/') && !str_contains($canonicalPath,'..') && ($canonicalHost==='' || in_array($canonicalHost,['velorapriveag.com','www.velorapriveag.com'],true))) $canonical=$canonicalPath; else $canonical='';
             $ogTitle=$metaValue("//meta[translate(@property,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='og:title']");
             $ogDescription=$metaValue("//meta[translate(@property,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='og:description']");
             $ogImageRaw=$metaValue("//meta[translate(@property,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='og:image']");
-            $ogImagePath=parse_url($ogImageRaw,PHP_URL_PATH);
-            $ogImage=is_string($ogImagePath)&&str_starts_with($ogImagePath,'/')&&!str_contains($ogImagePath,'..')?$ogImagePath:'';
+            $ogImageParts=parse_url($ogImageRaw);
+            $ogImageHost=strtolower((string)($ogImageParts['host']??''));
+            $ogImagePath=$ogImageParts['path']??'';
+            $ogImage=is_string($ogImagePath)&&str_starts_with($ogImagePath,'/')&&!str_contains($ogImagePath,'..')&&($ogImageHost===''||in_array($ogImageHost,['velorapriveag.com','www.velorapriveag.com'],true))?$ogImagePath:'';
             $pageKey='seo-'.substr(hash('sha256',$slug),0,24);
             $pageInsert->execute(['key'=>$pageKey,'slug'=>$slug,'actor'=>$actorId>0?$actorId:null]);
             $pageId=(int)$pdo->lastInsertId();
