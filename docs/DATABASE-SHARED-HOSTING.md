@@ -20,13 +20,15 @@ Do not import into the live database before taking a full backup. Use a separate
 
 ## Configure credentials privately
 
-1. In the same project directory where `admin/`, `includes/` and `database/` are located, create `velora-private/` (the project ZIP includes its protective `.htaccess`).
-2. Inside it, create `database.php` by copying the shape of `config/database.example.php`; fill in the database name, user and password only in this private copy.
-3. Set the folder permission to 0700 and `database.php` to 0600 where supported.
-4. The directory's `.htaccess` denies all browser requests, and the project-root `.htaccess` also blocks the `/velora-private/` URL path. PHP can still read the file locally.
-5. Never commit populated credentials, remove the protective `.htaccess`, or share credentials in screenshots, tickets or chat.
+**Preferred: store the database configuration outside the website document root.**
 
-**Important:** this is a project-local protected directory, not an outside-of-project folder. Before entering live credentials, verify that requesting `/velora-private/database.php` in a browser returns 403 or 404 (never the PHP source or a download). If the host does not enforce the access rule, stop and do not place secrets there; use a hosting-provided secret/environment setting instead.
+1. Create a private directory outside the staging document root, for example `/home/CPANEL_USER/velora-private/`.
+2. Copy `config/database.example.php` to `/home/CPANEL_USER/velora-private/database.php` and enter the staging database name, user and password only in that file.
+3. Set the directory to 0700 and the PHP file to 0600 where supported.
+4. Configure the PHP environment variable `VELORA_DB_CONFIG` with the absolute path to that file. Do not put database credentials in source control, a public page, or a screenshot.
+5. Verify the configured path resolves outside the document root. The application rejects an external-config path that resolves inside the document root.
+
+**Compatibility fallback:** if `VELORA_DB_CONFIG` is not set, the application still supports `velora-private/database.php` inside the project, protected by the shipped `.htaccess` files and restrictive permissions. This fallback is less desirable than a file outside the document root. Verify its URL returns 403 or 404 before using it.
 
 The application bootstrap is `includes/database.php`; it returns a singleton PDO connection with exception mode, native prepared statements and utf8mb4.
 
@@ -40,7 +42,7 @@ Never edit an already-applied migration. Add a new numbered migration and verify
  
 ## First Super Admin and administration login
 
-After importing schema and seed data, use the same project-local `velora-private/` directory described above. Create `admin-setup.php` inside it with permissions 0600. The file must return this array, with a unique random secret of at least 32 characters in place of the placeholder:
+After importing schema and seed data, use a one-time setup secret. **Preferred:** create a PHP file outside the website document root, for example `/home/CPANEL_USER/velora-private/admin-setup.php`, set permissions to 0600, and configure `VELORA_ADMIN_SETUP_KEY_FILE` with its absolute path. The file must return this array, with a unique random secret of at least 32 characters in place of the placeholder:
 
 ```php
 <?php
@@ -49,7 +51,7 @@ return [
 ];
 ```
 
-The application reads this file from `velora-private/admin-setup.php` inside the project directory. Its `.htaccess` protection blocks browser access, while PHP reads it from the filesystem. The file must not grant group/other permissions. The existing `VELORA_ADMIN_SETUP_KEY` environment variable remains supported and takes precedence when valid.
+The application reads the external file through `VELORA_ADMIN_SETUP_KEY_FILE` and rejects a configured path that resolves inside the website document root. Alternatively, set `VELORA_ADMIN_SETUP_KEY` directly in the hosting environment; that direct secret takes precedence. For backward compatibility, the project-local `velora-private/admin-setup.php` file remains supported when neither environment variable is set.
 
 Use HTTPS to visit `/admin/setup.php`, enter the setup key, administrator email, display name and a unique password of at least 14 characters. Setup is allowed only while the admin table is empty and automatically returns HTTP 410 after the first account is created. Immediately after provisioning, delete `admin-setup.php` (or remove the environment variable). Never share the key or password in chat, Git, screenshots or public tickets.
 
