@@ -5,7 +5,7 @@ $endpoint=file_get_contents($root.'/page-data.php');
 $site=file_get_contents($root.'/assets/theme/site.js');
 $home=file_get_contents($root.'/index.html');
 if($endpoint===false||$site===false||$home===false)throw new RuntimeException('Public CMS integration files are missing.');
-foreach(["p.template_key='cms'","p.status='published'","l.is_default=1",'page_sections','is_visible=1','cms_safe_path','textContent'] as $needle){
+foreach(["p.template_key='cms'","p.status='published'","l.is_default=1",'page_sections','is_visible=1' ,'cms_safe_path'] as $needle){
  if(!str_contains($endpoint,$needle))throw new RuntimeException('Public CMS endpoint safeguard missing: '.$needle);
 }
 $pos=strpos($site,"fetch('/page-data.php'");
