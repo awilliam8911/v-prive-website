@@ -7,7 +7,7 @@
 - The legacy `well-known-sanitized.zip` archive was deleted from `main` in commit `199ddbaf9188cf218a74dac7386d7c434350ec8b` and is absent from the remediation branch. Extracted site files remain.
 - Existing payment methods remain represented in SQL seed and public form validation: Cryptocurrency, Visa/Mastercard, Bank Transfer, Zelle and PayPal.
 - The owner-approved published address remains protected by project regression validation.
-- GitHub Actions run `48041134461` passed both PHP 8.4 and PHP 8.5 at code commit `08d1269585481e806f326bb44ae4605722ac4b25`, including 25 PHP regression tests, JavaScript syntax checks and protected project-data validation. This is repository-level evidence only.
+- GitHub Actions run `48042454434` passed both PHP 8.4 and PHP 8.5 at code commit `1eb659c75da3371a57592955e9e675a315775d0a`, including 26 PHP regression tests, JavaScript syntax checks and protected project-data validation. This is repository-level evidence only.
 
 ## Not verified on staging
 - HostSailor MySQL migration and migration 002 application.
