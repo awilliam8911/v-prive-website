@@ -14,7 +14,7 @@ foreach ([
     'locations.directory_imported',
     'confirm_verified',
     'SELECT COUNT(*) FROM countries',
-    'verified_at',
+    'verified_at',\n    'FROM cities',\n    'FROM profile_locations pl',\n    'p.consent_confirmed=1',
 ] as $needle) {
     if (!str_contains($admin, $needle)) throw new RuntimeException('Destination module is missing required safeguard: ' . $needle);
 }
