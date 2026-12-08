@@ -177,3 +177,14 @@ The original master execution directive in the project Library is the acceptance
 - Preserves a requested `?companion=` selection after the public directory loads and shows an honest message if the directory cannot be loaded.
 - Corrected the booking minimum-date calculation to use the visitor's local calendar date rather than UTC.
 - Added static regression checks. Browser verification is still required to confirm the HostSailor route resolves, the profile list populates, and booking submission retains the selected profile.
+
+
+## Public form-to-database integration — 2026-12-08
+
+- Corrected the booking selector so published SQL services can appear alongside the existing static fallback options. The submission handler accepts only the existing approved service list or a service currently published in SQL.
+- Added `services-data.php`, which returns only published service names and returns an empty catalogue on database errors without exposing internals.
+- Updated `send-message.php` to transactionally store contact, booking, comment and membership enquiries in `enquiries`. It also creates a membership application record for membership submissions, stores requested payment-method references, and records booking date/time/duration and any selected SQL profile/service associations where those records exist.
+- Existing payment method keys and labels remain unchanged: Cryptocurrency, Visa/Mastercard, Bank Transfer, Zelle and PayPal.
+- SQL persistence is now required for a successful submission. If the database insert fails, the visitor receives an unavailable response rather than an untracked email-only success. Email notification is attempted separately; if email delivery fails after SQL persistence, the request remains recorded and the visitor still receives an honest receipt confirmation.
+- No booking is auto-confirmed and no payment is processed. Location text is retained in enquiry details; structured country/city IDs remain unavailable because the current public booking form does not collect them.
+- Added static regression checks. Real MySQL insert/rollback behavior, mail delivery and the full public form flow still require staging verification.
