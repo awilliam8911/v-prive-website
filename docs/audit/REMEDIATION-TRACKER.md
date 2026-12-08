@@ -150,3 +150,12 @@ The original master execution directive in the project Library is the acceptance
 - Added `/admin/media.php` for public image uploads and reversible archival. Uploads are restricted to JPEG/PNG/WebP, MIME and image signatures are checked, file size/dimensions/pixel count are bounded, images are decoded and re-encoded to remove embedded metadata, filenames are randomised, and output is stored under a script-restricted public media directory.
 - Private media uploads and delivery remain disabled; this is intentional until an authenticated private asset endpoint and access model are implemented. Media-to-profile/page assignment and deletion/recovery workflows remain open.
 - Added administrator and media regression checks to CI. Staging must still verify GD/WebP availability, file permissions, upload limits, script execution denial, session revocation and UI behavior.
+
+
+## Membership plans and applications — 2026-12-08
+
+- Added `/admin/memberships.php` for plan creation/editing/archival and membership application review/status updates.
+- Plan benefits are stored as individual relational records; optional prices/currencies remain blank unless supplied by an authorised operator. No commercial terms or benefits have been invented.
+- Application status controls deliberately exclude `active`; approval does not imply payment receipt. Membership activation requires a verified payment or owner-approved activation workflow that is not yet integrated.
+- All existing payment methods are displayed read-only. Cryptocurrency, Visa/Mastercard, Bank Transfer, Zelle and PayPal remain in the database seed and are not altered by this module.
+- Added static membership/payment preservation checks to CI. Staging CRUD and permissions testing remain required.
