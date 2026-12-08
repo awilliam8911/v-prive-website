@@ -58,15 +58,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $otherRefs = $pdo->prepare('SELECT COUNT(*) FROM profile_media WHERE media_id=:media AND profile_id<>:profile');
                 $otherRefs->execute(['media'=>$mediaId,'profile'=>$id]);
                 if ((int)$otherRefs->fetchColumn() > 0) throw new RuntimeException('This photograph is shared with another profile. Remove those links before deleting it.');
+                $blogRefs = $pdo->prepare('SELECT COUNT(*) FROM blog_posts WHERE featured_media_id=:media'); $blogRefs->execute(['media'=>$mediaId]);
+                $serviceRefs = $pdo->prepare('SELECT COUNT(*) FROM services WHERE image_path=:path'); $serviceRefs->execute(['path'=>$storage]);
+                $pageRefs = $pdo->prepare('SELECT COUNT(*) FROM page_translations WHERE og_image=:path'); $pageRefs->execute(['path'=>$storage]);
+                $seoRefs = $pdo->prepare('SELECT COUNT(*) FROM seo_metadata WHERE og_image=:path'); $seoRefs->execute(['path'=>$storage]);
+                if ((int)$blogRefs->fetchColumn()+(int)$serviceRefs->fetchColumn()+(int)$pageRefs->fetchColumn()+(int)$seoRefs->fetchColumn() > 0) throw new RuntimeException('This photograph is still used by another website content record.');
                 $pdo->prepare('DELETE FROM profile_media WHERE profile_id=:profile AND media_id=:media')->execute(['profile'=>$id,'media'=>$mediaId]);
                 $pdo->prepare("UPDATE media_assets SET media_status='deleted' WHERE id=:id")->execute(['id'=>$mediaId]);
+                velora_admin_audit((int)$actor['id'],'profile.photo_deleted','profile',(string)$id,'success',['media_id'=>$mediaId,'storage'=>$storage]);
                 $pdo->commit();
                 if (str_starts_with($storage,'/uploads/media/')) {
                     $candidate = realpath(dirname(__DIR__) . $storage);
                     $mediaRoot = realpath(dirname(__DIR__) . '/uploads/media');
                     if ($candidate && $mediaRoot && str_starts_with($candidate,$mediaRoot . DIRECTORY_SEPARATOR) && is_file($candidate)) @unlink($candidate);
                 }
-                velora_admin_audit((int)$actor['id'],'profile.photo_deleted','profile',(string)$id,'success',['media_id'=>$mediaId,'storage'=>$storage]);
                 header('Location: /admin/profile-media.php?id='.$id.'&deleted=1',true,303); exit;
             } elseif ($action === 'detach') {
                 $stmt = $pdo->prepare('DELETE FROM profile_media WHERE profile_id=:profile AND media_id=:media');
