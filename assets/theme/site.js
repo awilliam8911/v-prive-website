@@ -58,7 +58,7 @@
 
   const status = new URLSearchParams(window.location.search).get('form_status');
   const messages = {
-    sent: 'Thank you. Your message was sent for review.',
+    sent: 'Thank you. Your request has been received for review.',
     invalid: 'Please check your name, email address, and message, then try again.',
     unavailable: 'We could not send this request. Please try again later.',
     wait: 'Please wait a few seconds before sending another message.',
