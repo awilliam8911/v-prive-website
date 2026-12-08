@@ -69,5 +69,8 @@ jobs:
       - name: Run database schema regression tests
         run: php tests/database-schema-test.php
 
+      - name: Run services administration regression tests
+        run: php tests/admin-services-test.php
+
       - name: Validate JSON data and protected site content
         run: python scripts/validate_project.py
