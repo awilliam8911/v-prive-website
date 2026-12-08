@@ -378,3 +378,91 @@ function velora_content_import_seo(PDO $pdo,string $root,int $actorId): array {
     velora_admin_audit($actorId>0?$actorId:null,'content.legacy_seo_imported','content_page',null,'success',['created'=>$result['created'],'skipped'=>$result['skipped'],'routes'=>$result['source_routes']]);
     return $result;
 }
+
+
+function velora_content_import_services(PDO $pdo,string $root,int $actorId): array {
+    if (!class_exists(DOMDocument::class)) throw new RuntimeException('The PHP DOM/XML extension is required for service import.');
+    $directoryFile=$root.'/services/index.html';
+    $directoryDescriptions=[];
+    if (is_file($directoryFile)) {
+        $directoryRaw=file_get_contents($directoryFile);
+        if (is_string($directoryRaw)) {
+            $directoryDom=new DOMDocument('1.0','UTF-8');$previous=libxml_use_internal_errors(true);
+            if ($directoryDom->loadHTML('<?xml encoding="utf-8" ?>'.$directoryRaw,LIBXML_NONET|LIBXML_NOWARNING|LIBXML_NOERROR)) {
+                $directoryXpath=new DOMXPath($directoryDom);
+                foreach ($directoryXpath->query('//main//article') ?: [] as $card) {
+                    foreach ($directoryXpath->query('.//a[@href]',$card) ?: [] as $link) {
+                        $path=parse_url((string)$link->getAttribute('href'),PHP_URL_PATH);
+                        if (!is_string($path)||!preg_match('~(?:^|/)service/([a-z0-9]+(?:-[a-z0-9]+)*)/?$~',$path,$match)) continue;
+                        $heading=$directoryXpath->query('.//h2',$card)->item(0);
+                        $paragraph=$directoryXpath->query('.//p[not(contains(concat(" ",normalize-space(@class)," ")," has-small-font-size "))]',$card)->item(0);
+                        $directoryDescriptions[$match[1]]=['name'=>trim((string)($heading?->textContent??'')),'description'=>trim(preg_replace('/\\s+/u',' ',(string)($paragraph?->textContent??''))??'')];
+                        break;
+                    }
+                }
+            }
+            libxml_clear_errors();libxml_use_internal_errors($previous);
+        }
+    }
+    $files=glob($root.'/service/*/index.html')?:[];sort($files);
+    if (!$files || count($files)>100) throw new RuntimeException('No valid existing service detail routes were found.');
+    $sourceHashes=[];
+    foreach($files as $file){$raw=file_get_contents($file);if(is_string($raw))$sourceHashes[]=str_replace(DIRECTORY_SEPARATOR,'/',substr($file,strlen($root)+1)).':'.hash('sha256',$raw);}
+    if(is_file($directoryFile))$sourceHashes[]='services/index.html:'.(hash_file('sha256',$directoryFile)?:'');
+    $sourceHash=hash('sha256',implode("\\n",$sourceHashes));
+    $previous=$pdo->prepare("SELECT source_sha256,result_data FROM content_import_runs WHERE import_key='legacy_services' ORDER BY id DESC LIMIT 1");
+    $previous->execute();$previousRun=$previous->fetch(PDO::FETCH_ASSOC);
+    if($previousRun&&hash_equals((string)$previousRun['source_sha256'],$sourceHash)){
+        $previousData=json_decode((string)$previousRun['result_data'],true);
+        if(is_array($previousData)&&empty($previousData['errors']))return array_merge($previousData,['already_imported'=>1,'created'=>0,'skipped'=>$previousData['source_routes']??count($files)]);
+    }
+    $result=['source_routes'=>count($files),'created'=>0,'skipped'=>0,'errors'=>[]];
+    $pdo->beginTransaction();
+    try{
+        $exists=$pdo->prepare('SELECT id FROM services WHERE slug=:slug LIMIT 1');
+        $insert=$pdo->prepare("INSERT INTO services(slug,name,description,image_path,sort_order,status) VALUES(:slug,:name,:description,:image,:sort,'published')");
+        $snapshot=$pdo->prepare('INSERT INTO service_source_pages(service_id,source_path,source_sha256,source_html) VALUES(:id,:path,:hash,:html) ON DUPLICATE KEY UPDATE source_path=VALUES(source_path),source_sha256=VALUES(source_sha256),source_html=VALUES(source_html)');
+        foreach($files as $index=>$file){
+            $raw=file_get_contents($file);if(!is_string($raw))throw new RuntimeException('A service page could not be read.');
+            $relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($file,strlen($root)+1));
+            $slug=basename(dirname($file));
+            if(!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$slug))throw new RuntimeException('A service route has an invalid slug.');
+            $exists->execute(['slug'=>$slug]);$serviceId=(int)$exists->fetchColumn();
+            $dom=new DOMDocument('1.0','UTF-8');$previous=libxml_use_internal_errors(true);
+            $loaded=$dom->loadHTML('<?xml encoding="utf-8" ?>'.$raw,LIBXML_NONET|LIBXML_NOWARNING|LIBXML_NOERROR);
+            libxml_clear_errors();libxml_use_internal_errors($previous);
+            if(!$loaded)throw new RuntimeException('A service page could not be parsed.');
+            $xpath=new DOMXPath($dom);
+            $heading=$xpath->query('//main//h1')->item(0);
+            $name=trim((string)($heading?->textContent??($directoryDescriptions[$slug]['name']??'')));
+            if($name==='')$name=ucwords(str_replace('-',' ',$slug));
+            $meta=$xpath->query("//meta[translate(@name,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='description']")->item(0);
+            $description=(string)($directoryDescriptions[$slug]['description']??'');
+            if($description==='')$description=trim((string)($meta?->getAttribute('content')??''));
+            if(strlen($name)>160||strlen($description)>60000)throw new RuntimeException('A service name or description exceeds the database limit.');
+            $imageNode=$xpath->query('//main//img[@src]')->item(0);
+            $imagePath=null;
+            if($imageNode){
+                $src=(string)$imageNode->getAttribute('src');$urlPath=parse_url($src,PHP_URL_PATH);
+                if(is_string($urlPath)&&$urlPath!==''){
+                    $decoded=rawurldecode($urlPath);$candidate=str_starts_with($decoded,'/')?$root.$decoded:dirname($file).'/'.$decoded;
+                    $absolute=realpath($candidate);$realRoot=realpath($root);
+                    if($absolute&&$realRoot&&str_starts_with($absolute,$realRoot.DIRECTORY_SEPARATOR)&&is_file($absolute)){
+                        $relativeAsset=str_replace(DIRECTORY_SEPARATOR,'/',substr($absolute,strlen($realRoot)+1));
+                        if(str_starts_with($relativeAsset,'assets/')||str_starts_with($relativeAsset,'uploads/'))$imagePath='/'.$relativeAsset;
+                    }
+                }
+            }
+            if($serviceId<1){
+                $insert->execute(['slug'=>$slug,'name'=>$name,'description'=>$description,'image'=>$imagePath,'sort'=>$index*10]);
+                $serviceId=(int)$pdo->lastInsertId();$result['created']++;
+            }else{$result['skipped']++;}
+            $snapshot->execute(['id'=>$serviceId,'path'=>$relative,'hash'=>hash('sha256',$raw),'html'=>$raw]);
+        }
+        $pdo->commit();
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+    $log=$pdo->prepare("INSERT INTO content_import_runs(import_key,source_sha256,result_data,created_by) VALUES('legacy_services',:hash,:result,:actor)");
+    $log->execute(['hash'=>$sourceHash,'result'=>json_encode($result,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),'actor'=>$actorId>0?$actorId:null]);
+    velora_admin_audit($actorId>0?$actorId:null,'content.legacy_services_imported','service',null,'success',['created'=>$result['created'],'skipped'=>$result['skipped'],'routes'=>$result['source_routes']]);
+    return $result;
+}
