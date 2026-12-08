@@ -85,7 +85,7 @@ The original master execution directive in the project Library is the acceptance
 
 ### CI runtime correction
 
-- The project workflow previously linted against PHP 8.1, which is end-of-life. The workflow now runs the existing syntax, regression and project-data checks on PHP 8.4 and 8.5. The first run on the updated workflow is pending; do not mark it passed until GitHub Actions reports a successful conclusion.
+- The project workflow previously linted against PHP 8.1, which is end-of-life. The workflow now runs the existing syntax, regression and project-data checks on PHP 8.4 and 8.5. GitHub Actions run `48007975902` completed successfully on both PHP 8.4 and PHP 8.5. Both jobs passed PHP lint, JavaScript syntax checks, member-storage tests, form-redirect tests, schema regression tests and JSON/protected-content validation. This is CI evidence only; it does not replace staging database, browser, accessibility or end-to-end verification.
 
 ### Admin interface change
 
