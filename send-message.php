@@ -21,7 +21,12 @@ $trap=clean_field($_POST['website']??'',200);if($trap!=='')form_done('sent',$ret
 $name=clean_field($_POST[$type==='comment'?'author':'name']??'',120);$email=clean_field($_POST['email']??'',254);$phone=clean_field($_POST['phone']??'',40);$message=clean_field($type==='comment'?($_POST['comment']??''):($_POST['message']??''),5000);
 if($name===''||!filter_var($email,FILTER_VALIDATE_EMAIL)||(in_array($type,['contact','membership'],true)&&$message===''))form_done('invalid',$ret);
 if($type!=='comment'&&($_POST['privacy_consent']??'')!=='yes')form_done('invalid',$ret);
-$extra=[];\n$publishedServices=[];\n$pdo=null;\n$profileId=null;\n$serviceId=null;\n$payment=null;
+$extra=[];
+$publishedServices=[];
+$pdo=null;
+$profileId=null;
+$serviceId=null;
+$payment=null;
 if($type==='contact') { $topic=clean_field($_POST['topic']??'General enquiry',80); $topics=['General enquiry','Roster enquiry','Membership enquiry','Press and partnerships']; if(!in_array($topic,$topics,true))form_done('invalid',$ret); $extra[]='Enquiry type: '.$topic; }
 if($type==='booking'){
   $profile=clean_field($_POST['companion']??'',80); if($profile!=='' && (!preg_match('/^[a-z0-9-]+$/',$profile) || !is_dir(__DIR__.'/model/'.$profile)))form_done('invalid',$ret);
