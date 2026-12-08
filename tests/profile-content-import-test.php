@@ -1,0 +1,31 @@
+<?php
+declare(strict_types=1);
+$root=dirname(__DIR__);
+$read=static function(string $path)use($root):string{$value=file_get_contents($root.'/'.$path);if($value===false)throw new RuntimeException('Missing source: '.$path);return $value;};
+$migration=$read('database/migrations/006_profile_source_import.sql');
+$importer=$read('includes/content-import.php');
+$importPage=$read('admin/import-content.php');
+$profiles=$read('admin/profiles.php');
+$delete=$read('admin/profile-delete.php');
+$profileMedia=$read('admin/profile-media.php');
+$media=$read('admin/media.php');
+$renderer=$read('profile-view.php');
+$directory=$read('profiles-data.php');
+$rewrite=$read('.htaccess');
+$site=$read('assets/theme/site.js');
+$checks=[
+ [$migration,'legacy_review'],[$migration,'is_directory_visible'],[$migration,'profile_source_pages'],[$migration,'content_import_runs'],
+ [$importer,"glob($root . '/model/*/index.html')"],[$importer,'source_html'],[$importer,"'legacy_review',0"],[$importer,'INSERT IGNORE INTO profile_media'],[$importer,'$directorySlugs'],
+ [$importPage,'velora_admin_require'],[$importPage,'velora_content_import_profile_sources'],[$importPage,'confirm_import'],
+ [$profiles,'INSERT INTO profiles'],[$profiles,'UPDATE profiles SET'],[$profiles,'is_directory_visible'],[$profiles,'profile-media.php'],[$profiles,'profile-delete.php'],
+ [$delete,"profile_status='deleted'"],[$delete,'velora_admin_check_csrf'],[$delete,'velora_admin_audit'],
+ [$profileMedia,"velora_admin_require('profiles.manage')"],[$profileMedia,"'attach'"],[$profileMedia,"'replace'"],[$profileMedia,"'detach'"],[$profileMedia,"'delete'"],[$profileMedia,'media_status'],
+ [$media,'INSERT INTO profile_media'],[$media,'profile_id'],
+ [$renderer,'profile_source_pages'],[$renderer,'legacy_review'],[$renderer,'profile_media'],[$renderer,'profile-gallery-empty'],
+ [$directory,'is_directory_visible'],[$directory,"'legacy_review'"],
+ [$rewrite,'profile-view.php?slug=$1'],[$site,"fetch('/profiles-data.php'"],[$site,'SQL profile catalogue becomes the source of truth']
+];
+foreach($checks as [$source,$needle])if(!str_contains($source,$needle))throw new RuntimeException('Profile CMS migration requirement missing: '.$needle);
+if(preg_match('/DELETE\\s+FROM\\s+profiles/i',$profiles))throw new RuntimeException('Profile removal must retain the profile row and enquiry relationships.');
+if(!str_contains($importer,"'not_listed','legacy_review',0"))throw new RuntimeException('Legacy import must not invent availability or consent.');
+echo "Profile import, route rendering, directory sync, soft-delete and photo management checks passed.",PHP_EOL;
