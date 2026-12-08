@@ -29,6 +29,9 @@ Upload public JPEG, PNG or WebP images up to 8 MB and 20 megapixels. Images are 
 ### Memberships
 Create/edit/archive membership plan records and review applications. Benefits and prices must come from the business owner; blank values are allowed. The application status workflow does not expose Active because approval is not proof of payment. All five existing payment methods remain read-only preferences.
 
+### FAQs
+Create, edit and archive plain-text FAQ records by enabled language. Published records replace the static FAQ list for that locale; if no published records exist, the existing static FAQ content remains. The public endpoint renders question and answer text without injecting HTML.
+
 ### Audit History and System Health
 Audit History is read-only and searchable. System Health shows limited runtime, database, extension and media-storage checks without exposing credentials or infrastructure paths.
 
