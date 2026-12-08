@@ -355,6 +355,8 @@ function velora_content_import_seo(PDO $pdo,string $root,int $actorId): array {
             if (is_string($canonicalPath) && $canonicalPath!=='' && str_starts_with($canonicalPath,'/') && !str_contains($canonicalPath,'..') && ($canonicalHost==='' || in_array($canonicalHost,['velorapriveag.com','www.velorapriveag.com'],true))) $canonical=$canonicalPath; else $canonical='';
             $ogTitle=$metaValue("//meta[translate(@property,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='og:title']");
             $ogDescription=$metaValue("//meta[translate(@property,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='og:description']");
+            $metaText=implode(' ',[$title,$description,$ogTitle,$ogDescription]);
+            if (preg_match('/(?:[$€£]\\s*\\d|\\b\\d+(?:[.,]\\d{2})?\\s*(?:USD|EUR|GBP)\\b|\\b(?:USD|EUR|GBP)\\s*\\d)/i',$metaText)) { $result['errors'][]='Public pricing language was detected in SEO metadata for '.$slug.'; the record was not imported.'; continue; }
             $ogImageRaw=$metaValue("//meta[translate(@property,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='og:image']");
             $ogImageParts=parse_url($ogImageRaw);
             $ogImageHost=strtolower((string)($ogImageParts['host']??''));
