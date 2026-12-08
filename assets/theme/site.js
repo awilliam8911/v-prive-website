@@ -293,12 +293,8 @@
 })();
 
 
-// The SQL profile catalogue becomes the source of truth for the public models directory.
-// Existing cards are reused by slug; new records use a neutral copy of the card layout.
+// SQL-backed profile cards keep the directory, homepage VIP selection and related cards in sync.
 (() => {
-  if (window.location.pathname.replace(/\/+$/, '/') !== '/models/') return;
-  const list = document.querySelector('.wp-block-query ul.wp-block-post-template');
-  if (!list) return;
   const routeSlug = (href) => {
     try {
       const path = new URL(href, window.location.href).pathname;
@@ -306,48 +302,89 @@
       return match ? match[1].toLowerCase() : '';
     } catch (_) { return ''; }
   };
-  const originalCards = [...list.querySelectorAll(':scope > li')];
-  const cardBySlug = new Map();
-  originalCards.forEach((card) => {
-    const link = [...card.querySelectorAll('a[href]')].find((item) => routeSlug(item.getAttribute('href')));
-    const slug = link ? routeSlug(link.getAttribute('href')) : '';
-    if (slug) cardBySlug.set(slug, card);
-  });
-  const template = originalCards[0] ? originalCards[0].cloneNode(true) : null;
+  const updateCard = (card, profile) => {
+    card.querySelectorAll('a[href]').forEach((link) => { link.href = '/model/' + profile.slug + '/'; });
+    const heading = card.querySelector('.vip-model-details h3, .wp-block-post-title a, h2 a, h2, h3');
+    if (heading) heading.textContent = profile.name;
+    const image = card.querySelector('.vip-model-image img, figure img, img.wp-post-image, img');
+    if (image && profile.image) {
+      image.src = profile.image;
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
+      image.alt = profile.alt || profile.name;
+    } else if (image) {
+      image.remove();
+    }
+    card.dataset.profileSlug = profile.slug;
+    return card;
+  };
   fetch('/profiles-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
     .then((response) => response.ok ? response.json() : Promise.reject(new Error('Profile directory unavailable')))
     .then((payload) => {
       if (payload.managed !== true || !Array.isArray(payload.profiles)) return;
-      const nextCards = [];
-      payload.profiles.forEach((profile) => {
-        if (!profile || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(profile.slug || '') || !profile.name) return;
-        let card = cardBySlug.get(profile.slug);
-        if (card) card = card.cloneNode(true);
-        else if (template) {
-          card = template.cloneNode(true);
-          card.className = 'wp-block-post model type-model status-publish has-post-thumbnail hentry';
-          card.querySelectorAll('.is-acf-field,.wp-block-mfb-meta-field-block').forEach((node) => node.remove());
+      const profiles = payload.profiles.filter((profile) => profile && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(profile.slug || '') && profile.name);
+      const bySlug = new Map(profiles.map((profile) => [profile.slug, profile]));
+
+      const vipGrid = document.querySelector('.vip-models-grid');
+      if (vipGrid) {
+        const original = [...vipGrid.querySelectorAll('.vip-model-card')];
+        const template = original[0] ? original[0].cloneNode(true) : null;
+        const cardBySlug = new Map();
+        original.forEach((card) => {
+          const link = [...card.querySelectorAll('a[href]')].find((item) => routeSlug(item.getAttribute('href')));
+          const slug = link ? routeSlug(link.getAttribute('href')) : '';
+          if (slug) cardBySlug.set(slug, card);
+        });
+        const featured = profiles.filter((profile) => profile.featured);
+        const cards = [];
+        featured.forEach((profile) => {
+          let card = cardBySlug.get(profile.slug);
+          if (card) card = card.cloneNode(true);
+          else if (template) card = template.cloneNode(true);
+          if (card) cards.push(updateCard(card, profile));
+        });
+        vipGrid.replaceChildren(...cards);
+      }
+
+      const isDirectory = window.location.pathname.replace(/\/+$/, '/') === '/models/';
+      if (isDirectory) {
+        const list = document.querySelector('.wp-block-query ul.wp-block-post-template');
+        if (list) {
+          const original = [...list.querySelectorAll(':scope > li')];
+          const cardBySlug = new Map();
+          original.forEach((card) => {
+            const link = [...card.querySelectorAll('a[href]')].find((item) => routeSlug(item.getAttribute('href')));
+            const slug = link ? routeSlug(link.getAttribute('href')) : '';
+            if (slug) cardBySlug.set(slug, card);
+          });
+          const template = original[0] ? original[0].cloneNode(true) : null;
+          const directoryProfiles = profiles.filter((profile) => profile.directory_visible);
+          const cards = [];
+          directoryProfiles.forEach((profile) => {
+            let card = cardBySlug.get(profile.slug);
+            if (card) card = card.cloneNode(true);
+            else if (template) {
+              card = template.cloneNode(true);
+              card.className = 'wp-block-post model type-model status-publish hentry';
+              card.querySelectorAll('.is-acf-field,.wp-block-mfb-meta-field-block').forEach((node) => node.remove());
+            }
+            if (card) cards.push(updateCard(card, profile));
+          });
+          list.replaceChildren(...cards);
+          list.dataset.sqlManaged = 'true';
         }
-        if (!card) return;
-        card.querySelectorAll('a[href]').forEach((link) => { link.href = '/model/' + profile.slug + '/'; });
-        const heading = card.querySelector('.wp-block-post-title a, h2 a, h2');
-        if (heading) heading.textContent = profile.name;
-        const image = card.querySelector('figure img, img.wp-post-image, img');
-        if (image && profile.image) {
-          image.src = profile.image;
-          image.removeAttribute('srcset');
-          image.removeAttribute('sizes');
-          image.alt = profile.alt || profile.name;
-        } else if (image) {
-          image.remove();
-        }
-        card.dataset.profileSlug = profile.slug;
-        nextCards.push(card);
-      });
-      list.replaceChildren(...nextCards);
-      list.dataset.sqlManaged = 'true';
+      } else {
+        // Remove deleted/archived companions from related-profile lists without touching unrelated page links.
+        document.querySelectorAll('a[href]').forEach((link) => {
+          const slug = routeSlug(link.getAttribute('href'));
+          if (!slug || bySlug.has(slug)) return;
+          if (link.closest('.vip-models-grid') || link.closest('.wp-block-post-template')) return;
+          const item = link.closest('li');
+          if (item) item.remove();
+        });
+      }
     })
     .catch(() => {
-      // Keep the original static directory as a graceful fallback if SQL is unavailable.
+      // Keep original project HTML if the SQL directory is unavailable.
     });
 })();
