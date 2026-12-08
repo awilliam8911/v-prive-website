@@ -88,3 +88,5 @@
 
 /* Location coverage states */
 .location-status--requires-confirmation{color:#e7c47b}
+
+.location-city-list,.location-profile-links{display:block;margin-top:.45rem;font-size:.82rem;line-height:1.5;color:var(--wp--preset--color--contrast-2,#777)}.location-profile-links a{color:inherit;text-decoration:underline;text-underline-offset:2px}.location-profile-links a:hover{color:var(--wp--preset--color--accent-1,#b99b65)}
