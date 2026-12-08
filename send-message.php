@@ -36,6 +36,22 @@ if($type==='booking'){
   foreach(['companion'=>'Profile','service'=>'Service','booking_date'=>'Date','booking_time'=>'Preferred time','duration'=>'Duration','location'=>'City or area'] as $key=>$label){$v=clean_field($_POST[$key]??'',160);if($key==='service'&&!in_array($v,$services,true)&&!isset($publishedServices[$v]))form_done('invalid',$ret);if($key==='booking_time'&&$v!==''&&!preg_match('/^(?:[01]?[0-9]|2[0-3]):[0-5][0-9]$/',$v))form_done('invalid',$ret);if($key!=='companion'||$profile!=='')if($v!=='')$extra[]=$label.': '.$v;}
   if($profile!==''&&$pdo){$q=$pdo->prepare('SELECT id FROM profiles WHERE slug=:slug LIMIT 1');$q->execute(['slug'=>$profile]);$found=$q->fetchColumn();$profileId=$found?(int)$found:null;}
   $serviceName=clean_field($_POST['service']??'',160);$serviceId=$publishedServices[$serviceName]??null;
+  $countryRaw=clean_field($_POST['country_id']??'',20);$cityRaw=clean_field($_POST['city_id']??'',20);
+  if($cityRaw!==''&&$countryRaw==='')form_done('invalid',$ret);
+  if($countryRaw!==''){
+    $countryIdValue=filter_var($countryRaw,FILTER_VALIDATE_INT);
+    if(!is_int($countryIdValue)||$countryIdValue<1)form_done('invalid',$ret);
+    if(!$pdo){try{require_once __DIR__.'/includes/database.php';$pdo=velora_db();}catch(Throwable $e){form_done('unavailable',$ret);}}
+    $countryQuery=$pdo->prepare("SELECT id,name,availability FROM countries WHERE id=:id AND status='published' LIMIT 1");$countryQuery->execute(['id'=>$countryIdValue]);$countryRow=$countryQuery->fetch();
+    if(!$countryRow||$countryRow['availability']==='unavailable')form_done('invalid',$ret);
+    $countryId=(int)$countryRow['id'];$extra[]='Country requested: '.$countryRow['name'].' ('.$countryRow['availability'].')';
+    if($cityRaw!==''){
+      $cityIdValue=filter_var($cityRaw,FILTER_VALIDATE_INT);if(!is_int($cityIdValue)||$cityIdValue<1)form_done('invalid',$ret);
+      $cityQuery=$pdo->prepare("SELECT id,name,availability FROM cities WHERE id=:id AND country_id=:country AND status='published' LIMIT 1");$cityQuery->execute(['id'=>$cityIdValue,'country'=>$countryId]);$cityRow=$cityQuery->fetch();
+      if(!$cityRow||$cityRow['availability']==='unavailable')form_done('invalid',$ret);
+      $cityId=(int)$cityRow['id'];$extra[]='City requested: '.$cityRow['name'].' ('.$cityRow['availability'].')';
+    }
+  }
   $payment=clean_field($_POST['payment_method']??'',32);$paymentMethods=['crypto'=>'Cryptocurrency (Bitcoin / supported crypto)','card'=>'Bank card (Visa / Mastercard)','bank_transfer'=>'Bank transfer','zelle'=>'Zelle','paypal'=>'PayPal'];if(!isset($paymentMethods[$payment]))form_done('invalid',$ret);$extra[]='Preferred payment method (preference only): '.$paymentMethods[$payment];
 }elseif($type==='membership'){$plan=clean_field($_POST['membership_plan']??'',20);$plans=['monthly'=>'Monthly membership — price on request','annual'=>'Annual membership — price on request'];if(!isset($plans[$plan]))form_done('invalid',$ret);$payment=clean_field($_POST['payment_method']??'',32);$paymentMethods=['crypto'=>'Cryptocurrency (Bitcoin / supported crypto)','card'=>'Bank card (Visa / Mastercard)','bank_transfer'=>'Bank transfer','zelle'=>'Zelle','paypal'=>'PayPal'];if(!isset($paymentMethods[$payment]))form_done('invalid',$ret);$extra[]='Membership application';$extra[]='Plan requested: '.$plans[$plan];$extra[]='Preferred payment method (preference only): '.$paymentMethods[$payment];}
 if($type==='comment'){$extra[]='Article comment — manual review';}
@@ -54,8 +70,8 @@ try{
  $preferredTime=$type==='booking'?clean_field($_POST['booking_time']??'',20):null;
  $duration=$type==='booking'?clean_field($_POST['duration']??'',80):null;
  $pdo->beginTransaction();
- $insert=$pdo->prepare("INSERT INTO enquiries(enquiry_type,name,email,phone,profile_id,service_id,preferred_date,preferred_time,duration,message,requested_payment_method_id,status,privacy_consent_at) VALUES(:type,:name,:email,:phone,:profile,:service,:date,:time,:duration,:message,:payment,'new',:consent)");
- $insert->execute(['type'=>$type,'name'=>$name,'email'=>$email,'phone'=>$phone!==''?$phone:null,'profile'=>$type==='booking'?$profileId:null,'service'=>$type==='booking'?$serviceId:null,'date'=>$preferredDate?:null,'time'=>$preferredTime?:null,'duration'=>$duration?:null,'message'=>$storedMessage!==''?$storedMessage:null,'payment'=>$paymentId,'consent'=>$type==='comment'?null:date('Y-m-d H:i:s')]);
+ $insert=$pdo->prepare("INSERT INTO enquiries(enquiry_type,name,email,phone,country_id,city_id,profile_id,service_id,preferred_date,preferred_time,duration,message,requested_payment_method_id,status,privacy_consent_at) VALUES(:type,:name,:email,:phone,:country,:city,:profile,:service,:date,:time,:duration,:message,:payment,'new',:consent)");
+ $insert->execute(['type'=>$type,'name'=>$name,'email'=>$email,'phone'=>$phone!==''?$phone:null,'country'=>$type==='booking'?$countryId:null,'city'=>$type==='booking'?$cityId:null,'profile'=>$type==='booking'?$profileId:null,'service'=>$type==='booking'?$serviceId:null,'date'=>$preferredDate?:null,'time'=>$preferredTime?:null,'duration'=>$duration?:null,'message'=>$storedMessage!==''?$storedMessage:null,'payment'=>$paymentId,'consent'=>$type==='comment'?null:date('Y-m-d H:i:s')]);
  if($type==='membership'){
   $planId=null;$q=$pdo->prepare('SELECT id FROM membership_plans WHERE plan_key=:key LIMIT 1');$q->execute(['key'=>$plan]);$found=$q->fetchColumn();$planId=$found?(int)$found:null;
   $membership=$pdo->prepare("INSERT INTO memberships(plan_id,requested_plan_key,application_name,application_email,status,requested_payment_method_id) VALUES(:plan,:requested_plan,:name,:email,'application',:payment)");
