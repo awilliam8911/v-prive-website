@@ -53,8 +53,8 @@ try{
  $insert->execute(['type'=>$type,'name'=>$name,'email'=>$email,'phone'=>$phone!==''?$phone:null,'profile'=>$type==='booking'?$profileId:null,'service'=>$type==='booking'?$serviceId:null,'date'=>$preferredDate?:null,'time'=>$preferredTime?:null,'duration'=>$duration?:null,'message'=>$storedMessage!==''?$storedMessage:null,'payment'=>$paymentId,'consent'=>$type==='comment'?null:date('Y-m-d H:i:s')]);
  if($type==='membership'){
   $planId=null;$q=$pdo->prepare('SELECT id FROM membership_plans WHERE plan_key=:key LIMIT 1');$q->execute(['key'=>$plan]);$found=$q->fetchColumn();$planId=$found?(int)$found:null;
-  $membership=$pdo->prepare("INSERT INTO memberships(plan_id,application_name,application_email,status,requested_payment_method_id) VALUES(:plan,:name,:email,'application',:payment)");
-  $membership->execute(['plan'=>$planId,'name'=>$name,'email'=>$email,'payment'=>$paymentId]);
+  $membership=$pdo->prepare("INSERT INTO memberships(plan_id,requested_plan_key,application_name,application_email,status,requested_payment_method_id) VALUES(:plan,:requested_plan,:name,:email,'application',:payment)");
+  $membership->execute(['plan'=>$planId,'requested_plan'=>$plan,'name'=>$name,'email'=>$email,'payment'=>$paymentId]);
  }
  $pdo->commit();$databaseStored=true;
 }catch(Throwable $e){if($pdo instanceof PDO&&$pdo->inTransaction())$pdo->rollBack();error_log('Velora enquiry persistence failed for form type '.$type.'.');form_done('unavailable',$ret);}
