@@ -23,7 +23,7 @@ The branch is materially improved, but the project is not complete or production
 |---|---|---|---|---|
 | F-001 | High | Public forms previously emailed without SQL persistence | Partially remediated | Forms now persist enquiries and membership applications transactionally before success receipt; staging MySQL and mail tests remain |
 | F-002 | High | Admin initially lacked real operational CRUD | Partially remediated | Services, enquiries, destinations, profiles, admins, public media, memberships, audit and health modules added; remaining CMS modules open |
-| F-003 | High | Admin authentication/authorization controls incomplete | Partially remediated | Password hashing, CSRF, sessions, throttling, RBAC, forced password change, last-Super-Admin lock and audit; reset/MFA/sensitive approval remain; session monitoring/revocation UI added |
+| F-003 | High | Admin authentication/authorization controls incomplete | Partially remediated | Password hashing, CSRF, sessions, throttling, RBAC, forced password change, last-Super-Admin lock and audit; single-use email reset now implemented, while MFA/sensitive approval remain; session monitoring/revocation UI added |
 | F-004 | Medium | Booking profile dropdown maintained a stale hard-coded subset | Fixed in source | Selector now reads public `/models/` directory; browser verification required |
 | F-005 | Medium | Duplicate profile filtering and duplicate booking script inclusion | Fixed in source | Single filter controller and one booking feature script include; browser verification required |
 | F-006 | High | Location directory lacked SQL integration and city/profile relationships | Partially remediated | 237-country one-time import, SQL public endpoint and JSON fallback; cities/associations require verified data |
@@ -36,8 +36,11 @@ The branch is materially improved, but the project is not complete or production
 ## Features implemented on the branch
 - 43-table relational schema, seed data, PDO bootstrap and CLI migration runner; migration 002 retains requested membership plan keys.
 - Super Admin provisioning, login/logout, session expiry/revocation, CSRF, rate limiting, server-side permissions and audit events.
-- Admin modules for services, enquiries, destinations, profiles, administrator accounts/roles, public media, memberships, audit history and system health.
+- Admin modules for services, enquiries, destinations, cities, profiles/profile locations, administrator accounts/roles, public media, memberships, FAQs, page CMS, SEO metadata, translation catalog, contact-channel settings, audit history, sessions and system health.
 - Public enquiry SQL persistence and membership application capture; notification email is separate.
+- Email-based admin password recovery with migration 004, hashed single-use tokens and session revocation.
+- SQL-backed approved public contact-channel settings and a strict public allowlist endpoint.
+- A unified responsive profile-directory filter UI with progressive disclosure and empty states.
 - SQL-backed published country/service endpoints with safe fallback behavior.
 - Preservation checks for the five payment preferences and approved published address.
 - Removed `well-known-sanitized.zip` from both `main` and the remediation branch; extracted site files remain. Main deletion commit: `199ddbaf9188cf218a74dac7386d7c434350ec8b`.
@@ -49,14 +52,14 @@ Outstanding: password reset, MFA, sensitive-operation approvals, full per-endpoi
 
 ## Quality assurance
 - GitHub Actions validates PHP 8.4 and 8.5, JavaScript syntax, member-storage/form-redirect/schema regressions, admin module assertions, booking directory assertions, enquiry storage assertions and project JSON/protected content.
-- Run `48022855353` passed on PHP 8.4 and PHP 8.5 at commit `231bb227e7c9e3f9ef1b92c4e8ec2b8d5eae1c4d`, including all 21 configured regression tests. This remains repository-level evidence only; live MySQL and browser acceptance are not covered.
+- Run `48040401336` passed on PHP 8.4 and PHP 8.5 at commit `3764ea3a2940dda1899d0f8af680a6596864e013`, including 24 configured PHP regression tests, JavaScript syntax checks and project-data validation. This remains repository-level evidence only; live MySQL and browser acceptance are not covered.
 - These tests are repository-level regression checks, not real MySQL integration tests or browser E2E tests.
 
 ## Performance, SEO and accessibility
 No baseline or post-change LCP, INP, CLS, Lighthouse, real-user monitoring, full link crawl, WCAG 2.2 AA audit or screen-reader test has been recorded. Do not claim measured improvement or conformance. These remain required.
 
 ## Owner and hosting decisions required
-- Verify destination availability and supply city/profile-location relationships.
+- Verify destination availability and supply city/profile-location relationships. Reconcile the 35 static profile routes against 24 profile metadata records.
 - Verify profile identities, adult status, publication consent, biographies, image rights and location disclosure.
 - Confirm actual membership benefits, prices, commercial terms and activation/payment workflow.
 - Confirm legal operator, jurisdiction, privacy contact, retention and third-party processing statements with professional review.
