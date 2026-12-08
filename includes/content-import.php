@@ -16,6 +16,25 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     if (!class_exists(DOMDocument::class) || !class_exists(DOMXPath::class)) {
         throw new RuntimeException('The PHP DOM extension is required to safely inspect existing profile pages.');
     }
+    $directorySlugs = [];
+    $directoryFile = $root . '/models/index.html';
+    if (is_file($directoryFile)) {
+        $directoryHtml = file_get_contents($directoryFile);
+        if (is_string($directoryHtml)) {
+            $directoryDom = new DOMDocument('1.0', 'UTF-8');
+            $directoryPrevious = libxml_use_internal_errors(true);
+            if ($directoryDom->loadHTML('<?xml encoding="utf-8" ?>' . $directoryHtml, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR)) {
+                $directoryXpath = new DOMXPath($directoryDom);
+                foreach ($directoryXpath->query('//a[@href]') ?: [] as $directoryLink) {
+                    $href = (string)$directoryLink->getAttribute('href');
+                    $path = parse_url($href, PHP_URL_PATH);
+                    if (is_string($path) && preg_match('~(?:^|/)model/([a-z0-9]+(?:-[a-z0-9]+)*)/?$~', $path, $match)) $directorySlugs[$match[1]] = true;
+                }
+            }
+            libxml_clear_errors();
+            libxml_use_internal_errors($directoryPrevious);
+        }
+    }
     $files = glob($root . '/model/*/index.html') ?: [];
     sort($files, SORT_STRING);
     if (count($files) > 200) throw new RuntimeException('The profile source count exceeds the safety limit.');
@@ -64,8 +83,8 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
             $find->execute(['slug'=>$slug]);
             $profileId = (int)$find->fetchColumn();
             if ($profileId < 1) {
-                $insert = $pdo->prepare("INSERT INTO profiles(profile_key,slug,display_name,biography,age_statement,availability,profile_status,consent_confirmed) VALUES(:key,:slug,:name,:bio,NULL,'not_listed','legacy_review',0)");
-                $insert->execute(['key'=>'legacy-' . $slug,'slug'=>$slug,'name'=>$name,'bio'=>$biography !== '' ? $biography : null]);
+                $insert = $pdo->prepare("INSERT INTO profiles(profile_key,slug,display_name,biography,age_statement,availability,profile_status,is_directory_visible,consent_confirmed) VALUES(:key,:slug,:name,:bio,NULL,'not_listed','legacy_review',:directory_visible,0)");
+                $insert->execute(['key'=>'legacy-' . $slug,'slug'=>$slug,'name'=>$name,'bio'=>$biography !== '' ? $biography : null,'directory_visible'=>isset($directorySlugs[$slug]) ? 1 : 0]);
                 $profileId = (int)$pdo->lastInsertId();
                 $result['profiles_created']++;
             } else {
