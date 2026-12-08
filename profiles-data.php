@@ -11,7 +11,7 @@ try {
             FROM profiles p
             LEFT JOIN profile_media pm ON pm.profile_id=p.id
             LEFT JOIN media_assets m ON m.id=pm.media_id AND m.visibility='public' AND m.media_status='active'
-            WHERE p.profile_status IN ('published','legacy_review')
+            WHERE p.is_directory_visible=1 AND p.profile_status IN ('published','legacy_review')
               AND (p.profile_status='legacy_review' OR (p.consent_confirmed=1 AND p.age_statement IS NOT NULL AND p.age_statement<>'' AND p.availability<>'not_listed'))
             ORDER BY p.is_featured DESC,p.sort_order ASC,p.display_name ASC,pm.is_primary DESC,pm.sort_order ASC";
     $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
