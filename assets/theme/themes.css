@@ -81,7 +81,7 @@ html[data-velora-theme="concierge-ivory"] {
   --vp-surface-raised: #eee7dc;
   --vp-text: #29251f;
   --vp-muted: #746d63;
-  --vp-accent: #896b45;
+  --vp-accent: #795b37;
   --vp-line: rgba(92,76,54,.2);
   --vp-heading: "Iowan Old Style", Baskerville, Georgia, serif;
   --vp-body: "Helvetica Neue", Arial, sans-serif;
@@ -146,4 +146,15 @@ html[data-velora-theme="concierge-ivory"] :is(.wp-block-navigation-item__content
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-velora-theme] * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+html[data-velora-theme] :is(a,button,input,select,textarea,[tabindex]):focus-visible {
+  outline: 3px solid var(--vp-accent);
+  outline-offset: 3px;
+}
+html[data-velora-theme="discovery-noir"] :is(.vip-model-image img,.wp-block-post-featured-image img) {
+  object-fit: cover;
+}
+html[data-velora-theme="concierge-ivory"] :is(.vip-model-image img,.wp-block-post-featured-image img) {
+  object-fit: cover;
 }
