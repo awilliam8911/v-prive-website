@@ -44,7 +44,7 @@ Key areas:
 - Data: `assets/data/locations.json`, `model-search.json`, `contact-channels.json`, `live-chat.json`.
 - Deployment/security: root `.htaccess`, `robots.txt`, `sitemap.xml`, `README.md`.
 
-The repository also contains `well-known-sanitized.zip` (23,471,574 bytes). It is a distributable copy of project files inside the repository and increases repository storage; its continued need should be reviewed.
+At the baseline commit, the repository contained `well-known-sanitized.zip` (23,471,574 bytes). It was subsequently removed from both `main` and `audit/remediation`; extracted site files remain.
 
 ## 3. Architecture and runtime
 
@@ -64,7 +64,7 @@ No evidence in the inspected files supports introducing a framework, database, N
 
 ## 4. Route and feature inventory
 
-The tree contains 91 HTML documents, including 24 individual `model/<slug>/index.html` profile pages, a model directory, 10 service detail pages plus a services index, the main locations directory, booking/contact/membership/login pages, legal/support pages, editorial pages, and numerous language landing pages.
+The tree contains 91 HTML documents, including 35 individual `model/<slug>/index.html` profile pages, a model directory, 10 service detail pages plus a services index, the main locations directory, booking/contact/membership/login pages, legal/support pages, editorial pages, and numerous language landing pages.
 
 The repository has six PHP endpoint files at the root plus three PHP files in `includes/`. Public and privileged flows must be traced end-to-end in later phases.
 
@@ -78,7 +78,7 @@ The current locations UI supports country-name/code search, region tabs, paginat
 
 ### Profile metadata
 
-`assets/data/model-search.json` contains 24 profile metadata entries. All location, availability, and badge values are blank. The README also describes these as blank metadata slots and cautions that existing sample profile content and claims are not verified. No profile should be labelled available or verified until the business supplies evidence.
+`assets/data/model-search.json` contains 24 profile metadata entries, while the static route inventory contains 35 individual profile pages. This 11-route mismatch is an additional data-integrity issue: metadata cannot be assumed to exist for every public profile. All location, availability, and badge values in the 24 metadata records are blank. The README also describes these as blank metadata slots and cautions that existing sample profile content and claims are not verified. No profile should be labelled available or verified until the business supplies evidence.
 
 ### Contact and live chat
 
