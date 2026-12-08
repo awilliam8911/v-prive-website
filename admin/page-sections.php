@@ -14,11 +14,11 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
  else{
   $action=(string)($_POST['action']??'save');$id=filter_var($_POST['id']??'0',FILTER_VALIDATE_INT);
   if(in_array($action,['archive','restore'],true)){
-   if(!velora_admin_can('content.archive')){http_response_code(403);exit('Forbidden');}
+   if(!velora_admin_can('content.archive')||($page['status']==='published'&&!velora_admin_can('content.publish'))){http_response_code(403);exit('Forbidden');}
    if(!is_int($id)||$id<1)$errors[]='Invalid section.';
    else{$visible=$action==='restore'?1:0;$stmt=$pdo->prepare('UPDATE page_sections SET is_visible=:visible WHERE id=:id AND page_id=:page');$stmt->execute(['visible'=>$visible,'id'=>$id,'page'=>$pageId]);if($stmt->rowCount())velora_admin_audit((int)$actor['id'],$action==='restore'?'content.section_restored':'content.section_archived','page_section',(string)$id,'success',['page_id'=>$pageId]);header('Location:/admin/page-sections.php?page_id='.$pageId,true,303);exit;}
   }elseif($action==='save'){
-   if(!velora_admin_can('content.update')){http_response_code(403);exit('Forbidden');}
+   if(!velora_admin_can('content.update')||($page['status']==='published'&&!velora_admin_can('content.publish'))){http_response_code(403);exit('Forbidden');}
    $key=strtolower(trim((string)($_POST['section_key']??'')));$type=(string)($_POST['section_type']??'paragraph');$sort=filter_var($_POST['sort_order']??'0',FILTER_VALIDATE_INT);$text=trim((string)($_POST['text']??''));$itemsRaw=(string)($_POST['items']??'');$url=trim((string)($_POST['url']??''));$src=trim((string)($_POST['src']??''));$alt=trim((string)($_POST['alt']??''));
    if(!is_int($id)||$id<0||!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$key)||strlen($key)>100)$errors[]='Use a section key containing lowercase letters, numbers and hyphens.';
    if(!in_array($type,['heading','paragraph','list','button','image'],true)||!is_int($sort)||$sort<0||$sort>10000)$errors[]='Choose a valid section type and order.';
