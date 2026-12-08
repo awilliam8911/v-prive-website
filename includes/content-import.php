@@ -239,3 +239,124 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     velora_admin_audit($actorId > 0 ? $actorId : null,'content.legacy_profiles_imported','profile',null,'success',['profiles_created'=>$result['profiles_created'],'media_linked'=>$result['media_linked'],'source_pages'=>$result['source_pages'],'errors'=>count($result['errors'])]);
     return $result;
 }
+
+
+function velora_content_import_faqs(PDO $pdo,string $root,int $actorId): array {
+    $file=$root.'/faq/index.html';
+    if (!is_file($file) || !class_exists(DOMDocument::class)) throw new RuntimeException('The FAQ source page or PHP DOM/XML extension is unavailable.');
+    $raw=file_get_contents($file);
+    if (!is_string($raw)) throw new RuntimeException('The FAQ source page could not be read.');
+    $language=$pdo->query('SELECT id FROM languages WHERE is_default=1 AND is_enabled=1 LIMIT 1')->fetchColumn();
+    if (!$language) throw new RuntimeException('The default enabled language is not configured.');
+    $dom=new DOMDocument('1.0','UTF-8');$previous=libxml_use_internal_errors(true);
+    $loaded=$dom->loadHTML('<?xml encoding="utf-8" ?>'.$raw,LIBXML_NONET|LIBXML_NOWARNING|LIBXML_NOERROR);
+    $xpath=new DOMXPath($dom);$nodes=$loaded?$xpath->query('//main//details'):false;
+    libxml_clear_errors();libxml_use_internal_errors($previous);
+    if (!$nodes || $nodes->length<1 || $nodes->length>100) throw new RuntimeException('No valid FAQ items were found in the existing FAQ page.');
+    $result=['source_items'=>$nodes->length,'created'=>0,'skipped'=>0,'errors'=>[]];
+    $pdo->beginTransaction();
+    try {
+        $exists=$pdo->prepare('SELECT id FROM faqs WHERE slug=:slug AND language_id=:language LIMIT 1');
+        $insert=$pdo->prepare("INSERT INTO faqs(slug,question,answer,language_id,sort_order,status) VALUES(:slug,:question,:answer,:language,:sort,'published')");
+        foreach ($nodes as $index=>$detail) {
+            $summary=$xpath->query('./summary',$detail)->item(0);
+            $question=trim(preg_replace('/\\s+/u',' ',(string)($summary?->textContent??''))??'');
+            $answerParts=[];
+            foreach ($detail->childNodes as $child) if ($child instanceof DOMElement && strtolower($child->tagName)!=='summary') {
+                $text=trim(preg_replace('/\\s+/u',' ',(string)$child->textContent)??'');
+                if ($text!=='') $answerParts[]=$text;
+            }
+            $answer=trim(implode("\\n\\n",$answerParts));
+            if ($question==='' || $answer==='' || strlen($question)>500 || strlen($answer)>30000) throw new RuntimeException('An existing FAQ item is empty or exceeds the database limits.');
+            $slug=strtolower(trim(preg_replace('/[^a-z0-9]+/','-',iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$question)?:$question),'-'));
+            if ($slug==='') $slug='legacy-faq-'.str_pad((string)($index+1),3,'0',STR_PAD_LEFT);
+            $slug=substr($slug,0,150);
+            $exists->execute(['slug'=>$slug,'language'=>$language]);
+            if ($exists->fetchColumn()) { $result['skipped']++; continue; }
+            $insert->execute(['slug'=>$slug,'question'=>$question,'answer'=>$answer,'language'=>$language,'sort'=>$index*10]);
+            $result['created']++;
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $e;
+    }
+    $hash=hash_file('sha256',$file)?:hash('sha256',$raw);
+    $log=$pdo->prepare("INSERT INTO content_import_runs(import_key,source_sha256,result_data,created_by) VALUES('legacy_faqs',:hash,:result,:actor)");
+    $log->execute(['hash'=>$hash,'result'=>json_encode($result,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),'actor'=>$actorId>0?$actorId:null]);
+    velora_admin_audit($actorId>0?$actorId:null,'content.legacy_faqs_imported','faq',null,'success',['created'=>$result['created'],'skipped'=>$result['skipped']]);
+    return $result;
+}
+
+function velora_content_import_seo(PDO $pdo,string $root,int $actorId): array {
+    if (!class_exists(DOMDocument::class)) throw new RuntimeException('The PHP DOM/XML extension is required for SEO metadata import.');
+    $language=$pdo->query('SELECT id FROM languages WHERE is_default=1 AND is_enabled=1 LIMIT 1')->fetchColumn();
+    if (!$language) throw new RuntimeException('The default enabled language is not configured.');
+    $iterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root,FilesystemIterator::SKIP_DOTS));
+    $files=[];
+    foreach ($iterator as $entry) {
+        if (!$entry->isFile() || strtolower($entry->getFilename())!=='index.html') continue;
+        $relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($entry->getPathname(),strlen($root)+1));
+        $parts=explode('/',$relative);
+        if (in_array($parts[0],['admin','assets','database','docs','includes','model','scripts','tests','uploads','velora-private','.github'],true)) continue;
+        if ($relative==='uploads/media/index.html') continue;
+        $files[]=$entry->getPathname();
+    }
+    sort($files);
+    $result=['source_routes'=>count($files),'created'=>0,'skipped'=>0,'errors'=>[]];
+    $sourceHashes=[];
+    $pdo->beginTransaction();
+    try {
+        $existing=$pdo->prepare('SELECT id FROM content_pages WHERE slug=:slug LIMIT 1');
+        $pageInsert=$pdo->prepare("INSERT INTO content_pages(page_key,slug,template_key,status,created_by,updated_by,published_at) VALUES(:key,:slug,'static-seo','published',:actor,:actor,NOW())");
+        $translationInsert=$pdo->prepare('INSERT INTO page_translations(page_id,language_id,title,body,seo_title,seo_description,canonical_url,robots,og_title,og_description,og_image) VALUES(:page,:language,:title,\'\',:seo_title,:description,:canonical,:robots,:og_title,:og_description,:og_image)');
+        foreach ($files as $file) {
+            $raw=file_get_contents($file);
+            if (!is_string($raw)) { $result['errors'][]='A public HTML route could not be read.'; continue; }
+            $relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($file,strlen($root)+1));
+            $slug=$relative==='index.html'?'index':preg_replace('~/index\\.html$~','',$relative);
+            if (!is_string($slug) || $slug==='' || !preg_match('/^[a-z0-9][a-z0-9\\/-]*$/',$slug)) { $result['errors'][]='A public route has an invalid path.'; continue; }
+            $sourceHashes[]=$relative.':'.hash('sha256',$raw);
+            $exists->execute(['slug'=>$slug]);
+            if ($exists->fetchColumn()) { $result['skipped']++; continue; }
+            $dom=new DOMDocument('1.0','UTF-8');$previous=libxml_use_internal_errors(true);
+            $loaded=$dom->loadHTML('<?xml encoding="utf-8" ?>'.$raw,LIBXML_NONET|LIBXML_NOWARNING|LIBXML_NOERROR);
+            libxml_clear_errors();libxml_use_internal_errors($previous);
+            if (!$loaded) { $result['errors'][]='SEO metadata could not be parsed for '.$slug.'.'; continue; }
+            $xpath=new DOMXPath($dom);
+            $titleNode=$xpath->query('//title')->item(0);
+            $title=trim(preg_replace('/\\s+/u',' ',(string)($titleNode?->textContent??''))??'');
+            if ($title==='') $title=ucwords(str_replace(['-','/'],' ',$slug));
+            $metaValue=static function(string $selector) use ($xpath): string {
+                $node=$xpath->query($selector)->item(0);
+                return trim((string)($node?->getAttribute('content')??''));
+            };
+            $description=$metaValue("//meta[translate(@name,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='description']");
+            $robots=$metaValue("//meta[translate(@name,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='robots']");
+            if (!in_array($robots,['index,follow','noindex,follow','noindex,nofollow'],true)) $robots='index,follow';
+            $canonicalNode=$xpath->query("//link[translate(@rel,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='canonical']")->item(0);
+            $canonical=(string)($canonicalNode?->getAttribute('href')??'');
+            $canonicalPath=parse_url($canonical,PHP_URL_PATH);
+            if (is_string($canonicalPath) && $canonicalPath!=='' && str_starts_with($canonicalPath,'/') && !str_contains($canonicalPath,'..')) $canonical=$canonicalPath; else $canonical='';
+            $ogTitle=$metaValue("//meta[translate(@property,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='og:title']");
+            $ogDescription=$metaValue("//meta[translate(@property,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='og:description']");
+            $ogImageRaw=$metaValue("//meta[translate(@property,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='og:image']");
+            $ogImagePath=parse_url($ogImageRaw,PHP_URL_PATH);
+            $ogImage=is_string($ogImagePath)&&str_starts_with($ogImagePath,'/')&&!str_contains($ogImagePath,'..')?$ogImagePath:'';
+            $pageKey='seo-'.substr(hash('sha256',$slug),0,24);
+            $pageInsert->execute(['key'=>$pageKey,'slug'=>$slug,'actor'=>$actorId>0?$actorId:null]);
+            $pageId=(int)$pdo->lastInsertId();
+            $translationInsert->execute(['page'=>$pageId,'language'=>$language,'title'=>$title,'seo_title'=>$title,'description'=>$description,'canonical'=>$canonical,'robots'=>$robots,'og_title'=>$ogTitle,'og_description'=>$ogDescription,'og_image'=>$ogImage]);
+            $result['created']++;
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $e;
+    }
+    $hash=hash('sha256',implode("\\n",$sourceHashes));
+    $log=$pdo->prepare("INSERT INTO content_import_runs(import_key,source_sha256,result_data,created_by) VALUES('legacy_seo',:hash,:result,:actor)");
+    $log->execute(['hash'=>$hash,'result'=>json_encode($result,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),'actor'=>$actorId>0?$actorId:null]);
+    velora_admin_audit($actorId>0?$actorId:null,'content.legacy_seo_imported','content_page',null,'success',['created'=>$result['created'],'skipped'=>$result['skipped'],'routes'=>$result['source_routes']]);
+    return $result;
+}
