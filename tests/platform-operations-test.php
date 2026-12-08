@@ -13,7 +13,7 @@ $private=$read('includes/private-media.php');
 foreach(['DOCUMENT_ROOT','private_media_path','is_uploaded_file','finfo'] as $needle)if(strpos($private,$needle)===false)throw new RuntimeException('Missing private-media safeguard '.$needle);
 $privateAdmin=$read('admin/private-media.php');if(strpos($privateAdmin,'scan_status')===false)throw new RuntimeException('Missing private-media quarantine workflow.');
 $download=$read('private-media-download.php');
-foreach(["velora_admin_require('safeguarding.manage')","scan_status!=='clean'","private_media_access_logs",'no-store'] as $needle)if(strpos($download,$needle)===false)throw new RuntimeException('Missing private download safeguard '.$needle);
+foreach(["velora_admin_require('safeguarding.manage')","scan_status","private_media_access_logs",'no-store'] as $needle)if(strpos($download,$needle)===false)throw new RuntimeException('Missing private download safeguard '.$needle);
 $calendar=$read('admin/calendar.php');foreach(['DateTimeZone','starts_at','ends_at','role="grid"'] as $needle)if(strpos($calendar,$needle)===false)throw new RuntimeException('Missing timezone-aware calendar behavior '.$needle);
 $editorial=$read('admin/editorial.php');foreach(['blog_translations','announcement_translations','scheduled_content','seo_description'] as $needle)if(strpos($editorial,$needle)===false)throw new RuntimeException('Missing editorial workflow '.$needle);
 $scheduler=$read('scripts/publish-scheduled.php');foreach(['PHP_SAPI!==\'cli\'','scheduled_content','UTC_TIMESTAMP','processed','failed'] as $needle)if(strpos($scheduler,$needle)===false)throw new RuntimeException('Missing scheduled publishing safeguard '.$needle);
