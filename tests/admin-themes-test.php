@@ -27,7 +27,8 @@ foreach([
  [$migration,"VALUES ('appearance.theme','classic',0)"],
  [$migration,"WHERE r.role_key='super_admin'"],
  [$dashboard,"href=\"/admin/themes.php\""],
- [$settings,"href=\"/admin/themes.php\""]
+ [$settings,"href=\"/admin/themes.php\""],
+ [$htaccess,'Cache-Control "no-cache, must-revalidate"']
 ] as [$source,$needle])if(!str_contains((string)$source,$needle))throw new RuntimeException('Website theme control requirement missing: '.$needle);
 if(str_contains($script,"data-velora-theme = 'classic'"))throw new RuntimeException('The original design must remain the unmodified default without an override.');
 $excluded=['admin','assets','database','docs','tests','uploads','velora-private','.github'];
