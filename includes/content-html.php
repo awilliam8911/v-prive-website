@@ -44,9 +44,10 @@ function velora_sanitize_public_html(string $html): string {
         $tag=strtolower($node->tagName);
         if(in_array($tag,$remove,true)){$node->parentNode->removeChild($node);return;}
         if(!in_array($tag,$allowed,true)){
-            $parent=$node->parentNode;
-            while($node->firstChild)$parent->insertBefore($node->firstChild,$node);
+            $parent=$node->parentNode;$moved=[];
+            while($node->firstChild){$child=$node->firstChild;$parent->insertBefore($child,$node);$moved[]=$child;}
             $parent->removeChild($node);
+            foreach($moved as $child)$cleanNode($child);
             return;
         }
         $attributes=[];
