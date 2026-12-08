@@ -296,13 +296,13 @@
 // The SQL profile catalogue becomes the source of truth for the public models directory.
 // Existing cards are reused by slug; new records use a neutral copy of the card layout.
 (() => {
-  if (window.location.pathname.replace(/\\/+$/, '/') !== '/models/') return;
+  if (window.location.pathname.replace(/\/+$/, '/') !== '/models/') return;
   const list = document.querySelector('.wp-block-query ul.wp-block-post-template');
   if (!list) return;
   const routeSlug = (href) => {
     try {
       const path = new URL(href, window.location.href).pathname;
-      const match = path.match(/^\\/model\\/([a-z0-9-]+)\\/?$/i);
+      const match = path.match(/^\/model\/([a-z0-9-]+)\/?$/i);
       return match ? match[1].toLowerCase() : '';
     } catch (_) { return ''; }
   };
