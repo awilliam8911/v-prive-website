@@ -1,6 +1,5 @@
 <?php
 declare(strict_types=1);
-
 $source = file_get_contents(dirname(__DIR__) . '/admin/profiles.php');
 if ($source === false) throw new RuntimeException('Profile administration module is missing.');
 foreach ([
@@ -12,15 +11,13 @@ foreach ([
     "availability==='not_listed'",
     'velora_admin_audit',
     'htmlspecialchars',
-    'existing public profile route',
+    'is_directory_visible',
+    'profile-media.php',
+    'profile-delete.php',
+    'published',
 ] as $needle) {
     if (!str_contains($source, $needle)) throw new RuntimeException('Profile module is missing required safeguard: ' . $needle);
 }
-if (!str_contains($source, '$status') || !str_contains($source, "==='published'")) {
-    throw new RuntimeException('Profile publication must have a guarded status transition.');
-}
-if (preg_match('/DELETE\\s+FROM\\s+profiles/i', $source)) {
-    throw new RuntimeException('Profile module must not hard-delete profile records.');
-}
-echo "Profile administration consent and persistence checks passed.
-";
+if (preg_match('/DELETE\\s+FROM\\s+profiles/i', $source)) throw new RuntimeException('Profile deletion must preserve linked enquiry history.');
+if (!str_contains($source, '$mediaCheck') || !str_contains($source, 'at least one approved photograph')) throw new RuntimeException('Publishing must require an approved linked photograph.');
+echo "Profile administration CRUD, publication safeguards and media workflow checks passed.",PHP_EOL;
