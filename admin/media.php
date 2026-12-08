@@ -14,9 +14,9 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
    if(!is_array($file)||($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK)$errors[]='Choose an image file to upload.';
    elseif((int)$file['size']<1||(int)$file['size']>8*1024*1024)$errors[]='Images must be no larger than 8 MB.';
    if($errors===[]){
-    $tmp=(string)$file['tmp_name'];$finfo=new finfo(FILEINFO_MIME_TYPE);$mime=$finfo->file($tmp);
+    $tmp=(string)$file['tmp_name'];$uploaded=is_uploaded_file($tmp);if(!$uploaded||!class_exists('finfo'))$errors[]='The upload could not be verified or fileinfo is unavailable.';$finfo=$uploaded&&class_exists('finfo')?new finfo(FILEINFO_MIME_TYPE):null;$mime=$finfo?$finfo->file($tmp):false;
     $allowed=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
-    $info=@getimagesize($tmp);
+    $info=$uploaded?@getimagesize($tmp):false;
     if(!isset($allowed[$mime])||!is_array($info)||($info['mime']??'')!==$mime)$errors[]='Only valid JPEG, PNG and WebP image files are accepted.';
     elseif((int)$info[0]<1||(int)$info[1]<1||(int)$info[0]>6000||(int)$info[1]>6000||((int)$info[0]*(int)$info[1])>20000000)$errors[]='Image dimensions must not exceed 6000 by 6000 pixels.';
     elseif(!function_exists('imagecreatefromstring')||!function_exists('imagewebp')||!function_exists('imagejpeg')||!function_exists('imagepng'))$errors[]='Secure image processing is unavailable on this hosting account. Ask the host to enable PHP GD with WebP support.';
