@@ -20,7 +20,7 @@ AddType font/woff2 .woff2
   RewriteEngine On
   RewriteRule ^velora-private(?:/|$) - [F,L,NC]
   RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]
-  RewriteRule ^(?:config|database|tests|scripts|docs)/ - [F,L,NC]
+  RewriteRule ^(?:config|database|tests|scripts|docs|includes)/ - [F,L,NC]
   RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.(?:htm|html)(?:[\s?]|$) [NC]
   RewriteRule ^(.*/)?index\.(?:htm|html)$ /$1 [R=301,L,NE]
   RewriteCond %{THE_REQUEST} \s/+(.+)\.html(?:[\s?]|$) [NC]
