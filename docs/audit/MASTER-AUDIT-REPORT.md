@@ -23,7 +23,7 @@ The branch is materially improved, but the project is not complete or production
 |---|---|---|---|---|
 | F-001 | High | Public forms previously emailed without SQL persistence | Partially remediated | Forms now persist enquiries and membership applications transactionally before success receipt; staging MySQL and mail tests remain |
 | F-002 | High | Admin initially lacked real operational CRUD | Partially remediated | Services, enquiries, destinations, profiles, admins, public media, memberships, audit and health modules added; remaining CMS modules open |
-| F-003 | High | Admin authentication/authorization controls incomplete | Partially remediated | Password hashing, CSRF, sessions, throttling, RBAC, forced password change, last-Super-Admin lock and audit; reset/MFA/sensitive approval/session UI remain |
+| F-003 | High | Admin authentication/authorization controls incomplete | Partially remediated | Password hashing, CSRF, sessions, throttling, RBAC, forced password change, last-Super-Admin lock and audit; reset/MFA/sensitive approval remain; session monitoring/revocation UI added |
 | F-004 | Medium | Booking profile dropdown maintained a stale hard-coded subset | Fixed in source | Selector now reads public `/models/` directory; browser verification required |
 | F-005 | Medium | Duplicate profile filtering and duplicate booking script inclusion | Fixed in source | Single filter controller and one booking feature script include; browser verification required |
 | F-006 | High | Location directory lacked SQL integration and city/profile relationships | Partially remediated | 237-country one-time import, SQL public endpoint and JSON fallback; cities/associations require verified data |
