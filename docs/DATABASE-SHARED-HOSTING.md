@@ -20,11 +20,13 @@ Do not import into the live database before taking a full backup. Use a separate
 
 ## Configure credentials privately
 
-1. Copy `config/database.example.php` to a PHP file outside `public_html`, for example `/home/CPANEL_USER/velora-private/database.php`.
-2. Fill in the database name, user and password inside that private copy.
-3. Restrict file permissions to the hosting account (normally 0600 where supported).
-4. Set the PHP environment variable `VELORA_DB_CONFIG` to the absolute path of that file if the default sibling path is not suitable.
-5. Never put populated credentials in Git, a public folder, screenshots, support tickets or chat.
+1. In the same project directory where `admin/`, `includes/` and `database/` are located, create `velora-private/` (the project ZIP includes its protective `.htaccess`).
+2. Inside it, create `database.php` by copying the shape of `config/database.example.php`; fill in the database name, user and password only in this private copy.
+3. Set the folder permission to 0700 and `database.php` to 0600 where supported.
+4. The directory's `.htaccess` denies all browser requests, and the project-root `.htaccess` also blocks the `/velora-private/` URL path. PHP can still read the file locally.
+5. Never commit populated credentials, remove the protective `.htaccess`, or share credentials in screenshots, tickets or chat.
+
+**Important:** this is a project-local protected directory, not an outside-of-project folder. Before entering live credentials, verify that requesting `/velora-private/database.php` in a browser returns 403 or 404 (never the PHP source or a download). If the host does not enforce the access rule, stop and do not place secrets there; use a hosting-provided secret/environment setting instead.
 
 The application bootstrap is `includes/database.php`; it returns a singleton PDO connection with exception mode, native prepared statements and utf8mb4.
 
@@ -36,7 +38,7 @@ The first migration is intentionally a baseline marker only because the phpMyAdm
 
 ## First Super Admin and administration login
 
-After importing schema and seed data, create a private folder outside `public_html`, for example `/home/CPANEL_USER/velora-private`. Restrict the folder to the hosting account (normally 0700) and create `admin-setup.php` inside it with permissions 0600. The file must return this array, with a unique random secret of at least 32 characters in place of the placeholder:
+After importing schema and seed data, use the same project-local `velora-private/` directory described above. Create `admin-setup.php` inside it with permissions 0600. The file must return this array, with a unique random secret of at least 32 characters in place of the placeholder:
 
 ```php
 <?php
@@ -45,7 +47,7 @@ return [
 ];
 ```
 
-The application reads this file by default from `/home/CPANEL_USER/velora-private/admin-setup.php` when the site is installed in `/home/CPANEL_USER/public_html`. If your directory layout differs, set `VELORA_ADMIN_SETUP_CONFIG` to the absolute private-file path in the hosting PHP environment. The file must be outside `DOCUMENT_ROOT`; on shared hosting it must not grant group/other permissions. The existing `VELORA_ADMIN_SETUP_KEY` environment variable remains supported and takes precedence when valid.
+The application reads this file from `velora-private/admin-setup.php` inside the project directory. Its `.htaccess` protection blocks browser access, while PHP reads it from the filesystem. The file must not grant group/other permissions. The existing `VELORA_ADMIN_SETUP_KEY` environment variable remains supported and takes precedence when valid.
 
 Use HTTPS to visit `/admin/setup.php`, enter the setup key, administrator email, display name and a unique password of at least 14 characters. Setup is allowed only while the admin table is empty and automatically returns HTTP 410 after the first account is created. Immediately after provisioning, delete `admin-setup.php` (or remove the environment variable). Never share the key or password in chat, Git, screenshots or public tickets.
 
