@@ -195,3 +195,9 @@ The original master execution directive in the project Library is the acceptance
 - Added idempotent migration `002_membership_requested_plan.sql` to preserve the visitor's selected monthly/annual plan key even when no matching published plan catalogue record exists.
 - Updated the membership application insert and admin listing to retain and display that request without inventing a plan, fee or benefit.
 - Documented the required migration step and added a schema regression assertion.
+
+
+### Last Super Admin concurrency hardening
+
+- The role row is now locked with `SELECT ... FOR UPDATE` during administrator role/status changes, serializing concurrent attempts to demote or suspend multiple Super Admin accounts. This reduces the race in which two concurrent operations could otherwise both observe the other account as active.
+- The static regression test asserts the role-row lock. A real concurrent transaction test against the HostSailor MySQL/MariaDB version remains outstanding.
