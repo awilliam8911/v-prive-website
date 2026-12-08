@@ -29,11 +29,11 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
   if($errors===[])try{
    $pdo->beginTransaction();
    if($id>0){$pageLock=$pdo->prepare("SELECT id,slug FROM content_pages WHERE id=:id AND template_key='static-seo' LIMIT 1 FOR UPDATE");$pageLock->execute(['id'=>$id]);$existingPage=$pageLock->fetch();if(!$existingPage)throw new RuntimeException('SEO route record not found.');if($existingPage['slug']!==$slug){$duplicate=$pdo->prepare('SELECT id FROM content_pages WHERE slug=:slug AND id<>:id LIMIT 1');$duplicate->execute(['slug'=>$slug,'id'=>$id]);if($duplicate->fetchColumn())throw new RuntimeException('That route already has a content record.');}
-    $pageId=$id;$update=$pdo->prepare('UPDATE content_pages SET slug=:slug,status=:status,updated_by=:actor,published_at=CASE WHEN :status_check=\'published\' THEN COALESCE(published_at,NOW()) ELSE NULL END WHERE id=:id');$update->execute(['slug'=>$slug,'status'=>$status,'actor'=>(int)$actor['id'],'status_check'=>$status,'id'=>$id]);
+    $pageId=$id;$update=$pdo->prepare('UPDATE content_pages SET slug=:slug,status=:status,updated_by=:actor,published_at=CASE WHEN :status_check=\'published\' THEN COALESCE(published_at,NOW()) ELSE NULL END WHERE id=:id');$update->execute(['slug'=>$slug,'status'=>$status,'created_by'=>(int)$actor['id'],'updated_by'=>(int)$actor['id'],'status_check'=>$status,'id'=>$id]);
    }else{
     $duplicate=$pdo->prepare('SELECT id FROM content_pages WHERE slug=:slug LIMIT 1');$duplicate->execute(['slug'=>$slug]);if($duplicate->fetchColumn())throw new RuntimeException('That route already has a content record.');
     $pageKey='static-seo-'.substr(hash('sha256',$slug),0,24);
-    $insert=$pdo->prepare('INSERT INTO content_pages(page_key,slug,template_key,status,created_by,updated_by,published_at) VALUES(:key,:slug,\'static-seo\',:status,:actor,:actor,IF(:status_check=\'published\',NOW(),NULL))');
+    $insert=$pdo->prepare('INSERT INTO content_pages(page_key,slug,template_key,status,created_by,updated_by,published_at) VALUES(:key,:slug,\'static-seo\',:status,:created_by,:updated_by,IF(:status_check=\'published\',NOW(),NULL))');
     $insert->execute(['key'=>$pageKey,'slug'=>$slug,'status'=>$status,'actor'=>(int)$actor['id'],'status_check'=>$status]);$pageId=(int)$pdo->lastInsertId();
    }
    $translationQuery=$pdo->prepare('SELECT id FROM page_translations WHERE page_id=:page AND language_id=:language LIMIT 1');$translationQuery->execute(['page'=>$pageId,'language'=>(int)$language['id']]);$translationId=$translationQuery->fetchColumn();
