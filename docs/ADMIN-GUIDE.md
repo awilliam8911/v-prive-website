@@ -17,6 +17,9 @@ Review contact, booking, comment and membership enquiries stored in SQL. Filter 
 ### Destinations
 The first import copies the existing 237-country JSON directory only when the SQL countries table is empty. It preserves the existing status values. The current source has all countries marked Coming Soon. Only set a destination to Available after the business verifies coverage. City records and profile-location associations are not yet populated.
 
+### Cities
+Add owner-verified city records under an existing published country. A city cannot be marked Available unless its parent country is already verified Available. No city data is preloaded.
+
 ### Profiles
 Create and manage SQL profile records as Draft, Published or Archived. Publishing requires a documented adult-status statement, written publication consent and an explicit availability status. Do not invent or bulk-import profile details. Existing public profile pages remain static and are not yet rendered from this table.
 
