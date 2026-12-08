@@ -433,3 +433,89 @@
       // Keep original project HTML if the SQL directory is unavailable.
     });
 })();
+
+
+// SQL-backed service catalogue synchronization.
+(() => {
+  if (window.location.pathname.replace(/\/+$/, '/') !== '/services/') return;
+  const routeSlug = (href) => {
+    try {
+      const parts = new URL(href, window.location.href).pathname.split('/').filter(Boolean);
+      return parts.length === 2 && parts[0] === 'service' ? parts[1].toLowerCase() : '';
+    } catch (_) { return ''; }
+  };
+  fetch('/services-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    .then((response) => response.ok ? response.json() : Promise.reject(new Error('Service catalogue unavailable')))
+    .then((payload) => {
+      if (payload.managed !== true || !Array.isArray(payload.services)) return;
+      const articles = [...document.querySelectorAll('main article')].filter((article) =>
+        [...article.querySelectorAll('a[href]')].some((link) => routeSlug(link.getAttribute('href')))
+      );
+      const cardBySlug = new Map();
+      articles.forEach((article) => {
+        const link = [...article.querySelectorAll('a[href]')].find((item) => routeSlug(item.getAttribute('href')));
+        const slug = link ? routeSlug(link.getAttribute('href')) : '';
+        if (slug) cardBySlug.set(slug, article);
+      });
+      const templateArticle = articles[0] ? articles[0].cloneNode(true) : null;
+      const templateColumn = articles[0] ? articles[0].parentElement.cloneNode(true) : null;
+      const grid = articles[0] ? articles[0].parentElement.parentElement : null;
+      const managedCards = [];
+      payload.services.forEach((service) => {
+        if (!service || !service.slug || !service.name) return;
+        let article = cardBySlug.get(service.slug);
+        let wrapper = null;
+        if (article) {
+          wrapper = article.parentElement;
+          article = article.cloneNode(true);
+        } else if (templateArticle && templateColumn) {
+          wrapper = templateColumn.cloneNode(true);
+          article = wrapper.querySelector('article');
+          if (!article) article = templateArticle.cloneNode(true);
+          else article.replaceWith(templateArticle.cloneNode(true)), article = wrapper.querySelector('article');
+        }
+        if (!article) return;
+        article.querySelectorAll('a[href]').forEach((link) => { link.href = '/service/' + service.slug + '/'; });
+        const heading = article.querySelector('h2,h3');
+        if (heading) heading.textContent = service.name;
+        const paragraph = article.querySelector('p');
+        if (paragraph && service.description) paragraph.textContent = service.description;
+        let image = article.querySelector('img');
+        if (service.image_path) {
+          if (!image) {
+            const figure = document.createElement('figure');
+            image = document.createElement('img');
+            figure.appendChild(image);
+            article.insertBefore(figure, article.firstChild);
+          }
+          image.src = service.image_path;
+          image.alt = service.name;
+          image.loading = 'lazy';
+        } else if (image) {
+          const figure = image.closest('figure');
+          if (figure) figure.remove(); else image.remove();
+        }
+        article.dataset.serviceSlug = service.slug;
+        if (wrapper && wrapper.querySelector('article') !== article) {
+          const previous = wrapper.querySelector('article');
+          if (previous) previous.replaceWith(article); else wrapper.appendChild(article);
+        }
+        managedCards.push({ wrapper, article, sort: Number(service.sort_order) || 0 });
+      });
+      const validSlugs = new Set(payload.services.map((service) => service.slug));
+      articles.forEach((article) => {
+        const link = [...article.querySelectorAll('a[href]')].find((item) => routeSlug(item.getAttribute('href')));
+        const slug = link ? routeSlug(link.getAttribute('href')) : '';
+        if (slug && !validSlugs.has(slug)) {
+          const wrapper = article.parentElement;
+          if (wrapper && wrapper.parentElement) wrapper.remove(); else article.remove();
+        }
+      });
+      if (grid && managedCards.length && managedCards.every((item) => item.wrapper && item.wrapper.parentElement === grid)) {
+        managedCards.sort((a, b) => a.sort - b.sort).forEach((item) => grid.appendChild(item.wrapper));
+      }
+    })
+    .catch(() => {
+      // Keep original static service cards if SQL data is not ready.
+    });
+})();
