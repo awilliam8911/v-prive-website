@@ -62,7 +62,7 @@ $headings = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," "),
 if (!$headings || $headings->length === 0) $headings = $xpath->query('//main//h1');
 if ($headings) foreach ($headings as $heading) $heading->textContent = $name;
 $bioNode = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," entry-content ")]')->item(0);
-if ($bioNode && trim((string)$profile['biography']) !== '') {
+if ($bioNode) {
     while ($bioNode->firstChild) $bioNode->removeChild($bioNode->firstChild);
     foreach (preg_split('/\R{2,}/u', trim((string)$profile['biography'])) ?: [] as $paragraphText) {
         $paragraphText = trim($paragraphText);
@@ -124,12 +124,15 @@ if (!$hasOwnSource) {
     }
 }
 if ($hasOwnSource && !$validMedia) {
-    foreach (['gallery-main','gallery-side','lightbox-images'] as $galleryClass) {
-        $nodes = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," ' . $galleryClass . ' ")]');
-        foreach ($nodes ?: [] as $node) {
-            foreach ($xpath->query('.//img',$node) ?: [] as $image) $image->parentNode?->removeChild($image);
-        }
+    $galleryBlocks = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," custom-gallery-block ")]');
+    foreach ($galleryBlocks ?: [] as $galleryBlock) {
+        $empty = $dom->createElement('p');
+        $empty->setAttribute('class','profile-gallery-empty');
+        $empty->appendChild($dom->createTextNode('No approved photographs are currently available.'));
+        if ($galleryBlock->parentNode) $galleryBlock->parentNode->replaceChild($empty,$galleryBlock);
     }
+    $lightboxes = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," gallery-lightbox ")]');
+    foreach ($lightboxes ?: [] as $lightbox) if ($lightbox->parentNode) $lightbox->parentNode->removeChild($lightbox);
 }
 if ($validMedia && $hasOwnSource) {
     $mainImage = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," gallery-main ")]//img')->item(0);
