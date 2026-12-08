@@ -109,6 +109,8 @@ jobs:
         run: php tests/admin-faqs-test.php
       - name: Run translation catalog regression tests
         run: php tests/admin-translations-test.php
+      - name: Run administrator password-reset regression tests
+        run: php tests/admin-password-reset-test.php
       - name: Run SEO metadata regression tests
         run: php tests/admin-seo-test.php
       - name: Run page CMS regression tests
