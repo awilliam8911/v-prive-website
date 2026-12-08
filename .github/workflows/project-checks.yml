@@ -140,6 +140,10 @@ jobs:
         run: php tests/admin-page-sections-test.php
       - name: Run public CMS rendering regression tests
         run: php tests/frontend-cms-test.php
+      - name: Run platform operations regression tests
+        run: php tests/platform-operations-test.php
+      - name: Run public localization and runtime regression tests
+        run: php tests/public-runtime-test.php
 
       - name: Validate JSON data and protected site content
         run: python scripts/validate_project.py
