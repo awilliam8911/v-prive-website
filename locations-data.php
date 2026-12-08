@@ -24,38 +24,30 @@ try {
     $rows=$pdo->query("SELECT id,iso2,name,region,availability,featured FROM countries WHERE status='published' ORDER BY name")->fetchAll();
     if($rows!==[]){
         $labels=['available'=>'Available','requires_confirmation'=>'Requires Confirmation','coming_soon'=>'Coming Soon','unavailable'=>'Unavailable'];
-        $cityQuery=$pdo->prepare("SELECT id,name,slug,availability FROM cities WHERE country_id=:country AND status='published' ORDER BY name");
-        $countryProfileQuery=$pdo->prepare("SELECT DISTINCT p.slug,p.display_name,p.availability FROM profile_locations pl JOIN profiles p ON p.id=pl.profile_id WHERE pl.country_id=:country AND pl.city_id IS NULL AND p.profile_status='published' AND p.consent_confirmed=1 AND p.age_statement IS NOT NULL AND p.availability<>'not_listed' ORDER BY p.display_name");
-        $cityProfileQuery=$pdo->prepare("SELECT DISTINCT p.slug,p.display_name,p.availability FROM profile_locations pl JOIN profiles p ON p.id=pl.profile_id WHERE pl.country_id=:country AND pl.city_id=:city AND p.profile_status='published' AND p.consent_confirmed=1 AND p.age_statement IS NOT NULL AND p.availability<>'not_listed' ORDER BY p.display_name");
+        $citiesByCountry=[];$profilesByCountry=[];$profilesByCity=[];
+        foreach($pdo->query("SELECT id,country_id,name,slug,availability FROM cities WHERE status='published' ORDER BY name")->fetchAll() as $city){
+            $cityId=(int)$city['id'];$countryId=(int)$city['country_id'];
+            $citiesByCountry[$countryId][]=['id'=>$cityId,'name'=>(string)$city['name'],'slug'=>(string)$city['slug'],'status'=>$labels[(string)$city['availability']]??'Coming Soon','profiles'=>[]];
+        }
+        $profileRows=$pdo->query("SELECT pl.country_id,pl.city_id,p.slug,p.display_name,p.availability FROM profile_locations pl JOIN profiles p ON p.id=pl.profile_id WHERE p.profile_status='published' AND p.consent_confirmed=1 AND p.age_statement IS NOT NULL AND p.availability<>'not_listed' ORDER BY p.display_name")->fetchAll();
+        foreach($profileRows as $profile){
+            $slug=(string)$profile['slug'];if(!location_profile_is_public($slug))continue;
+            $data=['slug'=>$slug,'name'=>(string)$profile['display_name'],'availability'=>$labels[(string)$profile['availability']]??'Requires Confirmation'];
+            if($profile['city_id']===null)$profilesByCountry[(int)$profile['country_id']][]=$data;
+            else $profilesByCity[(int)$profile['city_id']][]=$data;
+        }
         $countries=[];
         foreach($rows as $row){
-            $countryId=(int)$row['id'];
-            $countryProfileQuery->execute(['country'=>$countryId]);
-            $profiles=[];
-            foreach($countryProfileQuery->fetchAll() as $profile){
-                $slug=(string)$profile['slug'];
-                if(location_profile_is_public($slug))$profiles[]=['slug'=>$slug,'name'=>(string)$profile['display_name'],'availability'=>$labels[(string)$profile['availability']]??'Requires Confirmation'];
-            }
-            $cityQuery->execute(['country'=>$countryId]);
-            $cities=[];
-            foreach($cityQuery->fetchAll() as $city){
-                $cityId=(int)$city['id'];
-                $cityProfileQuery->execute(['country'=>$countryId,'city'=>$cityId]);
-                $cityProfiles=[];
-                foreach($cityProfileQuery->fetchAll() as $profile){
-                    $slug=(string)$profile['slug'];
-                    if(location_profile_is_public($slug))$cityProfiles[]=['slug'=>$slug,'name'=>(string)$profile['display_name'],'availability'=>$labels[(string)$profile['availability']]??'Requires Confirmation'];
-                }
-                $cities[]=['name'=>(string)$city['name'],'slug'=>(string)$city['slug'],'status'=>$labels[(string)$city['availability']]??'Coming Soon','profiles'=>$cityProfiles];
-            }
+            $countryId=(int)$row['id'];$countryCities=$citiesByCountry[$countryId]??[];
+            foreach($countryCities as &$city){$city['profiles']=$profilesByCity[$city['id']]??[];unset($city['id']);}unset($city);
             $countries[]=[
                 'code'=>(string)$row['iso2'],
                 'name'=>(string)$row['name'],
                 'region'=>(string)($row['region']??''),
                 'status'=>$labels[(string)$row['availability']]??'Coming Soon',
                 'featured'=>(bool)$row['featured'],
-                'cities'=>$cities,
-                'profiles'=>$profiles,
+                'cities'=>$countryCities,
+                'profiles'=>$profilesByCountry[$countryId]??[],
             ];
         }
         echo json_encode(['version'=>2,'countries'=>$countries],JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE);
