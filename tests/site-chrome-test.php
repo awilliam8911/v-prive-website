@@ -20,5 +20,5 @@ $safePath=static fn(string $value):bool=>preg_match($safePathPattern,$value)===1
 foreach(['/journal/','/contact/?source=nav'] as $path)if(!$safePath($path))throw new RuntimeException('Valid same-site menu path rejected: '.$path);
 foreach(['//evil.example','/../private','javascript:alert(1)'] as $path)if($safePath($path))throw new RuntimeException('Unsafe menu path accepted: '.$path);
 $dashboard=$read('admin/index.php');if(!str_contains($dashboard,'/admin/site-chrome.php'))throw new RuntimeException('Header/footer manager is not linked from the dashboard.');
-$home=$read('index.html');foreach(['velora-payment-list','Bitcoin','Visa','Zelle','PayPal','Calle Falsa 123, Colonia Centro, Ciudad de México, CDMX, Mexico'] as $needle)if(!str_contains($home,$needle))throw new RuntimeException('Existing payment/address content was not preserved: '.$needle);
+$home=$read('index.html');foreach(['velora-payment-list','Bitcoin','Visa','Mastercard','Bank transfer','Zelle','PayPal','Calle Falsa 123, Colonia Centro, Ciudad de México, CDMX, Mexico'] as $needle)if(!str_contains($home,$needle))throw new RuntimeException('Existing payment/address content was not preserved: '.$needle);
 echo "Site chrome, navigation governance and preservation regression tests passed.",PHP_EOL;
