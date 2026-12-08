@@ -6,7 +6,7 @@ if($admin===false||$endpoint===false)throw new RuntimeException('Profile locatio
 foreach(["velora_admin_require('profiles.manage')","velora_admin_can('locations.manage')",'velora_admin_check_csrf','profile_locations','beginTransaction','FOR UPDATE','consent_confirmed=1','age_statement IS NOT NULL','profile_location.created'] as $needle){
  if(!str_contains($admin,$needle))throw new RuntimeException('Profile location safeguard missing: '.$needle);
 }
-foreach(["city_id']==null","p.profile_status='published'","p.consent_confirmed=1","p.availability='available'","location_profile_is_public"] as $needle){
+foreach(["city_id']===null","p.profile_status='published'","p.consent_confirmed=1","p.availability='available'","location_profile_is_public"] as $needle){
  if(!str_contains($endpoint,$needle))throw new RuntimeException('Public profile location output missing safeguard: '.$needle);
 }
 echo "Profile location association and public consent/availability checks passed.",PHP_EOL;
