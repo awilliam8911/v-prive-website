@@ -261,3 +261,12 @@ The Contact Channels module and its exact social-host validation, PHP form-name 
 ### Latest full-branch CI verification
 
 GitHub Actions run 48040691455 passed on both PHP 8.4 and PHP 8.5 at branch head a196f127241604155da9e8411caa26490fd84b67. This included the 24 PHP regression tests, JavaScript syntax validation and protected project-data validation. Live HostSailor and browser acceptance remain outstanding.
+
+
+## Homepage profile-card consistency — 2026-12-08
+
+- Source review found that four curated homepage profile cards contained incorrect image alt text; one card's image link also pointed to a different profile route than its displayed name.
+- Corrected the four alt attributes to match the displayed profile names and corrected the Nicole image link to /model/nicole/.
+- Added a regression test that checks all four curated cards for matching alt text and profile route slugs.
+- GitHub Actions run 48041134461 passed both PHP 8.4 and PHP 8.5, including the expanded 25-test suite, JavaScript syntax and project-data validation.
+- Browser verification of the homepage remains outstanding.
