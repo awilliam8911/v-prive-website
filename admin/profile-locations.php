@@ -6,6 +6,7 @@ $pdo=velora_db();
 function admin_profile_locations_h(string $v):string{return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 $errors=[];$notice='';
 $profiles=$pdo->query("SELECT id,slug,display_name FROM profiles WHERE profile_status='published' AND consent_confirmed=1 AND age_statement IS NOT NULL AND availability<>'not_listed' ORDER BY display_name")->fetchAll();
+$profiles=array_values(array_filter($profiles,static fn($p)=>preg_match('/^[a-z0-9-]+$/',(string)$p['slug'])===1&&is_file(dirname(__DIR__).'/model/'.(string)$p['slug'].'/index.html')));
 $countries=$pdo->query("SELECT id,name FROM countries WHERE status='published' ORDER BY name")->fetchAll();
 $cities=$pdo->query("SELECT id,country_id,name FROM cities WHERE status='published' ORDER BY name")->fetchAll();
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
@@ -16,7 +17,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
    $profileId=filter_var($_POST['profile_id']??'',FILTER_VALIDATE_INT);$countryId=filter_var($_POST['country_id']??'',FILTER_VALIDATE_INT);$cityRaw=trim((string)($_POST['city_id']??''));$cityId=$cityRaw===''?null:filter_var($cityRaw,FILTER_VALIDATE_INT);
    if(!is_int($profileId)||$profileId<1||!is_int($countryId)||$countryId<1||($cityRaw!==''&&(!is_int($cityId)||$cityId<1)))$errors[]='Choose a valid profile, country and optional city.';
    $profileQuery=$pdo->prepare("SELECT slug FROM profiles WHERE id=:id AND profile_status='published' AND consent_confirmed=1 AND age_statement IS NOT NULL AND availability<>'not_listed'");$profileQuery->execute(['id'=>$profileId]);$profileSlug=$profileQuery->fetchColumn();
-   if(!$profileSlug||!is_file(dirname(__DIR__).'/model/'.(string)$profileSlug.'/index.html'))$errors[]='Choose a consented published profile with an existing public profile route.';
+   if(!$profileSlug||!preg_match('/^[a-z0-9-]+$/',(string)$profileSlug)||!is_file(dirname(__DIR__).'/model/'.(string)$profileSlug.'/index.html'))$errors[]='Choose a consented published profile with an existing public profile route.';
    $countryQuery=$pdo->prepare("SELECT id FROM countries WHERE id=:id AND status='published'");$countryQuery->execute(['id'=>$countryId]);if(!$countryQuery->fetchColumn())$errors[]='Choose a published country.';
    if($cityId!==null){$cityQuery=$pdo->prepare("SELECT id FROM cities WHERE id=:id AND country_id=:country AND status='published'");$cityQuery->execute(['id'=>$cityId,'country'=>$countryId]);if(!$cityQuery->fetchColumn())$errors[]='Choose a published city within the selected country.';}
    if($errors===[])try{
