@@ -21,7 +21,7 @@ The first import copies the existing 237-country JSON directory only when the SQ
 Add owner-verified city records under an existing published country. A city cannot be marked Available unless its parent country is already verified Available. No city data is preloaded.
 
 ### Profiles
-Create and manage SQL profile records as Draft, Published or Archived. Publishing requires a documented adult-status statement, written publication consent and an explicit availability status. Do not invent or bulk-import profile details. Existing public profile pages remain static and are not yet rendered from this table.
+Create and manage SQL profile records as Draft, Published or Archived. Publishing requires a documented adult-status statement, written publication consent and an explicit availability status. Do not invent or bulk-import profile details. Existing public profile pages remain static and are not yet rendered from this table. The Profile Locations screen associates consented published SQL profiles with published countries/cities; public links are shown only when the country and city are verified Available and the existing static profile route is present.
 
 ### Administrators
 Create staff accounts and assign one seeded role. Accounts can be activated, suspended or disabled. Self-modification is blocked, suspended accounts have their sessions revoked, and the last active Super Admin cannot be demoted or suspended. Role changes clear stale individual permission overrides. Password reset by email and MFA are not yet implemented.
