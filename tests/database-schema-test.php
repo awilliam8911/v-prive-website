@@ -52,8 +52,7 @@ foreach (['en','fr','de','es','pt'] as $locale) {
         throw new RuntimeException('Required language missing from SQL seed: ' . $locale);
     }
 }
-if (str_contains($seed, '\
-')) {
+if (str_contains($seed, chr(92) . 'n')) {
     throw new RuntimeException('Seed SQL contains a literal escaped newline.');
 }
 if (!str_contains($seed, "'faqs.manage'")) {
