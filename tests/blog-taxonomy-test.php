@@ -8,4 +8,10 @@ $editor=$read('admin/editorial.php');foreach(['category_ids','tag_ids','blog_pos
 $archive=$read('blog.php');foreach(['categorySlug','tagSlug','blog_post_categories','blog_post_tags','alternateLocales','COUNT(DISTINCT p.id)'] as $needle)if(!str_contains($archive,$needle))throw new RuntimeException('Missing public journal filters or hreflang coverage '.$needle);
 $post=$read('blog-post.php');foreach(['postCategories','postTags','hreflang','og:title'] as $needle)if(!str_contains($post,$needle))throw new RuntimeException('Missing article taxonomy or SEO metadata '.$needle);
 $dashboard=$read('admin/index.php');if(!str_contains($dashboard,'/admin/blog-taxonomy.php'))throw new RuntimeException('Taxonomy page not linked from dashboard.');
+
+if(!str_contains($admin,'categoryTranslationsById')||!str_contains($admin,'tagTranslationsById')||!str_contains($admin,'Save category / translation')||!str_contains($admin,'Save tag / translation'))throw new RuntimeException('Existing taxonomy terms must support safe per-language editing.');
+if(!str_contains($editor,'SELECT category_id FROM blog_post_categories')||!str_contains($editor,'SELECT tag_id FROM blog_post_tags')||!str_contains($editor,'SELECT r.id,r.revision_no'))throw new RuntimeException('Existing article taxonomy and revision assignments must load.');
+foreach(['restore_blog_revision','Restore as draft','JSON_THROW_ON_ERROR','blog.revision_restored'] as $needle)if(!str_contains($editor,$needle))throw new RuntimeException('Missing validated article revision restore '.$needle);
+foreach(["c.status='published'","tg.status='active'","UTC_TIMESTAMP()"] as $needle)if(!str_contains($archive,$needle))throw new RuntimeException('Public journal must filter only published taxonomy and content.');
+foreach(["c.status='published'","tg.status='active'","blog_post_h"] as $needle)if(!str_contains($post,$needle))throw new RuntimeException('Public article taxonomy must be published-only and escaped.');
 echo "Blog taxonomy, revision history and public journal SEO regression tests passed.",PHP_EOL;
