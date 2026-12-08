@@ -338,14 +338,14 @@
           image.removeAttribute('srcset');
           image.removeAttribute('sizes');
           image.alt = profile.alt || profile.name;
+        } else if (image) {
+          image.remove();
         }
         card.dataset.profileSlug = profile.slug;
         nextCards.push(card);
       });
-      if (nextCards.length) {
-        list.replaceChildren(...nextCards);
-        list.dataset.sqlManaged = 'true';
-      }
+      list.replaceChildren(...nextCards);
+      list.dataset.sqlManaged = 'true';
     })
     .catch(() => {
       // Keep the original static directory as a graceful fallback if SQL is unavailable.
