@@ -435,12 +435,13 @@ function velora_content_import_services(PDO $pdo,string $root,int $actorId): arr
             if(!$loaded)throw new RuntimeException('A service page could not be parsed.');
             $xpath=new DOMXPath($dom);
             $heading=$xpath->query('//main//h1')->item(0);
-            $name=trim((string)($heading?->textContent??($directoryDescriptions[$slug]['name']??'')));
+            $name=trim((string)($directoryDescriptions[$slug]['name']??''));if($name==='')$name=trim((string)($heading?->textContent??''));
             if($name==='')$name=ucwords(str_replace('-',' ',$slug));
             $meta=$xpath->query("//meta[translate(@name,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='description']")->item(0);
             $description=(string)($directoryDescriptions[$slug]['description']??'');
             if($description==='')$description=trim((string)($meta?->getAttribute('content')??''));
             if(strlen($name)>160||strlen($description)>60000)throw new RuntimeException('A service name or description exceeds the database limit.');
+            if(preg_match('/[$€£][[:space:]]*[0-9]|[0-9][[:space:]]*(USD|EUR|GBP)/i',$name.' '.$description))throw new RuntimeException('Public pricing language was detected in an existing service description.');
             $imageNode=$xpath->query('//main//img[@src]')->item(0);
             $imagePath=null;
             if($imageNode){
@@ -450,7 +451,8 @@ function velora_content_import_services(PDO $pdo,string $root,int $actorId): arr
                     $absolute=realpath($candidate);$realRoot=realpath($root);
                     if($absolute&&$realRoot&&str_starts_with($absolute,$realRoot.DIRECTORY_SEPARATOR)&&is_file($absolute)){
                         $relativeAsset=str_replace(DIRECTORY_SEPARATOR,'/',substr($absolute,strlen($realRoot)+1));
-                        if(str_starts_with($relativeAsset,'assets/')||str_starts_with($relativeAsset,'uploads/'))$imagePath='/'.$relativeAsset;
+                        $imageInfo=@getimagesize($absolute);
+                        if((str_starts_with($relativeAsset,'assets/')||str_starts_with($relativeAsset,'uploads/'))&&$imageInfo&&in_array($imageInfo['mime'],['image/jpeg','image/png','image/webp'],true))$imagePath='/'.$relativeAsset;
                     }
                 }
             }
