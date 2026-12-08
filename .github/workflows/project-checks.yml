@@ -93,6 +93,8 @@ jobs:
         run: php tests/profile-content-import-test.php
       - name: Run profile detail attribute regression tests
         run: php tests/profile-details-test.php
+      - name: Run FAQ and SEO import regression tests
+        run: php tests/site-content-import-test.php
       - name: Run profile location association regression tests
         run: php tests/admin-profile-locations-test.php
 
