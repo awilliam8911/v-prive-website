@@ -15,7 +15,7 @@ $rewrite=$read('.htaccess');
 $site=$read('assets/theme/site.js');
 $checks=[
  [$migration,'legacy_review'],[$migration,'is_directory_visible'],[$migration,'profile_source_pages'],[$migration,'content_import_runs'],
- [$importer,"glob($root . '/model/*/index.html')"],[$importer,'source_html'],[$importer,"'legacy_review',0"],[$importer,'INSERT IGNORE INTO profile_media'],[$importer,'$directorySlugs'],
+ [$importer,"glob(\$root . '/model/*/index.html')"],[$importer,'source_html'],[$importer,"'legacy_review',0"],[$importer,'INSERT IGNORE INTO profile_media'],[$importer,'$directorySlugs'],
  [$importPage,'velora_admin_require'],[$importPage,'velora_content_import_profile_sources'],[$importPage,'confirm_import'],
  [$profiles,'INSERT INTO profiles'],[$profiles,'UPDATE profiles SET'],[$profiles,'is_directory_visible'],[$profiles,'profile-media.php'],[$profiles,'profile-delete.php'],
  [$delete,"profile_status='deleted'"],[$delete,'velora_admin_check_csrf'],[$delete,'velora_admin_audit'],
