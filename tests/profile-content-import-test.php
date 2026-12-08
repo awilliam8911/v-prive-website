@@ -14,15 +14,15 @@ $directory=$read('profiles-data.php');
 $rewrite=$read('.htaccess');
 $site=$read('assets/theme/site.js');
 $checks=[
- [$migration,'legacy_review'],[$migration,'is_directory_visible'],[$migration,'profile_source_pages'],[$migration,'content_import_runs'],
- [$importer,"glob(\$root . '/model/*/index.html')"],[$importer,'source_html'],[$importer,"'not_listed','legacy_review',:directory_visible,0"],[$importer,'INSERT IGNORE INTO profile_media'],[$importer,'$directorySlugs'],
+ [$migration,'legacy_review'],[$migration,'is_directory_visible'],[$migration,'profile_source_pages'],[$migration,'content_import_runs'],[$migration,'profile_source_media'],
+ [$importer,"glob(\$root . '/model/*/index.html')"],[$importer,'source_html'],[$importer,"'not_listed','legacy_review',:directory_visible,0"],[$importer,'INSERT IGNORE INTO profile_media'],[$importer,'profile_source_media'],[$importer,'is_excluded'],[$importer,'$directorySlugs'],
  [$importPage,'velora_admin_require'],[$importPage,'velora_content_import_profile_sources'],[$importPage,'confirm_import'],
  [$profiles,'INSERT INTO profiles'],[$profiles,'UPDATE profiles SET'],[$profiles,'is_directory_visible'],[$profiles,'profile-media.php'],[$profiles,'profile-delete.php'],
  [$delete,"profile_status='deleted'"],[$delete,'velora_admin_check_csrf'],[$delete,'velora_admin_audit'],
- [$profileMedia,"velora_admin_require('profiles.manage')"],[$profileMedia,"'attach'"],[$profileMedia,"'replace'"],[$profileMedia,"'detach'"],[$profileMedia,"'delete'"],[$profileMedia,'media_status'],
+ [$profileMedia,"velora_admin_require('profiles.manage')"],[$profileMedia,"'attach'"],[$profileMedia,"'replace'"],[$profileMedia,"'detach'"],[$profileMedia,"'delete'"],[$profileMedia,"'replace_one'"],[$profileMedia,"'move'"],[$profileMedia,"'alt'"],[$profileMedia,'profile_source_media'],[$profileMedia,'media_status'],
  [$media,'INSERT INTO profile_media'],[$media,'profile_id'],
  [$renderer,'profile_source_pages'],[$renderer,'legacy_review'],[$renderer,'profile_media'],[$renderer,'profile-gallery-empty'],
- [$directory,'is_directory_visible'],[$directory,"'legacy_review'"],
+ [$directory,'is_directory_visible'],[$directory,'content_import_runs'],[$directory,'managed'],[$directory,"'legacy_review'"],
  [$rewrite,'profile-view.php?slug=$1'],[$site,"fetch('/profiles-data.php'"],[$site,'SQL profile catalogue becomes the source of truth']
 ];
 foreach($checks as [$source,$needle])if(!str_contains($source,$needle))throw new RuntimeException('Profile CMS migration requirement missing: '.$needle);
