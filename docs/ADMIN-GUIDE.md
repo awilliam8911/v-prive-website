@@ -35,6 +35,9 @@ Create/edit/archive membership plan records and review applications. Benefits an
 ### FAQs
 Create, edit and archive plain-text FAQ records by enabled language. Published records replace the static FAQ list for that locale; if no published records exist, the existing static FAQ content remains. The public endpoint renders question and answer text without injecting HTML.
 
+### Admin Sessions
+Security administrators can review the 100 most recently active admin sessions and revoke sessions that should no longer be valid. Session tokens and IP hashes are never displayed; the current session cannot be revoked from this screen.
+
 ### Audit History and System Health
 Audit History is read-only and searchable. System Health shows limited runtime, database, extension and media-storage checks without exposing credentials or infrastructure paths.
 
