@@ -12,5 +12,5 @@ $download=$read('private-media-download.php');
 foreach(["velora_admin_require('safeguarding.manage')","scan_status!=='clean'","private_media_access_logs",'no-store'] as $needle)if(strpos($download,$needle)===false)throw new RuntimeException('Missing private download safeguard '.$needle);
 $backup=$read('includes/backup.php');
 foreach(['hash_file','hash_equals','pre-restore','FOREIGN_KEY_CHECKS','backup_records'] as $needle)if(strpos($backup,$needle)===false)throw new RuntimeException('Missing backup safeguard '.$needle);
-foreach(['scripts/backup.php','scripts/restore.php'] as $path)if(strpos($read($path),'PHP_SAPI!==\'cli\'')===false)throw new RuntimeException('Backup scripts must be CLI-only.');
+foreach(['scripts/backup.php','scripts/restore.php'] as $path)if(strpos($read($path),"PHP_SAPI!=='cli'")===false)throw new RuntimeException('Backup scripts must be CLI-only.');
 echo "Platform operations regression tests passed.\n";
