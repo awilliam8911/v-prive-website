@@ -6,27 +6,33 @@
 flowchart TD
   Visitor[Visitor browser] --> Pages[Static HTML routes]
   Pages --> Assets[CSS and vanilla JavaScript]
-  JS[Browser JavaScript] --> JSON[JSON data files]
-  Visitor --> Forms[Booking, contact and membership forms]
-  Forms --> PHP[send-message.php]
-  PHP --> Mail[PHP mail transport]
-  Member[Member browser] --> Auth[member-auth.php]
-  Auth --> Lib[includes/member-lib.php]
-  Lib --> Store[Filesystem JSON member records]
-  Member --> Gallery[private-gallery.php]
-  Gallery --> Lib
-  Admin[Admin browser] --> LocationsAdmin[locations-admin.php]
-  LocationsAdmin --> Lib
-  LocationsAdmin --> LocationJSON[assets/data/locations.json]
+  Assets --> PublicData[JSON and PHP public data endpoints]
+  Visitor --> Forms[Contact, booking and membership forms]
+  Forms --> Handler[send-message.php]
+  Handler --> Enquiries[(MySQL enquiries)]
+  Handler --> Memberships[(MySQL membership applications)]
+  Handler --> Mail[PHP mail notification]
+  Admin[Admin browser] --> Auth[PHP authentication and RBAC]
+  Auth --> AdminDB[(Admin users, roles and sessions)]
+  Admin --> Modules[Permission-gated admin modules]
+  Modules --> BusinessDB[(Services, profiles, locations, media and plans)]
+  Modules --> Audit[(Audit logs)]
+  LocationsJS[locations.js] --> LocationsEndpoint[locations-data.php]
+  LocationsEndpoint --> BusinessDB
+  LocationsEndpoint --> JSONFallback[Locations JSON fallback]
+  BookingJS[Booking page] --> ServicesEndpoint[services-data.php]
+  ServicesEndpoint --> BusinessDB
+  Member[Legacy member browser] --> MemberPHP[Member PHP endpoints]
+  MemberPHP --> MemberStore[Protected filesystem JSON and gallery]
 ```
 
 ## Stack and constraints
 
 - Static HTML pages and directory-style routes.
 - Vanilla JavaScript and CSS; no frontend build tool was found in the repository inventory.
-- PHP 8.1+ intended runtime, Apache/cPanel and `.htaccess`.
-- JSON files for public metadata and file-based member records.
-- PHP `mail()` for enquiry delivery.
+- PHP 8.4+ recommended runtime, Apache/cPanel and `.htaccess`; CI checks PHP 8.4 and 8.5.
+- MySQL/MariaDB via PDO for admin accounts/RBAC, audit/session records, services, enquiries, membership applications, countries, profiles and media metadata.\n- JSON files remain for some public metadata and as the locations directory fallback.
+- PHP `mail()` as a separate enquiry-notification channel; SQL persistence occurs first.
 - No database, Composer manifest, package manifest, or framework was identified in the initial tree inventory.
 - Optional tawk.to integration is disabled by default and configured through JSON.
 
@@ -38,4 +44,4 @@ The project is not a conventional WordPress runtime despite WordPress-style clas
 
 ## Architectural direction
 
-Retain the static HTML + vanilla JS + PHP + JSON approach. Introduce no framework, database, or paid service without evidence that current hosting cannot support the requirement.
+Retain the static HTML + vanilla JS + PHP + MySQL/MariaDB hybrid architecture. Do not add a frontend framework or paid service without evidence.
