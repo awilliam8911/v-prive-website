@@ -8,7 +8,7 @@ $identityMigration=$read('database/migrations/013_privacy_identity_audit.sql');f
 $admin=$read('admin/platform.php');
 foreach(['GET_LOCK','booking.status_changed','privacy.request_status_changed','security.event_triaged','testimonial.reviewed','consent_reference_hash','analytics_events'] as $needle)if(strpos($admin,$needle)===false)throw new RuntimeException('Missing platform workflow '.$needle);
 $memberMigration=$read('database/migrations/014_member_private_gallery_access.sql');foreach(['member_profile_access','member_private_media_access_logs','member_gallery.manage'] as $needle)if(strpos($memberMigration,$needle)===false)throw new RuntimeException('Missing member gallery access control '.$needle);
-$memberGallery=$read('includes/member-gallery.php');foreach(['member_profile_access','approved_member','scan_status','member_private_media_access_logs'] as $needle)if(strpos($memberGallery,$needle)===false)throw new RuntimeException('Missing member gallery authorization '.$needle);
+$memberGallery=$read('includes/member-gallery.php');foreach(['member_profile_access','approved_member','scan_status','member_private_media_access_logs','private gallery'] as $needle)if(strpos($memberGallery,$needle)===false)throw new RuntimeException('Missing member gallery authorization '.$needle);
 $private=$read('includes/private-media.php');
 foreach(['DOCUMENT_ROOT','private_media_path','is_uploaded_file','finfo'] as $needle)if(strpos($private,$needle)===false)throw new RuntimeException('Missing private-media safeguard '.$needle);
 $privateAdmin=$read('admin/private-media.php');if(strpos($privateAdmin,'scan_status')===false)throw new RuntimeException('Missing private-media quarantine workflow.');
