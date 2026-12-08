@@ -16,6 +16,7 @@ foreach ([
     'profile-delete.php',
     'profile-details.php',
     'published',
+    'displayed age must be a numeric age of at least 18',
 ] as $needle) {
     if (!str_contains($source, $needle)) throw new RuntimeException('Profile module is missing required safeguard: ' . $needle);
 }
