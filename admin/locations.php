@@ -67,15 +67,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $verified = isset($_POST['confirm_verified']) && (string)$_POST['confirm_verified'] === '1';
             if (!is_int($id) || $id < 1 || !in_array($region, $regions, true) || !in_array($status, $availability, true)) {
                 $errors[] = 'Choose valid location values.';
-            } elseif ($status === 'available' && !$verified) {
-                $errors[] = 'Confirm that the destination has been verified before setting it to Available.';
             } else {
                 try {
-                    $stmt = $pdo->prepare('UPDATE countries SET region=:region,availability=:availability,featured=:featured,verified_at=:verified WHERE id=:id');
-                    $stmt->execute(['region'=>$region,'availability'=>$status,'featured'=>$featured,'verified'=>$status === 'available' ? date('Y-m-d H:i:s') : null,'id'=>$id]);
+                    $existingQuery = $pdo->prepare('SELECT availability,verified_at FROM countries WHERE id=:id LIMIT 1');
+                    $existingQuery->execute(['id'=>$id]);
+                    $existing = $existingQuery->fetch();
+                    if (!$existing) throw new RuntimeException('Destination not found.');
+                    $needsVerification = $status === 'available' && ($existing['availability'] !== 'available' || empty($existing['verified_at']));
+                    if ($needsVerification && !$verified) {
+                        $errors[] = 'Confirm that the destination has been verified before setting it to Available.';
+                    } else {
+                        $verifiedAt = $status !== 'available' ? null : ($verified ? date('Y-m-d H:i:s') : $existing['verified_at']);
+                        $stmt = $pdo->prepare('UPDATE countries SET region=:region,availability=:availability,featured=:featured,verified_at=:verified WHERE id=:id');
+                        $stmt->execute(['region'=>$region,'availability'=>$status,'featured'=>$featured,'verified'=>$verifiedAt,'id'=>$id]);
                     if ($stmt->rowCount() > 0) velora_admin_audit((int)$user['id'], 'location.updated', 'country', (string)$id, 'success', ['availability'=>$status,'region'=>$region,'featured'=>$featured]);
-                    header('Location: /admin/locations.php?updated=1', true, 303);
-                    exit;
+                        header('Location: /admin/locations.php?updated=1', true, 303);
+                        exit;
+                    }
                 } catch (Throwable $e) {
                     error_log('Velora location update failed: ' . $e->getMessage());
                     $errors[] = 'The destination could not be updated.';
