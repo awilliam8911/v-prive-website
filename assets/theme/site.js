@@ -479,7 +479,7 @@
         const heading = article.querySelector('h2,h3');
         if (heading) heading.textContent = service.name;
         const paragraph = article.querySelector('p');
-        if (paragraph && service.description) paragraph.textContent = service.description;
+        if (paragraph) paragraph.textContent = service.description || '';
         let image = article.querySelector('img');
         if (service.image_path) {
           if (!image) {
@@ -511,6 +511,7 @@
           if (wrapper && wrapper.parentElement) wrapper.remove(); else article.remove();
         }
       });
+      if (grid) managedCards.forEach((item) => { if (item.wrapper && !item.wrapper.parentElement) grid.appendChild(item.wrapper); });
       if (grid && managedCards.length && managedCards.every((item) => item.wrapper && item.wrapper.parentElement === grid)) {
         managedCards.sort((a, b) => a.sort - b.sort).forEach((item) => grid.appendChild(item.wrapper));
       }
