@@ -24,7 +24,7 @@ Add owner-verified city records under an existing published country. A city cann
 Create and manage SQL profile records as Draft, Published or Archived. Publishing requires a documented adult-status statement, written publication consent and an explicit availability status. Do not invent or bulk-import profile details. Existing public profile pages remain static and are not yet rendered from this table. The Profile Locations screen associates consented published SQL profiles with published countries/cities; public links are shown only when the country and city are verified Available and the existing static profile route is present.
 
 ### Administrators
-Create staff accounts and assign one seeded role. Accounts can be activated, suspended or disabled. Self-modification is blocked, suspended accounts have their sessions revoked, and the last active Super Admin cannot be demoted or suspended. Role changes clear stale individual permission overrides. Password reset by email and MFA are not yet implemented.
+Create staff accounts and assign one seeded role. Accounts can be activated, suspended or disabled. Self-modification is blocked, suspended accounts have their sessions revoked, and the last active Super Admin cannot be demoted or suspended. Role changes clear stale individual permission overrides. Email-based administrator password reset is implemented with migration 004; verify mail delivery on staging. MFA is not yet implemented.
 
 ### Media Library
 Upload public JPEG, PNG or WebP images up to 8 MB and 20 megapixels. Images are decoded and re-encoded to remove embedded metadata. PHP fileinfo and GD with WebP support are required. Files are public by design. Private gallery uploads and delivery are not part of this module.
@@ -49,7 +49,7 @@ Audit History is read-only and searchable. System Health shows limited runtime, 
 
 ## Important boundaries
 - The legacy member account system remains separate and filesystem-backed.
-- Public page content, translations, SEO metadata and most profile pages are still static.
+- The Pages CMS can manage selected route body content; original static HTML remains the fallback. The translation catalog is an admin editing foundation but is not yet wired throughout public pages. SEO metadata is applied client-side, and most profile pages remain static.
 - There is no payment gateway or card processing. Cryptocurrency, Visa/Mastercard, Bank Transfer, Zelle and PayPal remain preference choices only.
 - Database backups and restore operations are not managed from this dashboard. Use cPanel/phpMyAdmin backup procedures and verify restores on a separate staging database.
 - Do not publish legal identity, contact, location availability, testimonials, profile information, prices or membership benefits without owner verification.
