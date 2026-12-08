@@ -22,6 +22,9 @@ php tests/admin-memberships-test.php
 php tests/admin-audit-health-test.php
 php tests/admin-sessions-test.php
 php tests/admin-seo-test.php
+php tests/admin-pages-test.php
+php tests/admin-page-sections-test.php
+php tests/frontend-cms-test.php
 php tests/frontend-directory-test.php
 php tests/form-enquiry-storage-test.php
 php tests/admin-faqs-test.php
