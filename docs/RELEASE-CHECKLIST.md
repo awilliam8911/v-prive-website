@@ -16,7 +16,7 @@ Use this checklist on a staging copy before merging or deploying. Keep productio
 - [ ] Confirm Apache/cPanel and PHP 8.4 or newer are active; verify PDO MySQL and fileinfo, plus GD/WebP for media uploads.
 - [ ] Confirm `.htaccess` overrides, `mod_rewrite`, and `mod_headers` work on the host.
 - [ ] Confirm HTTPS works and Force HTTPS Redirect is enabled.
-- [ ] Keep `velora-private/` in the project directory with its `.htaccess` protections; set directory permissions to 0700 and populated PHP config files to 0600 where supported. The project-root and private-folder rules must continue to deny direct web access. The `VELORA_PRIVATE_DIR` environment override is optional and must not be used unless the owner explicitly chooses a different protected path.
+- [ ] Prefer database and setup-key PHP files outside the document root, configured through `VELORA_DB_CONFIG` and `VELORA_ADMIN_SETUP_KEY_FILE`; use 0700 directory and 0600 file permissions. The project-local `velora-private/` paths are compatibility fallbacks only and must retain their `.htaccess` protections.
 - [ ] Verify directory/file permissions and direct URL denial for protected storage.
 - [ ] Back up the current site and protected member data before deployment.
 - [ ] Deploy to staging first; do not use production member records for tests.
