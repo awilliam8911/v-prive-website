@@ -83,8 +83,8 @@
           const ctaUrl = safePath(headerConfig.cta_url) ? headerConfig.cta_url : '/contact/';
           const cta = h('a', 'velora-site-navigation__cta', ctaLabel); cta.href = ctaUrl; panel.append(cta);
           nav.append(toggle, panel);
-          toggle.addEventListener('click', () => { const open = toggle.getAttribute('aria-expanded') !== 'true'; toggle.setAttribute('aria-expanded', String(open)); panel.hidden = !open; document.body.classList.toggle('velora-nav-open', open); if (open) panel.querySelector('a,summary')?.focus(); });
-          nav.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); document.body.classList.remove('velora-nav-open'); toggle.focus(); } });
+          toggle.addEventListener('click', () => { const open = toggle.getAttribute('aria-expanded') !== 'true'; toggle.setAttribute('aria-expanded', String(open)); panel.hidden = !open; document.body.classList.toggle('velora-nav-open', open); if (open) { panel.querySelector('a,summary')?.focus(); } });
+          nav.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); document.body.classList.remove('velora-nav-open'); toggle.focus(); return; } if (event.key === 'Tab' && !panel.hidden) { const focusable = [...panel.querySelectorAll('a[href],button:not([disabled]),summary')]; if (!focusable.length) return; const first = focusable[0], last = focusable[focusable.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } } });
           panel.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => { if (window.matchMedia('(max-width: 900px)').matches) { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); document.body.classList.remove('velora-nav-open'); } }));
           oldNav.replaceWith(nav);
           const headerBar = nav.closest('.wp-block-group');
