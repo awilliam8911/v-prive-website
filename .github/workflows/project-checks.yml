@@ -107,6 +107,8 @@ jobs:
 
       - name: Run FAQ administration regression tests
         run: php tests/admin-faqs-test.php
+      - name: Run SEO metadata regression tests
+        run: php tests/admin-seo-test.php
 
       - name: Validate JSON data and protected site content
         run: python scripts/validate_project.py
