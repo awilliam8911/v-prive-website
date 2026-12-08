@@ -40,7 +40,7 @@ The branch is materially improved, but the project is not complete or production
 - Public enquiry SQL persistence and membership application capture; notification email is separate.
 - SQL-backed published country/service endpoints with safe fallback behavior.
 - Preservation checks for the five payment preferences and approved published address.
-- Removed `well-known-sanitized.zip` from the remediation branch; extracted site files remain.
+- Removed `well-known-sanitized.zip` from both `main` and the remediation branch; extracted site files remain. Main deletion commit: `199ddbaf9188cf218a74dac7386d7c434350ec8b`.
 
 ## Security assessment
 Implemented controls include password hashing, HTTPS-only admin login/setup, session ID regeneration, strict/HTTP-only/SameSite cookies, 30-minute idle timeout, database session revocation, login throttling, CSRF tokens, prepared SQL statements, escaped admin output, server-side permission checks, audit records, forced first-login password change and protection against removing the last active Super Admin.
