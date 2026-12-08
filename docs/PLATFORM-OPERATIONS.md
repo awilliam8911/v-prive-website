@@ -11,9 +11,8 @@ After taking a database backup, apply new migrations in order:
 3. `012_privacy_intake_controls.sql`
 4. `013_privacy_identity_audit.sql`
 5. `014_member_private_gallery_access.sql`
-4. `013_privacy_identity_audit.sql`
 
-Do not edit or rerun an already-recorded migration with a changed checksum. The existing migration runner will reject checksum drift. Migrations 010–012 are additive and use `CREATE TABLE IF NOT EXISTS` for their new structures.
+Do not edit or rerun an already-recorded migration with a changed checksum. The existing migration runner will reject checksum drift. Migrations 010–012 and 014 are additive; migration 013 adds identity-verification audit columns to the privacy-request table.
 
 ## New administration areas
 
@@ -23,7 +22,7 @@ Do not edit or rerun an already-recorded migration with a changed checksum. The 
 - `/admin/platform.php?tab=security`: triage security events. Repeated failed administrator sign-ins and permission denials are recorded for investigation.
 - `/admin/editorial.php`: create/edit journal articles and announcement content in enabled languages, maintain SEO fields, publish now or queue future article publication; `/admin/platform.php?tab=publishing` retains consent-gated testimonial review.
 - `/admin/platform.php?tab=analytics`: review operational counts and first-party page-view totals; export a privacy-minimised CSV from `/admin/report-export.php`.
-- `/admin/private-media.php`: upload restricted images/PDFs to quarantine, associate gallery assets with a profile, record safeguarding evidence, and review records. Files are never placed in public uploads.
+- `/admin/private-media.php`: upload restricted images/PDFs to quarantine, associate gallery assets with a profile, record safeguarding evidence, approve member-gallery visibility and grant/revoke profile-specific member access. Files are never placed in public uploads. The member area only serves clean images when the member grant is active and a current verified consent record explicitly names the private/member gallery scope.
 - `/privacy-request.php`: public privacy-request intake, with CSRF protection and a hashed-IP hourly submission limit.
 - `/journal/` and `/journal/{slug}/`: public journal listing and article rendering for published database records.
 - `/sitemap.xml`: database-aware sitemap extension that retains the existing static sitemap URLs and adds eligible published profiles, CMS pages and journal posts.
