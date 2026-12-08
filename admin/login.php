@@ -15,7 +15,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     } else {
         try {
             if (velora_admin_login($email, $password)) {
-                header('Location: /admin/', true, 303);
+                velora_admin_session_start();
+                $destination = !empty($_SESSION['admin_mfa_pending_user_id']) ? '/admin/mfa-challenge.php' : '/admin/';
+                header('Location: ' . $destination, true, 303);
                 exit;
             }
             $error = 'The credentials are invalid or access is temporarily limited.';
