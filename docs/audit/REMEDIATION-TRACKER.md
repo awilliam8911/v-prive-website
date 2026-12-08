@@ -131,3 +131,12 @@ The original master execution directive in the project Library is the acceptance
 - Publication is blocked unless the administrator confirms documented adult (18+) status and written publication consent, supplies an age-status statement, and explicitly selects an availability status other than Not Listed.
 - No existing profile pages or profile data were automatically imported, and no profile record has been fabricated. Public profile pages are not yet wired to this SQL module; media and destination relationships remain future work.
 - Added static consent/persistence regression checks to CI. Staging database and permission tests remain required.
+
+
+## Administrator management and forced password change — 2026-12-08
+
+- Added `/admin/users.php` for privileged staff to create administrator accounts, assign seeded roles, and activate/suspend/disable other accounts. All changes are CSRF-protected, server-authorized, prepared-statement based and audited.
+- New administrator accounts must change the initial password before accessing the dashboard. Added `/admin/change-password.php`; the change verifies the current password, requires a 14-character minimum, updates the hash and revokes all existing sessions for that account.
+- Added protection against suspending or demoting the last active Super Admin. A Super Admin role cannot be assigned by a non-Super-Admin. Role changes clear prior individual permission overrides to avoid stale privileges.
+- Self-modification is disallowed in the staff manager. Accounts are suspended/disabled rather than hard-deleted.
+- Added static regression checks to CI. Staging verification is still needed for transaction locking/concurrency, actual role authorization, session revocation and browser flows. Password reset by email and MFA remain outstanding; no mail provider or MFA secret-delivery flow has been verified.
