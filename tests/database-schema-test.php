@@ -52,7 +52,14 @@ foreach (['en','fr','de','es','pt'] as $locale) {
         throw new RuntimeException('Required language missing from SQL seed: ' . $locale);
     }
 }
-if (str_contains($seed, '\\n')) {\n    throw new RuntimeException('Seed SQL contains a literal escaped newline.');\n}\nif (!str_contains($seed, "'faqs.manage'")) {\n    throw new RuntimeException('FAQ management permission is missing from seed data.');\n}\nif (!str_contains($faqMigration, 'faqs.manage') || !str_contains($faqMigration, 'role_permissions')) {
+if (str_contains($seed, '\
+')) {
+    throw new RuntimeException('Seed SQL contains a literal escaped newline.');
+}
+if (!str_contains($seed, "'faqs.manage'")) {
+    throw new RuntimeException('FAQ management permission is missing from seed data.');
+}
+if (!str_contains($faqMigration, 'faqs.manage') || !str_contains($faqMigration, 'role_permissions')) {
     throw new RuntimeException('FAQ management permission migration is missing.');
 }
 if (!str_contains($membershipMigration, 'requested_plan_key') || !str_contains($membershipMigration, 'information_schema.columns')) {
