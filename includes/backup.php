@@ -55,7 +55,7 @@ function velora_backup_restore(PDO $pdo,int $backupId,?int $actorId=null): void 
  $hash=hash_file('sha256',$path);if(!is_string($hash)||!hash_equals((string)$record['checksum_sha256'],$hash))throw new RuntimeException('Backup checksum verification failed.');
  $gz=gzopen($path,'rb');if(!$gz)throw new RuntimeException('Backup archive could not be read.');
  $first=gzgets($gz);$meta=is_string($first)?json_decode($first,true):null;if(!is_array($meta)||($meta['kind']??'')!=='velora-backup'||(int)($meta['format']??0)!==1){gzclose($gz);throw new RuntimeException('Unsupported backup format.');}
- velora_backup_create($pdo,$actorId);
+ $preRestoreId=velora_backup_create($pdo,$actorId);$preQuery=$pdo->prepare('SELECT storage_reference,checksum_sha256,file_size FROM backup_records WHERE id=:id');$preQuery->execute(['id'=>$preRestoreId]);$preRecord=$preQuery->fetch();if(!$preRecord)throw new RuntimeException('Pre-restore safety backup record could not be verified.');
  $pdo->exec('SET FOREIGN_KEY_CHECKS=0');
  try{
   $tables=$pdo->query("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME")->fetchAll(PDO::FETCH_COLUMN);
@@ -75,6 +75,8 @@ function velora_backup_restore(PDO $pdo,int $backupId,?int $actorId=null): void 
   }
   gzclose($gz);$gz=null;$pdo->exec('SET FOREIGN_KEY_CHECKS=1');
   $pdo->prepare("UPDATE backup_records SET status='restored' WHERE id=:id")->execute(['id'=>$backupId]);
+  $pdo->prepare("INSERT INTO backup_records(backup_type,storage_reference,checksum_sha256,file_size,status,created_by,verified_at) VALUES('database',:ref,:hash,:size,'verified',:actor,NOW())")->execute(['ref'=>$preRecord['storage_reference'],'hash'=>$preRecord['checksum_sha256'],'size'=>$preRecord['file_size'],'actor'=>$actorId]);$preId=(int)$pdo->lastInsertId();
+  $pdo->prepare("INSERT INTO backup_job_runs(backup_record_id,job_type,trigger_type,status,started_at,finished_at,log_summary,initiated_by) VALUES(:id,'database','manual','verified',NOW(),NOW(),'Automatic pre-restore safety snapshot',:actor)")->execute(['id'=>$preId,'actor'=>$actorId]);
   $pdo->prepare("INSERT INTO backup_job_runs(backup_record_id,job_type,trigger_type,status,started_at,finished_at,log_summary,initiated_by) VALUES(:id,'database','manual','restored',NOW(),NOW(),'Restore completed after automatic pre-restore backup',:actor)")->execute(['id'=>$backupId,'actor'=>$actorId]);
   if($actorId!==null&&function_exists('velora_admin_audit'))velora_admin_audit($actorId,'backup.restored','backup_record',(string)$backupId,'success');
  }catch(Throwable $e){if(is_resource($gz))gzclose($gz);$pdo->exec('SET FOREIGN_KEY_CHECKS=1');throw $e;}
