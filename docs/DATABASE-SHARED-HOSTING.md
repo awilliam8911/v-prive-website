@@ -34,7 +34,7 @@ An external file referenced by `VELORA_DB_CONFIG` remains an optional hosting-op
 
 The phpMyAdmin installation path is supported without shell access. Import `database/schema.sql`, then `database/seed.sql`. The versioned migrations live in `database/migrations/`; the initial migration is a complete `CREATE TABLE IF NOT EXISTS` baseline matching `schema.sql`, and later numbered migrations add incremental changes.
 
-After the baseline import, apply numbered migrations in order: `002_membership_requested_plan.sql`, `003_faq_management_permission.sql`, `004_admin_password_resets.sql`, and `005_member_accounts.sql`. The first adds the requested monthly/annual plan key, the second adds FAQ administration permission, the fourth creates the single-use administrator password-reset token table, and the fifth creates SQL member accounts plus a one-time legacy import marker. Import each migration through phpMyAdmin's SQL tab, or a hosting operator with shell access can run `php scripts/migrate.php` from CLI. The runner is CLI-only and must never be exposed over HTTP.
+After the baseline import, apply numbered migrations in order: `002_membership_requested_plan.sql`, `003_faq_management_permission.sql`, `004_admin_password_resets.sql`, `005_member_accounts.sql`, and `006_profile_source_import.sql`. The first adds the requested monthly/annual plan key, the second adds FAQ administration permission, the fourth creates the single-use administrator password-reset token table, and the fifth creates SQL member accounts plus a one-time legacy import marker. Import each migration through phpMyAdmin's SQL tab, or a hosting operator with shell access can run `php scripts/migrate.php` from CLI. The runner is CLI-only and must never be exposed over HTTP.
 
 Never edit an already-applied migration. Add a new numbered migration and verify it on a restored staging database before production use.
  
@@ -61,7 +61,7 @@ Existing source-of-truth content is currently split across static HTML/PHP pages
 - Profile pages/media: `model/*/` directories and their existing assets.
 - Services, FAQ, legal and editorial pages: existing HTML pages.
 
-Use stable source keys/slugs, preserve media paths, and compare record counts before and after import. No fictional profiles, testimonials, enquiries or customer records are seeded.
+Use stable source keys/slugs, preserve media paths, and compare record counts before and after import. After applying migration 006, run /admin/import-content.php to discover every /model/*/index.html route and its local lightbox photographs. The importer preserves source HTML and original asset paths, creates Legacy Review records without inventing consent or availability, links each photo through profile_media, and is safe to rerun. The public models directory keeps the original 24 visible profiles; the other existing profile routes remain individually accessible but are not silently added to the directory. Use /admin/profiles.php and its Photos action to add/edit/delete profiles and manage photographs. No fictional profiles, testimonials, enquiries or customer records are seeded.
 
 ## Backup and recovery
 
