@@ -61,7 +61,7 @@ Outstanding: verify migration 004 and actual password-reset email delivery on st
 No baseline or post-change LCP, INP, CLS, Lighthouse, real-user monitoring, full link crawl, WCAG 2.2 AA audit or screen-reader test has been recorded. Do not claim measured improvement or conformance. These remain required.
 
 ## Owner and hosting decisions required
-- Verify destination availability and supply city/profile-location relationships. Reconcile the 35 static profile routes against 24 profile metadata records.
+- Verify destination availability and supply city/profile-location relationships. Confirm whether the 11 profile routes outside the 24-entry public directory are intentionally unlisted or should be published after consent and metadata review.
 - Verify profile identities, adult status, publication consent, biographies, image rights and location disclosure.
 - Confirm actual membership benefits, prices, commercial terms and activation/payment workflow.
 - Confirm legal operator, jurisdiction, privacy contact, retention and third-party processing statements with professional review.
