@@ -48,7 +48,7 @@
   }
 
   const form = document.querySelector('#model-filter');
-  const list = document.querySelector('/'.replace('/', '') ? '.wp-block-query ul.wp-block-post-template' : '');
+  const list = document.querySelector('.wp-block-query ul.wp-block-post-template');
   if (!form || !list) return;
   const searchLabel = document.createElement('label');
   searchLabel.className = 'model-filter-search';
