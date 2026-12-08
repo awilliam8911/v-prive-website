@@ -124,6 +124,23 @@ for relative in ("index.html", "booking/index.html", "membership/index.html", "p
         errors.append(f"{relative}: unable to validate payment caption ({exc})")
 
 
+# Public pages that display payment marks must use the accurate private-arrangement
+# caption or load the shared deferred site script that enforces the same wording.
+for path in sorted(ROOT.rglob("*.html")):
+    if private_parts.intersection(path.relative_to(ROOT).parts):
+        continue
+    try:
+        content = path.read_text(encoding="utf-8")
+        if "velora-payment-caption" in content and "Payment preferences are arranged privately." not in content:
+            if "/assets/theme/site.js" not in content:
+                errors.append(f"{path.relative_to(ROOT)}: misleading payment caption has no shared correction script")
+    except OSError as exc:
+        errors.append(f"{path.relative_to(ROOT)}: unable to validate payment caption ({exc})")
+
+site_script = (ROOT / "assets/theme/site.js").read_text(encoding="utf-8")
+if "caption.textContent = 'Payment preferences are arranged privately.'" not in site_script:
+    errors.append("assets/theme/site.js: shared payment caption correction is missing")
+
 # Public profile metadata is allowlisted; private price fields must never be added here.
 if isinstance(profiles, dict):
     private_price_fields = {"price", "price_amount", "currency", "rate", "hourly_rate", "fee"}
@@ -149,7 +166,7 @@ try:
         r'<FilesMatch "(^\.|^contact-config\.php$|^member-config\.php$|^member-lib\.php$)">',
         r"RewriteRule ^velora-private(?:/|$) - [F,L,NC]",
         r"RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]",
-        r"RewriteRule ^(?:config|database|tests|scripts|docs)/ - [F,L,NC]",
+        r"RewriteRule ^(?:config|database|tests|scripts|docs|includes)/ - [F,L,NC]",
         r"RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.(?:htm|html)(?:[\s?]|$) [NC]",
         r"RewriteRule ^(.*/)?index\.(?:htm|html)$ /$1 [R=301,L,NE]",
         r"RewriteCond %{THE_REQUEST} \s/+(.+)\.html(?:[\s?]|$) [NC]",
