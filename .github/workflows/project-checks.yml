@@ -72,5 +72,8 @@ jobs:
       - name: Run services administration regression tests
         run: php tests/admin-services-test.php
 
+      - name: Run enquiries administration regression tests
+        run: php tests/admin-enquiries-test.php
+
       - name: Validate JSON data and protected site content
         run: python scripts/validate_project.py
