@@ -26,13 +26,21 @@ function velora_sanitize_public_html(string $html): string {
         $value=trim($value);
         if($value===''||str_starts_with($value,'//')||preg_match('/^(?:javascript|data|vbscript):/i',$value))return false;
         $scheme=strtolower((string)parse_url($value,PHP_URL_SCHEME));
-        if($image)return $scheme==='' && (str_starts_with($value,'/')||str_starts_with($value,'./')||str_starts_with($value,'../')||!str_contains($value,':'));
+        if($image){
+            if($scheme===''&&(str_starts_with($value,'/')||str_starts_with($value,'./')||str_starts_with($value,'../')||!str_contains($value,':')))return true;
+            $host=strtolower((string)parse_url($value,PHP_URL_HOST));
+            return in_array($scheme,['http','https'],true)&&in_array($host,['velorapriveag.com','www.velorapriveag.com'],true)&&str_starts_with((string)parse_url($value,PHP_URL_PATH),'/');
+        }
         return $scheme===''||in_array($scheme,['http','https','mailto','tel'],true);
     };
     $safeStyle=static function(string $value): ?string {
         if(preg_match('/(?:expression\\s*\\(|javascript:|vbscript:|@import|-moz-binding|behavior\\s*:)/i',$value))return null;
         if(preg_match_all('/url\\(\\s*([\\\'"]?)(.*?)\\1\\s*\\)/i',$value,$matches)){
-            foreach($matches[2] as $url)if(preg_match('/^(?:https?:|data:|javascript:|vbscript:|\\/\\/)/i',trim($url)))return null;
+            foreach($matches[2] as $url){
+                $url=trim($url);$scheme=strtolower((string)parse_url($url,PHP_URL_SCHEME));$host=strtolower((string)parse_url($url,PHP_URL_HOST));
+                if(in_array($scheme,['javascript','data','vbscript'],true)||str_starts_with($url,'//'))return null;
+                if(in_array($scheme,['http','https'],true)&&!in_array($host,['velorapriveag.com','www.velorapriveag.com'],true))return null;
+            }
         }
         return strlen($value)<=2000?$value:null;
     };
