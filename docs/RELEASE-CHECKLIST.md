@@ -17,7 +17,7 @@ Use this checklist on the staging copy before production deployment. The remedia
 - [ ] Confirm Apache/cPanel and PHP 8.4 or newer are active; verify PDO MySQL and fileinfo, plus GD/WebP for media uploads.
 - [ ] Confirm `.htaccess` overrides, `mod_rewrite`, and `mod_headers` work on the host.
 - [ ] Confirm HTTPS works and Force HTTPS Redirect is enabled.
-- [ ] Prefer database and setup-key PHP files outside the document root, configured through `VELORA_DB_CONFIG` and `VELORA_ADMIN_SETUP_KEY_FILE`; use 0700 directory and 0600 file permissions. The project-local `velora-private/` paths are compatibility fallbacks only and must retain their `.htaccess` protections.
+- [ ] Use the approved project-local `velora-private/` directory shipped in the ZIP. Set directory mode 0700 and populated PHP files mode 0600; verify both root and nested `.htaccess` deny direct web access before adding secrets.
 - [ ] Verify directory/file permissions and direct URL denial for protected storage.
 - [ ] Back up the current site and protected member data before deployment.
 - [ ] Deploy the exact reviewed `main` commit to staging first; do not use production member records for tests.
@@ -25,8 +25,8 @@ Use this checklist on the staging copy before production deployment. The remedia
 ## Secrets and member access
 
 - [ ] Set `VELORA_SETUP_KEY` for the existing member-account setup only if that legacy flow remains enabled; it is separate from SQL administrator provisioning.
-- [ ] Set `VELORA_ADMIN_SETUP_KEY` privately or point `VELORA_ADMIN_SETUP_KEY_FILE` to a 0600 PHP file outside the document root; remove the one-time file or environment secret immediately after creating the first administrator.
-- [ ] Prefer a database config PHP file outside the document root; set `VELORA_DB_CONFIG` to its absolute path and use file mode 0600. The project-local protected file is compatibility fallback only.
+- [ ] Copy `velora-private/admin-setup.example.php` to `admin-setup.php`, add a unique 32+ character secret, set mode 0600, and delete the populated file immediately after creating the first administrator.
+- [ ] Copy `velora-private/database.example.php` to `database.php`, add database credentials privately, and set mode 0600. The application uses this project-local file by default.
 - [ ] Never commit the setup key or member records; do not paste secrets into GitHub issues, PR comments, or chat.
 - [ ] Create the first administrator over HTTPS.
 - [ ] Test invalid login, rate limiting, valid login, session timeout, logout, and password change.
@@ -84,7 +84,7 @@ Use this checklist on the staging copy before production deployment. The remedia
 - [ ] Back up staging files and data before schema import.
 - [ ] Import `database/schema.sql` then `database/seed.sql` through phpMyAdmin.
 - [ ] Apply migrations 002, 003, 004 and 005 in order after the baseline schema/seed import, through phpMyAdmin SQL tab or the CLI-only migration runner. Migration 001 is the baseline schema, not an additional incremental import.
-- [ ] Place populated `config/database.example.php` copy outside `public_html`; set `VELORA_DB_CONFIG` privately if needed.
+- [ ] Configure `velora-private/database.php` in the uploaded project-local directory; confirm directory mode 0700, file mode 0600, and HTTP denial before adding credentials.
 - [ ] Verify PHP PDO MySQL extension and database connectivity on staging.
 - [ ] Verify all expected tables, foreign keys, indexes, baseline roles, five languages and five payment preferences.
 - [ ] Test migration runner on a restored staging copy and verify checksum behavior.

@@ -2,14 +2,15 @@
 declare(strict_types=1);
 
 /**
- * Shared-hosting PDO connection. Prefer VELORA_DB_CONFIG pointing to a
- * restricted PHP config file outside the document root. The protected
- * project-local /velora-private directory remains a compatibility fallback.
+ * Shared-hosting PDO connection. The owner-approved default is the protected
+ * project-local /velora-private/database.php. An external VELORA_DB_CONFIG
+ * path remains an optional hosting-operator alternative.
  */
 function velora_db_config(): array {
     static $config = null;
     if (is_array($config)) return $config;
     $configuredPath = getenv('VELORA_DB_CONFIG');
+    $usingLocalConfig = false;
     if (is_string($configuredPath) && trim($configuredPath) !== '') {
         // Preferred shared-hosting configuration: an absolute PHP file outside the web root.
         if (!str_starts_with($configuredPath, DIRECTORY_SEPARATOR)) {
@@ -24,12 +25,17 @@ function velora_db_config(): array {
             throw new RuntimeException('VELORA_DB_CONFIG must resolve outside the website document root.');
         }
     } else {
-        // Backwards-compatible fallback for installations using the protected project-local directory.
+        $usingLocalConfig = true;
+        // Owner-approved default for installations using the protected project-local directory.
         $privateDir = realpath(dirname(__DIR__) . '/velora-private');
         $path = $privateDir !== false ? realpath($privateDir . '/database.php') : false;
-        if ($privateDir === false || $path === false || !is_file($path) || !is_readable($path) || !str_starts_with($path, rtrim($privateDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) {
+        if ($privateDir === false || $path === false || !is_dir($privateDir) || !is_file($path) || !is_readable($path) || !str_starts_with($path, rtrim($privateDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) {
             throw new RuntimeException('Database configuration is missing or unreadable.');
         }
+    }
+    if (DIRECTORY_SEPARATOR === '/' && $usingLocalConfig) {
+        $directoryPermissions = fileperms($privateDir);
+        if ($directoryPermissions === false || ($directoryPermissions & 0077) !== 0) throw new RuntimeException('The project-local velora-private directory must be restricted to the account (0700).');
     }
     if (DIRECTORY_SEPARATOR === '/') {
         $permissions = fileperms($path);

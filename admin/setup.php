@@ -14,8 +14,8 @@ if ($count > 0) {
     exit('Initial administrator setup is already closed.');
 }
 /**
- * Read the one-time setup secret from the process environment, a private PHP
- * config file outside the document root, or the protected project-local fallback.
+ * Read the one-time setup secret from the process environment, the protected
+ * project-local fallback, or an optional external hosting-operator config file.
  */
 function velora_admin_setup_key(): ?string {
     $key = getenv('VELORA_ADMIN_SETUP_KEY');
@@ -23,7 +23,7 @@ function velora_admin_setup_key(): ?string {
 
     $configuredPath = getenv('VELORA_ADMIN_SETUP_KEY_FILE');
     if (is_string($configuredPath) && trim($configuredPath) !== '') {
-        // Preferred shared-hosting configuration: an absolute PHP file outside the web root.
+        // Optional hosting-operator alternative: an absolute PHP file outside the web root.
         if (!str_starts_with($configuredPath, DIRECTORY_SEPARATOR)) return null;
         $realConfig = realpath($configuredPath);
         $documentRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string)$_SERVER['DOCUMENT_ROOT']) : false;
@@ -34,7 +34,11 @@ function velora_admin_setup_key(): ?string {
         $configPath = dirname(__DIR__) . '/velora-private/admin-setup.php';
         $privateDir = realpath(dirname(__DIR__) . '/velora-private');
         $realConfig = realpath($configPath);
-        if ($privateDir === false || $realConfig === false || !is_file($realConfig) || !is_readable($realConfig)) return null;
+        if ($privateDir === false || !is_dir($privateDir) || $realConfig === false || !is_file($realConfig) || !is_readable($realConfig)) return null;
+        if (DIRECTORY_SEPARATOR === '/') {
+            $directoryPermissions = fileperms($privateDir);
+            if ($directoryPermissions === false || ($directoryPermissions & 0077) !== 0) return null;
+        }
         if (!str_starts_with($realConfig, rtrim($privateDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) return null;
     }
 
@@ -57,7 +61,7 @@ function velora_admin_setup_key(): ?string {
 $setupKey = velora_admin_setup_key();
 if ($setupKey === null) {
     http_response_code(503);
-    exit('Initial setup is disabled. Configure VELORA_ADMIN_SETUP_KEY or VELORA_ADMIN_SETUP_KEY_FILE with a private setup-key file outside the website document root.');
+    exit('Initial setup is disabled. Configure the protected velora-private/admin-setup.php file (directory 0700, file 0600), or have the hosting operator set a private setup-key environment variable.');
 }
 $error = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
