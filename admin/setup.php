@@ -14,9 +14,8 @@ if ($count > 0) {
     exit('Initial administrator setup is already closed.');
 }
 /**
- * Read the one-time setup secret from the process environment or a private PHP
- * config file in the project-local /velora-private directory. The directory
- * is denied by its own .htaccess file and the root .htaccess also blocks it.
+ * Read the one-time setup secret from the process environment, a private PHP
+ * config file outside the document root, or the protected project-local fallback.
  */
 function velora_admin_setup_key(): ?string {
     $key = getenv('VELORA_ADMIN_SETUP_KEY');
@@ -58,7 +57,7 @@ function velora_admin_setup_key(): ?string {
 $setupKey = velora_admin_setup_key();
 if ($setupKey === null) {
     http_response_code(503);
-    exit('Initial setup is disabled. Check the project-local velora-private/admin-setup.php file and its access restrictions.');
+    exit('Initial setup is disabled. Configure VELORA_ADMIN_SETUP_KEY or VELORA_ADMIN_SETUP_KEY_FILE with a private setup-key file outside the website document root.');
 }
 $error = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
