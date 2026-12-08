@@ -49,7 +49,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $notice = $action==='replace'?'Primary photograph replaced.':'Photograph added to profile.';
             } elseif ($action === 'replace_one') {
                 $oldId = filter_var($_POST['old_media_id'] ?? '',FILTER_VALIDATE_INT);
-                if (!is_int($oldId) || $oldId < 1) throw new RuntimeException('Choose the photograph to replace.');
+                if (!is_int($oldId) || $oldId < 1 || $oldId === $mediaId) throw new RuntimeException('Choose a different photograph to replace the selected one.');
                 $oldLink = $pdo->prepare('SELECT sort_order,is_primary FROM profile_media WHERE profile_id=:profile AND media_id=:media LIMIT 1 FOR UPDATE');
                 $oldLink->execute(['profile'=>$id,'media'=>$oldId]);
                 $oldData = $oldLink->fetch();
