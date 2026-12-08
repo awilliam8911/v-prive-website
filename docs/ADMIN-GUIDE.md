@@ -53,3 +53,7 @@ Audit History is read-only and searchable. System Health shows limited runtime, 
 - There is no payment gateway or card processing. Cryptocurrency, Visa/Mastercard, Bank Transfer, Zelle and PayPal remain preference choices only.
 - Database backups and restore operations are not managed from this dashboard. Use cPanel/phpMyAdmin backup procedures and verify restores on a separate staging database.
 - Do not publish legal identity, contact, location availability, testimonials, profile information, prices or membership benefits without owner verification.
+
+## Public contact channels
+
+The Contact Channels screen is permission-gated by settings.manage. It lets an authorised administrator configure approved WhatsApp, Telegram, Instagram, Facebook and LinkedIn links. Values are blank unless the business supplies them. Phone numbers and usernames are normalised and social URLs are restricted to their official HTTPS hosts. Changes are audited. The public contact-channels-data.php endpoint exposes only these explicitly public keys; it never returns sensitive site_settings values. The frontend falls back to the existing contact-channels.json file if the SQL endpoint is unavailable.
