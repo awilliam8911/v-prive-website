@@ -77,6 +77,8 @@ jobs:
 
       - name: Run destination administration regression tests
         run: php tests/admin-locations-test.php
+      - name: Run city administration regression tests
+        run: php tests/admin-cities-test.php
 
       - name: Run profile administration regression tests
         run: php tests/admin-profiles-test.php
