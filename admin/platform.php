@@ -26,6 +26,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     $bookingTz=new DateTimeZone($timezone);$startDt=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$start,$bookingTz);$endDt=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$end,$bookingTz);
     if(!is_int($enquiryId)||$enquiryId<1||!$startDt||!$endDt||$endDt<=$startDt)throw new RuntimeException('Select a valid booking enquiry and an end time after its start time.');
     $startUtc=$startDt->setTimezone(new DateTimeZone('UTC'));$endUtc=$endDt->setTimezone(new DateTimeZone('UTC'));
+    if($startUtc<=new DateTimeImmutable('now',new DateTimeZone('UTC')))throw new RuntimeException('Bookings must be scheduled for a future time.');
     $q=$pdo->prepare("SELECT id FROM enquiries WHERE id=:id AND enquiry_type='booking' LIMIT 1");$q->execute(['id'=>$enquiryId]);if(!$q->fetchColumn())throw new RuntimeException('Only an existing booking enquiry can be scheduled.');
     $profileId=is_int($profileId)&&$profileId>0?$profileId:null;$assignee=is_int($assignee)&&$assignee>0?$assignee:null;
     if($profileId){$q=$pdo->prepare("SELECT id FROM profiles WHERE id=:id AND profile_status='published' AND consent_confirmed=1 LIMIT 1");$q->execute(['id'=>$profileId]);if(!$q->fetchColumn())throw new RuntimeException('The selected profile is not currently eligible for assignment.');}
@@ -69,6 +70,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     if(!is_int($id)||$id<1||(!in_array($timezone,DateTimeZone::listIdentifiers(),true)&&$timezone!=='UTC'))throw new RuntimeException('Choose a valid booking and timezone.');
     $bookingTz=new DateTimeZone($timezone);$startDt=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$start,$bookingTz);$endDt=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$end,$bookingTz);
     if(!$startDt||!$endDt||$endDt<=$startDt)throw new RuntimeException('Enter a valid start and end time.');
+    if($startDt->setTimezone(new DateTimeZone('UTC'))<=new DateTimeImmutable('now',new DateTimeZone('UTC')))throw new RuntimeException('Rescheduled bookings must remain in the future.');
     $profileId=is_int($profileId)&&$profileId>0?$profileId:null;$assignee=is_int($assignee)&&$assignee>0?$assignee:null;
     if($profileId){$q=$pdo->prepare("SELECT id FROM profiles WHERE id=:id AND profile_status='published' AND consent_confirmed=1 LIMIT 1");$q->execute(['id'=>$profileId]);if(!$q->fetchColumn())throw new RuntimeException('The selected profile is not eligible for assignment.');}
     if($assignee){$q=$pdo->prepare("SELECT id FROM admin_users WHERE id=:id AND status='active' LIMIT 1");$q->execute(['id'=>$assignee]);if(!$q->fetchColumn())throw new RuntimeException('The selected administrator is not active.');}
