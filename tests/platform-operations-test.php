@@ -10,7 +10,7 @@ $private=$read('includes/private-media.php');
 foreach(['DOCUMENT_ROOT','private_media_path','is_uploaded_file','finfo','scan_status'] as $needle)if(strpos($private,$needle)===false)throw new RuntimeException('Missing private-media safeguard '.$needle);
 $download=$read('private-media-download.php');
 foreach(["velora_admin_require('safeguarding.manage')","scan_status!=='clean'","private_media_access_logs",'no-store'] as $needle)if(strpos($download,$needle)===false)throw new RuntimeException('Missing private download safeguard '.$needle);
-$backup=$read('includes/backup.php');
+$editorial=$read('admin/editorial.php');foreach(['blog_translations','announcement_translations','scheduled_content','seo_description'] as $needle)if(strpos($editorial,$needle)===false)throw new RuntimeException('Missing editorial workflow '.$needle);\n$scheduler=$read('scripts/publish-scheduled.php');foreach(['PHP_SAPI!==\'cli\'','scheduled_content','UTC_TIMESTAMP','processed','failed'] as $needle)if(strpos($scheduler,$needle)===false)throw new RuntimeException('Missing scheduled publishing safeguard '.$needle);\n$backup=$read('includes/backup.php');
 foreach(['hash_file','hash_equals','pre-restore','FOREIGN_KEY_CHECKS','backup_records'] as $needle)if(strpos($backup,$needle)===false)throw new RuntimeException('Missing backup safeguard '.$needle);
 foreach(['scripts/backup.php','scripts/restore.php'] as $path)if(strpos($read($path),"PHP_SAPI!=='cli'")===false)throw new RuntimeException('Backup scripts must be CLI-only.');
 echo "Platform operations regression tests passed.\n";
