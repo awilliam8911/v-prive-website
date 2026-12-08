@@ -31,6 +31,7 @@ php tests/admin-faqs-test.php
 php tests/admin-translations-test.php
 php tests/admin-password-reset-test.php
 php tests/admin-settings-test.php
+php tests/homepage-content-test.php
 python scripts/validate_project.py
 ```
 
