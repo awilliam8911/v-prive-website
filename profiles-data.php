@@ -1,0 +1,32 @@
+<?php
+declare(strict_types=1);
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+header('Cache-Control: public, max-age=60, stale-while-revalidate=120');
+try {
+    require_once __DIR__ . '/includes/database.php';
+    $pdo = velora_db();
+    $sql = "SELECT p.id,p.slug,p.display_name,p.profile_status,p.availability,
+                   m.storage_name AS image_path,m.alt_text AS image_alt
+            FROM profiles p
+            LEFT JOIN profile_media pm ON pm.profile_id=p.id
+            LEFT JOIN media_assets m ON m.id=pm.media_id AND m.visibility='public' AND m.media_status='active'
+            WHERE p.profile_status IN ('published','legacy_review')
+              AND (p.profile_status='legacy_review' OR (p.consent_confirmed=1 AND p.age_statement IS NOT NULL AND p.age_statement<>'' AND p.availability<>'not_listed'))
+            ORDER BY p.is_featured DESC,p.sort_order ASC,p.display_name ASC,pm.is_primary DESC,pm.sort_order ASC";
+    $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    $profiles = [];
+    foreach ($rows as $row) {
+        $slug = (string)$row['slug'];
+        if (!isset($profiles[$slug])) $profiles[$slug] = ['slug'=>$slug,'name'=>(string)$row['display_name'],'image'=>null,'alt'=>''];
+        $path = (string)($row['image_path'] ?? '');
+        if ($profiles[$slug]['image'] === null && (str_starts_with($path,'/assets/uploads/') || str_starts_with($path,'/uploads/media/'))) {
+            $profiles[$slug]['image'] = $path;
+            $profiles[$slug]['alt'] = (string)($row['image_alt'] ?? '');
+        }
+    }
+    echo json_encode(['profiles'=>array_values($profiles)], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+} catch (Throwable $e) {
+    http_response_code(503);
+    echo json_encode(['profiles'=>[],'error'=>'directory_unavailable']);
+}
