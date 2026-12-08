@@ -6,7 +6,7 @@ function chrome_h(string $v):string{return htmlspecialchars($v,ENT_QUOTES|ENT_SU
 function chrome_config(string $raw):array{$v=json_decode($raw,true);if(!is_array($v)||!isset($v['header'],$v['footer'])||!is_array($v['header'])||!is_array($v['footer']))throw new RuntimeException('Stored header/footer configuration is invalid.');return $v;}
 $q=$pdo->query('SELECT draft_json,published_json,revision_no,published_at FROM site_chrome_config WHERE id=1');$row=$q->fetch();if(!$row){http_response_code(503);exit('Apply migration 015 before using Header & Footer Management.');}
 $draft=chrome_config((string)$row['draft_json']);$published=chrome_config((string)$row['published_json']);$errors=[];$notice='';
-$validPath=static fn(string $v):bool=>preg_match('~^/(?!/)[A-Za-z0-9/_-]*(?:\?[A-Za-z0-9_=&%-]*)?(?:#[A-Za-z][A-Za-z0-9_-]*)?$~',$v)===1&&!str_contains($v,'..');
+$validPath=static fn(string $v):bool=>preg_match('~^/(?!/)[A-Za-z0-9._!$&\'()*+,;=:@%/?#-]+$~',$v)===1&&!str_contains($v,'..')&&!str_contains($v,'//');
 $validExternal=static function(string $v):bool{$p=parse_url($v);return is_array($p)&&($p['scheme']??'')==='https'&&!empty($p['host'])&&!isset($p['user'])&&!isset($p['pass']);};
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
  if(!velora_admin_check_csrf($_POST['csrf_token']??null))$errors[]='Your session expired. Reload and try again.';
