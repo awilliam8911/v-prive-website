@@ -8,10 +8,27 @@ declare(strict_types=1);
 function velora_db_config(): array {
     static $config = null;
     if (is_array($config)) return $config;
-    $privateDir = realpath(dirname(__DIR__) . '/velora-private');
-    $path = $privateDir !== false ? realpath($privateDir . '/database.php') : false;
-    if ($privateDir === false || $path === false || !is_file($path) || !is_readable($path) || !str_starts_with($path, rtrim($privateDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) {
-        throw new RuntimeException('Database configuration is missing or unreadable.');
+    $configuredPath = getenv('VELORA_DB_CONFIG');
+    if (is_string($configuredPath) && trim($configuredPath) !== '') {
+        // Preferred shared-hosting configuration: an absolute PHP file outside the web root.
+        if (!str_starts_with($configuredPath, DIRECTORY_SEPARATOR)) {
+            throw new RuntimeException('VELORA_DB_CONFIG must be an absolute path outside the website document root.');
+        }
+        $path = realpath($configuredPath);
+        $documentRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string)$_SERVER['DOCUMENT_ROOT']) : false;
+        if ($path === false || !is_file($path) || !is_readable($path)) {
+            throw new RuntimeException('The external database configuration is missing or unreadable.');
+        }
+        if ($documentRoot !== false && ($path === $documentRoot || str_starts_with($path, rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR))) {
+            throw new RuntimeException('VELORA_DB_CONFIG must resolve outside the website document root.');
+        }
+    } else {
+        // Backwards-compatible fallback for installations using the protected project-local directory.
+        $privateDir = realpath(dirname(__DIR__) . '/velora-private');
+        $path = $privateDir !== false ? realpath($privateDir . '/database.php') : false;
+        if ($privateDir === false || $path === false || !is_file($path) || !is_readable($path) || !str_starts_with($path, rtrim($privateDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) {
+            throw new RuntimeException('Database configuration is missing or unreadable.');
+        }
     }
     if (DIRECTORY_SEPARATOR === '/') {
         $permissions = fileperms($path);
