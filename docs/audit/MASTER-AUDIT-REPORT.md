@@ -71,3 +71,14 @@ No baseline or post-change LCP, INP, CLS, Lighthouse, real-user monitoring, full
 
 ## Release assessment
 **NOT READY.** The branch is a substantial remediation step, not a completed acceptance result. Keep PR #1 draft and unmerged until the current CI run passes, remaining modules are implemented, staging browser/database/security/accessibility/performance checks are evidenced, owner data/legal decisions are resolved, and the owner explicitly authorizes merge and production deployment.
+
+## Forensic follow-up — 2026-12-08
+
+- The root .htaccess in the remediation branch contained doubled regex escaping in the dotfile FilesMatch rule and clean-URL rewrite conditions/rules. This could prevent the intended dotfile match and .html/index.html canonical redirects. Corrected in commit 4aff6880e04bea385e9b3de88ff48223a66d680c.
+- Added a regression guard for the expected Apache patterns in scripts/validate_project.py (commit 1575c91ba54b01d5cb10a70e63a9e79afb3faeef). The guard and full workflow passed in run 48046940392; the setup-key guidance correction then passed in run 48047071058.
+- Updated the initial Super Admin setup error message to explain VELORA_ADMIN_SETUP_KEY and VELORA_ADMIN_SETUP_KEY_FILE rather than directing the operator only to the project-local fallback (commit 861568a76470d10668ffd3bbb630fc39fcad3aec).
+- Latest verified branch head at this report update: 861568a76470d10668ffd3bbb630fc39fcad3aec. GitHub Actions run 48047071058 passed PHP 8.4 and 8.5, including 26 regression tests per version, PHP lint, JavaScript syntax and project-data validation.
+- PR #1 remains open, draft, unmerged and reported mergeable=false. The branch comparison against current main is diverged (537 commits ahead, 7 behind); its merge base is the original baseline 4d50615c85c56ac36c93b924640869688c2773a1, while current main is 3dc79e34cb3402ca0ba447b7cba2eb5ce1c3d7a5. Reconcile the branch history and resolve mergeability before merge.
+- Current main still contains the textual membership labels “Pricing on request” and “price on request”; the remediation branch replaces them with “Private enquiry”. No numeric public rates were detected by the branch's static HTML/JSON and public data-endpoint checks. Do not assume the live site reflects either branch until deployment is verified.
+- Both supplied website URLs remain inaccessible to the available browser inspection tool. This is an inspection limitation, not evidence that either site is offline. HostSailor database, mail, browser, accessibility, performance and backup/restore acceptance remain unverified.
+- Older sections of the remediation tracker contain historical status wording. The current implementation state is reflected in this report and the current PR description; staging verification remains the release gate.
