@@ -70,6 +70,8 @@ jobs:
 
       - name: Run database schema and migration regression tests
         run: php tests/database-schema-test.php
+      - name: Run external database configuration regression test
+        run: php tests/database-config-path-test.php
 
       - name: Run services administration regression tests
         run: php tests/admin-services-test.php
