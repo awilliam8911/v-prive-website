@@ -5,7 +5,8 @@ $root = dirname(__DIR__);
 $schema = file_get_contents($root . '/database/schema.sql');
 $migration = file_get_contents($root . '/database/migrations/001_initial_schema.sql');
 $seed = file_get_contents($root . '/database/seed.sql');
-$membershipMigration = file_get_contents($root . '/database/migrations/002_membership_requested_plan.sql');\n$faqMigration = file_get_contents($root . '/database/migrations/003_faq_management_permission.sql');
+$membershipMigration = file_get_contents($root . '/database/migrations/002_membership_requested_plan.sql');
+$faqMigration = file_get_contents($root . '/database/migrations/003_faq_management_permission.sql');
 if ($schema === false || $migration === false || $seed === false || $membershipMigration === false || $faqMigration === false) {
     throw new RuntimeException('Database SQL assets are missing.');
 }
