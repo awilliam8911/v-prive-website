@@ -15,6 +15,7 @@ After taking a database backup, apply new migrations in order:
 7. `016_translation_workflow.sql`
 8. `017_privacy_export_audit.sql`
 9. `018_blog_taxonomy_revisions.sql`
+10. `019_blog_draft_publication_safety.sql`
 
 Do not edit or rerun an already-recorded migration with a changed checksum. The existing migration runner will reject checksum drift. Migrations 010–012 and 014 are additive; migration 013 adds identity-verification audit columns to the privacy-request table.
 
