@@ -469,3 +469,63 @@ function velora_content_import_services(PDO $pdo,string $root,int $actorId): arr
     velora_admin_audit($actorId>0?$actorId:null,'content.legacy_services_imported','service',null,'success',['created'=>$result['created'],'skipped'=>$result['skipped'],'routes'=>$result['source_routes']]);
     return $result;
 }
+
+
+function velora_content_import_static_pages(PDO $pdo,string $root,int $actorId): array {
+    require_once __DIR__.'/content-html.php';
+    $excluded=['admin','assets','database','docs','includes','model','service','scripts','tests','uploads','velora-private','.github','models','services','faq','booking','contact','login','register','member','password-reset','locations','api','.well-known'];
+    $iterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root,FilesystemIterator::SKIP_DOTS));
+    $files=[];
+    foreach($iterator as $entry){
+        if(!$entry->isFile()||strtolower($entry->getFilename())!=='index.html')continue;
+        $relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($entry->getPathname(),strlen($root)+1));
+        $parts=explode('/',$relative);
+        if(in_array($parts[0],$excluded,true))continue;
+        $files[]=$entry->getPathname();
+    }
+    sort($files);
+    if(!$files)throw new RuntimeException('No eligible static page routes were found.');
+    $sourceHashes=[];
+    foreach($files as $file){$raw=file_get_contents($file);if(is_string($raw))$sourceHashes[]=str_replace(DIRECTORY_SEPARATOR,'/',substr($file,strlen($root)+1)).':'.hash('sha256',$raw);}
+    $sourceHash=hash('sha256',implode("\\n",$sourceHashes));
+    $previous=$pdo->prepare("SELECT source_sha256,result_data FROM content_import_runs WHERE import_key='legacy_static_pages' ORDER BY id DESC LIMIT 1");
+    $previous->execute();$previousRun=$previous->fetch(PDO::FETCH_ASSOC);
+    if($previousRun&&hash_equals((string)$previousRun['source_sha256'],$sourceHash)){
+        $previousData=json_decode((string)$previousRun['result_data'],true);
+        if(is_array($previousData)&&empty($previousData['errors']))return array_merge($previousData,['already_imported'=>1,'created'=>0,'skipped'=>$previousData['source_routes']??count($files)]);
+    }
+    $result=['source_routes'=>count($files),'created'=>0,'source_snapshots_updated'=>0,'skipped_interactive'=>0,'skipped_invalid'=>0,'errors'=>[]];
+    $pdo->beginTransaction();
+    try{
+        $find=$pdo->prepare('SELECT id FROM static_page_sources WHERE route_path=:route LIMIT 1');
+        $insert=$pdo->prepare("INSERT INTO static_page_sources(route_path,source_path,source_title,page_title,source_sha256,source_html,main_html,status,created_by,updated_by) VALUES(:route,:path,:source_title,:page_title,:hash,:source_html,:main_html,'published',:created_by,:updated_by)");
+        $update=$pdo->prepare('UPDATE static_page_sources SET source_path=:path,source_title=:source_title,source_sha256=:hash,source_html=:source_html,imported_at=NOW() WHERE id=:id');
+        foreach($files as $file){
+            $raw=file_get_contents($file);
+            if(!is_string($raw)){$result['errors'][]='A static page source could not be read.';continue;}
+            $relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($file,strlen($root)+1));
+            $route=$relative==='index.html'?'index':preg_replace('~/index\\.html$~','',$relative);
+            if(!is_string($route)||$route===''||!preg_match('/^[a-z0-9][a-z0-9\\/-]*$/',$route)){$result['skipped_invalid']++;continue;}
+            $dom=new DOMDocument('1.0','UTF-8');$previousLibxml=libxml_use_internal_errors(true);
+            $loaded=$dom->loadHTML('<?xml encoding="utf-8" ?>'.$raw,LIBXML_NONET|LIBXML_NOWARNING|LIBXML_NOERROR);
+            libxml_clear_errors();libxml_use_internal_errors($previousLibxml);
+            if(!$loaded){$result['skipped_invalid']++;continue;}
+            $xpath=new DOMXPath($dom);$main=$xpath->query('//main')->item(0);
+            if(!$main){$result['skipped_invalid']++;continue;}
+            if($xpath->query('.//form|.//input|.//textarea|.//select|.//button|.//script|.//iframe|.//video|.//audio',$main)->length>0||$xpath->query('.//*[@onclick or @onload or @onchange or @onsubmit]',$main)->length>0){$result['skipped_interactive']++;continue;}
+            $titleNode=$xpath->query('//title')->item(0);$sourceTitle=trim(preg_replace('/\\s+/u',' ',(string)($titleNode?->textContent??''))??'');
+            if($sourceTitle===''){$heading=$xpath->query('.//h1',$main)->item(0);$sourceTitle=trim((string)($heading?->textContent??ucwords(str_replace(['-','/'],' ',$route))));}
+            $sourceHtml='';foreach($main->childNodes as $child)$sourceHtml.=$dom->saveHTML($child);
+            try{$safeHtml=velora_sanitize_public_html($sourceHtml);}catch(Throwable $e){$result['errors'][]='A static page could not be sanitized: '.$route.'.';continue;}
+            if($safeHtml===''){$result['skipped_invalid']++;continue;}
+            $hash=hash('sha256',$raw);$find->execute(['route'=>$route]);$id=(int)$find->fetchColumn();
+            if($id>0){$update->execute(['path'=>$relative,'source_title'=>$sourceTitle,'hash'=>$hash,'source_html'=>$sourceHtml,'id'=>$id]);$result['source_snapshots_updated']++;}
+            else{$insert->execute(['route'=>$route,'path'=>$relative,'source_title'=>$sourceTitle,'page_title'=>$sourceTitle,'hash'=>$hash,'source_html'=>$sourceHtml,'main_html'=>$safeHtml,'created_by'=>$actorId>0?$actorId:null,'updated_by'=>$actorId>0?$actorId:null]);$result['created']++;}
+        }
+        $pdo->commit();
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+    $log=$pdo->prepare("INSERT INTO content_import_runs(import_key,source_sha256,result_data,created_by) VALUES('legacy_static_pages',:hash,:result,:actor)");
+    $log->execute(['hash'=>$sourceHash,'result'=>json_encode($result,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),'actor'=>$actorId>0?$actorId:null]);
+    velora_admin_audit($actorId>0?$actorId:null,'content.legacy_static_pages_imported','static_page',null,'success',['created'=>$result['created'],'updated_sources'=>$result['source_snapshots_updated'],'routes'=>$result['source_routes']]);
+    return $result;
+}
