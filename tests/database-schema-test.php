@@ -4,7 +4,8 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 $schema = file_get_contents($root . '/database/schema.sql');
 $migration = file_get_contents($root . '/database/migrations/001_initial_schema.sql');
-$seed = file_get_contents($root . '/database/seed.sql');\n$membershipMigration = file_get_contents($root . '/database/migrations/002_membership_requested_plan.sql');
+$seed = file_get_contents($root . '/database/seed.sql');
+$membershipMigration = file_get_contents($root . '/database/migrations/002_membership_requested_plan.sql');
 if ($schema === false || $migration === false || $seed === false || $membershipMigration === false) {
     throw new RuntimeException('Database SQL assets are missing.');
 }
@@ -50,7 +51,9 @@ foreach (['en','fr','de','es','pt'] as $locale) {
         throw new RuntimeException('Required language missing from SQL seed: ' . $locale);
     }
 }
-if (!str_contains($membershipMigration, 'requested_plan_key') || !str_contains($membershipMigration, 'information_schema.columns')) {\n    throw new RuntimeException('Membership plan migration must safely add requested_plan_key.');\n}\nif (preg_match('/(password|secret|private_key)\s*=\s*[\'\"][^\'\"]{8,}/i', $schema . $seed)) {
+if (!str_contains($membershipMigration, 'requested_plan_key') || !str_contains($membershipMigration, 'information_schema.columns')) {
+    throw new RuntimeException('Membership plan migration must safely add requested_plan_key.');
+}\nif (preg_match('/(password|secret|private_key)\s*=\s*[\'\"][^\'\"]{8,}/i', $schema . $seed)) {
     throw new RuntimeException('Potential credential literal detected in SQL assets.');
 }
 echo "Database schema and seed regression tests passed (" . count($tables) . " tables).\n";
