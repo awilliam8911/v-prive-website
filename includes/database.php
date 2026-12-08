@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Shared-hosting PDO connection. Credentials are loaded from VELORA_DB_CONFIG
- * or the project-local /velora-private directory protected from web access.
+ * Shared-hosting PDO connection. Credentials are loaded from the project-local
+ * /velora-private directory protected from web access.
  */
 function velora_db_config(): array {
     static $config = null;
