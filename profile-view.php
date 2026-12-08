@@ -19,8 +19,7 @@ try {
     $profile = $query->fetch(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {
     error_log('Velora profile lookup failed: ' . $e->getMessage());
-    if (is_file($staticFile)) { header('Content-Type: text/html; charset=utf-8'); readfile($staticFile); exit; }
-    http_response_code(503); exit('Profile temporarily unavailable.');
+    http_response_code(503); header('Retry-After: 60'); exit('Profile temporarily unavailable.');
 }
 if (!$profile) {
     if (is_file($staticFile)) { header('Content-Type: text/html; charset=utf-8'); readfile($staticFile); exit; }
