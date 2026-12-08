@@ -72,13 +72,13 @@
             const host = document.querySelector('footer');
             if (host) { footer = h('nav', 'velora-managed-footer-navigation'); footer.setAttribute('aria-label', 'Footer links'); host.append(footer); }
           }
-          if (footer) const appendFooterTree = (container, parentId) => footerItems.filter((item) => String(item.parent_id || '') === String(parentId || '')).forEach((item) => {
+          const appendFooterTree = (container, parentId) => footerItems.filter((item) => String(item.parent_id || '') === String(parentId || '')).forEach((item) => {
             if ([...container.querySelectorAll(':scope > a')].some((a) => a.getAttribute('href') === item.url)) return;
             const a = h('a', '', item.label); a.href = item.url; container.append(a);
             const children = footerItems.filter((child) => String(child.parent_id || '') === String(item.id));
             if (children.length) { const nested = h('div', 'velora-managed-footer-submenu'); appendFooterTree(nested, item.id); container.append(nested); }
           });
-          appendFooterTree(footer, null);
+          if (footer) appendFooterTree(footer, null);
         }
       }
     }).catch(() => {});
