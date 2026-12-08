@@ -1,0 +1,96 @@
+# Release Checklist — Velora Privé
+
+Use this checklist on a staging copy before merging or deploying. Keep production and member records backed up.
+
+## Owner-approved content that must be preserved
+
+- [ ] All five current payment methods remain in the booking form: Cryptocurrency, Bank card, Bank transfer, Zelle, and PayPal.
+- [ ] All five current payment methods remain in the membership form.
+- [ ] Existing footer payment marks and payment wording remain.
+- [ ] The currently published address remains unchanged.
+- [ ] No profile availability, location, badge, testimonial, rate, or coverage claim is invented.
+- [ ] CI public-pricing guard passes; no numeric prices appear in public HTML/JSON or public data endpoints, and administrator-only plan amounts are not exposed.
+
+## Hosting and deployment
+
+- [ ] Confirm the domain document root and that the site is deployed to the intended host.
+- [ ] Confirm Apache/cPanel and PHP 8.4 or newer are active; verify PDO MySQL and fileinfo, plus GD/WebP for media uploads.
+- [ ] Confirm `.htaccess` overrides, `mod_rewrite`, and `mod_headers` work on the host.
+- [ ] Confirm HTTPS works and Force HTTPS Redirect is enabled.
+- [ ] Prefer database and setup-key PHP files outside the document root, configured through `VELORA_DB_CONFIG` and `VELORA_ADMIN_SETUP_KEY_FILE`; use 0700 directory and 0600 file permissions. The project-local `velora-private/` paths are compatibility fallbacks only and must retain their `.htaccess` protections.
+- [ ] Verify directory/file permissions and direct URL denial for protected storage.
+- [ ] Back up the current site and protected member data before deployment.
+- [ ] Deploy to staging first; do not use production member records for tests.
+
+## Secrets and member access
+
+- [ ] Set `VELORA_SETUP_KEY` for the existing member-account setup only if that legacy flow remains enabled; it is separate from SQL administrator provisioning.
+- [ ] Set `VELORA_ADMIN_SETUP_KEY` privately or point `VELORA_ADMIN_SETUP_KEY_FILE` to a 0600 PHP file outside the document root; remove the one-time file or environment secret immediately after creating the first administrator.
+- [ ] Prefer a database config PHP file outside the document root; set `VELORA_DB_CONFIG` to its absolute path and use file mode 0600. The project-local protected file is compatibility fallback only.
+- [ ] Never commit the setup key or member records; do not paste secrets into GitHub issues, PR comments, or chat.
+- [ ] Create the first administrator over HTTPS.
+- [ ] Test invalid login, rate limiting, valid login, session timeout, logout, and password change.
+- [ ] Test that malformed member JSON fails closed and cannot enable first-admin setup.
+- [ ] Test unauthenticated access to `private-gallery.php` and verify path traversal/symlink attempts return no file.
+- [ ] Verify member gallery files are stored outside the public document root where possible.
+
+## Enquiries and booking
+
+- [ ] Verify `includes/contact-config.php` contains mailboxes controlled by the business.
+- [ ] Submit a contact enquiry and confirm actual inbox delivery.
+- [ ] Submit booking and membership enquiries and confirm the full request details arrive.
+- [ ] Test missing/invalid fields, invalid date, invalid profile slug, invalid payment method, and missing consent.
+- [ ] Test CSRF token expiry and invalid tokens.
+- [ ] Test the honeypot and the submission throttle.
+- [ ] Confirm protocol-relative `return_to` values are rejected.
+- [ ] Confirm no card details, bank credentials, wallet keys, or passwords are collected by the public forms.
+- [ ] Verify SPF and DKIM with the mail provider and test spam-folder behavior.
+
+## Locations and profile data
+
+- [ ] Review each country status with the operator; retain Coming Soon until actual coverage is confirmed.
+- [ ] Use Requires Confirmation when an enquiry needs manual availability verification.
+- [ ] Add city-level and profile-location relationships only after the business supplies verified source data.
+- [ ] Confirm the admin account can add/edit/remove countries and save changes.
+- [ ] Confirm duplicate country codes and invalid status values are rejected.
+- [ ] Verify search, region filters, pagination, featured locations, and empty/error states on desktop and mobile.
+
+## Accessibility, privacy, and performance
+
+- [ ] Test navigation using keyboard only, including focus containment, Escape, and focus return.
+- [ ] Test screen-reader names, form labels, error messages, and status announcements.
+- [ ] Test responsive layout at common mobile, tablet, and desktop widths.
+- [ ] Run Lighthouse and record Performance, Accessibility, Best Practices, and SEO scores.
+- [ ] Review third-party translation and optional chat behavior and privacy disclosures.
+- [ ] Review CSP/HSTS compatibility before enabling host-level policies.
+- [ ] Verify legal operator, privacy contact, data retention, and third-party statements while preserving the current address as instructed.
+
+## Final approval
+
+- [ ] GitHub Actions checks pass on the final PR head.
+- [ ] Staging smoke tests pass.
+- [ ] Security review findings are closed or explicitly accepted.
+- [ ] Owner approves the final PR diff.
+- [ ] Owner authorizes merge to main.
+- [ ] Owner authorizes production deployment.
+- [ ] Post-deployment smoke tests and rollback plan are completed.
+
+**Release status:** Not ready until the blocking items above are verified and approved. Repository configuration now supports `VELORA_SETUP_KEY` and `VELORA_PRIVATE_DIR`; the owner/host administrator must set and verify both privately on staging.
+
+
+## Database installation and cutover (new blocking section)
+
+- [ ] Create a separate staging MySQL/MariaDB database and restricted database user in cPanel.
+- [ ] Back up staging files and data before schema import.
+- [ ] Import `database/schema.sql` then `database/seed.sql` through phpMyAdmin.
+- [ ] Apply pending numbered migrations, including `002_membership_requested_plan.sql` and `003_faq_management_permission.sql`, through phpMyAdmin SQL tab or the CLI-only migration runner.
+- [ ] Place populated `config/database.example.php` copy outside `public_html`; set `VELORA_DB_CONFIG` privately if needed.
+- [ ] Verify PHP PDO MySQL extension and database connectivity on staging.
+- [ ] Verify all expected tables, foreign keys, indexes, baseline roles, five languages and five payment preferences.
+- [ ] Test migration runner on a restored staging copy and verify checksum behavior.
+- [ ] Test database-backed Super Admin provisioning, login, role/permission checks, first-login password change, last-Super-Admin safeguards and audit logging.
+- [ ] Import existing location JSON, profile metadata/pages/media references and editable website content using an idempotent reviewed importer; compare source/destination counts and preserve stable slugs/media references.
+- [ ] Convert each dashboard-managed module to transactional PDO CRUD with server-side permission checks.
+- [ ] Test database outage, duplicate submissions, concurrent edits, backup, restore and rollback.
+- [ ] Keep existing public routes, approved address and all five payment methods unchanged during cutover.
+- [ ] Do not merge or deploy until staging verification and owner approval.

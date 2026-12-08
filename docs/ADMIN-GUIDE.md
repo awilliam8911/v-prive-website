@@ -2,7 +2,7 @@
 
 ## Access and initial setup
 - Open `/admin/login.php` over HTTPS. Initial provisioning is available only while the `admin_users` table is empty.
-- The one-time setup key is read from `VELORA_ADMIN_SETUP_KEY` or `velora-private/admin-setup.php`. Delete the project-local setup file immediately after the first Super Admin is created; keep the database config file and directory protections.
+- The one-time setup key is read from `VELORA_ADMIN_SETUP_KEY`, `VELORA_ADMIN_SETUP_KEY_FILE` (preferred external PHP file), or the protected project-local `velora-private/admin-setup.php` fallback. External file paths must resolve outside the document root and have 0600 permissions. Delete the one-time setup file immediately after the first Super Admin is created; keep the database config file protected.
 - New staff accounts receive an initial password set by an authorized administrator and must change it at first sign-in. Passwords must be at least 14 characters.
 - Admin sessions expire after 30 minutes of inactivity. Logout revokes the database session.
 
@@ -24,7 +24,7 @@ Add owner-verified city records under an existing published country. A city cann
 Create and manage SQL profile records as Draft, Published or Archived. Publishing requires a documented adult-status statement, written publication consent and an explicit availability status. Do not invent or bulk-import profile details. Existing public profile pages remain static and are not yet rendered from this table. The Profile Locations screen associates consented published SQL profiles with published countries/cities; public links are shown only when the country and city are verified Available and the existing static profile route is present.
 
 ### Administrators
-Create staff accounts and assign one seeded role. Accounts can be activated, suspended or disabled. Self-modification is blocked, suspended accounts have their sessions revoked, and the last active Super Admin cannot be demoted or suspended. Role changes clear stale individual permission overrides. Password reset by email and MFA are not yet implemented.
+Create staff accounts and assign one seeded role. Accounts can be activated, suspended or disabled. Self-modification is blocked, suspended accounts have their sessions revoked, and the last active Super Admin cannot be demoted or suspended. Role changes clear stale individual permission overrides. Email-based administrator password reset is implemented with migration 004; verify mail delivery on staging. MFA is not yet implemented.
 
 ### Media Library
 Upload public JPEG, PNG or WebP images up to 8 MB and 20 megapixels. Images are decoded and re-encoded to remove embedded metadata. PHP fileinfo and GD with WebP support are required. Files are public by design. Private gallery uploads and delivery are not part of this module.
@@ -48,17 +48,22 @@ Security administrators can review the 100 most recently active admin sessions a
 Audit History is read-only and searchable. System Health shows limited runtime, database, extension and media-storage checks without exposing credentials or infrastructure paths.
 
 ## Important boundaries
-- The legacy member account system remains separate and filesystem-backed.
-- Public page content, translations, SEO metadata and most profile pages are still static.
+- Member accounts are now SQL-backed and remain a separate authentication system from SQL administrator accounts. Existing private JSON accounts are imported once by migration 005 with password hashes preserved; the original file is archived privately. The private gallery and member login-attempt limiter remain filesystem-backed.
+- The Pages CMS can manage selected route body content; original static HTML remains the fallback. The translation catalog is an admin editing foundation but is not yet wired throughout public pages. SEO metadata is applied client-side, and most profile pages remain static.
 - There is no payment gateway or card processing. Cryptocurrency, Visa/Mastercard, Bank Transfer, Zelle and PayPal remain preference choices only.
 - Database backups and restore operations are not managed from this dashboard. Use cPanel/phpMyAdmin backup procedures and verify restores on a separate staging database.
 - Do not publish legal identity, contact, location availability, testimonials, profile information, prices or membership benefits without owner verification.
 
-## Administrator password recovery
 
+
+## Administrator password recovery
 - The admin login page links to `/admin/forgot-password.php`.
 - Recovery responses do not reveal whether an administrator email exists. Requests are throttled using the existing hashed email/IP login-attempt mechanism.
 - Reset tokens are generated with cryptographic randomness, stored only as SHA-256 hashes, expire after 30 minutes, and are single-use. A new request invalidates previous unused tokens for that administrator.
 - The reset link is sent with PHP `mail()` using the configured sender and a strict allowlist of the production/staging hostnames. If mail delivery cannot be initiated, the token is invalidated and no reset link is exposed on screen.
 - Completing a reset requires a 14-character password, consumes all outstanding reset tokens, revokes active administrator sessions, and records an audit event.
 - Apply `database/migrations/004_admin_password_resets.sql` on existing installations using the CLI migration runner. Confirm actual mail delivery on staging before relying on recovery operationally.
+
+## Public contact channels
+
+The Contact Channels screen is permission-gated by settings.manage. It lets an authorised administrator configure approved WhatsApp, Telegram, Instagram, Facebook and LinkedIn links. Values are blank unless the business supplies them. Phone numbers and usernames are normalised and social URLs are restricted to their official HTTPS hosts. Changes are audited. The public contact-channels-data.php endpoint exposes only these explicitly public keys; it never returns sensitive site_settings values. The frontend falls back to the existing contact-channels.json file if the SQL endpoint is unavailable.

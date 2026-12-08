@@ -8,6 +8,12 @@
     nav.classList.toggle('is-menu-open', open);
     panel.classList.toggle('is-menu-open', open);
     panel.setAttribute('aria-hidden', String(!open));
+    if (open) {
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-modal', 'true');
+    } else {
+      panel.removeAttribute('aria-modal');
+    }
     opener?.setAttribute('aria-expanded', String(open));
     document.body.classList.toggle('menu-open', open);
     if (open) closer?.focus(); else opener?.focus();
@@ -23,60 +29,36 @@
     panel?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
       if (window.matchMedia('(max-width: 781px)').matches) toggleMenu(nav, false);
     }));
-    nav.querySelector('.wp-block-navigation__responsive-container')?.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') toggleMenu(nav, false);
+    panel?.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        toggleMenu(nav, false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = [...panel.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )].filter((element) => !element.hidden);
+      if (!focusable.length) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
   });
 
-  const modelForm = document.querySelector('#model-filter');
-  const modelList = document.querySelector('.wp-block-post-template');
-  if (modelForm && modelList) {
-    const cards = Array.from(modelList.children).filter((item) => item.matches('li'));
-    const fields = [
-      ['language', 'language-', 'Language'],
-      ['gender', 'gender-', 'Gender'],
-      ['service', 'service-', 'Service'],
-    ];
-    const selects = new Map();
-    fields.forEach(([name, prefix, label]) => {
-      const select = modelForm.elements.namedItem(name);
-      if (!select) return;
-      const values = new Set();
-      cards.forEach((card) => card.classList.forEach((className) => {
-        if (className.startsWith(prefix)) values.add(className.slice(prefix.length));
-      }));
-      Array.from(values).sort().forEach((value) => {
-        const option = document.createElement('option');
-        option.value = value;
-        option.textContent = value.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
-        select.append(option);
-      });
-      select.setAttribute('aria-label', label);
-      selects.set(name, prefix);
-    });
-    const count = modelForm.querySelector('[data-model-count]');
-    const applyFilters = () => {
-      let visible = 0;
-      cards.forEach((card) => {
-        const matches = Array.from(selects.entries()).every(([name, prefix]) => {
-          const value = modelForm.elements.namedItem(name).value;
-          return !value || card.classList.contains(prefix + value);
-        });
-        card.hidden = !matches;
-        if (matches) visible += 1;
-      });
-      if (count) count.textContent = `Showing ${visible} of ${cards.length} profiles.`;
-    };
-    modelForm.hidden = false;
-    modelForm.addEventListener('submit', (event) => { event.preventDefault(); applyFilters(); });
-    modelForm.addEventListener('change', applyFilters);
-    modelForm.addEventListener('reset', () => window.setTimeout(applyFilters, 0));
-    applyFilters();
-  }
-
   const status = new URLSearchParams(window.location.search).get('form_status');
   const messages = {
-    sent: 'Thank you. Your message was sent for review.',
+    sent: 'Thank you. Your request has been received for review.',
     invalid: 'Please check your name, email address, and message, then try again.',
     unavailable: 'We could not send this request. Please try again later.',
     wait: 'Please wait a few seconds before sending another message.',
@@ -211,4 +193,96 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
   else mount();
+})();
+
+
+(() => {
+  fetch('/seo-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    .then(response => response.ok ? response.json() : Promise.reject(new Error('SEO metadata unavailable')))
+    .then(data => {
+      const seo = data && data.seo;
+      if (!seo) return;
+      const setMeta = (selector, attribute, value) => {
+        if (!value) return;
+        let element = document.querySelector(selector);
+        if (!element) {
+          element = document.createElement('meta');
+          if (selector.includes('property=')) element.setAttribute('property', selector.match(/property="([^"]+)"/)[1]);
+          else element.setAttribute('name', selector.match(/name="([^"]+)"/)[1]);
+          document.head.append(element);
+        }
+        element.setAttribute(attribute, value);
+      };
+      if (seo.title) { document.title = seo.title; document.documentElement.dataset.seoManaged = 'true'; }
+      setMeta('meta[name="description"]', 'content', seo.description);
+      setMeta('meta[name="robots"]', 'content', seo.robots);
+      setMeta('meta[property="og:title"]', 'content', seo.og_title);
+      setMeta('meta[property="og:description"]', 'content', seo.og_description);
+      setMeta('meta[property="og:image"]', 'content', seo.og_image);
+      setMeta('meta[name="twitter:title"]', 'content', seo.og_title);
+      setMeta('meta[name="twitter:description"]', 'content', seo.og_description);
+      setMeta('meta[name="twitter:image"]', 'content', seo.og_image);
+      if (seo.canonical) {
+        let canonical = document.querySelector('link[rel="canonical"]');
+        if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.append(canonical); }
+        canonical.href = seo.canonical;
+      }
+    })
+    .catch(() => {});
+})();
+
+
+(() => {
+  fetch('/page-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    .then(response => response.ok ? response.json() : Promise.reject(new Error('CMS page unavailable')))
+    .then(data => {
+      const page = data && data.page;
+      const main = document.querySelector('main');
+      if (!page || !main || main.dataset.cmsRendered === 'true') return;
+      if (!document.documentElement.dataset.seoManaged && page.title) document.title = page.title;
+      const article = document.createElement('article');
+      article.className = 'cms-page';
+      const heading = document.createElement('h1');
+      heading.textContent = page.title || '';
+      article.append(heading);
+      if (typeof page.body === 'string' && page.body.trim()) {
+        page.body.split(/\r?\n\s*\r?\n/).map(text => text.trim()).filter(Boolean).forEach(text => {
+          const paragraph = document.createElement('p');
+          paragraph.textContent = text;
+          article.append(paragraph);
+        });
+      }
+      (Array.isArray(page.sections) ? page.sections : []).forEach(section => {
+        const wrapper = document.createElement('section');
+        wrapper.className = 'cms-section cms-section--' + String(section.type || 'text');
+        if (section.type === 'heading' || section.type === 'paragraph') {
+          const element = document.createElement(section.type === 'heading' ? 'h2' : 'p');
+          element.textContent = section.text || '';
+          wrapper.append(element);
+        } else if (section.type === 'list' && Array.isArray(section.items)) {
+          const list = document.createElement('ul');
+          section.items.forEach(item => { const li = document.createElement('li'); li.textContent = item; list.append(li); });
+          wrapper.append(list);
+        } else if (section.type === 'button') {
+          const link = document.createElement('a');
+          link.className = 'cms-button';
+          link.href = section.url;
+          link.textContent = section.text || '';
+          wrapper.append(link);
+        } else if (section.type === 'image') {
+          const figure = document.createElement('figure');
+          const img = document.createElement('img');
+          img.src = section.src;
+          img.alt = section.alt || '';
+          img.loading = 'lazy';
+          figure.append(img);
+          wrapper.append(figure);
+        }
+        if (wrapper.childNodes.length) article.append(wrapper);
+      });
+      if (!article.childNodes.length) return;
+      main.replaceChildren(article);
+      main.dataset.cmsRendered = 'true';
+    })
+    .catch(() => {});
 })();

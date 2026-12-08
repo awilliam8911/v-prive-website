@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Validate repository JSON data and protect agreed public-site content."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+errors: list[str] = []
+
+# Every tracked JSON data file must remain parseable.
+for path in sorted((ROOT / "assets" / "data").glob("*.json")):
+    try:
+        json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"{path.relative_to(ROOT)}: invalid JSON ({exc})")
+
+locations_path = ROOT / "assets/data/locations.json"
+try:
+    locations = json.loads(locations_path.read_text(encoding="utf-8"))
+    countries = locations.get("countries")
+    if not isinstance(countries, list) or not 1 <= len(countries) <= 300:
+        errors.append("locations.json: countries must be an array containing 1–300 records")
+    else:
+        seen: set[str] = set()
+        regions = {"Europe", "Asia", "Africa", "Americas", "Oceania"}
+        statuses = {"Available", "Requires Confirmation", "Coming Soon", "Unavailable"}
+        for index, country in enumerate(countries):
+            if not isinstance(country, dict):
+                errors.append(f"locations.json: country #{index + 1} is not an object")
+                continue
+            code = country.get("code")
+            if not isinstance(code, str) or not re.fullmatch(r"[A-Z]{2}", code):
+                errors.append(f"locations.json: country #{index + 1} has an invalid ISO-style code")
+            elif code in seen:
+                errors.append(f"locations.json: duplicate country code {code}")
+            else:
+                seen.add(code)
+            if country.get("region") not in regions:
+                errors.append(f"locations.json: {code!r} has an unsupported region")
+            if country.get("status") not in statuses:
+                errors.append(f"locations.json: {code!r} has an unsupported status")
+            if not isinstance(country.get("featured"), bool):
+                errors.append(f"locations.json: {code!r} featured must be boolean")
+except (OSError, json.JSONDecodeError, AttributeError) as exc:
+    errors.append(f"locations.json: unable to validate schema ({exc})")
+
+# Profile metadata must remain keyed by safe slugs and contain known string fields.
+profiles_path = ROOT / "assets/data/model-search.json"
+try:
+    profiles = json.loads(profiles_path.read_text(encoding="utf-8"))
+    if not isinstance(profiles, dict):
+        errors.append("model-search.json: root must be an object")
+    else:
+        for slug, metadata in profiles.items():
+            if not re.fullmatch(r"[a-z0-9-]+", slug):
+                errors.append(f"model-search.json: unsafe profile key {slug!r}")
+            if not isinstance(metadata, dict) or any(
+                not isinstance(metadata.get(field), str)
+                for field in ("location", "availability", "badge")
+            ):
+                errors.append(f"model-search.json: invalid metadata for {slug!r}")
+except (OSError, json.JSONDecodeError) as exc:
+    errors.append(f"model-search.json: unable to validate schema ({exc})")
+
+# These five methods are approved project content and must remain in both enquiry forms
+# and in the server-side allowlist. This is a regression guard, not a payment integration.
+payment_values = ("crypto", "card", "bank_transfer", "zelle", "paypal")
+for relative in ("booking/index.html", "membership/index.html", "send-message.php"):
+    try:
+        content = (ROOT / relative).read_text(encoding="utf-8")
+        for value in payment_values:
+            if f'"{value}"' not in content and f"'{value}'" not in content and f'value="{value}"' not in content:
+                errors.append(f"{relative}: required payment method {value!r} is missing")
+    except OSError as exc:
+        errors.append(f"{relative}: unable to read file ({exc})")
+
+# Public pages and public profile metadata must never disclose numeric prices.
+# Admin-only membership_plans.price_amount remains private and is deliberately not scanned.
+public_price_pattern = re.compile(
+    r"(?:[$£€₦]\s*\d|\b(?:USD|GBP|EUR|NGN|NAIRA)\s*[\d,]+|\b[\d,]+(?:\.\d{1,2})?\s*(?:USD|GBP|EUR|NGN)\b)",
+    re.IGNORECASE,
+)
+public_html = [
+    path for path in ROOT.rglob("*.html")
+    if not any(part in {"admin", "docs", "tests"} for part in path.relative_to(ROOT).parts)
+]
+public_json = sorted((ROOT / "assets" / "data").glob("*.json"))
+for path in public_html + public_json:
+    try:
+        content = path.read_text(encoding="utf-8")
+        if public_price_pattern.search(content):
+            errors.append(f"{path.relative_to(ROOT)}: numeric public pricing must remain private")
+    except OSError as exc:
+        errors.append(f"{path.relative_to(ROOT)}: unable to scan public content ({exc})")
+
+# Public JSON endpoints must not query or serialize administrator-only membership prices.
+for path in sorted(ROOT.glob("*-data.php")):
+    try:
+        endpoint = path.read_text(encoding="utf-8")
+        if "membership_plans" in endpoint or "price_amount" in endpoint or "currency" in endpoint:
+            errors.append(f"{path.relative_to(ROOT)}: private membership pricing fields must not be exposed publicly")
+    except OSError as exc:
+        errors.append(f"{path.relative_to(ROOT)}: unable to scan public endpoint ({exc})")
+
+# Public profile metadata is allowlisted; private price fields must never be added here.
+if isinstance(profiles, dict):
+    private_price_fields = {"price", "price_amount", "currency", "rate", "hourly_rate", "fee"}
+    for slug, metadata in profiles.items():
+        if isinstance(metadata, dict) and private_price_fields.intersection(metadata):
+            errors.append(f"model-search.json: private pricing fields found for {slug!r}")
+
+# Preserve the address explicitly approved by the site owner.
+approved_address = "Calle Falsa 123, Colonia Centro, Ciudad de México, CDMX, Mexico"
+for relative in ("index.html", "privacy-policy/index.html"):
+    try:
+        if approved_address not in (ROOT / relative).read_text(encoding="utf-8"):
+            errors.append(f"{relative}: approved published address is missing or changed")
+    except OSError as exc:
+        errors.append(f"{relative}: unable to read file ({exc})")
+
+
+# Guard Apache directives against accidental double-escaping. These rules protect
+# dotfiles/private configuration and preserve the site's clean URL redirects.
+try:
+    apache_rules = (ROOT / ".htaccess").read_text(encoding="utf-8")
+    expected_apache_rules = [
+        r'<FilesMatch "(^\.|^contact-config\.php$|^member-config\.php$|^member-lib\.php$)">',
+        r"RewriteRule ^velora-private(?:/|$) - [F,L,NC]",
+        r"RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.(?:htm|html)(?:[\s?]|$) [NC]",
+        r"RewriteRule ^(.*/)?index\.(?:htm|html)$ /$1 [R=301,L,NE]",
+        r"RewriteCond %{THE_REQUEST} \s/+(.+)\.html(?:[\s?]|$) [NC]",
+        r"RewriteRule ^(.+)\.html$ /$1/ [R=301,L,NE]",
+    ]
+    for rule in expected_apache_rules:
+        if rule not in apache_rules:
+            errors.append(f".htaccess: expected Apache security or rewrite rule missing/incorrect: {rule}")
+except OSError as exc:
+    errors.append(f".htaccess: unable to validate Apache rules ({exc})")
+
+if errors:
+    print("\n".join(f"ERROR: {error}" for error in errors), file=sys.stderr)
+    raise SystemExit(1)
+
+print("Project data validation passed.")
+print(f"Validated {len(list((ROOT / 'assets/data').glob('*.json')))} JSON data files.")
+print(f"Validated {len(countries)} location records and {len(profiles)} profile metadata records.")
+print("Confirmed all five payment methods and the approved published address remain present.")

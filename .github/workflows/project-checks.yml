@@ -1,0 +1,132 @@
+name: Project checks
+
+on:
+  push:
+    branches:
+      - main
+      - "audit/**"
+  pull_request:
+    branches:
+      - main
+      - "audit/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: PHP ${{ matrix.php-version }} — syntax, tests and project data
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ["8.4", "8.5"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "${{ matrix.php-version }}"
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Lint PHP files
+        shell: bash
+        run: |
+          while IFS= read -r -d '' file; do
+            php -l "$file" || exit 1
+          done < <(find . -type f -name '*.php' -not -path './.git/*' -print0)
+
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          while IFS= read -r -d '' file; do
+            node --check "$file" || exit 1
+          done < <(find assets -type f -name '*.js' -print0)
+
+      - name: Run member-storage regression tests
+        run: php tests/member-storage-test.php
+      - name: Run SQL member account regression tests
+        run: php tests/member-sql-test.php
+
+      - name: Run form redirect regression tests
+        run: php tests/form-redirect-test.php
+
+      - name: Run database schema and migration regression tests
+        run: php tests/database-schema-test.php
+      - name: Run external database configuration regression test
+        run: php tests/database-config-path-test.php
+
+      - name: Run services administration regression tests
+        run: php tests/admin-services-test.php
+
+      - name: Run enquiries administration regression tests
+        run: php tests/admin-enquiries-test.php
+
+      - name: Run destination administration regression tests
+        run: php tests/admin-locations-test.php
+      - name: Run city administration regression tests
+        run: php tests/admin-cities-test.php
+
+      - name: Run profile administration regression tests
+        run: php tests/admin-profiles-test.php
+      - name: Run profile location association regression tests
+        run: php tests/admin-profile-locations-test.php
+
+      - name: Run administrator access regression tests
+        run: php tests/admin-users-test.php
+
+      - name: Run media upload regression tests
+        run: php tests/admin-media-test.php
+
+      - name: Run membership administration regression tests
+        run: php tests/admin-memberships-test.php
+
+      - name: Run audit and system health regression tests
+        run: php tests/admin-audit-health-test.php
+      - name: Run administrator session regression tests
+        run: php tests/admin-sessions-test.php
+
+      - name: Run frontend directory regression tests
+        run: php tests/frontend-directory-test.php
+
+      - name: Run SQL enquiry storage regression tests
+        run: php tests/form-enquiry-storage-test.php
+
+      - name: Run FAQ administration regression tests
+        run: php tests/admin-faqs-test.php
+      - name: Run translation catalog regression tests
+        run: php tests/admin-translations-test.php
+      - name: Run administrator password-reset regression tests
+        run: php tests/admin-password-reset-test.php
+      - name: Run public contact settings regression tests
+        run: php tests/admin-settings-test.php
+      - name: Run homepage content consistency regression tests
+        run: php tests/homepage-content-test.php
+      - name: Run SEO metadata regression tests
+        run: php tests/admin-seo-test.php
+      - name: Run page CMS regression tests
+        run: php tests/admin-pages-test.php
+      - name: Run page section regression tests
+        run: php tests/admin-page-sections-test.php
+      - name: Run public CMS rendering regression tests
+        run: php tests/frontend-cms-test.php
+
+      - name: Validate JSON data and protected site content
+        run: python scripts/validate_project.py
