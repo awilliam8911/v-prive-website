@@ -13,10 +13,50 @@ if ($count > 0) {
     http_response_code(410);
     exit('Initial administrator setup is already closed.');
 }
-$setupKey = getenv('VELORA_ADMIN_SETUP_KEY');
-if (!is_string($setupKey) || strlen($setupKey) < 32) {
+/**
+ * Read the one-time setup secret from the process environment or a private PHP
+ * config file outside DOCUMENT_ROOT. The private file must return
+ * ['setup_key' => '...'] and have permissions restricted to this account.
+ */
+function velora_admin_setup_key(): ?string {
+    $key = getenv('VELORA_ADMIN_SETUP_KEY');
+    if (is_string($key) && strlen($key) >= 32) return $key;
+
+    $configPath = getenv('VELORA_ADMIN_SETUP_CONFIG');
+    if (!is_string($configPath) || $configPath === '') {
+        $configPath = dirname(__DIR__, 2) . '/velora-private/admin-setup.php';
+    }
+    if (!str_starts_with($configPath, DIRECTORY_SEPARATOR)) return null;
+
+    $realConfig = realpath($configPath);
+    if ($realConfig === false || !is_file($realConfig) || !is_readable($realConfig)) return null;
+
+    $documentRoot = realpath((string)($_SERVER['DOCUMENT_ROOT'] ?? ''));
+    if ($documentRoot !== false) {
+        $documentRoot = rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        if (str_starts_with($realConfig, $documentRoot)) return null;
+    }
+
+    // On Unix-like shared hosting, reject files accessible to group/others.
+    if (DIRECTORY_SEPARATOR === '/') {
+        $permissions = fileperms($realConfig);
+        if ($permissions === false || ($permissions & 0077) !== 0) return null;
+    }
+
+    try {
+        $config = require $realConfig;
+    } catch (Throwable $e) {
+        error_log('Velora setup secret config could not be loaded.');
+        return null;
+    }
+    if (!is_array($config) || !isset($config['setup_key']) || !is_string($config['setup_key']) || strlen($config['setup_key']) < 32) return null;
+    return $config['setup_key'];
+}
+
+$setupKey = velora_admin_setup_key();
+if ($setupKey === null) {
     http_response_code(503);
-    exit('Initial setup is disabled. The hosting operator must configure VELORA_ADMIN_SETUP_KEY privately.');
+    exit('Initial setup is disabled. Configure a private setup-key file outside the website document root with restricted file permissions.');
 }
 $error = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
