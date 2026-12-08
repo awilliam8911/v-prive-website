@@ -4,7 +4,7 @@
 
 ## Verified repository evidence
 - Remediation work is isolated on `audit/remediation`; PR #1 remains draft and unmerged.
-- The legacy `well-known-sanitized.zip` archive is absent from the current remediation branch tree. Extracted site files remain.
+- The legacy `well-known-sanitized.zip` archive was deleted from `main` in commit `199ddbaf9188cf218a74dac7386d7c434350ec8b` and is absent from the remediation branch. Extracted site files remain.
 - Existing payment methods remain represented in SQL seed and public form validation: Cryptocurrency, Visa/Mastercard, Bank Transfer, Zelle and PayPal.
 - The owner-approved published address remains protected by project regression validation.
 - A prior CI run (`48015182943`) passed both PHP 8.4 and PHP 8.5 at commit `40ae74aaaee0e734587a74a30bc0286a7e4c7c15`. Further code and documentation changes followed; the current PR head must pass its own CI run before this section can be updated to final.
