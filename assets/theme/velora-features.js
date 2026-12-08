@@ -14,8 +14,8 @@ const status=new URLSearchParams(location.search).get('form_status');const login
  fetch('/contact-channels-data.php',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():Promise.reject()).catch(()=>fetch(rootPath+'contact-channels.json').then(r=>r.ok?r.json():null)).then(c=>{if(!c)return;const links=[];const number=String(c.whatsappNumber||'').replace(/\D/g,'');if(number.length>=8)links.push(['WhatsApp','https://wa.me/'+number]);const tg=String(c.telegramUsername||'').replace(/^@/,'');if(/^[A-Za-z0-9_]{5,32}$/.test(tg))links.push(['Telegram','https://t.me/'+tg]);const socialHosts={Instagram:['instagram.com','www.instagram.com'],Facebook:['facebook.com','www.facebook.com','m.facebook.com'],LinkedIn:['linkedin.com','www.linkedin.com']};[['Instagram',c.instagramUrl],['Facebook',c.facebookUrl],['LinkedIn',c.linkedinUrl]].forEach(([label,url])=>{try{const parsed=new URL(url);if(parsed.protocol==='https:'&&socialHosts[label].includes(parsed.hostname))links.push([label,parsed.href]);}catch{}});if(!links.length)return;const target=document.querySelector('.v-nav')||document.querySelector('.wp-block-navigation__container');if(target)links.forEach(([label,url])=>{if(target.querySelector('a[href="'+url+'"]'))return;const a=document.createElement('a');a.href=url;a.textContent=label;a.rel='noopener noreferrer';if(url.startsWith('https://'))a.target='_blank';if(target.matches('ul')){const item=document.createElement('li');item.className='wp-block-navigation-item';item.append(a);target.append(item);}else target.append(a)});}).catch(()=>{});
   const form=document.querySelector('#model-filter'),list=document.querySelector('.wp-block-post-template');
   if(form&&list){
-    const cards=[...list.children].filter(card=>card.matches('li'));
-    const rows=cards.map(card=>({card,location:'',availability:''}));
+    let cards=[...list.children].filter(card=>card.matches('li'));
+    let rows=cards.map(card=>({card,location:'',availability:''}));
     const advanced=form.querySelector('.model-filter-advanced-fields');
     const actions=form.querySelector('.model-filter-actions');
     const makeField=(label,name,type='search')=>{const wrap=document.createElement('label');wrap.append(document.createTextNode(label));const field=document.createElement(type==='select'?'select':'input');field.name=name;if(type!=='select'){field.type=type;field.autocomplete='off';}wrap.append(field);return {wrap,field};};
@@ -32,6 +32,19 @@ const status=new URLSearchParams(location.search).get('form_status');const login
     const ageOf=card=>Number((card.textContent.match(/\b(\d{2})\s*yrs\b/i)||[])[1]||999);
     const apply=()=>{const query=(search.field.value||'').trim().toLocaleLowerCase();const visible=rows.filter(({card,location,availability})=>{const matchesQuery=!query||nameOf(card).toLocaleLowerCase().includes(query)||card.textContent.toLocaleLowerCase().includes(query);const matchesClasses=filters.every(([name,,prefix])=>{const value=form.elements.namedItem(name)?.value;return !value||card.classList.contains(prefix+value);});const locationValue=form.elements.namedItem('location')?.value;const availabilityValue=form.elements.namedItem('availability')?.value;return matchesQuery&&matchesClasses&&(!locationValue||locationValue===location)&&(!availabilityValue||availabilityValue===availability);});const order=sort.field.value;if(order==='name-asc'||order==='name-desc')visible.sort((a,b)=>nameOf(a.card).localeCompare(nameOf(b.card))*(order==='name-asc'?1:-1));else if(order==='age-asc')visible.sort((a,b)=>ageOf(a.card)-ageOf(b.card));rows.forEach(({card})=>{card.hidden=true;});visible.forEach(({card})=>{card.hidden=false;list.append(card);});if(count)count.textContent='Showing '+visible.length+' of '+rows.length+' profiles.';empty.hidden=visible.length!==0;};
     form.hidden=false;form.addEventListener('submit',event=>{event.preventDefault();apply();});form.addEventListener('input',apply);form.addEventListener('change',apply);form.addEventListener('reset',()=>setTimeout(apply,0));
+    window.addEventListener('velora:profiles-updated',()=>{
+      cards=[...list.children].filter(card=>card.matches('li'));
+      rows=cards.map(card=>({card,location:card.dataset.location||'',availability:card.dataset.availability||''}));
+      filters.forEach(([name,label,prefix])=>{
+        const select=form.elements.namedItem(name);if(!select)return;
+        const selected=select.value;
+        while(select.options.length>1)select.remove(1);
+        const values=new Set();cards.forEach(card=>card.classList.forEach(token=>{if(token.startsWith(prefix))values.add(token.slice(prefix.length));}));
+        [...values].sort().forEach(value=>select.add(new Option(value.replaceAll('-',' ').replace(/\b\w/g,char=>char.toUpperCase()),value)));
+        select.value=selected;
+      });
+      apply();
+    });
     fetch('/assets/data/model-search.json',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(response=>response.ok?response.json():Promise.reject(new Error('Directory metadata unavailable'))).then(metadata=>{rows.forEach(row=>{const anchor=row.card.querySelector('a[href*="/model/"]');const match=anchor&&/\/model\/([^/]+)/.exec(new URL(anchor.href,location.origin).pathname);const data=match?metadata[match[1]]||{}:{};row.location=String(data.location||'').trim();row.availability=String(data.availability||'').trim();row.card.dataset.location=row.location;row.card.dataset.availability=row.availability;if(row.location&&!row.card.querySelector('.v-profile-location')){const p=document.createElement('p');p.className='v-profile-location';p.textContent=row.location;row.card.append(p);}if(data.badge&&!row.card.querySelector('.v-profile-badge')){const badge=document.createElement('span');badge.className='v-profile-badge';badge.textContent=String(data.badge);row.card.prepend(badge);}});addAdvancedSelect('Location','location',[...new Set(rows.map(row=>row.location).filter(Boolean))].sort());addAdvancedSelect('Availability','availability',[...new Set(rows.map(row=>row.availability).filter(Boolean))].sort());apply();}).catch(()=>{apply();});
   }
 })();

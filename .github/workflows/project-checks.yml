@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "audit/**"
+      - "feat/**"
   pull_request:
     branches:
       - main
@@ -88,6 +89,10 @@ jobs:
 
       - name: Run profile administration regression tests
         run: php tests/admin-profiles-test.php
+      - name: Run profile content import and photo lifecycle regression tests
+        run: php tests/profile-content-import-test.php
+      - name: Run profile detail attribute regression tests
+        run: php tests/profile-details-test.php
       - name: Run profile location association regression tests
         run: php tests/admin-profile-locations-test.php
 

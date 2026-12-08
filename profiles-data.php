@@ -1,0 +1,52 @@
+<?php
+declare(strict_types=1);
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+header('Cache-Control: public, max-age=60, stale-while-revalidate=120');
+try {
+    require_once __DIR__ . '/includes/database.php';
+    $pdo = velora_db();
+    $sql = "SELECT p.id,p.slug,p.display_name,p.profile_status,p.availability,p.is_directory_visible,p.is_featured,
+                   m.storage_name AS image_path,m.alt_text AS image_alt
+            FROM profiles p
+            LEFT JOIN profile_media pm ON pm.profile_id=p.id
+            LEFT JOIN media_assets m ON m.id=pm.media_id AND m.visibility='public' AND m.media_status='active'
+            WHERE p.profile_status IN ('published','legacy_review')
+              AND (p.profile_status='legacy_review' OR (p.consent_confirmed=1 AND p.age_statement IS NOT NULL AND p.age_statement<>'' AND p.availability<>'not_listed'))
+            ORDER BY p.is_featured DESC,p.sort_order ASC,p.display_name ASC,pm.is_primary DESC,pm.sort_order ASC";
+    $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    $lastImport = $pdo->query("SELECT result_data FROM content_import_runs WHERE import_key='legacy_profiles' ORDER BY id DESC LIMIT 1")->fetchColumn();
+    $lastImportData = is_string($lastImport) ? json_decode($lastImport,true) : null;
+    $imported = is_array($lastImportData) && empty($lastImportData['errors']) && (int)($lastImportData['skipped_images'] ?? 0) === 0;
+    $profiles = [];
+    foreach ($rows as $row) {
+        $slug = (string)$row['slug'];
+        if (!isset($profiles[$slug])) $profiles[$slug] = ['id'=>(int)$row['id'],'slug'=>$slug,'name'=>(string)$row['display_name'],'directory_visible'=>(bool)$row['is_directory_visible'],'featured'=>(bool)$row['is_featured'],'image'=>null,'alt'=>'','attributes'=>[]];
+        $path = (string)($row['image_path'] ?? '');
+        if ($profiles[$slug]['image'] === null && (str_starts_with($path,'/assets/uploads/') || str_starts_with($path,'/uploads/media/'))) {
+            $profiles[$slug]['image'] = $path;
+            $profiles[$slug]['alt'] = (string)($row['image_alt'] ?? '');
+        }
+    }
+    if ($profiles) {
+        $ids = array_map(static fn(array $profile): int => (int)$profile['id'],array_values($profiles));
+        $placeholders = implode(',',array_fill(0,count($ids),'?'));
+        $attributeQuery = $pdo->prepare("SELECT profile_id,attribute_key,attribute_value FROM profile_attributes WHERE is_excluded=0 AND profile_id IN ($placeholders) ORDER BY sort_order,id");
+        $attributeQuery->execute($ids);
+        $slugById = [];
+        foreach ($profiles as $slug=>$profile) $slugById[(int)$profile['id']] = $slug;
+        foreach ($attributeQuery->fetchAll(PDO::FETCH_ASSOC) as $attribute) {
+            $profileSlug = $slugById[(int)$attribute['profile_id']] ?? null;
+            if ($profileSlug !== null) $profiles[$profileSlug]['attributes'][(string)$attribute['attribute_key']][] = (string)$attribute['attribute_value'];
+        }
+        foreach ($profiles as $profileSlug=>$profileData) {
+            foreach (($profileData['attributes']['age'] ?? []) as $ageValue) {
+                if (preg_match('/^\s*(\d{1,3})/',$ageValue,$ageMatch) && (int)$ageMatch[1]<18) { unset($profiles[$profileSlug]); break; }
+            }
+        }
+    }
+    echo json_encode(['managed'=>$imported,'profiles'=>array_values($profiles)], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+} catch (Throwable $e) {
+    http_response_code(503);
+    echo json_encode(['profiles'=>[],'error'=>'directory_unavailable']);
+}

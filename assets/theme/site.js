@@ -291,3 +291,145 @@
     })
     .catch(() => {});
 })();
+
+
+// SQL-backed profile cards keep the directory, homepage VIP selection and related cards in sync.
+(() => {
+  const routeSlug = (href) => {
+    try {
+      const path = new URL(href, window.location.href).pathname;
+      const match = path.match(/^\/model\/([a-z0-9-]+)\/?$/i);
+      return match ? match[1].toLowerCase() : '';
+    } catch (_) { return ''; }
+  };
+  const updateCard = (card, profile, directoryCard = false) => {
+    card.querySelectorAll('a[href]').forEach((link) => { link.href = '/model/' + profile.slug + '/'; });
+    const heading = card.querySelector('.vip-model-details h3, .wp-block-post-title a, h2 a, h2, h3');
+    if (heading) heading.textContent = profile.name;
+    const image = card.querySelector('.vip-model-image img, figure img, img.wp-post-image, img');
+    if (image && profile.image) {
+      image.src = profile.image;
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
+      image.alt = profile.alt || profile.name;
+    } else if (image) {
+      const figure = image.closest('figure');
+      if (figure) figure.remove(); else image.remove();
+    }
+    if (directoryCard) {
+      const attributes = profile.attributes || {};
+      card.className = 'wp-block-post model type-model status-publish hentry' + (profile.image ? ' has-post-thumbnail' : '');
+      const slugify = (value) => String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      ['gender','eyes','hair','language','service'].forEach((key) => {
+        (Array.isArray(attributes[key]) ? attributes[key] : []).forEach((value) => {
+          const token = slugify(value);
+          if (token) card.classList.add(key + '-' + token);
+        });
+      });
+      const specs = card.querySelector('.wp-block-group.has-contrast-color.has-text-color');
+      if (specs) {
+        specs.replaceChildren();
+        ['age','height','weight'].forEach((key) => {
+          const value = Array.isArray(attributes[key]) ? attributes[key][0] : '';
+          if (!value) return;
+          const match = String(value).trim().match(/^([0-9]+(?:\.[0-9]+)?)\s*(.*)$/);
+          if (!match) return;
+          if (specs.childElementCount) {
+            const separator = document.createElement('p');
+            separator.className = 'has-accent-3-color has-text-color has-link-color has-medium-font-size wp-elements-4 wp-block-paragraph';
+            separator.textContent = '/';
+            specs.appendChild(separator);
+          }
+          const field = document.createElement('div');
+          field.className = 'is-display-inline-block is-acf-field has-text-align-left wp-block-mfb-meta-field-block';
+          const number = document.createElement('div');
+          number.className = 'value';
+          number.textContent = match[1];
+          const unit = document.createElement('div');
+          unit.className = 'suffix';
+          unit.textContent = match[2];
+          field.append(number,unit);
+          specs.appendChild(field);
+        });
+        if (!specs.childElementCount) specs.remove();
+      }
+    }
+    card.dataset.profileSlug = profile.slug;
+    return card;
+  };
+  fetch('/profiles-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    .then((response) => response.ok ? response.json() : Promise.reject(new Error('Profile directory unavailable')))
+    .then((payload) => {
+      if (payload.managed !== true || !Array.isArray(payload.profiles)) return;
+      const profiles = payload.profiles.filter((profile) => profile && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(profile.slug || '') && profile.name);
+      const bySlug = new Map(profiles.map((profile) => [profile.slug, profile]));
+
+      const vipGrid = document.querySelector('.vip-models-grid');
+      if (vipGrid) {
+        const original = [...vipGrid.querySelectorAll('.vip-model-card')];
+        const template = original[0] ? original[0].cloneNode(true) : null;
+        const cardBySlug = new Map();
+        original.forEach((card) => {
+          const link = [...card.querySelectorAll('a[href]')].find((item) => routeSlug(item.getAttribute('href')));
+          const slug = link ? routeSlug(link.getAttribute('href')) : '';
+          if (slug) cardBySlug.set(slug, card);
+        });
+        const featured = profiles.filter((profile) => profile.featured);
+        const cards = [];
+        featured.forEach((profile) => {
+          let card = cardBySlug.get(profile.slug);
+          if (card) card = card.cloneNode(true);
+          else if (template) card = template.cloneNode(true);
+          if (card) cards.push(updateCard(card, profile));
+        });
+        vipGrid.replaceChildren(...cards);
+      }
+
+      const isDirectory = window.location.pathname.replace(/\/+$/, '/') === '/models/';
+      if (isDirectory) {
+        const list = document.querySelector('.wp-block-query ul.wp-block-post-template');
+        if (list) {
+          const original = [...list.querySelectorAll(':scope > li')];
+          const cardBySlug = new Map();
+          original.forEach((card) => {
+            const link = [...card.querySelectorAll('a[href]')].find((item) => routeSlug(item.getAttribute('href')));
+            const slug = link ? routeSlug(link.getAttribute('href')) : '';
+            if (slug) cardBySlug.set(slug, card);
+          });
+          const template = original[0] ? original[0].cloneNode(true) : null;
+          const directoryProfiles = profiles.filter((profile) => profile.directory_visible);
+          const cards = [];
+          directoryProfiles.forEach((profile) => {
+            let card = cardBySlug.get(profile.slug);
+            if (card) card = card.cloneNode(true);
+            else if (template) {
+              card = template.cloneNode(true);
+              card.className = 'wp-block-post model type-model status-publish hentry';
+              card.querySelectorAll('.is-acf-field,.wp-block-mfb-meta-field-block').forEach((node) => node.remove());
+            }
+            if (card) cards.push(updateCard(card, profile, true));
+          });
+          list.replaceChildren(...cards);
+          list.dataset.sqlManaged = 'true';
+          window.dispatchEvent(new CustomEvent('velora:profiles-updated'));
+        }
+      } else {
+        // Remove deleted/archived companions from related-profile lists without touching unrelated page links.
+        document.querySelectorAll('a[href]').forEach((link) => {
+          const slug = routeSlug(link.getAttribute('href'));
+          if (!slug) return;
+          if (link.closest('.vip-models-grid') || link.closest('.wp-block-post-template')) return;
+          const item = link.closest('li');
+          const profile = bySlug.get(slug);
+          if (!profile) {
+            if (item) item.remove();
+          } else if (item && (item.classList.contains('model') || item.querySelector('figure img'))) {
+            updateCard(item,profile);
+          }
+        });
+      }
+    })
+    .catch(() => {
+      // Keep original project HTML if the SQL directory is unavailable.
+    });
+})();
