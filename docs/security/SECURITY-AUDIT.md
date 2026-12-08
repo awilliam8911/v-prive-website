@@ -12,6 +12,7 @@ Reviewed PHP authentication, session handling, form processing, database access,
 - SQL admin authentication uses PHP password hashing/verification, session ID regeneration, strict/HTTP-only/SameSite cookies, a 30-minute idle timeout, database-backed session revocation and login throttling.
 - Server-side permission checks guard admin modules. Writes use CSRF validation and prepared statements; admin output is escaped.
 - First-login password change is enforced by `velora_admin_require()`. Password change verifies the current password, updates the hash and revokes all sessions.
+- Administrator password recovery is available from the login page. It stores only SHA-256 token hashes, expires links after 30 minutes, invalidates older links, uses generic account-existence responses, throttles requests, sends via the configured sender on an allowlisted HTTPS host, and revokes active sessions when a reset completes. Actual delivery still requires staging verification.
 - Admin user management blocks self-modification, restricts Super Admin assignment to a current Super Admin, serializes last-Super-Admin changes with a role-row lock, and suspends/disables rather than hard-deletes accounts.
 - Privileged operations write audit events. Audit History is read-only through the UI.
 - Public forms validate POST, CSRF, a honeypot, allowed form types/payment preferences and a short hashed-IP throttle. Requests are stored transactionally in SQL before successful receipt is reported. Email notification is separate.
@@ -29,7 +30,7 @@ Reviewed PHP authentication, session handling, form processing, database access,
 | SEC-004 | Medium | Secure-cookie behavior depends on PHP HTTPS detection | Open | Verify TLS termination and cookie flags on the actual host; do not trust arbitrary forwarded headers |
 | SEC-005 | Medium | CSP/HSTS are not enabled in repository configuration | Open | Inventory inline scripts/external assets, stage compatible CSP, then confirm HSTS policy with host |
 | SEC-006 | Medium | Honeypot response path must not create side effects | Fixed in source and regression test | Honeypot exits before SQL persistence and email delivery; CI asserts this ordering |
-| SEC-007 | Medium | Password reset and MFA are not implemented | Open | Implement a verified reset channel and optional TOTP/recovery workflow before higher-risk production use |
+| SEC-007 | Medium | Password reset and MFA were not implemented | Partially remediated | Admin reset flow now uses hashed, single-use 30-minute tokens, email delivery, generic responses, throttling, CSRF, session revocation and audit events. Apply migration 004 and verify mail on staging. Optional TOTP/recovery workflow remains open |
 | SEC-008 | Medium | Sensitive-operation approval workflow is absent | Partially remediated | Admin session review/revocation is implemented and regression-tested; sensitive changes still lack approval workflow |
 | SEC-009 | High | Member JSON storage previously failed open on malformed input | Fixed in source | Fail-closed decoding and regression tests exist; staging file-permission tests remain |
 | SEC-010 | Medium | Protocol-relative form return URLs | Fixed in source | Same-site redirect validation and regression tests exist |
