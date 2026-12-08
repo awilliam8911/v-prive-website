@@ -3,17 +3,19 @@ declare(strict_types=1);
 
 /**
  * Shared-hosting PDO connection. Credentials are loaded from VELORA_DB_CONFIG
- * (absolute path outside document root) or a conventional sibling private path.
+ * or the project-local /velora-private directory protected from web access.
  */
 function velora_db_config(): array {
     static $config = null;
     if (is_array($config)) return $config;
-    $path = getenv('VELORA_DB_CONFIG');
-    if (!is_string($path) || $path === '') {
-        $path = dirname(__DIR__, 2) . '/velora-private/database.php';
-    }
-    if (!str_starts_with($path, DIRECTORY_SEPARATOR) || !is_file($path) || !is_readable($path)) {
+    $privateDir = realpath(dirname(__DIR__) . '/velora-private');
+    $path = $privateDir !== false ? realpath($privateDir . '/database.php') : false;
+    if ($privateDir === false || $path === false || !is_file($path) || !is_readable($path) || !str_starts_with($path, rtrim($privateDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) {
         throw new RuntimeException('Database configuration is missing or unreadable.');
+    }
+    if (DIRECTORY_SEPARATOR === '/') {
+        $permissions = fileperms($path);
+        if ($permissions === false || ($permissions & 0077) !== 0) throw new RuntimeException('Database configuration permissions must be restricted to the account (0600).');
     }
     $loaded = require $path;
     if (!is_array($loaded)) throw new RuntimeException('Database configuration is invalid.');
