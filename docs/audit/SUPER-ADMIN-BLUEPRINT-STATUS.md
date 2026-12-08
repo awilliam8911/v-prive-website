@@ -73,7 +73,7 @@ Research reviewed the public homepages of [Dolls & Roses](https://www.dollsandro
 A feature is not production-accepted merely because its PHP file exists or its CI test passes. Before release, verify migrations on a database backup, run import actions, confirm record counts, exercise role boundaries and destructive actions, inspect every affected public route on staging, test mobile/accessibility, rehearse backup restoration and obtain owner approval. Do not fabricate profile verification, consent, availability, locations, testimonials, legal identity or other business facts.
 
 
-## Additional platform operations and Super Admin work in progress (branch: `feat/complete-superadmin-blueprint-header-footer`)
+## Additional platform operations and Super Admin work in progress (branch: `feat/velora-blueprint-continuation-main`)
 
 The following database-backed foundations and admin/public workflows have now been added on a separate branch. They remain subject to CI and HostSailor staging verification and must not be described as production-complete:
 
