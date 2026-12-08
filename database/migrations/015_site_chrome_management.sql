@@ -69,3 +69,6 @@ JOIN (
  SELECT 'Sitemap','/sitemap.php',120
 ) x ON m.menu_key='footer'
 WHERE NOT EXISTS(SELECT 1 FROM navigation_items i WHERE i.menu_id=m.id AND i.url=x.url);
+
+INSERT IGNORE INTO site_chrome_revisions(revision_no,snapshot,change_type)
+SELECT 1,published_json,'published' FROM site_chrome_config WHERE id=1;
