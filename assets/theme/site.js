@@ -230,3 +230,58 @@
     })
     .catch(() => {});
 })();
+
+
+(() => {
+  fetch('/page-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    .then(response => response.ok ? response.json() : Promise.reject(new Error('CMS page unavailable')))
+    .then(data => {
+      const page = data && data.page;
+      const main = document.querySelector('main');
+      if (!page || !main || main.dataset.cmsRendered === 'true') return;
+      const article = document.createElement('article');
+      article.className = 'cms-page';
+      const heading = document.createElement('h1');
+      heading.textContent = page.title || '';
+      article.append(heading);
+      if (typeof page.body === 'string' && page.body.trim()) {
+        page.body.split(/\r?\n\s*\r?\n/).map(text => text.trim()).filter(Boolean).forEach(text => {
+          const paragraph = document.createElement('p');
+          paragraph.textContent = text;
+          article.append(paragraph);
+        });
+      }
+      (Array.isArray(page.sections) ? page.sections : []).forEach(section => {
+        const wrapper = document.createElement('section');
+        wrapper.className = 'cms-section cms-section--' + String(section.type || 'text');
+        if (section.type === 'heading' || section.type === 'paragraph') {
+          const element = document.createElement(section.type === 'heading' ? 'h2' : 'p');
+          element.textContent = section.text || '';
+          wrapper.append(element);
+        } else if (section.type === 'list' && Array.isArray(section.items)) {
+          const list = document.createElement('ul');
+          section.items.forEach(item => { const li = document.createElement('li'); li.textContent = item; list.append(li); });
+          wrapper.append(list);
+        } else if (section.type === 'button') {
+          const link = document.createElement('a');
+          link.className = 'cms-button';
+          link.href = section.url;
+          link.textContent = section.text || '';
+          wrapper.append(link);
+        } else if (section.type === 'image') {
+          const figure = document.createElement('figure');
+          const img = document.createElement('img');
+          img.src = section.src;
+          img.alt = section.alt || '';
+          img.loading = 'lazy';
+          figure.append(img);
+          wrapper.append(figure);
+        }
+        if (wrapper.childNodes.length) article.append(wrapper);
+      });
+      if (!article.childNodes.length) return;
+      main.replaceChildren(article);
+      main.dataset.cmsRendered = 'true';
+    })
+    .catch(() => {});
+})();
