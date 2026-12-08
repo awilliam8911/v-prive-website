@@ -50,6 +50,7 @@ function velora_file_backup_restore(PDO $pdo,int $backupId,?int $actorId=null):v
    if($relative===''||str_contains($relative,'\\'))throw new RuntimeException('Archive path is invalid.');
    $target=$destinationRoot.DIRECTORY_SEPARATOR.str_replace('/',DIRECTORY_SEPARATOR,$relative);$parent=dirname($target);
    if(!is_dir($parent)&&!mkdir($parent,0750,true)&&!is_dir($parent))throw new RuntimeException('Could not create restore directory.');
+   $destinationReal=realpath($destinationRoot);$parentReal=realpath($parent);if($destinationReal===false||$parentReal===false||($parentReal!==$destinationReal&&strpos($parentReal,rtrim($destinationReal,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)!==0)||is_link($target))throw new RuntimeException('Archive destination resolves through an unsafe symbolic link.');
    $contents=$zip->getFromIndex($i);if(!is_string($contents))throw new RuntimeException('Could not read archived file.');
    $temporary=$target.'.restore-'.bin2hex(random_bytes(4));if(file_put_contents($temporary,$contents,LOCK_EX)===false)throw new RuntimeException('Could not write restored file.');
    @chmod($temporary,0600);if(!rename($temporary,$target)){@unlink($temporary);throw new RuntimeException('Could not install restored file.');}
