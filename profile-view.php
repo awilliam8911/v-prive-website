@@ -47,10 +47,10 @@ if (!class_exists(DOMDocument::class) || !class_exists(DOMXPath::class)) {
 $mediaQuery = $pdo->prepare("SELECT m.storage_name,m.alt_text FROM profile_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.profile_id=:id AND m.visibility='public' AND m.media_status='active' ORDER BY pm.is_primary DESC,pm.sort_order ASC,m.id ASC");
 $mediaQuery->execute(['id'=>(int)$profile['id']]);
 $media = $mediaQuery->fetchAll(PDO::FETCH_ASSOC);
-$attributeQuery = $pdo->prepare('SELECT attribute_key,attribute_value FROM profile_attributes WHERE profile_id=:id AND is_excluded=0 ORDER BY sort_order,id');
+$attributeQuery = $pdo->prepare('SELECT attribute_key,attribute_value,is_excluded FROM profile_attributes WHERE profile_id=:id ORDER BY sort_order,id');
 $attributeQuery->execute(['id'=>(int)$profile['id']]);
-$profileAttributes = [];
-foreach ($attributeQuery->fetchAll(PDO::FETCH_ASSOC) as $attribute) $profileAttributes[(string)$attribute['attribute_key']][] = (string)$attribute['attribute_value'];
+$profileAttributes = []; $profileAttributeKeysSeen = [];
+foreach ($attributeQuery->fetchAll(PDO::FETCH_ASSOC) as $attribute) { $key=(string)$attribute['attribute_key']; $profileAttributeKeysSeen[$key]=true; if (!(int)$attribute['is_excluded']) $profileAttributes[$key][]=(string)$attribute['attribute_value']; }
 $dom = new DOMDocument('1.0','UTF-8');
 $previous = libxml_use_internal_errors(true);
 $loaded = $dom->loadHTML('<?xml encoding="utf-8" ?>' . $sourceHtml, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR);
@@ -76,13 +76,14 @@ if ($bioNode) {
     }
 }
 $locationValues = $profileAttributes['location'] ?? [];
-if ($locationValues) {
+if (isset($profileAttributeKeysSeen['location'])) {
     $locationNode = $xpath->query('//h3[contains(concat(" ",normalize-space(@class)," ")," wp-block-mfb-meta-field-block ")]')->item(0);
-    if ($locationNode) $locationNode->textContent = $locationValues[0];
+    if ($locationNode && $locationValues) $locationNode->textContent = $locationValues[0];
+    elseif ($locationNode && $locationNode->parentNode && $locationNode->parentNode->parentNode) $locationNode->parentNode->parentNode->removeChild($locationNode->parentNode);
 }
-$renderTaxonomy = static function(string $class,string $key) use ($xpath,$dom,$profileAttributes): void {
+$renderTaxonomy = static function(string $class,string $key) use ($xpath,$dom,$profileAttributes,$profileAttributeKeysSeen): void {
+    if (!isset($profileAttributeKeysSeen[$key])) return;
     $values = $profileAttributes[$key] ?? [];
-    if (!$values) return;
     $container = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," ' . $class . ' ")]')->item(0);
     if (!$container) return;
     while ($container->firstChild) $container->removeChild($container->firstChild);
