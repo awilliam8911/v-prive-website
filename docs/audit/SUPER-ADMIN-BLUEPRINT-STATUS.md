@@ -58,7 +58,7 @@ Research reviewed the public homepages of [Dolls & Roses](https://www.dollsandro
 
 ### Not yet implemented as dedicated end-to-end modules
 
-- Full analytics and business intelligence: current first-party counts and operational CSV reporting are foundations; conversion funnels, attribution, cohorts and scheduled reports remain outstanding.
+- Analytics and reporting: privacy-minimised page views, operational CSV, same-window enquiry-to-booking/confirmation indicators, service breakdown and top-route counts are implemented. Cohort-based funnels, attribution, retention cohorts and scheduled reports remain outstanding.
 - Full editorial lifecycle: blog and announcement authoring/publishing exist; taxonomy, author roles, revision comparison, advanced approval and content withdrawal remain incomplete.
 - Full booking CRM: month/week/day calendar views, conflict-checked rescheduling/reassignment, booking notes, status events and manual reminders exist. Consent-gated email reminders have a CLI delivery worker; WhatsApp/SMS integrations, provider webhooks, retry management, multi-resource conflict rules and external WhatsApp/SMS/provider delivery integrations remain incomplete. Booking events, private notes, outbound email records and reminder statuses are visible in the CRM history.
 - Complete safeguarding automation: private files and member-specific gallery grants exist; automated malware scanning, expiry enforcement, incident playbooks and emergency takedown automation remain outstanding.
