@@ -20,6 +20,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     $directoryImages = [];
     $featuredSlugs = [];
     $featuredImages = [];
+    $directoryAttributes = [];
     $directoryFile = $root . '/models/index.html';
     if (is_file($directoryFile)) {
         $directoryHtml = file_get_contents($directoryFile);
@@ -34,6 +35,20 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                         if (!is_string($path) || !preg_match('~(?:^|/)model/([a-z0-9]+(?:-[a-z0-9]+)*)/?$~',$path,$match)) continue;
                         $cardSlug = $match[1];
                         $directorySlugs[$cardSlug] = true;
+                        $classTokens = preg_split('/\\s+/',trim((string)$card->getAttribute('class'))) ?: [];
+                        foreach ($classTokens as $classToken) {
+                            if (preg_match('/^(gender|eyes|hair)-([a-z0-9-]+)$/',$classToken,$attributeMatch)) $directoryAttributes[$cardSlug][$attributeMatch[1]][] = $attributeMatch[2];
+                        }
+                        $fieldKeys = ['age','height','weight'];
+                        $fieldNodes = $directoryXpath->query('.//*[contains(concat(" ",normalize-space(@class)," ")," is-acf-field ")]',$card);
+                        foreach ($fieldNodes ?: [] as $fieldIndex=>$fieldNode) {
+                            if (!isset($fieldKeys[$fieldIndex])) continue;
+                            $valueNode = $directoryXpath->query('.//*[contains(concat(" ",normalize-space(@class)," ")," value ")]',$fieldNode)->item(0);
+                            $suffixNode = $directoryXpath->query('.//*[contains(concat(" ",normalize-space(@class)," ")," suffix ")]',$fieldNode)->item(0);
+                            $fieldValue = trim((string)($valueNode?->textContent ?? ''));
+                            $fieldSuffix = trim((string)($suffixNode?->textContent ?? ''));
+                            if ($fieldValue !== '') $directoryAttributes[$cardSlug][$fieldKeys[$fieldIndex]][] = trim($fieldValue . ' ' . $fieldSuffix);
+                        }
                         $image = $directoryXpath->query('.//img[@src]',$card)->item(0);
                         if ($image && !isset($directoryImages[$cardSlug])) $directoryImages[$cardSlug] = ['src'=>(string)$image->getAttribute('src'),'alt'=>(string)$image->getAttribute('alt'),'base'=>dirname($directoryFile)];
                         break;
@@ -68,10 +83,11 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
             libxml_use_internal_errors($homepagePrevious);
         }
     }
+    foreach ([$directoryFile,$homepageFile] as $catalogFile) if (is_file($catalogFile)) $sourceHashes[] = basename(dirname($catalogFile)) . '/' . basename($catalogFile) . ':' . hash_file('sha256',$catalogFile);
     $files = glob($root . '/model/*/index.html') ?: [];
     sort($files, SORT_STRING);
     if (count($files) > 200) throw new RuntimeException('The profile source count exceeds the safety limit.');
-    $result = ['source_pages'=>count($files),'profiles_created'=>0,'profiles_existing'=>0,'source_snapshots_saved'=>0,'media_created'=>0,'media_linked'=>0,'skipped_images'=>0,'errors'=>[]];
+    $result = ['source_pages'=>count($files),'profiles_created'=>0,'profiles_existing'=>0,'source_snapshots_saved'=>0,'media_created'=>0,'media_linked'=>0,'attributes_created'=>0,'skipped_images'=>0,'errors'=>[]];
     $sourceHashes = [];
     foreach ($files as $file) {
         $slug = basename(dirname($file));
@@ -132,6 +148,26 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
             $snapshot = $pdo->prepare('INSERT INTO profile_source_pages(profile_id,source_path,source_sha256,source_html) VALUES(:id,:path,:hash,:html) ON DUPLICATE KEY UPDATE source_path=VALUES(source_path),source_sha256=VALUES(source_sha256),source_html=VALUES(source_html),updated_at=NOW()');
             $snapshot->execute(['id'=>$profileId,'path'=>$relative,'hash'=>hash('sha256',$html),'html'=>$html]);
             $result['source_snapshots_saved']++;
+
+            $attributeData = $directoryAttributes[$slug] ?? [];
+            $locationNode = $xpath->query('//h3[contains(concat(" ",normalize-space(@class)," ")," wp-block-mfb-meta-field-block ")]//*[contains(concat(" ",normalize-space(@class)," ")," value ")]')->item(0);
+            if ($locationNode && trim((string)$locationNode->textContent) !== '') $attributeData['location'][] = trim((string)$locationNode->textContent);
+            foreach (['language'=>'taxonomy-language','service'=>'taxonomy-service'] as $attributeKey=>$taxonomyClass) {
+                foreach ($xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," ' . $taxonomyClass . ' ")]//a') ?: [] as $termLink) {
+                    $termValue = trim((string)$termLink->textContent);
+                    if ($termValue !== '') $attributeData[$attributeKey][] = $termValue;
+                }
+            }
+            foreach ($attributeData as $attributeKey=>$values) {
+                if (!preg_match('/^[a-z][a-z0-9_]{0,79}$/',$attributeKey)) continue;
+                foreach (array_values(array_unique($values)) as $attributeOrder=>$attributeValue) {
+                    $attributeValue = trim((string)$attributeValue);
+                    if ($attributeValue === '' || strlen($attributeValue) > 255) continue;
+                    $attributeInsert = $pdo->prepare("INSERT IGNORE INTO profile_attributes(profile_id,attribute_key,attribute_value,source_key,is_excluded,is_owner_edited,sort_order) VALUES(:profile,:key,:value,'legacy_import',0,0,:sort)");
+                    $attributeInsert->execute(['profile'=>$profileId,'key'=>$attributeKey,'value'=>$attributeValue,'sort'=>$attributeOrder]);
+                    if ($attributeInsert->rowCount() > 0) $result['attributes_created']++;
+                }
+            }
 
             $imageNodes = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," lightbox-images ")]//img[@src]');
             if (!$imageNodes || $imageNodes->length === 0) {
