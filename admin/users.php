@@ -45,7 +45,8 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
      if(!$roleKey)throw new RuntimeException('Choose a valid role.');
      if($roleKey==='super_admin'&&!$actorIsSuper){$pdo->rollBack();http_response_code(403);exit('Forbidden');}
      $old=$pdo->prepare('SELECT role_id FROM admin_user_roles WHERE admin_user_id=:id');$old->execute(['id'=>$target]);$oldRoles=$old->fetchAll(PDO::FETCH_COLUMN);
-     $pdo->prepare('DELETE FROM admin_user_roles WHERE admin_user_id=:id')->execute(['id'=>$target]);\n     $pdo->prepare('DELETE FROM admin_user_permissions WHERE admin_user_id=:id')->execute(['id'=>$target]);
+     $pdo->prepare('DELETE FROM admin_user_roles WHERE admin_user_id=:id')->execute(['id'=>$target]);
+     $pdo->prepare('DELETE FROM admin_user_permissions WHERE admin_user_id=:id')->execute(['id'=>$target]);
      $pdo->prepare('INSERT INTO admin_user_roles(admin_user_id,role_id,assigned_by) VALUES(:user,:role,:actor)')->execute(['user'=>$target,'role'=>$roleId,'actor'=>(int)$actor['id']]);
      if(in_array((string)$superRole,array_map('strval',$oldRoles),true)&&$roleKey!=='super_admin'&&$targetUser['status']==='active'){
       $count=$pdo->prepare("SELECT COUNT(*) FROM admin_users u JOIN admin_user_roles aur ON aur.admin_user_id=u.id WHERE u.status='active' AND aur.role_id=:role");$count->execute(['role'=>$superRole]);
