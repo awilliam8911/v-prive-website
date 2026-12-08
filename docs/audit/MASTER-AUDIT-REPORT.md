@@ -52,7 +52,7 @@ Outstanding: verify migration 004 and actual password-reset email delivery on st
 
 ## Quality assurance
 - GitHub Actions validates PHP 8.4 and 8.5, JavaScript syntax, member-storage/form-redirect/schema regressions, admin module assertions, booking directory assertions, enquiry storage assertions and project JSON/protected content.
-- Run `48040401336` passed on PHP 8.4 and PHP 8.5 at commit `3764ea3a2940dda1899d0f8af680a6596864e013`, including 24 configured PHP regression tests, JavaScript syntax checks and project-data validation. This remains repository-level evidence only; live MySQL and browser acceptance are not covered.
+- Run `48040691455` passed on PHP 8.4 and PHP 8.5 at branch head `a196f127241604155da9e8411caa26490fd84b67`, including 24 configured PHP regression tests, JavaScript syntax checks and project-data validation. This remains repository-level evidence only; live MySQL and browser acceptance are not covered.
 - These tests are repository-level regression checks, not real MySQL integration tests or browser E2E tests.
 
 ## Performance, SEO and accessibility
