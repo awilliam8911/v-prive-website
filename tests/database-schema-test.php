@@ -52,7 +52,10 @@ foreach (['en','fr','de','es','pt'] as $locale) {
         throw new RuntimeException('Required language missing from SQL seed: ' . $locale);
     }
 }
-if (!str_contains($faqMigration, 'faqs.manage') || !str_contains($faqMigration, 'role_permissions')) {\n    throw new RuntimeException('FAQ management permission migration is missing.');\n}\nif (!str_contains($membershipMigration, 'requested_plan_key') || !str_contains($membershipMigration, 'information_schema.columns')) {
+if (!str_contains($faqMigration, 'faqs.manage') || !str_contains($faqMigration, 'role_permissions')) {
+    throw new RuntimeException('FAQ management permission migration is missing.');
+}
+if (!str_contains($membershipMigration, 'requested_plan_key') || !str_contains($membershipMigration, 'information_schema.columns')) {
     throw new RuntimeException('Membership plan migration must safely add requested_plan_key.');
 }
 if (preg_match('/(password|secret|private_key)\s*=\s*[\'\"][^\'\"]{8,}/i', $schema . $seed)) {
