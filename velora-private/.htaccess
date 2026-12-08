@@ -1,2 +1,2 @@
-# Secrets in this directory are readable by PHP but never served over HTTP.
+# This folder stores private credentials. Never serve its contents over HTTP.
 Require all denied
