@@ -10,7 +10,8 @@ foreach(["p.template_key='cms'","p.status='published'","l.is_default=1",'page_se
  if(!str_contains($endpoint,$needle))throw new RuntimeException('Public CMS endpoint safeguard missing: '.$needle);
 }
 $pos=strpos($site,"fetch('/page-data.php'");
-$renderer=$pos===false?'':substr($site,$pos);
+$rendererEnd=$pos===false?false:strpos($site,"})();",$pos);
+$renderer=$pos===false||$rendererEnd===false?'':substr($site,$pos,$rendererEnd-$pos);
 foreach(['document.createElement','textContent','replaceChildren','cms-page'] as $needle){
  if(!str_contains($renderer,$needle))throw new RuntimeException('Public CMS renderer missing safe rendering behavior: '.$needle);
 }
