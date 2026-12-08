@@ -38,6 +38,7 @@ Research reviewed the public homepages of [Dolls & Roses](https://www.dollsandro
 - Primary/footer menu management with nested links, add/edit/reparent/reorder/hide/show and safe leaf deletion; public responsive navigation with keyboard handling, focus containment and skip link.
 - Optional administrator TOTP MFA with encrypted host-local secret storage, post-password challenge, one-time recovery codes, rotation and self-service disable.
 - Translation lifecycle with draft/review/approved/published states, revision snapshots, reviewer/publisher permissions and published-only public translation lookup.
+- Verified-identity access/portability JSON export with restricted Super Admin permission, request scope checks, password-hash exclusion, SHA-256 audit, record-count log and request event history. Erasure completion is explicitly blocked until an approved erasure executor is implemented.
 
 ### Partial or incomplete — do not describe as fully delivered
 
@@ -63,7 +64,7 @@ Research reviewed the public homepages of [Dolls & Roses](https://www.dollsandro
 - Complete safeguarding automation: private files and member-specific gallery grants exist; automated malware scanning, expiry enforcement, incident playbooks and emergency takedown automation remain outstanding.
 - Full multilingual publishing: translation catalog/runtime foundations exist; complete static-route translation coverage, translated navigation/footer, full translation coverage reports, reciprocal hreflang, locale-specific URL routing and localized sitemaps remain incomplete.
 - SEO diagnostics and Search Console integration, including broken-link, duplicate metadata, missing-alt and crawl diagnostics.
-- Privacy/data-request execution: intake and identity review exist; export/erasure execution, policy versioning, legal deadline and retention automation remain outstanding.
+- Privacy/data-request execution: intake and identity review exist; automated erasure execution, policy versioning, legal deadline and retention automation remain outstanding; access/portability export generation and audit are implemented.
 - Database/file backup: CLI backup and restore exist; encrypted off-site replication, automated retention and restore rehearsals remain outstanding.
 - Central MFA enforcement, full maintenance/deployment controls and integration management.
 
@@ -76,7 +77,7 @@ A feature is not production-accepted merely because its PHP file exists or its C
 
 The following database-backed foundations and admin/public workflows have now been added on a separate branch. They remain subject to CI and HostSailor staging verification and must not be described as production-complete:
 
-- Additive migrations 010–016 add booking operations/events/messages/reminders, restricted private media and safeguarding records, testimonial review decisions, announcements, privacy requests, identity verification evidence and audit, security events and MFA storage, first-party analytics, report exports, backup job history and homepage blocks.
+- Additive migrations 010–017 add booking operations/events/messages/reminders, restricted private media and safeguarding records, testimonial review decisions, announcements, privacy requests, identity verification evidence and audit, security events and MFA storage, first-party analytics, report exports, backup job history and homepage blocks.
 - Homepage section creation/order/status, primary/footer navigation add/edit/reparent/reorder/hide/show/safe leaf deletion, versioned header/footer settings, public section/menu/chrome endpoint and first-party responsive renderer.
 - Booking slot creation from stored booking enquiries, overlap checks for assigned profile/admin, held status and event history.
 - Public privacy request intake with CSRF and hashed-IP throttling; admin identity-state and request-status review.
