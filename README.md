@@ -23,23 +23,23 @@ A static HTML and vanilla JavaScript public website with PHP endpoints and a MyS
 
 ## SQL administration
 
-The administration area is available at /admin/login.php after database installation and one-time Super Admin provisioning at /admin/setup.php. The project-local setup key file must be deleted immediately after provisioning. New staff accounts must change their initial password at first sign-in.
+The administration area is available at /admin/login.php after database installation and one-time Super Admin provisioning at /admin/setup.php. Prefer `VELORA_ADMIN_SETUP_KEY_FILE` pointing to a 0600 PHP file outside the document root, or set `VELORA_ADMIN_SETUP_KEY` privately in the hosting environment. The project-local protected setup file remains a compatibility fallback and must be deleted immediately after provisioning. New staff accounts must change their initial password at first sign-in.
 
-Current permission-gated modules include services, enquiries, destinations/cities, profiles and profile locations, administrators/roles, public media uploads, memberships, FAQs, SEO metadata, audit history, system health and admin sessions. The public country directory and booking service selector can read published SQL data. Existing profile pages and most page content remain static and have not been fully migrated to SQL. The legacy member system remains filesystem-backed and separate from admin identities.
+Current permission-gated modules include services, enquiries, destinations/cities, profiles and profile locations, administrators/roles, public media uploads, memberships, FAQs, SEO metadata, audit history, system health and admin sessions. The public country directory and booking service selector can read published SQL data. Existing profile pages and most page content remain static and have not been fully migrated to SQL. Member account authentication and records are SQL-backed after migration 005; existing JSON accounts are imported once and the source is archived in protected storage. Member-area administrators remain separate from Super Admin identities.
 
 SEO metadata can be managed for existing static routes and is hydrated by the global script after page load; server-rendered crawler metadata, hreflang and a full SEO crawl still require verification. Media uploads support public JPEG, PNG and WebP only. The page CMS can edit an existing route's main content using versioned plain-text body copy and structured sections; it does not automatically import static copy and should be previewed on staging before publishing. General translation catalogs, private gallery uploads and backup/restore UI remain outstanding. Do not treat a dashboard link as evidence that a workflow is fully integrated unless this README and the remediation tracker say so.
 
 ## Membership and private gallery
 
-The membership page presents monthly and annual plans with pricing on request and accepts applications for either plan. Pricing and listed benefits must be confirmed by the business before launch. Member accounts are invitation-only; there is no public registration, checkout, subscription billing, or card-data collection.
+The membership page presents monthly and annual enquiry options and accepts applications for either plan. No numeric prices or rate information are displayed publicly; all prices and commercial terms are handled privately. Membership plan amounts, where entered, are administrator-only and must never be exposed through public pages or endpoints. Member accounts are invitation-only; there is no public registration, checkout, subscription billing, or card-data collection.
 
-1. Before deployment, replace setup_key in includes/member-config.php with a unique random secret at least 32 characters long. Do not publish or reuse it.
-2. Set private_dir to a writable absolute path outside the domain document root if your hosting account permits it. When left blank, protected records are stored in includes/.private/, which is denied by the included .htaccess file.
-3. Visit /member-setup.php over HTTPS and create the first administrator with a unique password of at least 12 characters. The setup route then requires an administrator login to create member accounts.
+1. Set `VELORA_SETUP_KEY` privately in the hosting environment to a unique random secret of at least 32 characters for the separate member-area administrator setup. Do not publish or reuse it.
+2. Set `VELORA_PRIVATE_DIR` to a writable absolute path outside the domain document root. This directory is used for protected gallery files, rate-limit data and the one-time legacy member-account archive.
+3. Visit `/member-setup.php` over HTTPS and create the first member-area administrator with a unique password of at least 12 characters. This account is separate from the SQL Super Admin created at `/admin/setup.php`.
 4. Remove image location metadata before upload, then place approved .jpg, .jpeg, .png, or .webp images into the private directory's gallery subfolder using cPanel File Manager. The gallery is shared with all active member accounts. Use a separate system if members need different access to different files.
-5. Create member accounts from the administrator member area and share temporary passwords through a separate secure channel. Members can change their passwords after signing in. Deactivate an account by setting its active value to false in the protected members JSON file.
+5. Create member accounts through the member-area administration screen and share temporary passwords through a separate secure channel. Member accounts are stored in SQL; do not edit the archived JSON file. Members can change their passwords after signing in.
 
-No payment processing or checkout endpoint is included. If you add billing, choose a payment provider and use its hosted checkout, then publish accurate plan prices/terms. Never collect or store payment card data in these PHP forms.
+No payment processing or checkout endpoint is included. The five existing payment methods are preference options only; instructions are shared privately after the request and terms are confirmed. Never collect or store payment card data in these PHP forms.
 
 ## Live chat (tawk.to)
 
