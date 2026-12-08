@@ -42,8 +42,8 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
          $stmt->execute(['storage'=>'/uploads/media/'.$filename,'original'=>substr(basename((string)$file['name']),0,255),'mime'=>$mime,'size'=>filesize($absolute),'width'=>(int)$info[0],'height'=>(int)$info[1],'alt'=>$alt,'actor'=>(int)$actor['id']]);
          $id=(int)$pdo->lastInsertId();
          if($profileId>0){$orderQuery=$pdo->prepare('SELECT COALESCE(MAX(sort_order),-1)+1 FROM profile_media WHERE profile_id=:profile');$orderQuery->execute(['profile'=>$profileId]);$order=(int)$orderQuery->fetchColumn();$primaryQuery=$pdo->prepare('SELECT COUNT(*) FROM profile_media WHERE profile_id=:profile AND is_primary=1');$primaryQuery->execute(['profile'=>$profileId]);$attach=$pdo->prepare('INSERT INTO profile_media(profile_id,media_id,sort_order,is_primary) VALUES(:profile,:media,:sort,:is_primary)');$attach->execute(['profile'=>$profileId,'media'=>$id,'sort'=>$order,'is_primary'=>(int)$primaryQuery->fetchColumn()===0?1:0]);}
-         $pdo->commit();
          velora_admin_audit((int)$actor['id'],'media.uploaded','media_asset',(string)$id,'success',['mime'=>$mime,'size'=>(int)filesize($absolute),'profile_id'=>$profileId?:null]);
+         $pdo->commit();
          if($profileId>0){header('Location:/admin/profile-media.php?id='.$profileId.'&uploaded=1',true,303);exit;}
          header('Location:/admin/media.php?uploaded=1',true,303);exit;
         }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();@unlink($absolute);error_log('Media metadata save failed: '.$e->getMessage());$errors[]='The image was processed but its media record could not be saved; the file was removed.';}
