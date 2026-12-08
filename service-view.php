@@ -23,7 +23,7 @@ try{
         $template=$pdo->query('SELECT source_html FROM service_source_pages ORDER BY service_id ASC LIMIT 1')->fetchColumn();
         $html=is_string($template)?$template:'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Velora Privé</title></head><body><header><a href="/">Velora Privé</a></header><main></main><footer><a href="/contact/">Contact</a></footer></body></html>';
     }
-}catch(Throwable $e){error_log('Velora service source lookup failed: '.$e->getMessage());http_response_code(503);exit('Service content temporarily unavailable.');}
+}catch(Throwable $e){error_log('Velora service source lookup failed: '.$e->getMessage());$static=__DIR__.'/service/'.$slug.'/index.html';if(is_file($static)){header('Content-Type: text/html; charset=utf-8');readfile($static);exit;}http_response_code(503);exit('Service content temporarily unavailable.');}
 $dom=new DOMDocument('1.0','UTF-8');$previous=libxml_use_internal_errors(true);
 $loaded=$dom->loadHTML('<?xml encoding="utf-8" ?>'.$html,LIBXML_NONET|LIBXML_NOWARNING|LIBXML_NOERROR);
 libxml_clear_errors();libxml_use_internal_errors($previous);
