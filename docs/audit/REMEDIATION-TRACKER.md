@@ -251,3 +251,8 @@ The original master execution directive in the project Library is the acceptance
 - Added a public JSON endpoint with a strict allowlist of non-sensitive keys and updated the frontend to consume it, retaining the existing JSON fallback when SQL is unavailable.
 - Added malformed-input and endpoint allowlist regression checks. Current CI run is pending at the time of this tracker update; do not mark the feature verified until it passes.
 - **Still open:** populate only owner-approved contact links and verify the SQL endpoint and navigation links in staging browsers.
+
+
+### Contact-channel settings verification update
+
+The Contact Channels module and its exact social-host validation, PHP form-name mapping and semantic navigation insertion passed both PHP 8.4 and PHP 8.5 in GitHub Actions run 48040401336 (commit 3764ea3a2940dda1899d0f8af680a6596864e013). The suite includes 24 PHP regression tests. This does not verify HostSailor database behavior or browser rendering.
