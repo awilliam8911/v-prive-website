@@ -144,6 +144,8 @@ jobs:
         run: php tests/frontend-cms-test.php
       - name: Run platform operations regression tests
         run: php tests/platform-operations-test.php
+      - name: Run blog taxonomy and SEO regression tests
+        run: php tests/blog-taxonomy-test.php
       - name: Run public localization and runtime regression tests
         run: php tests/public-runtime-test.php
       - name: Run managed header/footer and navigation regression tests
