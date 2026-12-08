@@ -61,7 +61,7 @@ function velora_admin_setup_key(): ?string {
 $setupKey = velora_admin_setup_key();
 if ($setupKey === null) {
     http_response_code(503);
-    exit('Initial setup is disabled. Configure VELORA_ADMIN_SETUP_KEY or VELORA_ADMIN_SETUP_KEY_FILE with a private setup-key file outside the website document root.');
+    exit('Initial setup is disabled. Configure the protected velora-private/admin-setup.php file (directory 0700, file 0600), or have the hosting operator set a private setup-key environment variable.');
 }
 $error = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
