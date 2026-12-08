@@ -67,3 +67,29 @@ Working branch: `audit/remediation`
 - The Super Admin seed role receives the permission catalogue. Other roles start with no grants (least privilege).
 - Remaining security work: password reset, optional TOTP MFA, account/role management UI, sensitive-change approval, last active Super Admin protection, session monitoring UI and full endpoint-level CRUD tests.
 - Dashboard currently reports live table counts only and explicitly labels unimplemented modules; no fake records are displayed.
+
+
+## Full completion audit — 2026-12-08
+
+The original master execution directive in the project Library is the acceptance baseline. The following gaps remain open until implemented and evidenced:
+
+- **Public UX/UI:** route-by-route review of homepage, services, directory, profile details, locations, booking, membership, contact, member pages, FAQ, journal and legal pages; responsive browser checks and consistent design system still required.
+- **Administration UX:** the initial dashboard was unstyled and only showed database counts. A first responsive admin design layer has now been added in `assets/theme/admin.css`, and the login, setup and overview screens use it. This is a presentation improvement only; CRUD modules remain unimplemented.
+- **Database cutover:** schema, seed, PDO bootstrap and migration runner exist, but HTML/JSON-backed public content, location data, member workflows and enquiries have not been imported or migrated to transactional SQL CRUD. No staging MySQL migration or restore test is evidenced.
+- **Internationalisation:** the five-language selector is not proof of complete translation. First-party locale catalogs, complete UI coverage, persisted language preference, translated route/SEO metadata, reviewed contractual translations and RTL readiness remain open.
+- **Locations and profiles:** all destination availability and profile-location metadata require owner-verified source data. Do not publish inferred availability or create synthetic records.
+- **Security operations:** password recovery, MFA option, admin/role management, last-Super-Admin protection, session monitoring, sensitive-operation approvals, upload hardening review and endpoint-level authorisation tests remain open.
+- **Legal and privacy:** business identity, jurisdiction, data retention, actual communication providers, profile consent/authorisation and legal terms require owner evidence and/or professional review.
+- **Performance and SEO:** record field/lab measurements for LCP, INP and CLS, review metadata/canonicals/hreflang/sitemaps/structured data, and fix only evidence-backed issues.
+- **Staging verification:** live browser/console/network checks, real MySQL connectivity, mail delivery, backup/restore, responsive and accessibility verification are not accessible from the repository CI environment and remain required on the HostSailor staging site.
+
+### CI runtime correction
+
+- The project workflow previously linted against PHP 8.1, which is end-of-life. The workflow now runs the existing syntax, regression and project-data checks on PHP 8.4 and 8.5. The first run on the updated workflow is pending; do not mark it passed until GitHub Actions reports a successful conclusion.
+
+### Admin interface change
+
+- Added `assets/theme/admin.css` with responsive dark-neutral/champagne design tokens, focus states, accessible form sizing, mobile layouts, notices and dashboard metric cards.
+- Applied the shared admin stylesheet and semantic layout to `admin/login.php`, `admin/setup.php` and `admin/index.php`.
+- The dashboard continues to label missing CRUD modules honestly and does not create fake management controls or operational records.
+- Visual verification on the actual staging host is still required.
