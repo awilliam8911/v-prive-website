@@ -17,6 +17,6 @@ try{
  $q=$pdo->prepare("INSERT INTO privacy_requests(request_reference,request_type,requester_name,requester_email,identity_check_status,status,request_details) VALUES(:ref,:type,:name,:email,'not_started','received',:details)");
  $q->execute(['ref'=>$reference,'type'=>$type,'name'=>$name,'email'=>$email,'details'=>$details]);$id=(int)$pdo->lastInsertId();
  $pdo->prepare("INSERT INTO privacy_request_events(request_id,event_key,note) VALUES(:id,'request_received','Public privacy request received')")->execute(['id'=>$id]);
- unset($_SESSION['privacy_csrf']);session_regenerate_id(true);
+ $_SESSION['privacy_reference']=$reference;unset($_SESSION['privacy_csrf']);session_regenerate_id(true);
  header('Location:/privacy-request.php?submitted=1',true,303);exit;
 }catch(Throwable $e){error_log('Privacy request intake failed: '.$e->getMessage());http_response_code(503);exit('The request could not be stored. Please try again later.');}
