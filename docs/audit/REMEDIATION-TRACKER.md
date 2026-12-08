@@ -65,7 +65,7 @@ Working branch: `audit/remediation`
 - Initial setup requires HTTPS, a host-only `VELORA_ADMIN_SETUP_KEY` (32+ characters), an empty admin table, a 14+ character password, CSRF token and a per-IP setup attempt throttle. A locked installation-state row serializes first-account creation. Setup returns HTTP 410 after the first admin is provisioned.
 - Added database-backed password verification, session ID regeneration, strict/HTTP-only/SameSite cookies, idle expiry, session revocation, login throttling, audit events and server-side role/permission evaluation.
 - The Super Admin seed role receives the permission catalogue. Other roles start with no grants (least privilege).
-- Remaining security work: password reset, optional TOTP MFA, sensitive-change approval, session monitoring UI, full endpoint-level authorization tests and concurrent transaction verification on the HostSailor database.
+- Remaining security work: password reset, optional TOTP MFA, sensitive-change approval, sensitive-change approval, full endpoint-level authorization tests and concurrent transaction verification on the HostSailor database.
 - Dashboard now links only to permission-gated modules that have handlers. It reports live counts and does not fabricate operational records.
 
 
