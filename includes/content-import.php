@@ -280,7 +280,7 @@ function velora_content_import_faqs(PDO $pdo,string $root,int $actorId): array {
             $slug=substr($slug,0,150);
             $exists->execute(['slug'=>$slug,'language'=>$language]);
             if ($exists->fetchColumn()) { $result['skipped']++; continue; }
-            $insert->execute(['slug'=>$slug,'question'=>$question,'answer'=>$answer,'language'=>$language,'sort'=>$index*10]);
+            $insert->execute(['slug'=>$slug,'question'=>$question,'answer'=>$answer,'language'=>$language,'sort'=>(int)($directoryDescriptions[$slug]['sort_order']??($index*10))]);
             $result['created']++;
         }
         $pdo->commit();
@@ -384,6 +384,7 @@ function velora_content_import_services(PDO $pdo,string $root,int $actorId): arr
     if (!class_exists(DOMDocument::class)) throw new RuntimeException('The PHP DOM/XML extension is required for service import.');
     $directoryFile=$root.'/services/index.html';
     $directoryDescriptions=[];
+    $directoryOrder=0;
     if (is_file($directoryFile)) {
         $directoryRaw=file_get_contents($directoryFile);
         if (is_string($directoryRaw)) {
@@ -396,7 +397,7 @@ function velora_content_import_services(PDO $pdo,string $root,int $actorId): arr
                         if (!is_string($path)||!preg_match('~(?:^|/)service/([a-z0-9]+(?:-[a-z0-9]+)*)/?$~',$path,$match)) continue;
                         $heading=$directoryXpath->query('.//h2',$card)->item(0);
                         $paragraph=$directoryXpath->query('.//p[not(contains(concat(" ",normalize-space(@class)," ")," has-small-font-size "))]',$card)->item(0);
-                        $directoryDescriptions[$match[1]]=['name'=>trim((string)($heading?->textContent??'')),'description'=>trim(preg_replace('/\\s+/u',' ',(string)($paragraph?->textContent??''))??'')];
+                        $directoryDescriptions[$match[1]]=['name'=>trim((string)($heading?->textContent??'')),'description'=>trim(preg_replace('/\\s+/u',' ',(string)($paragraph?->textContent??''))??''),'sort_order'=>$directoryOrder*10];$directoryOrder++;
                         break;
                     }
                 }
