@@ -18,19 +18,17 @@
 
 Do not import into the live database before taking a full backup. Use a separate staging database first.
 
-## Configure credentials privately
+## Configure credentials in the project-local private directory
 
-**Preferred: store the database configuration outside the website document root.**
+The approved deployment decision is to use the protected `velora-private/` directory shipped inside the project. Do not create a separate `/home/CPANEL_USER/velora-private/` directory for the standard cPanel deployment.
 
-1. Create a private directory outside the staging document root, for example `/home/CPANEL_USER/velora-private/`.
-2. Copy `config/database.example.php` to `/home/CPANEL_USER/velora-private/database.php` and enter the staging database name, user and password only in that file.
-3. Set the directory to 0700 and the PHP file to 0600 where supported.
-4. Configure the PHP environment variable `VELORA_DB_CONFIG` with the absolute path to that file. Do not put database credentials in source control, a public page, or a screenshot.
-5. Verify the configured path resolves outside the document root. The application rejects an external-config path that resolves inside the document root.
+1. Confirm the uploaded project contains `velora-private/.htaccess`, `velora-private/.gitignore`, `velora-private/database.example.php` and `velora-private/admin-setup.example.php`.
+2. In cPanel File Manager, set the `velora-private` directory permission to **0700**.
+3. Copy `database.example.php` to `database.php`. Enter the staging database host, database name, username and password only in `database.php`. Set its permission to **0600**.
+4. The PHP bootstrap loads this file automatically when `VELORA_DB_CONFIG` is not set. It rejects local configuration when directory/file permissions are too broad.
+5. Verify direct browser requests to `/velora-private/` and `/velora-private/database.php` return **403 or 404** before storing real credentials. The root and nested `.htaccess` rules both deny web access. If either URL exposes content, stop and fix Apache overrides before continuing.
 
-**Compatibility fallback:** if `VELORA_DB_CONFIG` is not set, the application still supports `velora-private/database.php` inside the project, protected by the shipped `.htaccess` files and restrictive permissions. This fallback is less desirable than a file outside the document root. Verify its URL returns 403 or 404 before using it.
-
-The application bootstrap is `includes/database.php`; it returns a singleton PDO connection with exception mode, native prepared statements and utf8mb4.
+An external file referenced by `VELORA_DB_CONFIG` remains an optional hosting-operator alternative, not the standard deployment path. If used, it must be an absolute path outside the document root and the file must be mode 0600.
 
 ## Migrations
 
@@ -42,22 +40,17 @@ Never edit an already-applied migration. Add a new numbered migration and verify
  
 ## First Super Admin and administration login
 
-After importing schema and seed data, use a one-time setup secret. **Preferred:** create a PHP file outside the website document root, for example `/home/CPANEL_USER/velora-private/admin-setup.php`, set permissions to 0600, and configure `VELORA_ADMIN_SETUP_KEY_FILE` with its absolute path. The file must return this array, with a unique random secret of at least 32 characters in place of the placeholder:
+The approved standard path is the project-local protected directory:
 
-```php
-<?php
-return [
-    'setup_key' => 'REPLACE-WITH-A-UNIQUE-RANDOM-SECRET-AT-LEAST-32-CHARACTERS',
-];
-```
+1. Copy `velora-private/admin-setup.example.php` to `velora-private/admin-setup.php`.
+2. Replace the placeholder with a unique random secret of at least 32 characters. Never reuse a password or any key previously exposed in chat, logs, screenshots or source control.
+3. Set `velora-private/admin-setup.php` to permission **0600**. The parent `velora-private/` directory must remain **0700**.
+4. Verify `/velora-private/admin-setup.php` returns 403 or 404. Then visit `/admin/setup.php` over HTTPS and enter the setup key, administrator email, display name and a unique password of at least 14 characters.
+5. Immediately delete `velora-private/admin-setup.php` after the first Super Admin is created. Do not leave the setup key on the server. Setup closes after the first administrator.
 
-The application reads the external file through `VELORA_ADMIN_SETUP_KEY_FILE` and rejects a configured path that resolves inside the website document root. Alternatively, set `VELORA_ADMIN_SETUP_KEY` directly in the hosting environment; that direct secret takes precedence. For backward compatibility, the project-local `velora-private/admin-setup.php` file remains supported when neither environment variable is set.
+The optional `VELORA_ADMIN_SETUP_KEY_FILE` environment path is available only when a hosting operator deliberately configures an external file outside the document root. It is not required for the approved project-local deployment. `VELORA_ADMIN_SETUP_KEY` is also supported as a private environment variable.
 
-Use HTTPS to visit `/admin/setup.php`, enter the setup key, administrator email, display name and a unique password of at least 14 characters. Setup is allowed only while the admin table is empty and automatically returns HTTP 410 after the first account is created. Immediately after provisioning, delete `admin-setup.php` (or remove the environment variable). Never share the key or password in chat, Git, screenshots or public tickets.
-
-Administrators sign in at `/admin/login.php`. Authentication uses PHP password hashing, session ID regeneration, strict/HTTP-only/SameSite cookies, a 30-minute idle timeout, database-backed session revocation, CSRF-protected logout, database-backed login throttling and server-side permission checks. The Super Admin role receives the seeded permissions. Do not create admin users manually with SQL.
-
-The admin foundation includes login/logout, password hashing, session revocation, CSRF, throttling, audit events, role-based permissions, first-login password change and email-based password reset. Reset links use single-use SHA-256 token hashes with a 30-minute expiry; verify PHP mail delivery on staging. Optional MFA remains outstanding. Admin user/role management, last-Super-Admin safeguards, services, enquiries, destinations, cities, profiles, profile locations, public media, memberships, FAQs, page content/sections, translation catalog administration, SEO metadata, audit history and system-health screens are implemented in the current `main` source. Public first-party translation runtime and several operational workflows remain incomplete.
+Administrators sign in at `/admin/login.php`. Authentication uses PHP password hashing, session ID regeneration, strict/HTTP-only/SameSite cookies, a 30-minute idle timeout, database-backed session revocation, CSRF-protected logout, database-backed login throttling and server-side permission checks. Optional MFA remains outstanding.
 
 ## Existing content and safe migration
 
