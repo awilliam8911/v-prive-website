@@ -34,7 +34,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     $duplicate=$pdo->prepare('SELECT id FROM content_pages WHERE slug=:slug LIMIT 1');$duplicate->execute(['slug'=>$slug]);if($duplicate->fetchColumn())throw new RuntimeException('That route already has a content record.');
     $pageKey='static-seo-'.substr(hash('sha256',$slug),0,24);
     $insert=$pdo->prepare('INSERT INTO content_pages(page_key,slug,template_key,status,created_by,updated_by,published_at) VALUES(:key,:slug,\'static-seo\',:status,:created_by,:updated_by,IF(:status_check=\'published\',NOW(),NULL))');
-    $insert->execute(['key'=>$pageKey,'slug'=>$slug,'status'=>$status,'actor'=>(int)$actor['id'],'status_check'=>$status]);$pageId=(int)$pdo->lastInsertId();
+    $insert->execute(['key'=>$pageKey,'slug'=>$slug,'status'=>$status,'created_by'=>(int)$actor['id'],'updated_by'=>(int)$actor['id'],'status_check'=>$status]);$pageId=(int)$pdo->lastInsertId();
    }
    $translationQuery=$pdo->prepare('SELECT id FROM page_translations WHERE page_id=:page AND language_id=:language LIMIT 1');$translationQuery->execute(['page'=>$pageId,'language'=>(int)$language['id']]);$translationId=$translationQuery->fetchColumn();
    if($translationId){$translation=$pdo->prepare('UPDATE page_translations SET title=:title,seo_title=:seo_title,seo_description=:description,canonical_url=:canonical,robots=:robots,og_title=:og_title,og_description=:og_description,og_image=:og_image WHERE id=:id');$translation->execute(['title'=>$title,'seo_title'=>$seoTitle?:null,'description'=>$description?:null,'canonical'=>$canonical?:null,'robots'=>$robots,'og_title'=>$ogTitle?:null,'og_description'=>$ogDescription?:null,'og_image'=>$ogImage?:null,'id'=>$translationId]);}
