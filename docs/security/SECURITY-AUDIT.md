@@ -28,7 +28,7 @@ Reviewed PHP authentication, session handling, form processing, database access,
 | SEC-003 | Medium | Rate-limit state uses local filesystem storage | Open | Test concurrent submissions, cleanup and multi-process behavior on HostSailor |
 | SEC-004 | Medium | Secure-cookie behavior depends on PHP HTTPS detection | Open | Verify TLS termination and cookie flags on the actual host; do not trust arbitrary forwarded headers |
 | SEC-005 | Medium | CSP/HSTS are not enabled in repository configuration | Open | Inventory inline scripts/external assets, stage compatible CSP, then confirm HSTS policy with host |
-| SEC-006 | Medium | Honeypot response path requires a no-side-effect regression test | In progress | Verify honeypot submissions create no SQL row and send no email |
+| SEC-006 | Medium | Honeypot response path must not create side effects | Fixed in source and regression test | Honeypot exits before SQL persistence and email delivery; CI asserts this ordering |
 | SEC-007 | Medium | Password reset and MFA are not implemented | Open | Implement a verified reset channel and optional TOTP/recovery workflow before higher-risk production use |
 | SEC-008 | Medium | Sensitive-operation approval and session monitoring UI are absent | Open | Add approval/revocation workflow and admin session review |
 | SEC-009 | High | Member JSON storage previously failed open on malformed input | Fixed in source | Fail-closed decoding and regression tests exist; staging file-permission tests remain |
