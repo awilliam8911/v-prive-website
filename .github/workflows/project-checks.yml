@@ -96,6 +96,8 @@ jobs:
 
       - name: Run audit and system health regression tests
         run: php tests/admin-audit-health-test.php
+      - name: Run administrator session regression tests
+        run: php tests/admin-sessions-test.php
 
       - name: Run frontend directory regression tests
         run: php tests/frontend-directory-test.php
