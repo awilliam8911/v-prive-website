@@ -16,6 +16,8 @@ Imported public routes use Legacy Review. This preserves existing visibility but
 
 From Profiles, administrators can add and edit records, control directory visibility, feature ordering and publication state, open Photos, and delete a profile from public display. Profile deletion is reversible/soft deletion so enquiry history and audit relationships remain intact.
 
+The Details screen supports adding, editing and removing imported or owner-supplied profile attributes. Removed imported values are marked excluded so repeat imports do not restore them.
+
 The Photos screen supports uploading and attaching images, adding from the media library, replacing the primary photograph, changing the primary image, removing an image from one profile and deleting an unused uploaded copy. Shared assets cannot be deleted while other content records still reference them. Original bundled project assets are retained rather than physically removed.
 
 
