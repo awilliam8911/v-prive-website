@@ -68,6 +68,8 @@ if (!str_contains($faqMigration, 'faqs.manage') || !str_contains($faqMigration, 
 if (!str_contains($membershipMigration, 'requested_plan_key') || !str_contains($membershipMigration, 'information_schema.columns')) {
     throw new RuntimeException('Membership plan migration must safely add requested_plan_key.');
 }
+$dbConfig=file_get_contents($root.'/includes/database.php');
+if(!is_string($dbConfig)||!str_contains($dbConfig,"SET time_zone = '+00:00'"))throw new RuntimeException('Database sessions must use UTC for consistent timestamps.');
 if (preg_match('/(password|secret|private_key)\s*=\s*[\'\"][^\'\"]{8,}/i', $schema . $seed)) {
     throw new RuntimeException('Potential credential literal detected in SQL assets.');
 }
