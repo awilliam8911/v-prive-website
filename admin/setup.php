@@ -15,27 +15,18 @@ if ($count > 0) {
 }
 /**
  * Read the one-time setup secret from the process environment or a private PHP
- * config file outside DOCUMENT_ROOT. The private file must return
- * ['setup_key' => '...'] and have permissions restricted to this account.
+ * config file in the project-local /velora-private directory. The directory
+ * is denied by its own .htaccess file and the root .htaccess also blocks it.
  */
 function velora_admin_setup_key(): ?string {
     $key = getenv('VELORA_ADMIN_SETUP_KEY');
     if (is_string($key) && strlen($key) >= 32) return $key;
 
-    $configPath = getenv('VELORA_ADMIN_SETUP_CONFIG');
-    if (!is_string($configPath) || $configPath === '') {
-        $configPath = dirname(__DIR__, 2) . '/velora-private/admin-setup.php';
-    }
-    if (!str_starts_with($configPath, DIRECTORY_SEPARATOR)) return null;
-
+    $configPath = dirname(__DIR__) . '/velora-private/admin-setup.php';
+    $privateDir = realpath(dirname(__DIR__) . '/velora-private');
     $realConfig = realpath($configPath);
-    if ($realConfig === false || !is_file($realConfig) || !is_readable($realConfig)) return null;
-
-    $documentRoot = realpath((string)($_SERVER['DOCUMENT_ROOT'] ?? ''));
-    if ($documentRoot !== false) {
-        $documentRoot = rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-        if (str_starts_with($realConfig, $documentRoot)) return null;
-    }
+    if ($privateDir === false || $realConfig === false || !is_file($realConfig) || !is_readable($realConfig)) return null;
+    if (!str_starts_with($realConfig, rtrim($privateDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) return null;
 
     // On Unix-like shared hosting, reject files accessible to group/others.
     if (DIRECTORY_SEPARATOR === '/') {
@@ -56,7 +47,7 @@ function velora_admin_setup_key(): ?string {
 $setupKey = velora_admin_setup_key();
 if ($setupKey === null) {
     http_response_code(503);
-    exit('Initial setup is disabled. Configure a private setup-key file outside the website document root with restricted file permissions.');
+    exit('Initial setup is disabled. Check the project-local velora-private/admin-setup.php file and its access restrictions.');
 }
 $error = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
