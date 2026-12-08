@@ -77,6 +77,32 @@ for relative in ("booking/index.html", "membership/index.html", "send-message.ph
     except OSError as exc:
         errors.append(f"{relative}: unable to read file ({exc})")
 
+# Public pages and public profile metadata must never disclose numeric prices.
+# Admin-only membership_plans.price_amount remains private and is deliberately not scanned.
+public_price_pattern = re.compile(
+    r"(?:[$£€₦]\s*\d|\b(?:USD|GBP|EUR|NGN|NAIRA)\s*[\d,]+|\b[\d,]+(?:\.\d{1,2})?\s*(?:USD|GBP|EUR|NGN)\b)",
+    re.IGNORECASE,
+)
+public_html = [
+    path for path in ROOT.rglob("*.html")
+    if not any(part in {"admin", "docs", "tests"} for part in path.relative_to(ROOT).parts)
+]
+public_json = sorted((ROOT / "assets" / "data").glob("*.json"))
+for path in public_html + public_json:
+    try:
+        content = path.read_text(encoding="utf-8")
+        if public_price_pattern.search(content):
+            errors.append(f"{path.relative_to(ROOT)}: numeric public pricing must remain private")
+    except OSError as exc:
+        errors.append(f"{path.relative_to(ROOT)}: unable to scan public content ({exc})")
+
+# Public profile metadata is allowlisted; private price fields must never be added here.
+if isinstance(profiles, dict):
+    private_price_fields = {"price", "price_amount", "currency", "rate", "hourly_rate", "fee"}
+    for slug, metadata in profiles.items():
+        if isinstance(metadata, dict) and private_price_fields.intersection(metadata):
+            errors.append(f"model-search.json: private pricing fields found for {slug!r}")
+
 # Preserve the address explicitly approved by the site owner.
 approved_address = "Calle Falsa 123, Colonia Centro, Ciudad de México, CDMX, Mexico"
 for relative in ("index.html", "privacy-policy/index.html"):
