@@ -73,3 +73,8 @@ Before schema changes, use cPanel Backup Wizard or phpMyAdmin Export (SQL, struc
 ## Current implementation boundary
 
 This phase adds the relational schema, baseline seed data, PDO bootstrap, migration scaffolding and shared-hosting instructions. The existing public pages, member login, contact handler and location editor have not yet been converted to database-backed CRUD. Do not describe the platform as fully database-powered until those integrations and their security/browser tests are complete.
+
+
+### Additional membership plan migration
+
+After importing the baseline schema and seed, run the migration runner again to apply all pending migrations, including `002_membership_requested_plan.sql`. This adds a nullable `requested_plan_key` to retain a visitor's monthly/annual request even when the corresponding plan catalogue record has not yet been configured. The migration checks the column first and is safe to rerun.
