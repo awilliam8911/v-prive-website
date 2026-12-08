@@ -14,7 +14,7 @@ $editId=filter_var($_GET['id']??0,FILTER_VALIDATE_INT);$editId=is_int($editId)&&
 $form=['translation_key'=>'','language_id'=>$defaultLanguageId,'translation_text'=>'','translation_status'=>'draft'];
 $sourceText='';
 if($editId){
- $q=$pdo->prepare('SELECT t.id,t.translation_key,t.language_id,t.translation_text,COALESCE(src.translation_text,\'\') AS source_text FROM translations t LEFT JOIN translations src ON src.translation_key=t.translation_key AND src.language_id=:default_language WHERE t.id=:id LIMIT 1');
+ $q=$pdo->prepare('SELECT t.id,t.translation_key,t.language_id,t.translation_text,t.translation_status,COALESCE(src.translation_text,\'\') AS source_text FROM translations t LEFT JOIN translations src ON src.translation_key=t.translation_key AND src.language_id=:default_language WHERE t.id=:id LIMIT 1');
  $q->execute(['default_language'=>$defaultLanguageId,'id'=>$editId]);$record=$q->fetch();
  if(!$record){http_response_code(404);exit('Translation record not found.');}
  $form=['translation_key'=>(string)$record['translation_key'],'language_id'=>(int)$record['language_id'],'translation_text'=>(string)$record['translation_text'],'translation_status'=>(string)$record['translation_status']];$sourceText=(string)$record['source_text'];
@@ -55,7 +55,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
 }
 if(isset($_GET['saved']))$notice='Translation saved. Public pages use published translations only.';
 $search=trim((string)($_GET['q']??''));if(strlen($search)>120)$search=substr($search,0,120);
-$sql='SELECT t.id,t.translation_key,t.translation_text,t.updated_at,l.locale,l.language_name,COALESCE(src.translation_text,\'\') AS source_text FROM translations t JOIN languages l ON l.id=t.language_id LEFT JOIN translations src ON src.translation_key=t.translation_key AND src.language_id=:default_language';
+$sql='SELECT t.id,t.translation_key,t.translation_text,t.translation_status,t.version_no,t.updated_at,l.locale,l.language_name,COALESCE(src.translation_text,\'\') AS source_text FROM translations t JOIN languages l ON l.id=t.language_id LEFT JOIN translations src ON src.translation_key=t.translation_key AND src.language_id=:default_language';
 $params=['default_language'=>$defaultLanguageId];
 if($search!==''){$sql.=' WHERE t.translation_key LIKE :search OR t.translation_text LIKE :search OR src.translation_text LIKE :search';$params['search']='%'.$search.'%';}
 $sql.=' ORDER BY t.translation_key,l.is_default DESC,l.language_name LIMIT 250';
