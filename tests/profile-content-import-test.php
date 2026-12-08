@@ -15,7 +15,7 @@ $rewrite=$read('.htaccess');
 $site=$read('assets/theme/site.js');
 $checks=[
  [$migration,'legacy_review'],[$migration,'is_directory_visible'],[$migration,'profile_source_pages'],[$migration,'content_import_runs'],[$migration,'profile_source_media'],
- [$importer,"glob(\$root . '/model/*/index.html')"],[$importer,'source_html'],[$importer,"'not_listed','legacy_review',:directory_visible,0"],[$importer,'INSERT IGNORE INTO profile_media'],[$importer,'profile_source_media'],[$importer,'is_excluded'],[$importer,'$directorySlugs'],
+ [$importer,"glob(\$root . '/model/*/index.html')"],[$importer,'source_html'],[$importer,"'not_listed','legacy_review',:directory_visible,0"],[$importer,'INSERT IGNORE INTO profile_media'],[$importer,'profile_source_media'],[$importer,'is_excluded'],[$importer,'$directorySlugs'],[$importer,'$directoryImages'],[$importer,'$featuredImages'],[$importer,'$featuredSlugs'],[$importer,'is_featured'],[$importer,"'base'=>\$root"],[$importer,'$candidatePath'],
  [$importPage,'velora_admin_require'],[$importPage,'velora_content_import_profile_sources'],[$importPage,'confirm_import'],
  [$profiles,'INSERT INTO profiles'],[$profiles,'UPDATE profiles SET'],[$profiles,'is_directory_visible'],[$profiles,'profile-media.php'],[$profiles,'profile-delete.php'],
  [$delete,"profile_status='deleted'"],[$delete,'velora_admin_check_csrf'],[$delete,'velora_admin_audit'],
