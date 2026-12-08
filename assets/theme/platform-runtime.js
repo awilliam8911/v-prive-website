@@ -13,6 +13,7 @@
     document.head.append(script);
   });
   loadScript('/assets/theme/i18n.js');
+  try { fetch('/analytics-event.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ route: location.pathname, locale: document.documentElement.lang || 'en' }), keepalive: true, credentials: 'same-origin' }).catch(() => {}); } catch (_) {}
 
   fetch('/site-structure-data.php', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
     .then((r) => r.ok ? r.json() : Promise.reject())
