@@ -27,9 +27,9 @@ try {
         $citiesByCountry=[];$profilesByCountry=[];$profilesByCity=[];
         foreach($pdo->query("SELECT id,country_id,name,slug,availability FROM cities WHERE status='published' ORDER BY name")->fetchAll() as $city){
             $cityId=(int)$city['id'];$countryId=(int)$city['country_id'];
-            $citiesByCountry[$countryId][]=['id'=>$cityId,'name'=>(string)$city['name'],'slug'=>(string)$city['slug'],'status'=>$labels[(string)$city['availability']]??'Coming Soon','profiles'=>[]];
+            $citiesByCountry[$countryId][]=['id'=>$cityId,'name'=>(string)$city['name'],'slug'=>(string)$city['slug'],'status'=>$labels[(string)$city['availability']]??'Coming Soon','availability_key'=>(string)$city['availability'],'profiles'=>[]];
         }
-        $profileRows=$pdo->query("SELECT pl.country_id,pl.city_id,p.slug,p.display_name,p.availability FROM profile_locations pl JOIN profiles p ON p.id=pl.profile_id WHERE p.profile_status='published' AND p.consent_confirmed=1 AND p.age_statement IS NOT NULL AND p.availability<>'not_listed' ORDER BY p.display_name")->fetchAll();
+        $profileRows=$pdo->query("SELECT pl.country_id,pl.city_id,p.slug,p.display_name,p.availability FROM profile_locations pl JOIN profiles p ON p.id=pl.profile_id WHERE p.profile_status='published' AND p.consent_confirmed=1 AND p.age_statement IS NOT NULL AND p.availability='available' ORDER BY p.display_name")->fetchAll();
         foreach($profileRows as $profile){
             $slug=(string)$profile['slug'];if(!location_profile_is_public($slug))continue;
             $data=['slug'=>$slug,'name'=>(string)$profile['display_name'],'availability'=>$labels[(string)$profile['availability']]??'Requires Confirmation'];
@@ -47,7 +47,7 @@ try {
                 'status'=>$labels[(string)$row['availability']]??'Coming Soon',
                 'featured'=>(bool)$row['featured'],
                 'cities'=>$countryCities,
-                'profiles'=>$profilesByCountry[$countryId]??[],
+                'profiles'=>$row['availability']==='available'?($profilesByCountry[$countryId]??[]):[],
             ];
         }
         echo json_encode(['version'=>2,'countries'=>$countries],JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE);
