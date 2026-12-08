@@ -28,7 +28,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     if($profileId){$q=$pdo->prepare("SELECT id FROM profiles WHERE id=:id AND profile_status='published' AND consent_confirmed=1 LIMIT 1");$q->execute(['id'=>$profileId]);if(!$q->fetchColumn())throw new RuntimeException('The selected profile is not currently eligible for assignment.');}
     if($assignee){$q=$pdo->prepare("SELECT id FROM admin_users WHERE id=:id AND status='active' LIMIT 1");$q->execute(['id'=>$assignee]);if(!$q->fetchColumn())throw new RuntimeException('The selected administrator is not active.');}
     $pdo->beginTransaction();
-    $pdo->query("SELECT GET_LOCK('velora_booking_calendar',5)");
+    $lock=(int)$pdo->query("SELECT GET_LOCK('velora_booking_calendar',5)")->fetchColumn();if($lock!==1)throw new RuntimeException('The booking calendar is busy. Please retry the scheduling operation.');
     $q=$pdo->prepare("SELECT id FROM booking_operations WHERE enquiry_id=:enquiry LIMIT 1 FOR UPDATE");$q->execute(['enquiry'=>$enquiryId]);$existing=(int)($q->fetchColumn()?:0);
     $conflictSql="SELECT id FROM booking_operations WHERE status NOT IN ('cancelled','completed','no_show') AND starts_at < :ends AND ends_at > :starts AND (:id=0 OR id<>:id) AND ((:profile_check IS NOT NULL AND profile_id=:profile_match) OR (:assignee_check IS NOT NULL AND assigned_admin_id=:assignee_match)) LIMIT 1";
     $q=$pdo->prepare($conflictSql);$q->execute(['ends'=>$endDt->format('Y-m-d H:i:s'),'starts'=>$startDt->format('Y-m-d H:i:s'),'id'=>$existing,'profile_check'=>$profileId,'profile_match'=>$profileId,'assignee_check'=>$assignee,'assignee_match'=>$assignee]);if($q->fetchColumn())throw new RuntimeException('Calendar conflict: the selected profile or administrator already has an overlapping booking.');
