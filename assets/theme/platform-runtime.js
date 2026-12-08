@@ -12,6 +12,7 @@
     script.src = src; script.defer = true; script.onload = resolve; script.onerror = resolve;
     document.head.append(script);
   });
+  const style = document.createElement('link'); style.rel = 'stylesheet'; style.href = '/assets/theme/platform.css?v=20261208-platform'; document.head.append(style);
   loadScript('/assets/theme/i18n.js');
   try { fetch('/analytics-event.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ route: location.pathname, locale: document.documentElement.lang || 'en' }), keepalive: true, credentials: 'same-origin' }).catch(() => {}); } catch (_) {}
 
