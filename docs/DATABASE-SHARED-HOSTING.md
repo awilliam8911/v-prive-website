@@ -36,7 +36,18 @@ The first migration is intentionally a baseline marker only because the phpMyAdm
 
 ## First Super Admin and administration login
 
-After importing schema and seed data, set a unique random `VELORA_ADMIN_SETUP_KEY` of at least 32 characters in the hosting environment. Use HTTPS to visit `/admin/setup.php`, enter the setup key, administrator email, display name and a unique password of at least 14 characters. Setup is allowed only while the admin table is empty and automatically returns HTTP 410 after the first account is created. Remove `VELORA_ADMIN_SETUP_KEY` from the host environment immediately after provisioning. Never share the key or password in chat or Git.
+After importing schema and seed data, create a private folder outside `public_html`, for example `/home/CPANEL_USER/velora-private`. Restrict the folder to the hosting account (normally 0700) and create `admin-setup.php` inside it with permissions 0600. The file must return this array, with a unique random secret of at least 32 characters in place of the placeholder:
+
+```php
+<?php
+return [
+    'setup_key' => 'REPLACE-WITH-A-UNIQUE-RANDOM-SECRET-AT-LEAST-32-CHARACTERS',
+];
+```
+
+The application reads this file by default from `/home/CPANEL_USER/velora-private/admin-setup.php` when the site is installed in `/home/CPANEL_USER/public_html`. If your directory layout differs, set `VELORA_ADMIN_SETUP_CONFIG` to the absolute private-file path in the hosting PHP environment. The file must be outside `DOCUMENT_ROOT`; on shared hosting it must not grant group/other permissions. The existing `VELORA_ADMIN_SETUP_KEY` environment variable remains supported and takes precedence when valid.
+
+Use HTTPS to visit `/admin/setup.php`, enter the setup key, administrator email, display name and a unique password of at least 14 characters. Setup is allowed only while the admin table is empty and automatically returns HTTP 410 after the first account is created. Immediately after provisioning, delete `admin-setup.php` (or remove the environment variable). Never share the key or password in chat, Git, screenshots or public tickets.
 
 Administrators sign in at `/admin/login.php`. Authentication uses PHP password hashing, session ID regeneration, strict/HTTP-only/SameSite cookies, a 30-minute idle timeout, database-backed session revocation, CSRF-protected logout, database-backed login throttling and server-side permission checks. The Super Admin role receives the seeded permissions. Do not create admin users manually with SQL.
 
