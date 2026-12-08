@@ -10,6 +10,7 @@ After taking a database backup, apply new migrations in order:
 2. `011_homepage_navigation_builder.sql`
 3. `012_privacy_intake_controls.sql`
 4. `013_privacy_identity_audit.sql`
+4. `013_privacy_identity_audit.sql`
 
 Do not edit or rerun an already-recorded migration with a changed checksum. The existing migration runner will reject checksum drift. Migrations 010–012 are additive and use `CREATE TABLE IF NOT EXISTS` for their new structures.
 
