@@ -148,7 +148,7 @@ try:
     expected_apache_rules = [
         r'<FilesMatch "(^\.|^contact-config\.php$|^member-config\.php$|^member-lib\.php$)">',
         r"RewriteRule ^velora-private(?:/|$) - [F,L,NC]",
-        r"RewriteRule (^|/)\.git(?:/|$) - [F,L,NC]",
+        r"RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]",
         r"RewriteRule ^(?:config|database|tests|scripts|docs)/ - [F,L,NC]",
         r"RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.(?:htm|html)(?:[\s?]|$) [NC]",
         r"RewriteRule ^(.*/)?index\.(?:htm|html)$ /$1 [R=301,L,NE]",
