@@ -8,6 +8,17 @@
 
 ## Available modules
 
+### Profiles and photographs
+
+After applying migration 006, open Import Existing Content in the dashboard (or /admin/import-content.php). Back up the database first. The importer discovers every /model/*/index.html route, preserves the original HTML snapshot, registers local gallery files in the media library and links them to the correct profile. It is idempotent and does not overwrite administrator-edited SQL fields.
+
+Imported public routes use Legacy Review. This preserves existing visibility but does not claim that adult identity or written publication consent has been independently verified. New profiles remain drafts until the owner supplies the required evidence. The public models directory preserves its original 24 listed entries; other existing profile routes are not automatically promoted into the directory.
+
+From Profiles, administrators can add and edit records, control directory visibility, feature ordering and publication state, open Photos, and delete a profile from public display. Profile deletion is reversible/soft deletion so enquiry history and audit relationships remain intact.
+
+The Photos screen supports uploading and attaching images, adding from the media library, replacing the primary photograph, changing the primary image, removing an image from one profile and deleting an unused uploaded copy. Shared assets cannot be deleted while other content records still reference them. Original bundled project assets are retained rather than physically removed.
+
+
 ### Services
 Create, edit and archive service records. New records should remain Draft until their description and commercial claims are owner-approved. Published services can appear in the public booking service selector. The existing static service options remain as a fallback when no SQL services are published.
 
