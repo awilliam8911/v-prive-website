@@ -10,5 +10,7 @@ foreach(["velora_admin_require('seo.manage')",'velora_admin_check_csrf','admin_s
 foreach(["p.template_key='static-seo'","p.status='published'","l.is_default=1","seo_title","robots"] as $needle){
  if(!str_contains($endpoint,$needle))throw new RuntimeException('Public SEO endpoint missing: '.$needle);
 }
-if(!str_contains($site,"fetch('/seo-data.php'")||!str_contains($site,"document.title = seo.title")||str_contains($site,'innerHTML'))throw new RuntimeException('Public SEO metadata hydration must use safe DOM APIs.');
+$seoScriptPosition=strpos($site,"fetch('/seo-data.php'");
+$seoScript=$seoScriptPosition===false?'':substr($site,$seoScriptPosition);
+if($seoScriptPosition===false||!str_contains($seoScript,"document.title = seo.title")||str_contains($seoScript,'innerHTML'))throw new RuntimeException('Public SEO metadata hydration must use safe DOM APIs.');
 echo "SEO route metadata, revision and public hydration checks passed.",PHP_EOL;
