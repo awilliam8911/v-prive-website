@@ -18,7 +18,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
    if(!in_array($availability,$availabilityOptions,true)||!in_array($status,$statuses,true))$errors[]='Choose valid availability and publication status.';
    $countryQuery=$pdo->prepare('SELECT availability,verified_at FROM countries WHERE id=:id AND status=\'published\'');$countryQuery->execute(['id'=>$countryId]);$country=$countryQuery->fetch();
    if(!$country)$errors[]='Choose a published country.';
-   if($availability==='available'&&(!$verified||$country['availability']!=='available'||empty($country['verified_at'])))$errors[]='A city can be marked Available only after you confirm verification and its country is already Available.';
+   if($country&&$availability==='available'&&(!$verified||$country['availability']!=='available'||empty($country['verified_at'])))$errors[]='A city can be marked Available only after you confirm verification and its country is already Available.';
    if($errors===[])try{
     if($id>0){
      $old=$pdo->prepare('SELECT availability,verified_at FROM cities WHERE id=:id');$old->execute(['id'=>$id]);$oldRecord=$old->fetch();if(!$oldRecord)throw new RuntimeException('City not found.');
