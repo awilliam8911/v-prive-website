@@ -56,3 +56,9 @@ Reviewed PHP authentication, session handling, form processing, database access,
 - Logging/privacy: audit records exist; retention, tamper resistance and data minimisation require further review.
 
 No Critical finding is asserted from current source evidence. High and Medium findings remain open or partially remediated. No destructive, denial-of-service or unauthorised testing was performed.
+
+## Forensic follow-up — 2026-12-08
+
+- SEC-016 — Medium — Apache regex escaping regression: The remediation branch root .htaccess had doubled backslashes in the dotfile FilesMatch expression and clean-URL rewrite rules. This prevented those expressions from matching the intended ordinary dotfiles and HTML paths. Corrected in 4aff6880e04bea385e9b3de88ff48223a66d680c; added exact-rule regression assertions in scripts/validate_project.py in 1575c91ba54b01d5cb10a70e63a9e79afb3faeef. Both PHP-version jobs passed in run 48046940392. Host-side Apache behavior and direct URL denial still require staging verification.
+- The initial setup-disabled error text was corrected to reference VELORA_ADMIN_SETUP_KEY and VELORA_ADMIN_SETUP_KEY_FILE in 861568a76470d10668ffd3bbb630fc39fcad3aec. Run 48047071058 passed on PHP 8.4 and 8.5.
+- No evidence was found that this regex defect exposed a particular secret file; the risk is classified Medium pending inspection of the actual deployed document root. Do not infer a live compromise from the source defect alone.
