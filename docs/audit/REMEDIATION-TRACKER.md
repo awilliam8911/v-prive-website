@@ -256,3 +256,8 @@ The original master execution directive in the project Library is the acceptance
 ### Contact-channel settings verification update
 
 The Contact Channels module and its exact social-host validation, PHP form-name mapping and semantic navigation insertion passed both PHP 8.4 and PHP 8.5 in GitHub Actions run 48040401336 (commit 3764ea3a2940dda1899d0f8af680a6596864e013). The suite includes 24 PHP regression tests. This does not verify HostSailor database behavior or browser rendering.
+
+
+### Latest full-branch CI verification
+
+GitHub Actions run 48040691455 passed on both PHP 8.4 and PHP 8.5 at branch head a196f127241604155da9e8411caa26490fd84b67. This included the 24 PHP regression tests, JavaScript syntax validation and protected project-data validation. Live HostSailor and browser acceptance remain outstanding.
