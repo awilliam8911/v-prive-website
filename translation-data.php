@@ -16,5 +16,5 @@ try{
   $q=$pdo->prepare('SELECT t.translation_key,t.translation_text FROM translations t JOIN languages l ON l.id=t.language_id WHERE l.locale=:locale AND l.is_enabled=1 ORDER BY t.translation_key');$q->execute(['locale'=>$default]);
   foreach($q->fetchAll() as $row)if(!isset($items[$row['translation_key']]))$items[(string)$row['translation_key']]=(string)$row['translation_text'];
  }
- echo json_encode(['locale'=>$locale,'defaultLocale'=>$default,'translations'=>$items],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE);
+ echo json_encode(['locale'=>$locale,'defaultLocale'=>$default,'languages'=>velora_i18n_languages(),'translations'=>$items],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE);
 }catch(Throwable $e){http_response_code(503);echo '{"error":"translations_unavailable"}';}
