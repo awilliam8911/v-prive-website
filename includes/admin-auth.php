@@ -131,7 +131,7 @@ function velora_admin_require(string $permission): array {
         header('Location: /admin/login.php', true, 303);
         exit;
     }
-    if (!velora_admin_can($permission)) {
+    if (!empty($user['must_change_password']) && basename((string)($_SERVER['SCRIPT_NAME'] ?? '')) !== 'change-password.php') {\n        header('Location: /admin/change-password.php', true, 303);\n        exit;\n    }\n    if (!velora_admin_can($permission)) {
         http_response_code(403);
         exit('Forbidden');
     }
