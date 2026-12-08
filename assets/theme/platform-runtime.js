@@ -6,7 +6,7 @@
     if (value !== undefined && value !== null) node.textContent = String(value);
     return node;
   };
-  const safePath = (value) => typeof value === 'string' && (/^\/(?!\/)[A-Za-z0-9\/_-]*(?:\?[A-Za-z0-9_=&%-]*)?$/.test(value) || /^https:\/\/[A-Za-z0-9.-]+(?::\d+)?(?:\/[^\s]*)?$/.test(value));
+  const safePath = (value) => typeof value === 'string' && ((/^\\/(?!\\/)[A-Za-z0-9._~!$&'()*+,;=:@%/?#-]+$/.test(value) && !value.includes('..') && !value.includes('//')) || (/^https:\\/\\/[A-Za-z0-9.-]+(?::\\d+)?(?:\\/[^\\s]*)?$/.test(value) && !value.includes('\\\\')));
   const loadScript = (src) => new Promise((resolve) => {
     const script = document.createElement('script');
     script.src = src; script.defer = true; script.onload = resolve; script.onerror = resolve;
