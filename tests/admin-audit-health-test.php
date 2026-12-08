@@ -6,4 +6,5 @@ foreach([[$a,"velora_admin_require('audit.read')"],[$a,'ORDER BY a.created_at DE
  if(!str_contains($source,$needle))throw new RuntimeException('Audit or health control missing: '.$needle);
 }
 if(str_contains($a,'DELETE FROM audit_logs')||str_contains($a,'UPDATE audit_logs'))throw new RuntimeException('Audit interface must remain read-only.');
-echo "Audit history and system health access checks passed.\n";
+echo "Audit history and system health access checks passed.
+";
