@@ -280,3 +280,14 @@ GitHub Actions run 48040691455 passed on both PHP 8.4 and PHP 8.5 at branch head
 - Member login timestamps are recorded in SQL. The member login-attempt limiter and private gallery storage remain filesystem-backed; member password-reset and private-media administration are still open.
 - Added SQL member-account regression coverage and legacy-format compatibility checks. GitHub Actions run 48042454434 passed PHP 8.4 and PHP 8.5 with 26 PHP regression tests, JavaScript syntax and project-data validation.
 - **Staging action:** apply migration 005 before deploying this code, then verify legacy import count, archive permissions, member login, password change and fail-closed behavior with the real HostSailor database.
+
+
+## Current forensic reconciliation — 2026-12-08
+
+- Latest verified branch head: 861568a76470d10668ffd3bbb630fc39fcad3aec.
+- Latest completed CI: run 48047071058, success on PHP 8.4 and 8.5; 26 regression test commands per version, plus PHP lint, JavaScript syntax and project-data validation.
+- Root Apache regex escaping was corrected and guarded by the project validator. Host-side rewrite and dotfile-denial checks remain open.
+- Administrator password recovery, page CMS, SEO metadata management, translation catalog administration and administrator session review/revocation are implemented in source. Their actual database/email/browser behavior remains subject to staging acceptance. The public first-party translation runtime and translated route coverage are still incomplete.
+- PR #1 remains draft/unmerged and GitHub reports it as not mergeable. The branch is diverged from current main (537 ahead, 7 behind); reconcile history before merge.
+- Current main still contains textual membership price-on-request labels; the remediation branch removes those labels. Numeric public pricing checks pass in CI, but the live deployment has not been inspected.
+- Do not treat older entries in this tracker that say password recovery, page CMS, translation administration or SEO administration are wholly unimplemented as current status; those entries record earlier checkpoints. The remaining blockers are staging verification and the explicitly listed unfinished workflows.
