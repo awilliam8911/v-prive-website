@@ -17,7 +17,7 @@ try {
     $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     $lastImport = $pdo->query("SELECT result_data FROM content_import_runs WHERE import_key='legacy_profiles' ORDER BY id DESC LIMIT 1")->fetchColumn();
     $lastImportData = is_string($lastImport) ? json_decode($lastImport,true) : null;
-    $imported = is_array($lastImportData) && empty($lastImportData['errors']);
+    $imported = is_array($lastImportData) && empty($lastImportData['errors']) && (int)($lastImportData['skipped_images'] ?? 0) === 0;
     $profiles = [];
     foreach ($rows as $row) {
         $slug = (string)$row['slug'];
