@@ -41,6 +41,7 @@ try {
             $countryId=(int)$row['id'];$countryCities=$citiesByCountry[$countryId]??[];
             foreach($countryCities as &$city){$city['profiles']=($row['availability']==='available'&&$city['availability_key']==='available')?($profilesByCity[$city['id']]??[]):[];unset($city['availability_key']);}unset($city);
             $countries[]=[
+                'id'=>$countryId,
                 'code'=>(string)$row['iso2'],
                 'name'=>(string)$row['name'],
                 'region'=>(string)($row['region']??''),
