@@ -47,7 +47,7 @@ JOIN (
  SELECT 'FAQ','/faq/',50 UNION ALL
  SELECT 'Membership','/membership/',60 UNION ALL
  SELECT 'Member Login','/login/',70 UNION ALL
- SELECT 'Journal','/blog/',80 UNION ALL
+ SELECT 'Journal','/journal/',80 UNION ALL
  SELECT 'Contact','/contact/',90
 ) x ON m.menu_key='primary'
 WHERE NOT EXISTS(SELECT 1 FROM navigation_items i WHERE i.menu_id=m.id AND i.url=x.url);
@@ -62,7 +62,7 @@ JOIN (
  SELECT 'Membership','/membership/',50 UNION ALL
  SELECT 'Frequently Asked Questions','/faq/',60 UNION ALL
  SELECT 'Make an Enquiry','/contact/',70 UNION ALL
- SELECT 'Journal','/blog/',80 UNION ALL
+ SELECT 'Journal','/journal/',80 UNION ALL
  SELECT 'Privacy Policy','/privacy-policy/',90 UNION ALL
  SELECT 'Booking Policies','/booking-policies/',100 UNION ALL
  SELECT 'Privacy & Data Request','/privacy-request.php',110 UNION ALL
