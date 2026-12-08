@@ -24,6 +24,8 @@ $record = [
 ];
 $encoded = json_encode($record, JSON_THROW_ON_ERROR);
 $decoded = member_decode_users($encoded);
+$legacyWithoutEmbeddedEmail = member_decode_users(json_encode([$email=>['password_hash'=>$record[$email]['password_hash'],'role'=>'member','active'=>true]], JSON_THROW_ON_ERROR));
+if (!isset($legacyWithoutEmbeddedEmail[$email])) throw new RuntimeException('A valid legacy member record without an embedded email field must remain importable.');
 if (!isset($decoded[$email]) || $decoded[$email]['role'] !== 'member') {
     throw new RuntimeException('A valid member record was not decoded correctly.');
 }
