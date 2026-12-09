@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/includes/database.php';
 $locale=(string)($_GET['lang']??'');$slug=trim(rawurldecode((string)($_GET['slug']??'')),'/');
+$firstSegment=strtolower((string)strtok($slug,'/'));if(in_array($firstSegment,['admin','velora-private','database','tests','scripts','docs','includes','config','assets','api','.well-known'],true)){http_response_code(404);require __DIR__.'/404.html';exit;}
 if(!preg_match('/^[a-z]{2}(?:-[a-z]{2})?$/i',$locale)||$slug===''||strlen($slug)>500||!preg_match('/^[a-z0-9][a-z0-9\/-]*$/i',$slug)||str_contains($slug,'..')||str_contains($slug,'//')){http_response_code(404);require __DIR__.'/404.html';exit;}
 function velora_localized_include(string $route):never{
  $route=trim($route,'/');if($route===''||$route==='index')$relative='index.html';else $relative=$route.'/index.html';
