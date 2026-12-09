@@ -54,7 +54,7 @@ function velora_webhook_register(PDO $pdo,string $name,string $url,array $events
     $cipher=velora_webhook_encrypt_secret($secret);
     $filter=json_encode($events,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
     if($id!==null&&$id>0){
-        $q=$pdo->prepare('UPDATE webhook_endpoints SET endpoint_name=:name,endpoint_url=:url,secret_ciphertext=:secret,event_filter_json=:events,updated_by=:actor WHERE id=:id');
+        $q=$pdo->prepare('UPDATE webhook_endpoints SET endpoint_name=:name,endpoint_url=:url,secret_ciphertext=:secret,event_filter_json=:events,is_enabled=0,updated_by=:actor WHERE id=:id');
         $q->execute(['name'=>$name,'url'=>$url,'secret'=>$cipher,'events'=>$filter,'actor'=>$actorId,'id'=>$id]);
         if($q->rowCount()===0){$check=$pdo->prepare('SELECT id FROM webhook_endpoints WHERE id=:id');$check->execute(['id'=>$id]);if(!$check->fetchColumn())throw new RuntimeException('Webhook integration not found.');}
         return $id;
