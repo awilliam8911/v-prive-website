@@ -33,7 +33,7 @@ try{
  $body=(string)($row['translated_body']??$row['default_body']??'');if(trim($body)===''&&$sections===[]){echo json_encode(['page'=>null]);exit;}
  $title=(string)($row['translated_title']??$row['default_title']);$seoTitle=(string)($row['translated_seo_title']??$row['default_seo_title']??$title);$seoDescription=(string)($row['translated_seo_description']??$row['default_seo_description']??'');
  $localizedSlug=(string)($row['localized_slug']??'');$baseSlug=(string)$row['slug'];$localizedPathSlug=$localizedSlug!==''?$localizedSlug:$baseSlug;$canonicalPath=$locale===$defaultLocale?($baseSlug==='index'?'/':'/'.$baseSlug.'/'):(($localizedPathSlug==='index')?('/'.$locale.'/'):'/'.$locale.'/'.$localizedPathSlug.'/');
- $customCanonical=(string)($row['translated_canonical_url']??$row['default_canonical_url']??'');if(cms_safe_path($customCanonical))$canonicalPath=$customCanonical;
+ $customCanonical=$locale===$defaultLocale?(string)($row['default_canonical_url']??''):(string)($row['translated_canonical_url']??'');if(cms_safe_path($customCanonical))$canonicalPath=$customCanonical;
  $robots=(string)($row['translated_robots']??$row['default_robots']??'index,follow');if(!preg_match('/^(?:index|noindex),(?:follow|nofollow)$/',$robots))$robots='index,follow';
  $ogTitle=(string)($row['translated_og_title']??$row['default_og_title']??$seoTitle);$ogDescription=(string)($row['translated_og_description']??$row['default_og_description']??$seoDescription);
  $ogImage=(string)($row['translated_og_image']??$row['default_og_image']??'');if(!cms_safe_path($ogImage))$ogImage='';
