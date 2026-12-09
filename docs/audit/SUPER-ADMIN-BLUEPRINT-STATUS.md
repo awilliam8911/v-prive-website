@@ -80,7 +80,7 @@ The following cannot be honestly marked complete from repository code alone:
 
 ## Test evidence
 
-CI runs PHP 8.1, 8.4 and 8.5, PHP lint, JavaScript syntax checks, regression tests and protected-content/data validation. The audit branch adds a dedicated regression test for homepage section scheduling, UTC publication windows, revision snapshots and accessible ordering.
+CI runs PHP 8.3, 8.4, 8.5 and 8.6, PHP lint, JavaScript syntax checks, regression tests and protected-content/data validation. The audit branch adds regression tests for homepage scheduling, revision/order, authenticated preview, locale cache isolation, UTC announcement scheduling, operational dashboard queues and profile publication/consent/age gates.
 
 CI does not exercise a real HostSailor database, mail server, private filesystem, Cron Jobs configuration, browser rendering, third-party provider or production records. Record the final workflow run and its per-version result before merge.
 
