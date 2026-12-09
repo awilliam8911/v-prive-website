@@ -14,7 +14,7 @@ Use this checklist on the staging copy before production deployment. Deploy only
 ## Hosting and deployment
 
 - [ ] Confirm the domain document root and that the site is deployed to the intended host.
-- [ ] Confirm Apache/cPanel and PHP 8.4 or newer are active; verify PDO MySQL and fileinfo, plus GD/WebP for media uploads.
+- [ ] Confirm Apache/cPanel and PHP 8.5 or newer are active (PHP 8.4 is an acceptable fallback while security-supported); verify PDO MySQL and fileinfo, plus GD/WebP for media uploads.
 - [ ] Confirm `.htaccess` overrides, `mod_rewrite`, and `mod_headers` work on the host.
 - [ ] Confirm HTTPS works and Force HTTPS Redirect is enabled.
 - [ ] Use the approved project-local `velora-private/` directory shipped in the ZIP. Set directory mode 0700 and populated PHP files mode 0600; verify both root and nested `.htaccess` deny direct web access before adding secrets.
