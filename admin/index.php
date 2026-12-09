@@ -13,7 +13,7 @@ $attentionChecks = [
     'Due booking reminders' => ['booking.manage', "SELECT COUNT(*) FROM booking_reminders WHERE status='pending' AND scheduled_at<=UTC_TIMESTAMP()", '/admin/platform.php?tab=calendar'],
     'Upcoming / active bookings' => ['booking.manage', "SELECT COUNT(*) FROM booking_operations WHERE status IN ('held','confirmed','in_progress') AND ends_at>=UTC_TIMESTAMP()", '/admin/platform.php?tab=calendar'],
     'Scheduled content due' => ['publishing.manage', "SELECT COUNT(*) FROM scheduled_content WHERE status='pending' AND scheduled_at<=UTC_TIMESTAMP()", '/admin/platform.php?tab=publishing'],
-    'Backup jobs needing attention' => ['backup.manage', "SELECT COUNT(*) FROM backup_job_runs WHERE status IN ('queued','failed')", '/admin/platform.php?tab=backups'],
+    'Queued / failed backup jobs' => ['backup.manage', "SELECT COUNT(*) FROM backup_job_runs WHERE status IN ('queued','failed')", '/admin/platform.php?tab=backups'],
 ];
 foreach ($attentionChecks as $label => [$permission,$sql,$url]) {
     if (!velora_admin_can($permission)) continue;
