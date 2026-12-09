@@ -1,5 +1,8 @@
 # Velora Privé — Master Audit and Remediation Report
 
+> **Current audit supersedes earlier snapshots below:** 9 December 2026, release candidate audit/full-implementation-remediation. The historical sections retain their original dates and branch context. Current authoritative implementation gaps and release blockers are recorded in docs/audit/SUPER-ADMIN-BLUEPRINT-STATUS.md and docs/audit/FINAL-VERIFICATION.md. CI run 48307094950 passed PHP 8.1, 8.4 and 8.5; this is source-level evidence only, not HostSailor acceptance.
+
+
 **Working branch:** `audit/remediation`  
 **Pull request:** https://github.com/awilliam8911/v-prive-website/pull/1  
 **Baseline:** `main@4d50615c85c56ac36c93b924640869688c2773a1`  
