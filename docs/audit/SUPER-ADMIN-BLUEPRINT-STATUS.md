@@ -32,7 +32,7 @@ The codebase is **not yet production-accepted**. Some requested functionality is
 
 | Area | Current state | Still incomplete |
 |---|---|---|
-| Dashboard | Basic SQL counts and module links | Operational trends, configurable widgets, alert centre, notification preferences and richer cross-module summaries |
+| Dashboard | Basic SQL counts, permission-filtered operational queues for privacy/security/safeguarding/booking/publishing/backups, and module links | Trend visualizations, configurable widgets, alert/notification preferences and richer cross-module summaries |
 | Homepage builder | Typed sections, ordering, scheduling and revision comparison | Full-page visual preview, richer block-specific layouts/content fields, locale-specific section editing/review and scheduled section notifications |
 | Page CMS | Eligible static-page content and structured sections | Interactive route editing, page duplication, complete lifecycle, page-wide preview, scheduled publication for every page type and navigation placement automation |
 | Header/footer | Draft/publish snapshots, revision history, rollback, responsive public renderer and primary/footer menus | Independent desktop/mobile menu sets, complete route-by-route preview, multiple custom menu locations, full footer-column builder and translated chrome |
