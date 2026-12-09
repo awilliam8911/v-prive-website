@@ -2,7 +2,7 @@
 
 ## Compatibility
 
-- PHP 8.4 or newer recommended (CI validates 8.4 and 8.5), with PDO and `pdo_mysql` enabled. `fileinfo` is required for media validation; GD with WebP support is required for media uploads.
+- PHP 8.5 or newer recommended (CI validates 8.3, 8.4, 8.5 and 8.6); do not deploy on end-of-life PHP 8.1, with PDO and `pdo_mysql` enabled. `fileinfo` is required for media validation; GD with WebP support is required for media uploads.
 - MySQL 5.7+ or MariaDB 10.3+ with InnoDB and utf8mb4.
 - No Docker, Redis, Node.js, Composer, shell access, or paid external service is required for the phpMyAdmin path.
 - The schema uses ordinary InnoDB tables, foreign keys, indexes, prepared-statement-compatible columns and conservative SQL features.
