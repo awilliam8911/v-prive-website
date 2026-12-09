@@ -176,6 +176,8 @@ jobs:
         run: php tests/admin-approvals-test.php
       - name: Run privacy-first analytics funnel regression tests
         run: php tests/analytics-consent-test.php
+      - name: Run localized routes regression tests
+        run: php tests/localized-routes-test.php
       - name: Run managed header/footer and navigation regression tests
         run: php tests/site-chrome-test.php
 
