@@ -4,7 +4,7 @@ Use this checklist on the staging copy before production deployment. Deploy only
 
 ## Owner-approved content that must be preserved
 
-- [ ] All five current payment methods remain in the booking form: Cryptocurrency, Bank card, Bank transfer, Zelle, and PayPal.
+- [ ] All five current payment methods remain in the booking form: Cryptocurrency, Visa/Mastercard, Bank Transfer, Zelle and PayPal.
 - [ ] All five current payment methods remain in the membership form.
 - [ ] All five footer payment marks remain; the caption explains that payment preferences are arranged privately and does not imply on-site processing.
 - [ ] The currently published address remains unchanged.
