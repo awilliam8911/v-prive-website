@@ -18,6 +18,8 @@ foreach([
  [$builder,'data-home-block-reorder','reorder form'],
  [$builder,'data-move-up','keyboard move control'],
  [$builder,'Compare revisions','revision comparison UI'],
+ [$runtime,'Cache-Control: private, no-store, max-age=0','locale-safe cache policy'],
+ [$runtime,'Vary: Cookie','locale cache variation'],
  [$runtime,'UTC_TIMESTAMP()','UTC schedule evaluation'],
  [$runtime,'b.starts_at<=UTC_TIMESTAMP()','start-window enforcement'],
  [$runtime,'b.ends_at>UTC_TIMESTAMP()','end-window enforcement'],
