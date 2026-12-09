@@ -2,7 +2,7 @@
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
-header('Cache-Control: public, max-age=60, stale-while-revalidate=120');
+header('Cache-Control: private, no-store, max-age=0');
 try {
     require_once __DIR__ . '/includes/database.php';
     $pdo = velora_db();
@@ -11,8 +11,11 @@ try {
             FROM profiles p
             LEFT JOIN profile_media pm ON pm.profile_id=p.id
             LEFT JOIN media_assets m ON m.id=pm.media_id AND m.visibility='public' AND m.media_status='active'
-            WHERE p.profile_status IN ('published','legacy_review')
-              AND (p.profile_status='legacy_review' OR (p.consent_confirmed=1 AND p.age_statement IS NOT NULL AND p.age_statement<>'' AND p.availability<>'not_listed'))
+            WHERE p.profile_status='published'
+              AND p.consent_confirmed=1
+              AND p.age_statement IS NOT NULL
+              AND TRIM(p.age_statement)<>''
+              AND p.availability<>'not_listed'
             ORDER BY p.is_featured DESC,p.sort_order ASC,p.display_name ASC,pm.is_primary DESC,pm.sort_order ASC";
     $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     $lastImport = $pdo->query("SELECT result_data FROM content_import_runs WHERE import_key='legacy_profiles' ORDER BY id DESC LIMIT 1")->fetchColumn();
