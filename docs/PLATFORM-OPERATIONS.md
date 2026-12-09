@@ -146,3 +146,15 @@ This is a generic outbound webhook transport, not a WhatsApp/SMS provider integr
 ## Encrypted backup archives
 
 Database and project/private-media backup archives are now encrypted at rest with libsodium secretstream in bounded-memory chunks before checksums are recorded. The host-local key is `velora-private/backup-encryption.key` (directory 0700, key 0600) and is deliberately excluded from all project/file archives. Back up this key separately to encrypted offline storage and restore the exact same key before restoring any encrypted archive. Without it, encrypted backups are unrecoverable. Existing legacy unencrypted archives remain readable for migration, but all newly created archives are encrypted. Confirm the PHP sodium extension before enabling scheduled backups.
+
+
+## S3-compatible encrypted off-site backups (migration 022)
+
+Migration `022_remote_backup_storage.sql` adds remote replication status to the backup inventory. New database and file archives are client-side encrypted locally first, then can be uploaded to an owner-selected S3-compatible object store.
+
+1. Copy `velora-private/backup-remote.example.php` to `velora-private/backup-remote.php` using cPanel File Manager. Keep the directory at 0700 and the real config at 0600.
+2. Choose the provider and enter its HTTPS endpoint, region, bucket, access key ID and secret access key. Do not commit the real file. The example is disabled by default.
+3. The uploader uses AWS Signature Version 4, verifies TLS, pins the destination to a public IPv4 address, disables redirects and uploads the already client-encrypted archive. Optional provider-side AES256 encryption is requested by default.
+4. Check remote replication state in Super Admin → Platform operations → Backup history. A failed remote upload does not invalidate the local encrypted backup; it is recorded as failed and logged for retry/review.
+
+The owner must configure bucket access policy, versioning, lifecycle/retention rules, region, data residency and restore credentials with the selected provider. No provider account or credentials are fabricated. Remote deletion and automatic lifecycle enforcement are provider-policy responsibilities; local backup retention remains separately governed. A successful upload is recorded only after the object store returns a 2xx response.
