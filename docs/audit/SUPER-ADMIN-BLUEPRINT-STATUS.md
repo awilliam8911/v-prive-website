@@ -1,96 +1,88 @@
-# Velora Privé — Super Admin blueprint status and theme design research
+# Velora Privé — Current Super Admin and platform implementation status
 
-This document reconciles the supplied **Complete Super Admin Dashboard Feature Blueprint** with the current repository. It distinguishes existing code from work that still needs implementation or live-host verification. A dashboard link is not treated as proof that a workflow is complete.
+**Audit date:** 9 December 2026  
+**Release candidate:** audit/full-implementation-remediation  
+**Starting point:** main@55e16a1a8b515378eaf84f18a161d404d3799748  
+**Scope:** Source-level repository audit and remediation. This is not a HostSailor deployment certificate, penetration test, legal opinion or live-data verification.
 
-## Benchmark observations used for the two optional themes
+## Executive finding
 
-Research reviewed the public homepages of [Dolls & Roses](https://www.dollsandroses.com/) and [XO Love](https://xolove.uk/) on 8 December 2026.
+The repository contains a substantial PHP/MySQL platform: 20 numbered database migrations, permission-gated Super Admin modules, public data endpoints, content import/rendering workflows and a PHP 8.1/8.4/8.5 CI matrix. The original classic theme, five payment methods and approved address are protected project requirements.
 
-- **Dolls & Roses** presents a broad discovery architecture: model and destination navigation, city groups, experience categories, feature filters, name search, and a large profile-card catalogue. Velora's optional **Discovery Noir** theme applies a more discovery-led hierarchy to the existing profile, destination, service and card structures.
-- **XO Love** presents a more curated journey: a concise model selection, popular service links, a private-concierge invitation, and prominent discretion/privacy messaging. Velora's optional **Concierge Ivory** theme applies a quieter editorial rhythm, warmer surfaces, more whitespace and restrained card styling to existing content.
-- These are design-pattern references only. Velora does not copy their logos, copywriting, photography, proprietary assets or exact page layouts. The theme selector changes CSS presentation and never changes profile or business data.
+The codebase is **not yet production-accepted**. Some requested functionality is intentionally gated on verified owner information or external hosting/provider capabilities. A green CI run proves repository checks only; it does not prove that HostSailor's database, mail, private storage, cron, Apache configuration or browser behavior works.
 
-## Appearance behaviour
+## Implemented in source (subject to staging acceptance)
 
-- `classic` is seeded by migration 009 and is the unchanged current Velora design. It remains the default.
-- `discovery-noir` and `concierge-ivory` are optional themes selected by the Super Admin in `/admin/themes.php`.
-- The setting is stored in `site_settings`; the public endpoint exposes only an allowlisted theme key.
-- The `themes.manage` permission is granted to the `super_admin` role only, and the page independently checks that role.
-- Every theme change is recorded in the audit log. The original design is restored by selecting `classic`.
-- Browser checks are still required on the live HostSailor staging deployment for every route, mobile breakpoint, contrast, navigation, profile card and form.
+- SQL schema, seed data, PDO configuration, migration runner and migrations 001–020.
+- Super Admin setup/login, password hashing, CSRF, role/permission checks, session controls, password recovery, audit history and optional TOTP MFA with replay protection/recovery codes.
+- CRUD and moderation modules for profiles, individual profile media, services, enquiries, destinations/cities, memberships, FAQs, SEO metadata, translations, pages/sections, navigation, site chrome, editorial content, booking operations, privacy requests, security events, private media, analytics, themes, audit and system health.
+- Public SQL-backed form persistence, directory/service/profile rendering paths, eligible static-page rendering, journal/announcement rendering, allowlisted public data endpoints and dynamic sitemap additions.
+- Booking calendar, profile/admin conflict checks, status history, private notes, manual reminders and a consent-gated email reminder worker.
+- Private media quarantine and outside-document-root storage, manual scan evidence, profile-scoped safeguarding review and member-specific gallery grants.
+- Privacy request intake, staff-recorded identity review, scoped access/portability export and audit records.
+- Translation lifecycle with draft/review/approved/published states and published-only translation lookup.
+- Editorial authoring for journal posts and announcements, taxonomy, revisions and scheduled publication.
+- First-party page-view counts, operational reporting and CSV export.
+- Database/file backup and restore runners with checksum checks and pre-restore snapshots; CLI-only by design.
+- Classic design remains default; optional Discovery Noir and Concierge Ivory themes are Super Admin controlled.
+- Homepage builder now includes section types, drag-and-drop ordering, keyboard-accessible move controls, UTC start/end publication windows, revision snapshots and comparison of the two latest saved revisions.
+- Homepage VIP catalogue contains exactly the twelve requested profiles: Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina. The dedicated importer action refreshes only these twelve profiles and matching galleries; it does not replace the full-catalogue import workflow.
 
-## Blueprint implementation inventory
+## Remaining code and product implementation gaps
 
-### Implemented in the current codebase (subject to live-host verification)
+| Area | Current state | Still incomplete |
+|---|---|---|
+| Dashboard | Basic SQL counts and module links | Operational trends, configurable widgets, alert centre, notification preferences and richer cross-module summaries |
+| Homepage builder | Typed sections, ordering, scheduling and revision comparison | Full-page visual preview, richer block-specific layouts/content fields, locale-specific section editing/review and scheduled section notifications |
+| Page CMS | Eligible static-page content and structured sections | Interactive route editing, page duplication, complete lifecycle, page-wide preview, scheduled publication for every page type and navigation placement automation |
+| Header/footer | Draft/publish snapshots, revision history, rollback, responsive public renderer and primary/footer menus | Independent desktop/mobile menu sets, complete route-by-route preview, multiple custom menu locations, full footer-column builder and translated chrome |
+| Profiles/safeguarding | Profile records, photo management, publication states, private evidence records and consent-scoped media controls | Complete evidence expiry/revalidation workflow, automated rights/consent renewal, incident playbooks and emergency takedown automation |
+| Locations | Country/city administration and profile-location associations | Owner-verified serviceability, complete destination hierarchy/landing-page content and verified profile-to-city relationships |
+| Booking CRM | Calendar, assignment, profile/admin overlap checks, rescheduling, event history, notes and consent-gated email reminder worker | Full multi-resource/service capacity rules, WhatsApp/SMS delivery, provider webhooks, delivery retry/monitoring and integrated external-channel history |
+| Private media | Quarantine, external storage, manual scan result and member-specific grants | Automated malware scanner integration, expiry automation, member gallery share links, automated emergency takedown and reviewed migration of legacy shared-gallery files |
+| Translations | Translation catalogue, workflow states and tagged-string runtime | Complete static-route translation coverage, full route-specific locale URLs, translated navigation/footer, reciprocal hreflang, localized sitemaps and audited coverage reporting |
+| Editorial | Journal/announcement editor, taxonomy, revisions and scheduled publication | Visual revision diffs, author/reviewer role separation, configurable multi-stage approval, content withdrawal and scheduled notification delivery |
+| Privacy | Request intake, manual identity verification records, access/portability export and audit | Approved erasure executor, automated statutory deadlines, retention schedules, policy versioning and automated deletion/retention evidence |
+| Security | RBAC, audit, event triage, optional TOTP MFA and session controls | Central mandatory-MFA policy, sensitive-operation dual approval, broader anomaly detection, automated malware scanning and independent penetration/ASVS assessment |
+| Analytics | Privacy-minimised page views, operational metrics and CSV | Attribution, conversion funnels, retention cohorts, scheduled reports, consent-aware analytics controls and richer exports |
+| SEO | Editable route metadata, public metadata hydration and dynamic sitemap additions | Server-rendered metadata for every dynamic route, crawl diagnostics, broken-link/redirect monitoring, missing-alt/duplicate metadata reports and Search Console integration |
+| Backups | CLI database/file backup and restore, checksums and pre-restore snapshots | Encryption at rest, off-site replication, retention scheduling, automatic backup verification and witnessed restore rehearsals |
+| Settings/integrations | Contact channels, theme, site chrome and selected operations controls | Complete settings taxonomy, integration credential lifecycle/health, maintenance controls and deployment controls |
 
-- Administrator login, secure sessions, role/permission checks, password reset, session revocation and audit history.
-- Dashboard with live SQL record counts, user/role administration, system-health checks and admin-session tools.
-- Profile records, profile attributes, individual profile photographs, media relationships, publication state, soft deletion and profile-location associations.
-- Existing profile source import with retained source snapshots and legacy-review safeguards.
-- Country, city and location management; service catalogue management.
-- Enquiries and membership administration.
-- FAQ management, translation catalog administration, SEO metadata management.
-- Structured page CMS and page-section management.
-- Import of eligible existing static-page HTML into SQL, with a retained source snapshot, sanitization and a restore-to-source action.
-- Public rendering for the migrated profiles, services, FAQs, SEO metadata and eligible static-page content.
-- Super Admin-only website theme selection with the current appearance as the default.
-- Structured header/footer manager with draft/published separation, revision history, restore-to-draft, responsive identity/contact preview and public rendering of the published configuration. Existing payment methods and exact published address are retained.
-- Primary/footer menu management with nested links, add/edit/reparent/reorder/hide/show and safe leaf deletion; public responsive navigation with keyboard handling, focus containment and skip link.
-- Optional administrator TOTP MFA with encrypted host-local secret storage, post-password challenge, one-time recovery codes, rotation and self-service disable.
-- Translation lifecycle with draft/review/approved/published states, revision snapshots, reviewer/publisher permissions and published-only public translation lookup.
-- Verified-identity access/portability JSON export with restricted Super Admin permission, request scope checks, password-hash exclusion, SHA-256 audit, record-count log and request event history. Erasure completion is explicitly blocked until an approved erasure executor is implemented.
+These gaps are not all safe to implement unilaterally. External communication, analytics, antivirus, off-site storage and Search Console require provider selection, credentials and privacy review. Safeguarding and privacy execution require approved policies and owner/legal decisions. No fake integrations or success states should be added.
 
-### Partial or incomplete — do not describe as fully delivered
+## Hosting and owner acceptance blockers
 
-- Dashboard overview: currently basic record counts, not the complete operational widgets, trends, notifications or analytics described in the blueprint.
-- Homepage management: structured sections can be created, edited, ordered and published; drag-and-drop, rich block types, full-page preview, scheduled section publishing and version comparison remain incomplete.
-- Page management: structured CMS and imported static HTML cover only eligible routes. Interactive forms/routes remain dedicated code-backed flows; complete page lifecycle, duplication, scheduled publication, version comparison and navigation placement are not complete.
-- Profiles and safeguarding: profile/photo editing is available, but age/identity/consent evidence workflows, review expiry, private document vault, rights/consent scope and emergency takedown governance require further work.
-- Locations: countries and cities are managed, but the full country → city → destination → profile relational model and all landing-page workflows need further verification.
-- Bookings: enquiries and membership workflows exist; a complete booking pipeline, assignment, calendar, conflict checking, reminders and full booking history are not complete.
-- Media: public media management exists. Private gallery authorization, restricted identity/consent documents, albums/folders, usage tracking, image transformations and malware scanning remain incomplete.
-- Translations: catalogs and administration exist; complete public translation runtime, translated route coverage, language fallback, hreflang and localized sitemap behaviour remain incomplete.
-- SEO: route metadata exists; sitemap index, crawl diagnostics, broken-link monitoring and full redirect governance remain incomplete.
-- Security centre: sessions, RBAC, audit, event triage, failed-login threshold monitoring and optional TOTP MFA exist; central mandatory-MFA policy, broader anomaly alerts, automated malware scanning and full ASVS verification remain outstanding.
-- Deletion and recovery: some modules have archive/soft-delete controls, but there is no universal recycle bin, dependency-aware deletion engine or full privacy-erasure workflow.
-- Header/footer controls: structured content, responsive navigation, contact/social fields and rollback are available, but separate desktop/mobile menu variants, full public-route preview, multilingual header/footer translations and a complete footer column builder remain incomplete.
-- General website settings: public contact channels, themes and header/footer identity are manageable; broader brand, homepage, functional, maintenance and integration settings are not complete.
+The following cannot be honestly marked complete from repository code alone:
 
-### Not yet implemented as dedicated end-to-end modules
+1. Apply migrations 002–020 to a backed-up staging database through phpMyAdmin and verify the actual schema/checksum state. Do not rerun migration 006 on a partial installation.
+2. Confirm PHP version and required extensions (pdo_mysql, fileinfo, GD/WebP, ZipArchive where file backups are used) in cPanel.
+3. Confirm private directory/file permissions, HTTP denial and outside-document-root private media storage.
+4. Verify real SQL inserts, transactions, rollback, concurrency and role-denial behavior.
+5. Configure a controlled sender/recipient mailbox; verify SMTP/PHP mail, SPF, DKIM and delivery.
+6. Configure cPanel Cron Jobs through its UI for scheduled publishing/reminders/backups only after the host confirms the PHP CLI binary and command paths. No Terminal or SSH is assumed.
+7. Complete independent malware scanning until an approved scanner integration is selected.
+8. Run browser tests on desktop/tablet/mobile, keyboard/screen reader, console/network, all routes and all critical forms.
+9. Record Lighthouse/Core Web Vitals and complete manual WCAG review.
+10. Verify every profile's adult status, identity, image rights, publication consent and permitted gallery scope; verify location and availability data. Never infer these from a folder or photograph.
+11. Confirm legal operator identity, jurisdiction, privacy contact, lawful basis, retention and third-party disclosures with the business and legal adviser.
+12. Verify backup restoration on an isolated staging database/filesystem and record the rollback evidence.
 
-- Analytics and reporting: privacy-minimised page views, operational CSV, same-window enquiry-to-booking/confirmation indicators, service breakdown and top-route counts are implemented. Cohort-based funnels, attribution, retention cohorts and scheduled reports remain outstanding.
-- Editorial: multilingual blog and announcement authoring, category/tag taxonomy with localized labels, per-language revision snapshots, scheduled publishing and public category/tag filters exist. Separate author profiles/roles, revision diff/restore, multi-stage approval and content withdrawal remain incomplete.
-- Full booking CRM: month/week/day calendar views, conflict-checked rescheduling/reassignment, booking notes, status events and manual reminders exist. Consent-gated email reminders have a CLI delivery worker; WhatsApp/SMS integrations, provider webhooks, retry management, multi-resource conflict rules and external WhatsApp/SMS/provider delivery integrations remain incomplete. Booking events, private notes, outbound email records and reminder statuses are visible in the CRM history.
-- Complete safeguarding automation: private files and member-specific gallery grants exist; automated malware scanning, expiry enforcement, incident playbooks and emergency takedown automation remain outstanding.
-- Full multilingual publishing: translation catalog/runtime foundations exist; complete static-route translation coverage, translated navigation/footer, full translation coverage reports, reciprocal hreflang, locale-specific URL routing and localized sitemaps remain incomplete.
-- SEO diagnostics and Search Console integration, including broken-link, duplicate metadata, missing-alt and crawl diagnostics.
-- Privacy/data-request execution: intake and identity review exist; automated erasure execution, policy versioning, legal deadline and retention automation remain outstanding; access/portability export generation and audit are implemented.
-- Database/file backup: CLI backup and restore exist; encrypted off-site replication, automated retention and restore rehearsals remain outstanding.
-- Central MFA enforcement, full maintenance/deployment controls and integration management.
+## Protected business requirements
 
-## Release discipline
+- Preserve all five payment methods: Cryptocurrency, Visa/Mastercard, Bank Transfer, Zelle and PayPal. They are preferences only; no card processing or checkout is implied.
+- Preserve the exact currently approved published address.
+- Do not publish numeric booking or membership prices.
+- Do not invent profile age, identity, consent, availability, location, testimonials, coverage, legal identity or customer records.
+- Keep the original classic theme as the default.
+- Test on staging first. Production deployment requires separate explicit owner approval.
 
-A feature is not production-accepted merely because its PHP file exists or its CI test passes. Before release, verify migrations on a database backup, run import actions, confirm record counts, exercise role boundaries and destructive actions, inspect every affected public route on staging, test mobile/accessibility, rehearse backup restoration and obtain owner approval. Do not fabricate profile verification, consent, availability, locations, testimonials, legal identity or other business facts.
+## Test evidence
 
+CI runs PHP 8.1, 8.4 and 8.5, PHP lint, JavaScript syntax checks, regression tests and protected-content/data validation. The audit branch adds a dedicated regression test for homepage section scheduling, UTC publication windows, revision snapshots and accessible ordering.
 
-## Additional platform operations and Super Admin work in progress (branch: `feat/velora-blueprint-continuation-main`)
+CI does not exercise a real HostSailor database, mail server, private filesystem, Cron Jobs configuration, browser rendering, third-party provider or production records. Record the final workflow run and its per-version result before merge.
 
-The following database-backed foundations and admin/public workflows have now been added on a separate branch. They remain subject to CI and HostSailor staging verification and must not be described as production-complete:
+## Release decision
 
-- Additive migrations 010–018 add booking operations/events/messages/reminders, restricted private media and safeguarding records, testimonial review decisions, announcements, privacy requests, identity verification evidence and audit, security events and MFA storage, first-party analytics, report exports, backup job history and homepage blocks.
-- Homepage section creation/order/status, primary/footer navigation add/edit/reparent/reorder/hide/show/safe leaf deletion, versioned header/footer settings, public section/menu/chrome endpoint and first-party responsive renderer.
-- Booking slot creation from stored booking enquiries, overlap checks for assigned profile/admin, held status and event history.
-- Public privacy request intake with CSRF and hashed-IP throttling; admin identity-state and request-status review.
-- Security-event queue and triage; repeated failed admin sign-ins create high-severity events; permission denials enter audit history; optional encrypted TOTP MFA with current-password enrollment reauthentication, replay-resistant counters, one-time recovery-code workflows and audited recovery sign-ins.
-- Staff-only private file quarantine, checksum, outside-document-root storage, clean/rejected scan-state recording, private gallery associations, safeguarding review and audited downloads.
-- Reviewed translation lookup/fallback endpoint and client runtime for explicitly tagged strings; migration 016 adds draft/review/approved/published workflow, version tracking and published-only public lookup. Translated blog, homepage blocks and announcements use default-language fallback.
-- Database-backed journal pages, published announcement rendering and consent-gated testimonial output.
-- Dynamic sitemap augmentation for existing sitemap URLs plus eligible SQL-managed pages, profiles and journal entries.
-- Privacy-minimised page-view event counting, operational metrics and CSV reporting.
-- CLI-only compressed database backup/restore with checksum verification and pre-restore snapshot.
-
-### Remaining implementation gaps after this branch
-
-The branch does **not** complete every requested area. The detailed acceptance list in `docs/PLATFORM-OPERATIONS.md` is authoritative. Key gaps include rich drag/drop homepage editing and visual previews; full navigation editing/reordering/mobile preview; rescheduling and full calendar/communications/reminder automation; member-authorized private gallery; automated malware scanning; full site-wide translation coverage and localized SEO/hreflang; complete blog editing/scheduling/taxonomy and translated content; public testimonial withdrawal/consent evidence lifecycle; automated privacy export/erasure and retention; centrally enforced MFA policy and broader anomaly monitoring; advanced analytics/funnels; and encrypted/off-site file plus database backup with restore rehearsal.
-
-Do not merge or deploy until the new branch CI is green, the migration sequence is reviewed, and the new workflows have been tested on staging. Production deployment remains owner-controlled.
+**Not production-ready until the hosting and owner acceptance blockers above are evidenced.** Source implementation can be merged to a staging/release branch after review and CI, but a merge is not a deployment. No production change is authorized by this audit.
