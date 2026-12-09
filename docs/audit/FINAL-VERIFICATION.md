@@ -14,6 +14,7 @@
 - The homepage VIP section contains exactly Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina. Their profile headings, booking links and referenced named photo assets passed repository checks.
 - The homepage builder now records revisions, compares the two latest snapshots, supports UTC publication windows and supports drag ordering plus keyboard-accessible move controls.
 - The Super Admin dashboard now displays permission-filtered operational queues. Missing operational migrations are displayed as unavailable rather than falsely shown as zero.
+- Locale-dependent homepage configuration, announcement and translation endpoints no longer use shared public caching; announcement schedules are stored and compared in UTC.
 - The shared-hosting, deployment and release documents now describe all migrations 002–020 and the no-Terminal phpMyAdmin workflow.
 - The original classic theme remains default; all five payment methods and the approved address remain protected by project validation. Numeric public prices remain prohibited.
 
