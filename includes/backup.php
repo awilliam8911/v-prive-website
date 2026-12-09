@@ -77,6 +77,72 @@ function velora_backup_decrypt_file(string $path): string {
  @chmod($temporary,0600);return $temporary;
 }
 
+
+/** Read S3-compatible backup credentials only from the host-local private config file. */
+function velora_backup_remote_config(): ?array {
+ $path=dirname(__DIR__).'/velora-private/backup-remote.php';
+ if(!is_file($path))return null;
+ if(!is_readable($path))throw new RuntimeException('Remote backup configuration is unreadable.');
+ if(DIRECTORY_SEPARATOR==='/'&&((fileperms($path)&0077)!==0))throw new RuntimeException('Remote backup configuration must use 0600 permissions.');
+ $cfg=require $path;if(!is_array($cfg))throw new RuntimeException('Remote backup configuration is invalid.');
+ if(empty($cfg['enabled']))return null;
+ foreach(['endpoint','region','bucket','access_key_id','secret_access_key'] as $key)if(!isset($cfg[$key])||!is_string($cfg[$key])||trim($cfg[$key])==='')throw new RuntimeException('Remote backup configuration is incomplete: '.$key.'.');
+ $parts=parse_url((string)$cfg['endpoint']);
+ if(!is_array($parts)||strtolower((string)($parts['scheme']??''))!=='https'||empty($parts['host'])||isset($parts['user'])||isset($parts['pass'])||isset($parts['query'])||isset($parts['fragment']))throw new RuntimeException('Remote backup endpoint must be an absolute HTTPS origin.');
+ $host=strtolower(rtrim((string)$parts['host'],'.'));
+ if(filter_var($host,FILTER_VALIDATE_IP)!==false||$host==='localhost'||str_ends_with($host,'.local'))throw new RuntimeException('Remote backup endpoint must use a public DNS hostname.');
+ if(!preg_match('/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/',(string)$cfg['bucket'])||str_contains((string)$cfg['bucket'],'..'))throw new RuntimeException('Remote backup bucket name is invalid.');
+ if(!preg_match('/^[a-z0-9-]{1,64}$/',(string)$cfg['region']))throw new RuntimeException('Remote backup region is invalid.');
+ $prefix=trim((string)($cfg['prefix']??'velora-backups'),'/');
+ if($prefix!==''&&!preg_match('~^[A-Za-z0-9._/-]{1,300}$~',$prefix))throw new RuntimeException('Remote backup prefix is invalid.');
+ foreach(['access_key_id','secret_access_key','session_token'] as $key)if(isset($cfg[$key])&&is_string($cfg[$key])&&preg_match('/[\r\n]/',$cfg[$key]))throw new RuntimeException('Remote backup credentials contain invalid characters.');
+ $cfg['_parts']=$parts;$cfg['_host']=$host;$cfg['_prefix']=$prefix;return $cfg;
+}
+
+/** Upload an already-encrypted archive with AWS Signature Version 4 over pinned HTTPS. */
+function velora_backup_remote_upload(PDO $pdo,int $backupId,string $path): void {
+ try{
+  $cfg=velora_backup_remote_config();if($cfg===null)return;
+  if(!extension_loaded('curl'))throw new RuntimeException('PHP cURL is required for remote backup replication.');
+  $size=filesize($path);$payloadHash=hash_file('sha256',$path);
+  if($size===false||!is_string($payloadHash))throw new RuntimeException('Encrypted backup archive could not be verified before upload.');
+  $parts=$cfg['_parts'];$host=$cfg['_host'];$port=(int)($parts['port']??443);$hostHeader=$host.($port!==443?':'.$port:'');
+  $object=($cfg['_prefix']!==''?$cfg['_prefix'].'/':'').basename($path);
+  $basePath=trim((string)($parts['path']??''),'/');$segments=[];
+  if($basePath!=='')foreach(explode('/',$basePath) as $segment)$segments[]=rawurlencode(rawurldecode($segment));
+  $segments[]=rawurlencode((string)$cfg['bucket']);
+  foreach(explode('/',$object) as $segment)$segments[]=rawurlencode($segment);
+  $canonicalUri='/'.implode('/',$segments);$url='https://'.$hostHeader.$canonicalUri;
+  $now=new DateTimeImmutable('now',new DateTimeZone('UTC'));$amzDate=$now->format('Ymd\THis\Z');$date=$now->format('Ymd');
+  $headers=['host'=>$hostHeader,'x-amz-content-sha256'=>$payloadHash,'x-amz-date'=>$amzDate];
+  if(!empty($cfg['server_side_encryption']))$headers['x-amz-server-side-encryption']='AES256';
+  if(!empty($cfg['session_token']))$headers['x-amz-security-token']=(string)$cfg['session_token'];
+  ksort($headers,SORT_STRING);$canonicalHeaders='';foreach($headers as $key=>$value)$canonicalHeaders.=$key.':'.trim((string)$value)."\n";
+  $signedHeaders=implode(';',array_keys($headers));
+  $canonicalRequest="PUT\n".$canonicalUri."\n\n".$canonicalHeaders."\n".$signedHeaders."\n".$payloadHash;
+  $scope=$date.'/'.$cfg['region'].'/s3/aws4_request';
+  $stringToSign="AWS4-HMAC-SHA256\n".$amzDate."\n".$scope."\n".hash('sha256',$canonicalRequest);
+  $kDate=hash_hmac('sha256',$date,'AWS4'.$cfg['secret_access_key'],true);
+  $kRegion=hash_hmac('sha256',(string)$cfg['region'],$kDate,true);
+  $kService=hash_hmac('sha256','s3',$kRegion,true);
+  $kSigning=hash_hmac('sha256','aws4_request',$kService,true);
+  $signature=hash_hmac('sha256',$stringToSign,$kSigning);
+  $authorization='AWS4-HMAC-SHA256 Credential='.$cfg['access_key_id'].'/'.$scope.', SignedHeaders='.$signedHeaders.', Signature='.$signature;
+  $httpHeaders=['Authorization: '.$authorization,'Content-Length: '.$size];
+  foreach($headers as $key=>$value)$httpHeaders[]=$key.': '.$value;
+  $ip=velora_webhook_public_ipv4($host);$input=@fopen($path,'rb');if(!$input)throw new RuntimeException('Encrypted backup archive could not be opened for remote upload.');
+  $ch=curl_init($url);if($ch===false){fclose($input);throw new RuntimeException('Remote backup HTTP client could not start.');}
+  curl_setopt_array($ch,[CURLOPT_PUT=>true,CURLOPT_UPLOAD=>true,CURLOPT_INFILE=>$input,CURLOPT_INFILESIZE=>$size,CURLOPT_HTTPHEADER=>$httpHeaders,CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_TIMEOUT=>900,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_MAXREDIRS=>0,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_RESOLVE=>[$host.':'.$port.':'.$ip]]);
+  $response=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$error=curl_error($ch);curl_close($ch);fclose($input);
+  if($response===false||$status<200||$status>=300)throw new RuntimeException('Remote backup upload failed (HTTP '.($status?:0).'): '.substr($error?:'Provider rejected the upload',0,350));
+  $reference=(string)$cfg['bucket'].'/'.$object;
+  $pdo->prepare("UPDATE backup_records SET remote_status='uploaded',remote_reference=:reference,remote_error=NULL,remote_uploaded_at=UTC_TIMESTAMP() WHERE id=:id")->execute(['reference'=>$reference,'id'=>$backupId]);
+ }catch(Throwable $e){
+  try{$pdo->prepare("UPDATE backup_records SET remote_status='failed',remote_error=:error WHERE id=:id")->execute(['error'=>substr($e->getMessage(),0,500),'id'=>$backupId]);}catch(Throwable $dbError){error_log('Remote backup status could not be recorded: '.$dbError->getMessage());}
+  error_log('Remote backup replication failed for record '.$backupId.': '.$e->getMessage());
+ }
+}
+
 function velora_backup_create(PDO $pdo, ?int $actorId=null): int {
  $dir=velora_backup_directory();$name='velora-db-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4)).'.jsonl.gz';$path=$dir.DIRECTORY_SEPARATOR.$name;
  $gz=gzopen($path,'wb6');if(!$gz)throw new RuntimeException('Backup archive could not be opened.');
@@ -107,6 +173,7 @@ function velora_backup_create(PDO $pdo, ?int $actorId=null): int {
   if(!is_string($checksum)||$size===false)throw new RuntimeException('Backup verification failed.');
   $q=$pdo->prepare("INSERT INTO backup_records(backup_type,storage_reference,checksum_sha256,file_size,status,created_by,verified_at) VALUES('database',:ref,:hash,:size,'verified',:actor,NOW())");
   $q->execute(['ref'=>$name,'hash'=>$checksum,'size'=>$size,'actor'=>$actorId]);$id=(int)$pdo->lastInsertId();
+  velora_backup_remote_upload($pdo,$id,$path);
   $pdo->prepare("INSERT INTO backup_job_runs(backup_record_id,job_type,trigger_type,status,started_at,finished_at,log_summary,initiated_by) VALUES(:id,'database',:trigger,'verified',NOW(),NOW(),'Database archive written and SHA-256 verified',:actor)")->execute(['id'=>$id,'trigger'=>$actorId===null?'scheduled':'manual','actor'=>$actorId]);
   if($actorId!==null&&function_exists('velora_admin_audit'))velora_admin_audit($actorId,'backup.created','backup_record',(string)$id,'success',['type'=>'database','size'=>$size]);
   @chmod($path,0600);return $id;
