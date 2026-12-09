@@ -24,6 +24,8 @@ foreach($expected as $name){
  $slug=strtolower($name);$path=$root.'/model/'.$slug.'/index.html';
  $page=is_file($path)?file_get_contents($path):false;
  if(!is_string($page)||!preg_match('~<h1[^>]*class="[^"]*wp-block-post-title[^"]*"[^>]*>\\s*'.$name.'\\s*</h1>~i',$page))throw new RuntimeException('Model page heading does not match route: '.$slug);
+ if(!str_contains($page,'<link rel="canonical" href="/model/'.$slug.'/">'))throw new RuntimeException('Model page canonical URL does not match route: '.$slug);
+ if(!preg_match('~<title>\\s*'.$name.'\\s+&#8211; Velora Privé</title>~i',$page))throw new RuntimeException('Model page title does not match route: '.$slug);
  if(!str_contains($page,'/booking/?companion='.$slug))throw new RuntimeException('Model booking link does not match route: '.$slug);
  if(!str_contains($page,'/assets/uploads/2026/'))throw new RuntimeException('Model page is missing its matched 2026 photo: '.$slug);
  preg_match_all('~<img[^>]*src="[^"]*/assets/uploads/2026/([^"]+)"~i',$page,$photoMatches);
