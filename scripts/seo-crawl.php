@@ -21,24 +21,31 @@ function velora_seo_public_ip(string $host):string{
  throw new RuntimeException('Crawler host did not resolve to a public IPv4 address.');
 }
 function velora_seo_normalize(string $url,string $base):?string{
- $resolved=parse_url($url);$origin=parse_url($base);if(!is_array($resolved)||!is_array($origin))return null;
- if(!isset($resolved['scheme']))$url=rtrim($base,'/').'/'.ltrim($url,'/');
- $p=parse_url($url);if(!is_array($p)||strtolower((string)($p['scheme']??''))!=='https'||strtolower((string)($p['host']??''))!==strtolower((string)$origin['host'])||(int)($p['port']??443)!==(int)($origin['port']??443))return null;
- $path=(string)($p['path']??'/');if($path===''||$path[0]!=='/'||str_contains($path,'..'))return null;
- return 'https://'.strtolower((string)$origin['host']).(((int)($origin['port']??443)!==443)?':'.(int)$origin['port']:'').$path;
+ $origin=parse_url($base);if(!is_array($origin))return null;
+ $candidate=parse_url($url);if(!is_array($candidate))return null;
+ $scheme=strtolower((string)($candidate['scheme']??$origin['scheme']??''));
+ $host=strtolower((string)($candidate['host']??$origin['host']??''));
+ $port=(int)($candidate['port']??$origin['port']??443);
+ if($scheme!=='https'||$host!==strtolower((string)$origin['host'])||$port!==(int)($origin['port']??443))return null;
+ $basePath=rtrim((string)($origin['path']??''),'/');
+ if(isset($candidate['scheme']))$path=(string)($candidate['path']??'/');
+ elseif(str_starts_with($url,'/'))$path=$basePath.$url;
+ else{$currentPath=(string)($origin['path']??'/');$path=substr($currentPath,0,(int)strrpos($currentPath,'/')+1).(string)($candidate['path']??$url);}
+ if($path===''||$path[0]!=='/'||str_contains(rawurldecode($path),'..'))return null;
+ $fullPath=$basePath!==''&&!str_starts_with($path,$basePath.'/')&&$path!==$basePath?$basePath.$path:$path;
+ return 'https://'.$host.($port!==443?':'.$port:'').$fullPath;
 }
 function velora_seo_fetch(array $cfg,string $url):array{
  $host=$cfg['_host'];$ip=velora_seo_public_ip($host);$current=$url;$redirects=0;
  while(true){
   $body='';$ch=curl_init($current);if($ch===false)throw new RuntimeException('SEO crawler HTTP client could not start.');
-  curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>false,CURLOPT_HEADER=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>$cfg['_timeout'],CURLOPT_FOLLOWLOCATION=>false,CURLOPT_MAXREDIRS=>0,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_RESOLVE=>[$host.':'.$cfg['_port'].':'.$ip],CURLOPT_WRITEFUNCTION=>static function($ch,string $chunk)use(&$body,$cfg):int{if(strlen($body)+strlen($chunk)>(int)$cfg['_max_bytes'])return 0;$body.=$chunk;return strlen($chunk);}]);
-  $ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$location=(string)curl_getinfo($ch,CURLINFO_REDIRECT_URL);$error=curl_error($ch);curl_close($ch);
+  curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>false,CURLOPT_HEADER=>false,CURLOPT_HEADERFUNCTION=>static function($ch,string $line)use(&$location):int{if(stripos($line,'Location:')===0)$location=trim(substr($line,9));return strlen($line);},CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>$cfg['_timeout'],CURLOPT_FOLLOWLOCATION=>false,CURLOPT_MAXREDIRS=>0,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_RESOLVE=>[$host.':'.$cfg['_port'].':'.$ip],CURLOPT_WRITEFUNCTION=>static function($ch,string $chunk)use(&$body,$cfg):int{if(strlen($body)+strlen($chunk)>(int)$cfg['_max_bytes'])return 0;$body.=$chunk;return strlen($chunk);}]);
+  $ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$location='';$error=curl_error($ch);curl_close($ch);
   if($ok===false&&$status===0)throw new RuntimeException('SEO crawler request failed: '.substr($error,0,300));
   if($status>=300&&$status<400){
    if($redirects++>=5)throw new RuntimeException('Redirect chain exceeded five hops.');
-   $next=$location!==''?$location:(string)($current);
-   if($location===''||str_starts_with($location,'/'))$next=rtrim($cfg['_base'],'/').'/'.ltrim($location,'/');
-   $normalized=velora_seo_normalize($next,$cfg['_base']);if($normalized===null)throw new RuntimeException('Page redirects outside the configured site origin.');
+   $next=$location;
+   $normalized=$location!==''?velora_seo_normalize($next,$current):null;if($normalized===null)throw new RuntimeException('Page redirects outside the configured site origin.');
    $current=$normalized;continue;
   }
   return ['status'=>$status,'body'=>$body,'final_url'=>$current];
@@ -57,7 +64,7 @@ try{
  $sitemapUrl=velora_seo_normalize(rtrim($cfg['_base'],'/').$cfg['_sitemap'],$cfg['_base']);if($sitemapUrl===null)throw new RuntimeException('Sitemap URL is not same-origin.');
  $sitemap=velora_seo_fetch($cfg,$sitemapUrl);if($sitemap['status']<200||$sitemap['status']>=300)throw new RuntimeException('Sitemap returned HTTP '.$sitemap['status'].'.');
  $xml=simplexml_load_string($sitemap['body'],'SimpleXMLElement',LIBXML_NONET|LIBXML_NOCDATA);if(!$xml)throw new RuntimeException('Sitemap XML could not be parsed.');
- $queue=[];foreach($xml->xpath('//*[local-name()="loc"]')?:[] as $loc){$normalized=velora_seo_normalize((string)$loc,$cfg['_base']);if($normalized!==null)$queue[$normalized]=true;}
+ $queue=[];foreach($xml->xpath('//*[local-name()="loc"]')?:[] as $loc){$locPath=(string)(parse_url((string)$loc,PHP_URL_PATH)?:'/');$normalized=velora_seo_normalize(rtrim($cfg['_base'],'/').$locPath,$cfg['_base']);if($normalized!==null)$queue[$normalized]=true;}
  if(!$queue)throw new RuntimeException('Sitemap contained no same-origin page URLs.');
  $visited=[];$titles=[];$pages=0;$issueCount=0;
  while($queue&&$pages<$cfg['_max_pages']){
@@ -72,7 +79,7 @@ try{
    $canonicalNode=$xpath->query('//link[translate(@rel,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")="canonical"]')->item(0);if($canonicalNode)$canonical=trim((string)$canonicalNode->getAttribute('href'));
    foreach($xpath->query('//a[@href]') as $anchor){$href=trim((string)$anchor->getAttribute('href'));if($href===''||str_starts_with($href,'#')||preg_match('/^(?:mailto:|tel:|javascript:|data:)/i',$href))continue;$candidate=velora_seo_normalize($href,$response['final_url']);if($candidate!==null&&!isset($visited[$candidate]))$queue[$candidate]=true;}
   }
-  if($title===null||$title===''){velora_seo_issue($pdo,$runId,$url,'missing_title','warning','Page has no document title.');$issueCount++;}else{$key=mb_strtolower($title);$titles[$key][]=$url;}
+  if($title===null||$title===''){velora_seo_issue($pdo,$runId,$url,'missing_title','warning','Page has no document title.');$issueCount++;}else{$key=function_exists('mb_strtolower')?mb_strtolower($title):strtolower($title);$titles[$key][]=$url;}
   if($description===null||$description===''){velora_seo_issue($pdo,$runId,$url,'missing_meta_description','warning','Page has no meta description.');$issueCount++;}
   if($canonical===null||$canonical===''){velora_seo_issue($pdo,$runId,$url,'missing_canonical','warning','Page has no canonical link.');$issueCount++;}else{$canon=velora_seo_normalize($canonical,$cfg['_base']);if($canon===null){velora_seo_issue($pdo,$runId,$url,'canonical_off_origin','warning','Canonical URL is not on the configured site origin.',$canonical);$issueCount++;}}
   $pdo->prepare('INSERT INTO seo_crawl_pages(run_id,page_url,final_url,http_status,title,meta_description,canonical_url) VALUES(:run,:url,:final,:status,:title,:description,:canonical)')->execute(['run'=>$runId,'url'=>$url,'final'=>$response['final_url'],'status'=>$status,'title'=>$title,'description'=>$description,'canonical'=>$canonical]);
