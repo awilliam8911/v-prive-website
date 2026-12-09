@@ -1,6 +1,6 @@
 # Velora Privé — Platform operations implementation and deployment notes
 
-This document describes the operations and Super Admin blueprint work on branch `feat/velora-blueprint-continuation-main`. It is not a statement that production deployment or host acceptance has happened.
+This document describes the operations and Super Admin implementation on the `audit/full-implementation-remediation` release candidate, based on the twelve-model update. It is not a statement that production deployment or HostSailor acceptance has happened.
 
 ## Database updates
 
