@@ -12,6 +12,8 @@ foreach($matches[1] as $card){
  $name=preg_match('/<h3[^>]*>([\\s\\S]*?)<\\/h3>/i',$card,$nameMatch)?trim(strip_tags($nameMatch[1])):'';
  $slug=preg_match('~href="/model/([a-z0-9-]+)/"~i',$card,$slugMatch)?$slugMatch[1]:'';
  if($name===''||$alt!==$name)throw new RuntimeException('Homepage VIP image alt text must match its displayed profile name: '.$name);
+ $cardImage=preg_match('/<img[^>]*\\bsrc="([^"]+)"/i',$card,$imageMatch)?basename((string)parse_url($imageMatch[1],PHP_URL_PATH)):'';
+ if($cardImage===''||stripos($cardImage,$name.'photo_')!==0||!is_file($root.'/assets/uploads/2026/'.$cardImage))throw new RuntimeException('Homepage VIP photograph does not match the named profile: '.$name);
  if($slug!==strtolower($name))throw new RuntimeException('Homepage VIP profile route does not match its displayed name: '.$name);
  if(in_array($name,$seen,true))throw new RuntimeException('Duplicate VIP profile card: '.$name);
  $seen[]=$name;
@@ -26,6 +28,6 @@ foreach($expected as $name){
  if(!str_contains($page,'/assets/uploads/2026/'))throw new RuntimeException('Model page is missing its matched 2026 photo: '.$slug);
  preg_match_all('~<img[^>]*src="[^"]*/assets/uploads/2026/([^"]+)"~i',$page,$photoMatches);
  if(!$photoMatches[1])throw new RuntimeException('Model page has no matched gallery photos: '.$slug);
- foreach($photoMatches[1] as $photo)if(!is_file($root.'/assets/uploads/2026/'.$photo))throw new RuntimeException('Missing model photo asset: '.$photo);
+ foreach($photoMatches[1] as $photo){if(!is_file($root.'/assets/uploads/2026/'.$photo))throw new RuntimeException('Missing model photo asset: '.$photo);if(stripos($photo,$name.'photo_')!==0)throw new RuntimeException('Profile gallery contains a photograph assigned to a different name: '.$slug);}
 }
 echo "The 12 requested VIP cards, profile routes, booking links and named photo assets are consistent.",PHP_EOL;
