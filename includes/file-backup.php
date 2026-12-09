@@ -24,6 +24,7 @@ function velora_file_backup_create(PDO $pdo,?int $actorId=null):int{
   $zip->addFromString('backup-manifest.json',json_encode(['format'=>1,'created_at'=>gmdate('c'),'files'=>$manifest],JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
   $zip->close();velora_backup_encrypt_file($path);@chmod($path,0600);$hash=hash_file('sha256',$path);$size=filesize($path);if(!is_string($hash)||$size===false)throw new RuntimeException('File archive checksum could not be verified.');
   $pdo->prepare("INSERT INTO backup_records(backup_type,storage_reference,checksum_sha256,file_size,status,created_by,verified_at) VALUES('files',:ref,:hash,:size,'verified',:actor,NOW())")->execute(['ref'=>$name,'hash'=>$hash,'size'=>$size,'actor'=>$actorId]);$id=(int)$pdo->lastInsertId();
+  velora_backup_remote_upload($pdo,$id,$path);
   $pdo->prepare("INSERT INTO backup_job_runs(backup_record_id,job_type,trigger_type,status,started_at,finished_at,log_summary,initiated_by) VALUES(:id,'files',:trigger,'verified',NOW(),NOW(),'Project files and private media archived; SHA-256 verified',:actor)")->execute(['id'=>$id,'trigger'=>$actorId===null?'scheduled':'manual','actor'=>$actorId]);
   if($actorId!==null&&function_exists('velora_admin_audit'))velora_admin_audit($actorId,'backup.files_created','backup_record',(string)$id,'success',['size'=>$size]);
   return $id;
