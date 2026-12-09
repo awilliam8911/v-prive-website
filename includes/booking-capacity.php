@@ -31,7 +31,7 @@ function velora_booking_capacity_assert(PDO $pdo,DateTimeImmutable $startUtc,Dat
  }
  $blackoutSql='SELECT id FROM booking_blackout_windows WHERE is_active=1 AND starts_at<:end AND ends_at>:start AND resource_id IS NULL';
  $blackoutParams=['end'=>$end->format('Y-m-d H:i:s'),'start'=>$start->format('Y-m-d H:i:s')];
- if($resourceIds){$marks=[];foreach($resourceIds as $i=>$id){$key='blackout_'.$i;$marks[]=':'.$key;$blackoutParams[$key]=$id;}$blackoutSql.=' OR resource_id IN ('.implode(',',$marks).')';}
+ if($resourceIds){$marks=[];foreach($resourceIds as $i=>$id){$key='blackout_'.$i;$marks[]=':'.$key;$blackoutParams[$key]=$id;}$blackoutSql='SELECT id FROM booking_blackout_windows WHERE is_active=1 AND starts_at<:end AND ends_at>:start AND (resource_id IS NULL OR resource_id IN ('.implode(',',$marks).'))';}
  $blackout=$pdo->prepare($blackoutSql.' LIMIT 1');$blackout->execute($blackoutParams);
  if($blackout->fetchColumn())throw new RuntimeException('The selected time overlaps an active booking blackout window.');
  foreach($resources as $resource){
