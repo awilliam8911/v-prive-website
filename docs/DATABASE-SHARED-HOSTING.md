@@ -50,7 +50,7 @@ The approved standard path is the project-local protected directory:
 
 The optional `VELORA_ADMIN_SETUP_KEY_FILE` environment path is available only when a hosting operator deliberately configures an external file outside the document root. It is not required for the approved project-local deployment. `VELORA_ADMIN_SETUP_KEY` is also supported as a private environment variable.
 
-Administrators sign in at `/admin/login.php`. Authentication uses PHP password hashing, session ID regeneration, strict/HTTP-only/SameSite cookies, a 30-minute idle timeout, database-backed session revocation, CSRF-protected logout, database-backed login throttling and server-side permission checks. Optional MFA remains outstanding.
+Administrators sign in at `/admin/login.php`. Authentication uses PHP password hashing, session ID regeneration, strict/HTTP-only/SameSite cookies, a 30-minute idle timeout, database-backed session revocation, CSRF-protected logout, database-backed login throttling and server-side permission checks. Optional TOTP MFA, encrypted host-local secret storage, replay protection and one-time recovery codes are implemented; central mandatory-MFA policy and host-side key backup/recovery verification remain outstanding. See `docs/PLATFORM-OPERATIONS.md` before enabling MFA.
 
 ## Existing content and safe migration
 
