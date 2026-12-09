@@ -1,11 +1,11 @@
 # Velora Privé — cPanel website template
 
-A static HTML and vanilla JavaScript public website with PHP endpoints and a MySQL/MariaDB-backed administration area. It requires no WordPress, frontend framework, Node.js build, Docker or Redis. It is designed for Apache/cPanel shared hosting; PHP 8.4+ is recommended; CI checks PHP 8.1, 8.4 and 8.5.
+A static HTML and vanilla JavaScript public website with PHP endpoints and a MySQL/MariaDB-backed administration area. It requires no WordPress, frontend framework, Node.js build, Docker or Redis. It is designed for Apache/cPanel shared hosting; PHP 8.5+ is recommended; CI checks supported PHP 8.3, 8.4, 8.5 and 8.6. PHP 8.1 is end-of-life and must not be used for production.
 
 ## Deploy to cPanel
 
 1. In cPanel Domains, confirm the domain document root. Upload the contents of this folder, including hidden files such as .htaccess, into that document root.
-2. In MultiPHP Manager, select PHP 8.4 or 8.5. Confirm PDO MySQL, fileinfo and GD/WebP support are available.
+2. In MultiPHP Manager, select PHP 8.5 or 8.6 (PHP 8.4 is an acceptable fallback while security support remains active). Confirm PDO MySQL, fileinfo and GD/WebP support are available.
 3. Create a dedicated MySQL database and user. Import database/schema.sql and database/seed.sql through phpMyAdmin. Apply migrations 002–020 in numerical order through the CLI migration runner or phpMyAdmin SQL tab. Existing installations must inspect migration 006 before applying it: if `profiles.is_directory_visible` and all four import tables already exist, skip 006; if the state is partial, stop and inspect rather than rerunning its non-idempotent ALTER TABLE. Use the shipped project-local velora-private/ directory: set it to 0700, copy velora-private/database.example.php to database.php, enter credentials privately, and set database.php to 0600. The application loads this path by default and refuses overly broad permissions. Verify /velora-private/ and /velora-private/database.php return 403 or 404 before adding credentials.
 4. In includes/contact-config.php, enter the recipient and sender addresses with mailboxes you control on the domain. Configure SPF and DKIM and test delivery. Public enquiries are stored in SQL first; email notification is separate. The forms return an error when mail is not configured.
 5. Issue an SSL certificate in cPanel. After HTTPS works, turn on Force HTTPS Redirect in Domains.
