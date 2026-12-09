@@ -54,7 +54,7 @@ function velora_seo_issue(PDO $pdo,int $run,string $page,string $key,string $sev
  $q->execute(['run'=>$run,'page'=>$page,'key'=>$key,'severity'=>$severity,'detail'=>substr($detail,0,1000),'target'=>$target!==null?substr($target,0,1000):null]);
 }
 $cfg=velora_seo_config();if($cfg===null)exit(0);
-if(!extension_loaded('curl')||!class_exists(DOMDocument::class))throw new RuntimeException('PHP cURL and DOM extensions are required for SEO crawling.');
+if(!extension_loaded('curl')||!class_exists(DOMDocument::class)||!function_exists('simplexml_load_string'))throw new RuntimeException('PHP cURL and DOM extensions are required for SEO crawling.');
 $pdo=velora_db();$lock=(int)$pdo->query("SELECT GET_LOCK('velora_seo_crawl',0)")->fetchColumn();if($lock!==1)exit(0);
 $runId=0;
 try{
