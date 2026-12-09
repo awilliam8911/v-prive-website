@@ -18,6 +18,8 @@ AddType font/woff2 .woff2
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Never route administrative/private/system paths through the public locale resolver.
+  RewriteRule ^[a-z]{2}(?:-[a-z]{2})?/(?:admin|velora-private|database|tests|scripts|docs|includes|config|assets|api|\.well-known)(?:/|$) - [F,L,NC]
   # Locale-prefixed public routes map to the existing route while preserving the browser URL.
   RewriteRule ^([a-z]{2}(?:-[a-z]{2})?)/?$ index.html?lang=$1 [QSA,L,NC]
   RewriteRule ^([a-z]{2}(?:-[a-z]{2})?)/(.+)$ localized-route.php?lang=$1&slug=$2 [QSA,L,NC]
