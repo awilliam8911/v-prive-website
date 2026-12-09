@@ -1,48 +1,40 @@
 # Final Verification — Velora Privé
 
-**Status:** In progress — final acceptance has not been met.
+**Status:** Source-level implementation and CI verification passed; HostSailor staging acceptance is still required.  
+**Audit branch:** audit/full-implementation-remediation  
+**Verified commit:** 0ddfc3576f3ca7d074e6c7d56b1a33e0c9bd6464  
+**CI run:** 48307094950 — PHP 8.1, 8.4 and 8.5 all passed.
 
-## Verified repository evidence
-- Remediation work is isolated on `audit/remediation`; PR #1 remains draft and unmerged.
-- The legacy `well-known-sanitized.zip` archive was deleted from `main` in commit `199ddbaf9188cf218a74dac7386d7c434350ec8b` and is absent from the remediation branch. Extracted site files remain.
-- Existing payment methods remain represented in SQL seed and public form validation: Cryptocurrency, Visa/Mastercard, Bank Transfer, Zelle and PayPal.
-- The owner-approved published address remains protected by project regression validation.
-- GitHub Actions run `48042454434` passed both PHP 8.4 and PHP 8.5 at code commit `1eb659c75da3371a57592955e9e675a315775d0a`, including 26 PHP regression tests, JavaScript syntax checks and protected project-data validation. This is repository-level evidence only.
+## Repository verification
 
-## Not verified on staging
-- HostSailor MySQL migration and migration 002 application.
-- SQL create/update/archive and role-denial tests against real records.
-- Migration 004 and the administrator password-reset email flow.
-- Contact Channels admin CRUD, public allowlist endpoint and real navigation-link behavior.
-- Public contact, booking and membership form SQL writes and transaction rollback.
-- Actual PHP mail delivery and SPF/DKIM behavior.
-- Country directory import and parity with the source JSON.
-- Published service selector and profile directory behavior in a real browser.
-- Public media upload, GD/WebP support, file permissions and script execution denial.
-- Responsive desktop/tablet/mobile rendering, keyboard navigation and screen-reader behavior.
-- Browser console/network errors, all public route status codes and broken internal links.
-- Backup creation, restore to a separate database and rollback.
+- Default branch main is still at 55e16a1a8b515378eaf84f18a161d404d3799748; the current release candidate is separate and has not been deployed.
+- The release candidate contains 20 numbered SQL migrations, 138 PHP files and 40 PHP test files.
+- GitHub Actions passed on PHP 8.1, PHP 8.4 and PHP 8.5. All PHP lint, JavaScript syntax, regression-test and protected-content/data validation steps passed.
+- The workflow includes regression tests for the exact twelve VIP cards/profile routes, homepage builder UTC scheduling/revision/order behavior and permission-aware Super Admin operational widgets.
+- The homepage VIP section contains exactly Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina. Their profile headings, booking links and referenced named photo assets passed repository checks.
+- The homepage builder now records revisions, compares the two latest snapshots, supports UTC publication windows and supports drag ordering plus keyboard-accessible move controls.
+- The Super Admin dashboard now displays permission-filtered operational queues. Missing operational migrations are displayed as unavailable rather than falsely shown as zero.
+- The shared-hosting, deployment and release documents now describe all migrations 002–020 and the no-Terminal phpMyAdmin workflow.
+- The original classic theme remains default; all five payment methods and the approved address remain protected by project validation. Numeric public prices remain prohibited.
 
-## Unresolved acceptance work
-- Complete first-party translations for English, French, German, Spanish and Portuguese; language preference persistence; hreflang/canonical and RTL readiness.
-- Public first-party translation runtime and complete translated route/content coverage; the admin translation catalog is available but public pages are not consistently wired to it.
-- Full settings management beyond approved public contact channels, legal content versioning, and profile publication/consent verification.
-- Public profile rendering from SQL or an explicitly reviewed static publishing workflow.
-- Private media upload/delivery, media assignment, MFA, sensitive-change approvals and session monitoring. Administrator password-reset migration and email delivery still require staging verification.
-- Full security endpoint tests, accessibility review, SEO crawl, and measured LCP/INP/CLS and Lighthouse baselines.
-- Owner verification of legal operator/jurisdiction, retention, contact channels, profile consent, availability, membership benefits and prices.
+## Outstanding product implementation gaps
 
-- Verify the 35 static profile routes against the 24 public directory/search metadata records. The 11 additional routes are not currently listed; confirm whether they are intentionally unlisted or should be published, without fabricating profile data.
+The authoritative current gap inventory is in docs/audit/SUPER-ADMIN-BLUEPRINT-STATUS.md and docs/PLATFORM-OPERATIONS.md. Remaining source/product work includes full-page homepage preview and richer block rendering, complete page lifecycle/preview, desktop/mobile and localized site chrome, complete locale route/SEO coverage, advanced booking communications and multi-resource rules, malware scanner integration/expiry/takedown automation, complete editorial review/withdrawal, automated privacy erasure/retention, mandatory MFA and sensitive-operation approval, advanced analytics/cohorts, SEO crawl diagnostics, encrypted off-site backups/retention/rehearsal, and complete settings/integration management.
 
-## Deployment decision
-**NOT READY.** Do not merge or deploy production until current CI passes, staging acceptance evidence is recorded, owner/legal decisions are resolved, and the owner explicitly authorizes release. A green CI run alone is not sufficient.
+Some of these require provider accounts, credentials, verified policies or owner decisions. They must not be simulated or marked complete without evidence.
 
-## Forensic follow-up — 2026-12-08
+## Not verified on HostSailor staging
 
-- Latest branch head: 861568a76470d10668ffd3bbb630fc39fcad3aec.
-- Latest CI run 48047071058 passed both PHP 8.4 and 8.5. Each job ran 26 regression test commands, PHP lint, JavaScript syntax validation and project-data validation.
-- A root .htaccess regex escaping regression was corrected and a regression guard was added. This is source/CI evidence only; Apache behavior must still be tested on HostSailor staging.
-- Initial setup-disabled guidance now documents the external setup-key environment variables.
-- PR #1 is still draft, unmerged and not mergeable; current branch comparison is diverged (537 ahead, 7 behind). Do not merge until history is reconciled.
-- Current main still contains textual “Pricing on request” labels; the remediation branch changes them to “Private enquiry”. Production/live content remains unverified.
-- Release remains NOT READY until HostSailor staging acceptance, owner data/legal decisions, and explicit release approval are complete.
+- Apply and reconcile migrations 002–020 against a staging database backup through phpMyAdmin; inspect migration 006 carefully before running it on an existing database.
+- Real SQL CRUD, transaction rollback, concurrent updates, foreign-key behavior and role-denial tests.
+- Real mail delivery, SPF/DKIM alignment and password-reset/reminder delivery.
+- Actual PHP extension availability, private storage permissions, direct URL denial, private file delivery and upload limits.
+- cPanel Cron Jobs execution for publishing, reminders and backup workers; Terminal/SSH is not assumed.
+- Browser behavior, all route status codes, responsive layouts, JavaScript console/network errors and cross-browser checks.
+- Keyboard/screen-reader accessibility and measured Lighthouse/Core Web Vitals.
+- Backup restore to a separate staging database and file tree.
+- Owner verification of profile adult status, identity, consent, image rights, locations, availability, business coverage, legal operator identity, privacy retention and third-party disclosures.
+
+## Release decision
+
+**Not production-ready.** Source CI is green, but staging acceptance, verified business/legal data, independent security review and restore rehearsal remain required. Keep production untouched until the owner approves the exact reviewed commit and separately authorizes production deployment.
