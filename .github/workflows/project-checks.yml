@@ -160,6 +160,8 @@ jobs:
         run: php tests/blog-taxonomy-test.php
       - name: Run public localization and runtime regression tests
         run: php tests/public-runtime-test.php
+      - name: Run signed webhook outbox regression tests
+        run: php tests/webhook-outbox-test.php
       - name: Run managed header/footer and navigation regression tests
         run: php tests/site-chrome-test.php
 
