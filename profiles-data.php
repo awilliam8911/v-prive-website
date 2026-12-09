@@ -22,6 +22,7 @@ try {
                    WHERE s.profile_id=p.id
                      AND s.record_type IN ('identity_check','age_check','written_consent','image_release')
                      AND s.status='verified'
+                     AND s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL
                      AND s.issuer_or_scope IS NOT NULL AND TRIM(s.issuer_or_scope)<>''
                      AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP())
                      AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP())
