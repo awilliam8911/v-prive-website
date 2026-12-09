@@ -59,8 +59,8 @@ function velora_webhook_register(PDO $pdo,string $name,string $url,array $events
         if($q->rowCount()===0){$check=$pdo->prepare('SELECT id FROM webhook_endpoints WHERE id=:id');$check->execute(['id'=>$id]);if(!$check->fetchColumn())throw new RuntimeException('Webhook integration not found.');}
         return $id;
     }
-    $q=$pdo->prepare('INSERT INTO webhook_endpoints(endpoint_name,endpoint_url,secret_ciphertext,event_filter_json,is_enabled,created_by,updated_by) VALUES(:name,:url,:secret,:events,0,:actor,:actor)');
-    $q->execute(['name'=>$name,'url'=>$url,'secret'=>$cipher,'events'=>$filter,'actor'=>$actorId]);
+    $q=$pdo->prepare('INSERT INTO webhook_endpoints(endpoint_name,endpoint_url,secret_ciphertext,event_filter_json,is_enabled,created_by,updated_by) VALUES(:name,:url,:secret,:events,0,:created_by,:updated_by)');
+    $q->execute(['name'=>$name,'url'=>$url,'secret'=>$cipher,'events'=>$filter,'created_by'=>$actorId,'updated_by'=>$actorId]);
     return (int)$pdo->lastInsertId();
 }
 
@@ -92,7 +92,7 @@ function velora_webhook_public_ipv4(string $host): string {
 
 function velora_webhook_deliver(PDO $pdo,int $deliveryId): bool {
     if(!extension_loaded('curl'))throw new RuntimeException('PHP cURL is required for webhook delivery.');
-    $q=$pdo->prepare("SELECT d.id,d.event_id,d.event_key,d.payload_json,d.attempt_count,e.endpoint_url,e.secret_ciphertext FROM webhook_deliveries d JOIN webhook_endpoints e ON e.id=d.endpoint_id WHERE d.id=:id AND d.delivery_status IN ('pending','retry') AND e.is_enabled=1 LIMIT 1");
+    $q=$pdo->prepare("SELECT d.id,d.event_id,d.event_key,d.payload_json,d.attempt_count,e.endpoint_url,e.secret_ciphertext FROM webhook_deliveries d JOIN webhook_endpoints e ON e.id=d.endpoint_id WHERE d.id=:id AND d.delivery_status='processing' AND e.is_enabled=1 LIMIT 1");
     $q->execute(['id'=>$deliveryId]);$row=$q->fetch();if(!$row)return false;
     $url=velora_webhook_validate_url((string)$row['endpoint_url']);$parts=parse_url($url);$host=(string)$parts['host'];$port=(int)($parts['port']??443);$ip=velora_webhook_public_ipv4($host);
     $body=(string)$row['payload_json'];$secret=velora_webhook_decrypt_secret((string)$row['secret_ciphertext']);
