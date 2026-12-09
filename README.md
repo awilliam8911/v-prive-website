@@ -71,3 +71,6 @@ The site includes a privacy-conscious tawk.to launcher on every page. It does no
 
 
 Administrator MFA is individually available and can now be enforced centrally. After migration 027, enable the policy at `/admin/security-policy.php` from a Super Admin account that has already enrolled MFA. The policy is off by default to avoid unexpected administrator lockout; back up the MFA encryption key and recovery codes before enabling.
+
+
+Anonymous analytics are opt-in. Visitors can allow or reject aggregate page-view and funnel events, and change their choice in the footer. Successful booking, membership and contact submissions are recorded only after storage succeeds and only when analytics consent is accepted. Events contain route, locale and event type only; no session IDs or form contents. Super Admin funnel reports are available under Platform Operations → Analytics.
