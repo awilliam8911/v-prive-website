@@ -7,7 +7,7 @@
 
 ## Executive finding
 
-The repository contains a substantial PHP/MySQL platform: 20 numbered database migrations, permission-gated Super Admin modules, public data endpoints, content import/rendering workflows and a PHP 8.1/8.4/8.5 CI matrix. The original classic theme, five payment methods and approved address are protected project requirements.
+The repository contains a substantial PHP/MySQL platform: 20 numbered database migrations, permission-gated Super Admin modules, public data endpoints, content import/rendering workflows and a PHP 8.3/8.4/8.5/8.6 CI matrix. The original classic theme, five payment methods and approved address are protected project requirements.
 
 The codebase is **not yet production-accepted**. Some requested functionality is intentionally gated on verified owner information or external hosting/provider capabilities. A green CI run proves repository checks only; it does not prove that HostSailor's database, mail, private storage, cron, Apache configuration or browser behavior works.
 
