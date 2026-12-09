@@ -142,6 +142,8 @@ jobs:
         run: php tests/admin-page-sections-test.php
       - name: Run homepage builder scheduling, revision and ordering regression tests
         run: php tests/admin-homepage-builder-test.php
+      - name: Run authenticated homepage preview security regression tests
+        run: php tests/homepage-preview-security-test.php
       - name: Run Super Admin dashboard operational widget regression tests
         run: php tests/admin-dashboard-operations-test.php
       - name: Run locale cache isolation regression tests
