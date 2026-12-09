@@ -3,6 +3,20 @@ declare(strict_types=1);
 require dirname(__DIR__).'/includes/admin-auth.php';
 $actor=velora_admin_require('site_structure.manage');$pdo=velora_db();
 function builder_h(string $v):string{return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
+function builder_parse_utc(string $value):?string{
+ $value=trim($value);if($value==='')return null;
+ $date=DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$value,new DateTimeZone('UTC'));
+ $issues=DateTimeImmutable::getLastErrors();
+ if(!$date||($issues!==false&&($issues['warning_count']>0||$issues['error_count']>0)))throw new RuntimeException('Enter a valid UTC date and time for the section schedule.');
+ return $date->format('Y-m-d H:i:s');
+}
+function builder_save_block_revision(PDO $pdo,int $blockId,int $languageId,int $actorId):void{
+ $q=$pdo->prepare('SELECT id,block_key,block_type,status,sort_order,starts_at,ends_at FROM homepage_blocks WHERE id=:id FOR UPDATE');$q->execute(['id'=>$blockId]);$block=$q->fetch(PDO::FETCH_ASSOC);if(!$block)throw new RuntimeException('Homepage section not found.');
+ $q=$pdo->prepare('SELECT title,eyebrow,body,button_label,button_url FROM homepage_block_translations WHERE block_id=:id AND language_id=:language');$q->execute(['id'=>$blockId,'language'=>$languageId]);$translation=$q->fetch(PDO::FETCH_ASSOC)?:[];
+ $q=$pdo->prepare("SELECT COALESCE(MAX(revision_no),0)+1 FROM content_revisions WHERE entity_type='homepage_block' AND entity_id=:id AND language_id=:language");$q->execute(['id'=>$blockId,'language'=>$languageId]);$revision=(int)$q->fetchColumn();
+ $snapshot=json_encode(['block'=>$block,'translation'=>$translation],JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE);if(!is_string($snapshot))throw new RuntimeException('Could not create the homepage section revision.');
+ $q=$pdo->prepare("INSERT INTO content_revisions(entity_type,entity_id,language_id,revision_no,snapshot,changed_by) VALUES('homepage_block',:id,:language,:revision,:snapshot,:actor)");$q->execute(['id'=>$blockId,'language'=>$languageId,'revision'=>$revision,'snapshot'=>$snapshot,'actor'=>$actorId]);
+}
 $pdo->exec("INSERT IGNORE INTO navigation_menus(menu_key,name) VALUES('primary','Primary navigation'),('footer','Footer navigation')");
 $menus=$pdo->query('SELECT id,menu_key,name FROM navigation_menus ORDER BY menu_key')->fetchAll();
 $errors=[];$notice='';
@@ -34,6 +48,17 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     $id=filter_var($_POST['id']??0,FILTER_VALIDATE_INT);if(!is_int($id)||$id<1)throw new RuntimeException('Invalid navigation item.');
     $q=$pdo->prepare('SELECT COUNT(*) FROM navigation_items WHERE parent_id=:id');$q->execute(['id'=>$id]);if((int)$q->fetchColumn()>0)throw new RuntimeException('Move or delete child menu items before deleting this parent.');
     $pdo->prepare('DELETE FROM navigation_items WHERE id=:id')->execute(['id'=>$id]);velora_admin_audit((int)$actor['id'],'navigation.item_deleted','navigation_item',(string)$id,'success');header('Location:/admin/site-builder.php?saved=1',true,303);exit;
+   }elseif($action==='block_reorder'){
+    $ordered=json_decode((string)($_POST['ordered_ids']??''),true);
+    if(!is_array($ordered)||!array_is_list($ordered)||count($ordered)>500||count($ordered)===0)throw new RuntimeException('The section order could not be read.');
+    $ordered=array_map(static function($id){$v=filter_var($id,FILTER_VALIDATE_INT);if(!is_int($v)||$v<1)throw new RuntimeException('Invalid section in the new order.');return $v;},$ordered);
+    if(count(array_unique($ordered))!==count($ordered))throw new RuntimeException('A homepage section appears more than once.');
+    $existing=array_map('intval',$pdo->query('SELECT id FROM homepage_blocks ORDER BY sort_order,id')->fetchAll(PDO::FETCH_COLUMN));
+    $check=$ordered;$expected=$existing;sort($check);sort($expected);if($check!==$expected)throw new RuntimeException('Refresh the page; the section list changed before it could be reordered.');
+    $languageId=(int)$pdo->query('SELECT id FROM languages WHERE is_default=1 AND is_enabled=1 LIMIT 1')->fetchColumn();if($languageId<1)throw new RuntimeException('Default language is not configured.');
+    $pdo->beginTransaction();$update=$pdo->prepare('UPDATE homepage_blocks SET sort_order=:sort,updated_by=:actor WHERE id=:id');
+    foreach($ordered as $position=>$blockId){$update->execute(['sort'=>($position+1)*10,'actor'=>(int)$actor['id'],'id'=>$blockId]);builder_save_block_revision($pdo,$blockId,$languageId,(int)$actor['id']);}
+    velora_admin_audit((int)$actor['id'],'homepage.blocks_reordered','homepage_block','all','success',['count'=>count($ordered)]);$pdo->commit();header('Location:/admin/site-builder.php?saved=1',true,303);exit;
    }elseif($action==='block_update'){
     $id=filter_var($_POST['id']??0,FILTER_VALIDATE_INT);$title=trim((string)($_POST['title']??''));$eyebrow=trim((string)($_POST['eyebrow']??''));$bodyText=trim((string)($_POST['body']??''));$button=trim((string)($_POST['button_label']??''));$url=trim((string)($_POST['button_url']??''));$order=filter_var($_POST['sort_order']??0,FILTER_VALIDATE_INT);$status=(string)($_POST['status']??'draft');
     if(!is_int($id)||$id<1||$title===''||strlen($title)>220||strlen($eyebrow)>120||strlen($bodyText)>30000||strlen($button)>120||!is_int($order)||$order<0||$order>10000||!in_array($status,['draft','published','archived'],true))throw new RuntimeException('Check homepage section fields.');
