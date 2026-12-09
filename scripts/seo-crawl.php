@@ -7,7 +7,7 @@ function velora_seo_config():?array{
  if(!is_readable($path))throw new RuntimeException('SEO crawler configuration is unreadable.');
  if(DIRECTORY_SEPARATOR==='/'&&((fileperms($path)&0077)!==0))throw new RuntimeException('SEO crawler configuration must use 0600 permissions.');
  $cfg=require $path;if(!is_array($cfg)||empty($cfg['enabled']))return null;
- $p=parse_url((string)($cfg['base_url']??''));if(!is_array($p)||strtolower((string)($p['scheme']??''))!=='https'||empty($p['host'])||isset($p['user'])||isset($p['pass'])||isset($p['query'])||isset($p['fragment']))throw new RuntimeException('Crawler base URL must be an HTTPS origin.');
+ $p=parse_url((string)($cfg['base_url']??''));if(!is_array($p)||strtolower((string)($p['scheme']??''))!=='https'||empty($p['host'])||isset($p['user'])||isset($p['pass'])||isset($p['query'])||isset($p['fragment'])||!empty($p['path']))throw new RuntimeException('Crawler base URL must be an HTTPS origin.');
  $host=strtolower(rtrim((string)$p['host'],'.'));if(filter_var($host,FILTER_VALIDATE_IP)!==false||$host==='localhost'||str_ends_with($host,'.local'))throw new RuntimeException('Crawler host must be a public DNS hostname.');
  $cfg['_scheme']='https';$cfg['_host']=$host;$cfg['_port']=(int)($p['port']??443);$cfg['_base']='https://'.$host.($cfg['_port']!==443?':'.$cfg['_port']:'').rtrim((string)($p['path']??''),'/');
  $cfg['_max_pages']=max(1,min(1000,(int)($cfg['max_pages']??300)));$cfg['_timeout']=max(5,min(60,(int)($cfg['timeout_seconds']??20)));$cfg['_max_bytes']=max(262144,min(10485760,(int)($cfg['max_response_bytes']??5242880)));
@@ -27,13 +27,11 @@ function velora_seo_normalize(string $url,string $base):?string{
  $host=strtolower((string)($candidate['host']??$origin['host']??''));
  $port=(int)($candidate['port']??$origin['port']??443);
  if($scheme!=='https'||$host!==strtolower((string)$origin['host'])||$port!==(int)($origin['port']??443))return null;
- $basePath=rtrim((string)($origin['path']??''),'/');
  if(isset($candidate['scheme']))$path=(string)($candidate['path']??'/');
- elseif(str_starts_with($url,'/'))$path=$basePath.$url;
- else{$currentPath=(string)($origin['path']??'/');$path=substr($currentPath,0,(int)strrpos($currentPath,'/')+1).(string)($candidate['path']??$url);}
+ elseif(str_starts_with($url,'/'))$path=(string)($candidate['path']??'/');
+ else{$currentPath=(string)($origin['path']??'/');$directory=substr($currentPath,0,(int)strrpos($currentPath,'/')+1);$path=$directory.(string)($candidate['path']??$url);}
  if($path===''||$path[0]!=='/'||str_contains(rawurldecode($path),'..'))return null;
- $fullPath=$basePath!==''&&!str_starts_with($path,$basePath.'/')&&$path!==$basePath?$basePath.$path:$path;
- return 'https://'.$host.($port!==443?':'.$port:'').$fullPath;
+ return 'https://'.$host.($port!==443?':'.$port:'').$path;
 }
 function velora_seo_fetch(array $cfg,string $url):array{
  $host=$cfg['_host'];$ip=velora_seo_public_ip($host);$current=$url;$redirects=0;
@@ -41,7 +39,7 @@ function velora_seo_fetch(array $cfg,string $url):array{
   $body='';$ch=curl_init($current);if($ch===false)throw new RuntimeException('SEO crawler HTTP client could not start.');
   curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>false,CURLOPT_HEADER=>false,CURLOPT_HEADERFUNCTION=>static function($ch,string $line)use(&$location):int{if(stripos($line,'Location:')===0)$location=trim(substr($line,9));return strlen($line);},CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>$cfg['_timeout'],CURLOPT_FOLLOWLOCATION=>false,CURLOPT_MAXREDIRS=>0,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_RESOLVE=>[$host.':'.$cfg['_port'].':'.$ip],CURLOPT_WRITEFUNCTION=>static function($ch,string $chunk)use(&$body,$cfg):int{if(strlen($body)+strlen($chunk)>(int)$cfg['_max_bytes'])return 0;$body.=$chunk;return strlen($chunk);}]);
   $ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$location='';$error=curl_error($ch);curl_close($ch);
-  if($ok===false&&$status===0)throw new RuntimeException('SEO crawler request failed: '.substr($error,0,300));
+  if($ok===false)throw new RuntimeException('SEO crawler request failed or response exceeded the configured size cap: '.substr($error,0,300));
   if($status>=300&&$status<400){
    if($redirects++>=5)throw new RuntimeException('Redirect chain exceeded five hops.');
    $next=$location;
