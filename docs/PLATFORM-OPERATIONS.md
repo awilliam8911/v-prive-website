@@ -84,7 +84,7 @@ File restore validates the archive checksum and rejects path traversal and symbo
 
 ## Scheduled publishing
 
-The CLI worker at `scripts/publish-scheduled.php` processes approved due jobs in `scheduled_content`. Configure a cPanel Cron Job to run it once per minute after testing the PHP CLI path:
+The CLI worker at `scripts/publish-scheduled.php` processes approved due jobs in `scheduled_content`. In cPanel **Cron Jobs** (no Terminal/SSH required), configure the command to run once per minute after the hosting provider confirms the PHP CLI path:
 
 ```sh
 php /home/CPANEL_USER/staging.velorapriveag.com/scripts/publish-scheduled.php
