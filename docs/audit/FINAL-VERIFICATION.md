@@ -1,41 +1,56 @@
 # Final Verification — Velora Privé
 
-**Status:** Source-level implementation and CI verification passed; HostSailor staging acceptance is still required.  
+**Status:** Release-candidate source validation passed. HostSailor staging acceptance and owner/legal approvals remain open; this is not a production-readiness certificate.  
 **Audit branch:** audit/full-implementation-remediation  
-**Verified commit:** 1f1663c894d0ecb461e54955d05ef8b7092ce093  
-**CI run:** 48308958530 — PHP 8.1, 8.4 and 8.5 all passed.
+**Verified source commit:** 8c71c159bc698d9d2371dadfc9e4e9700cfb4690  
+**CI run:** 48314261246 — all jobs passed on PHP 8.3, 8.4, 8.5 and 8.6.  
+**PR:** https://github.com/awilliam8911/v-prive-website/pull/13
 
 ## Repository verification
 
-- Default branch main is still at 55e16a1a8b515378eaf84f18a161d404d3799748; the current release candidate is separate and has not been deployed.
-- The release candidate contains 20 numbered SQL migrations, 140 PHP files and 42 PHP test files.
-- GitHub Actions passed on PHP 8.1, PHP 8.4 and PHP 8.5. All PHP lint, JavaScript syntax, regression-test and protected-content/data validation steps passed.
-- The workflow includes regression tests for the exact twelve VIP cards/profile routes, homepage builder UTC scheduling/revision/order behavior and permission-aware Super Admin operational widgets.
-- The homepage VIP section contains exactly Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina. Their profile headings, booking links and referenced named photo assets passed repository checks.
-- The homepage builder now records revisions, compares the two latest snapshots, supports UTC publication windows and supports drag ordering plus keyboard-accessible move controls.
-- The Super Admin dashboard now displays permission-filtered operational queues. Missing operational migrations are displayed as unavailable rather than falsely shown as zero.
-- Locale-dependent homepage configuration, announcement and translation endpoints no longer use shared public caching; announcement schedules are stored and compared in UTC.
-- The shared-hosting, deployment and release documents now describe all migrations 002–020 and the no-Terminal phpMyAdmin workflow.
-- The original classic theme remains default; all five payment methods and the approved address remain protected by project validation. Numeric public prices remain prohibited.
+- Repository tree inventory: 851 tracked paths, including 143 PHP files, 14 JavaScript files, 92 HTML files, 44 PHP regression tests and 20 numbered SQL migrations.
+- GitHub Actions passed PHP lint across all PHP files, JavaScript syntax checks across the assets scripts, the full regression suite and protected-content/data validation on PHP 8.3, 8.4, 8.5 and 8.6.
+- PHP 8.1 was removed from the supported CI matrix because it is no longer a supported PHP branch. PHP 8.5 or 8.6 is recommended for HostSailor; PHP 8.4 is an acceptable fallback while security support remains active.
+- The twelve homepage VIP cards, profile headings, route slugs, booking links, canonical URLs, SEO titles and name-matched 2026 photographs pass repository checks: Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina.
+- The targeted importer refreshes only those twelve profiles and their photo associations. It preserves existing profile attributes, consent, age, availability and publication status; it does not change unrelated model records.
+- Public profile routes, public directory data and homepage VIP cards fail closed until SQL publication, recorded consent, numeric age of at least 18, reviewed availability, an active public photograph, and current clean/verified identity, age, written-consent and image-release evidence exist. Public consent and image-release evidence must explicitly cover the public profile/site/VIP homepage.
+- Homepage draft preview uses an authenticated endpoint under the /admin/ cookie path, with private no-store caching. The public homepage data endpoint remains published-only.
+- Homepage section management includes UTC scheduling, revision snapshots/comparison and drag/keyboard ordering. Locale-dependent public endpoints avoid shared-cache language leakage; announcement schedules are parsed, stored and evaluated in UTC.
+- The Super Admin dashboard includes permission-filtered operational queues for privacy, security, safeguarding, booking, publishing and backup attention.
+- The HostSailor preflight script is optional CLI-only. Deployment and preflight documentation now provide a cPanel File Manager/phpMyAdmin workflow that does not assume Terminal or SSH.
+- The candidate preserves the classic default theme, all five payment methods, the approved address and private pricing.
 
-## Outstanding product implementation gaps
+## Open product implementation gaps
 
-The authoritative current gap inventory is in docs/audit/SUPER-ADMIN-BLUEPRINT-STATUS.md and docs/PLATFORM-OPERATIONS.md. Remaining source/product work includes full-page homepage preview and richer block rendering, complete page lifecycle/preview, desktop/mobile and localized site chrome, complete locale route/SEO coverage, advanced booking communications and multi-resource rules, malware scanner integration/expiry/takedown automation, complete editorial review/withdrawal, automated privacy erasure/retention, mandatory MFA and sensitive-operation approval, advanced analytics/cohorts, SEO crawl diagnostics, encrypted off-site backups/retention/rehearsal, and complete settings/integration management.
+The repository is materially improved but the full blueprint is not 100% implemented. Current detailed inventory is in docs/audit/SUPER-ADMIN-BLUEPRINT-STATUS.md and docs/PLATFORM-OPERATIONS.md. Remaining work includes:
+- Richer block-specific homepage layouts, per-locale homepage section editing/review and scheduled section notifications.
+- Full page lifecycle, duplication, route editing and preview; complete mobile/desktop and localized header/footer configurations.
+- Complete localized static-route coverage, translated navigation/footer and full localized SEO/hreflang.
+- Advanced booking capacity across multiple services/resources, WhatsApp/SMS and external-channel delivery/webhooks.
+- Automated malware scanning, private-media expiry automation, share links and emergency takedown automation.
+- Automated privacy erasure, statutory deadline and retention scheduling, policy versioning and evidence automation.
+- Central mandatory MFA, sensitive-operation dual approval and independent security/ASVS assessment.
+- Advanced analytics funnels, attribution, cohorts and scheduled reporting.
+- Crawl diagnostics, broken-link/redirect monitoring and Search Console integration.
+- Encrypted off-site backups, retention automation, verification and witnessed restore rehearsal.
+- Complete settings/integration credential lifecycle and provider health.
 
-Some of these require provider accounts, credentials, verified policies or owner decisions. They must not be simulated or marked complete without evidence.
+Some items require provider selection, credentials, legal policy or owner decisions. No fake integration, invented verification record, consent or availability has been created.
 
-## Not verified on HostSailor staging
+## HostSailor staging acceptance still required
 
-- Apply and reconcile migrations 002–020 against a staging database backup through phpMyAdmin; inspect migration 006 carefully before running it on an existing database.
-- Real SQL CRUD, transaction rollback, concurrent updates, foreign-key behavior and role-denial tests.
-- Real mail delivery, SPF/DKIM alignment and password-reset/reminder delivery.
-- Actual PHP extension availability, private storage permissions, direct URL denial, private file delivery and upload limits.
-- cPanel Cron Jobs execution for publishing, reminders and backup workers; Terminal/SSH is not assumed.
-- Browser behavior, all route status codes, responsive layouts, JavaScript console/network errors and cross-browser checks.
-- Keyboard/screen-reader accessibility and measured Lighthouse/Core Web Vitals.
-- Backup restore to a separate staging database and file tree.
-- Owner verification of profile adult status, identity, consent, image rights, locations, availability, business coverage, legal operator identity, privacy retention and third-party disclosures.
+1. Back up the staging database and files. Apply/reconcile migrations 002–020 through phpMyAdmin; inspect migration 006 carefully and never blindly rerun it on a partial installation.
+2. Confirm the actual PHP version/extensions in cPanel; set private config, private media and backup directory permissions; verify direct URL denial and private file delivery.
+3. Test real SQL CRUD, role-denial, transactions, rollback and concurrent updates on staging.
+4. Configure controlled mailboxes and verify actual delivery, SPF/DKIM and reminder behavior.
+5. Configure cPanel Cron Jobs only after HostSailor confirms the PHP CLI path; if Cron Jobs/CLI is unavailable, keep automation disabled and use manual admin workflows.
+6. Verify Apache/LiteSpeed rewrite, HTTPS/HSTS headers, all critical routes, browser console/network, desktop/tablet/mobile layouts, accessibility and measured performance.
+7. Verify a backup can be restored into a separate staging database and file tree.
+8. Owner must verify every profile's identity, adult status, consent, image rights, public scope, permitted availability and business coverage; legal operator, privacy and retention details also require owner/legal confirmation.
 
 ## Release decision
 
-**Not production-ready.** Source CI is green, but staging acceptance, verified business/legal data, independent security review and restore rehearsal remain required. Keep production untouched until the owner approves the exact reviewed commit and separately authorizes production deployment.
+**Source release candidate:** CI green.  
+**Production:** Not approved.  
+**Staging:** Requires the host and owner acceptance steps above.  
+A merge to main does not deploy to HostSailor and does not authorize production changes.
