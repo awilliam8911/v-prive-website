@@ -1,0 +1,12 @@
+<?php
+declare(strict_types=1);
+$root=dirname(__DIR__);
+$read=static function(string $path)use($root):string{$v=file_get_contents($root.'/'.$path);if($v===false)throw new RuntimeException('Missing '.$path);return $v;};
+$migration=$read('database/migrations/022_remote_backup_storage.sql');
+foreach(['remote_status','remote_reference','remote_error','remote_uploaded_at','not_configured','uploaded','failed'] as $needle)if(!str_contains($migration,$needle))throw new RuntimeException('Remote backup migration missing '.$needle);
+$backup=$read('includes/backup.php');
+foreach(['velora_backup_remote_config','velora_backup_remote_upload','AWS4-HMAC-SHA256','x-amz-content-sha256','x-amz-server-side-encryption','CURLOPT_FOLLOWLOCATION'=>false,'CURLOPT_RESOLVE','FILTER_FLAG_NO_PRIV_RANGE','remote_status','remote_reference'] as $needle)if(!str_contains($backup,(string)$needle))throw new RuntimeException('Remote backup security or replication control missing '.$needle);
+$databaseBackup=$read('includes/backup.php');$fileBackup=$read('includes/file-backup.php');
+if(!str_contains($databaseBackup,'velora_backup_remote_upload($pdo,$id,$path)')||!str_contains($fileBackup,'velora_backup_remote_upload($pdo,$id,$path)'))throw new RuntimeException('Database and file archives must both attempt configured remote replication.');
+$config=$read('velora-private/backup-remote.example.php');foreach(["'enabled' => false","'endpoint'","'bucket'","'access_key_id'","'secret_access_key'","'server_side_encryption' => true"] as $needle)if(!str_contains($config,$needle))throw new RuntimeException('Safe remote backup example configuration missing '.$needle);
+echo "S3-compatible encrypted off-site backup configuration and transport safeguards passed.",PHP_EOL;
