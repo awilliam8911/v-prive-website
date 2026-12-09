@@ -21,7 +21,7 @@ foreach([
  [$data,"sm.scan_status='clean'",'public data clean scan gate'],
  [$data,"LOWER(s.issuer_or_scope) LIKE '%public profile%'",'public consent scope gate'],
  [$data,'s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL','directory requires verified reviewer evidence'],
- [$admin,'verified numeric age of at least 18','admin publication requires adult age'],
+ [$admin,'The displayed age must be a numeric age of at least 18','admin publication requires adult age'],
  [$data,"WHERE p.profile_status='published'",'public directory publication gate'],
  [$data,'p.consent_confirmed=1','public directory consent gate'],
  [$data,"\$ageValues = \$profileData['attributes']['age'] ?? [];",'directory requires age evidence'],
