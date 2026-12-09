@@ -330,7 +330,10 @@
     window.veloraStaticPageReady = Promise.resolve(false);
     return;
   }
-  window.veloraStaticPageReady = fetch('/static-page-data.php' + routeQuery, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+  const staticLocaleMatch = location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)(?=\/|$)/i);
+  const staticPageLocale = new URLSearchParams(location.search).get('lang') || (staticLocaleMatch ? staticLocaleMatch[1] : '') || (document.cookie.match(/(?:^|; )velora_locale=([^;]+)/)?.[1] ? decodeURIComponent(document.cookie.match(/(?:^|; )velora_locale=([^;]+)/)[1]) : '') || document.documentElement.lang || 'en';
+  const staticRouteQuery = '?route=' + encodeURIComponent(location.pathname) + '&lang=' + encodeURIComponent(staticPageLocale);
+  window.veloraStaticPageReady = fetch('/static-page-data.php' + staticRouteQuery, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
     .then((response) => response.ok ? response.json() : null)
     .then((payload) => {
       if (!payload || payload.managed !== true || typeof payload.html !== 'string') return false;
