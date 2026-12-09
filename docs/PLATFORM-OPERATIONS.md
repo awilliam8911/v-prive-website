@@ -178,3 +178,10 @@ Every automated/manual scan outcome is recorded in `private_media_scan_runs`. Th
 Migration 025 adds owner-configured service concurrency limits, named resource pools (staff, rooms, vehicles, equipment or other), per-resource capacity/buffer windows, and global/resource-specific blackout windows. The Super Admin manages these at `/admin/booking-resources.php`. No sample resources, capacities or availability are seeded.
 
 When a booking is scheduled or rescheduled, the CRM now checks the selected service limit, resource capacity and buffer, blackout windows, and the existing profile/administrator overlap rules inside the booking-calendar lock. Assignments are saved transactionally with the booking. Existing bookings remain unassigned until an administrator selects actual resources; no resource availability is inferred. Resource and service rules are only enforced after migration 025 is applied.
+
+
+## Internal SEO crawl diagnostics (migration 026)
+
+Migration 026 stores crawl runs, page metadata and issue reports. The crawler is disabled by default. Copy `velora-private/seo-crawler.example.php` to `velora-private/seo-crawler.php`, set the staging HTTPS origin, then schedule `scripts/seo-crawl.php` using cPanel Cron Jobs. It reads the sitemap, maps sitemap paths onto the configured origin (so staging can be crawled even when the published sitemap uses the live hostname), checks same-origin links and redirects, and reports HTTP errors, missing titles/descriptions/canonicals, off-origin canonicals and duplicate titles. It pins requests to public DNS, verifies TLS, refuses off-origin redirects, uses a page/response cap and is CLI-only.
+
+Open `/admin/seo-crawl.php` to review reports. This is an internal technical crawler, not Google Search Console integration; Search Console OAuth/API credentials and provider account setup remain separate.
