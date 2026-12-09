@@ -192,3 +192,10 @@ Open `/admin/seo-crawl.php` to review reports. This is an internal technical cra
 Migration 027 adds a central MFA enforcement policy, disabled by default to avoid unexpectedly locking out existing administrators. Before enabling it, each administrator should configure an authenticator and store single-use recovery codes. A Super Admin with MFA enabled can enable the policy at `/admin/security-policy.php`. Administrators without MFA are routed into a restricted, password-reauthenticated enrollment flow and cannot access the dashboard until they verify a TOTP code. Existing sessions without MFA are revoked when enforcement is observed. Mandatory MFA cannot be disabled from an individual account while the central policy is active.
 
 The MFA encryption key must remain in private storage with 0600 permissions and be backed up separately. The central policy defaults to off; the owner must enable it after confirming recovery readiness. If the policy table is unavailable, the authentication helper fails closed and requires enrollment.
+
+
+## Two-person approval for sensitive administrator changes (migration 028)
+
+Migration 028 adds an allow-listed approval queue. Requesters and approvers must both have authenticator MFA enabled, and the approver must be a different Super Admin. Requests expire after 48 hours. The workflow currently protects central MFA policy changes, Super Admin role promotion/demotion and Super Admin account status changes. Super Admin promotion cannot be approved until the target account has enrolled MFA. The approval page executes only the exact payload that was requested and records the requester, approver, result and audit events.
+
+Create a second Super Admin account with a non-Super Admin role, have that account enroll MFA, then request promotion from Administrator management. The second account can independently approve through `/admin/approvals.php`. This intentionally prevents a single administrator from approving their own sensitive change. Other destructive workflows (privacy erasure, backup restore and data-retention execution) remain separately gated and are not represented as covered by this approval queue.
