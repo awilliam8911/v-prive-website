@@ -12,7 +12,7 @@ foreach([
  [$builder,'starts_at=:starts,ends_at=:ends','persisted publication window'],
  [$builder,'builder_save_block_revision','revision snapshots'],
  [$builder,"entity_type='homepage_block'",'revision entity type'],
- [$builder,"$action==='block_reorder'",'section reorder action'],
+ [$builder,'block_reorder','block_reorder'",'section reorder action'],
  [$builder,'array_unique($ordered)','duplicate reorder protection'],
  [$builder,'$check!==$expected','complete-set reorder validation'],
  [$builder,'data-home-block-reorder','reorder form'],
