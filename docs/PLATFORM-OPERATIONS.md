@@ -125,3 +125,19 @@ php /home/CPANEL_USER/staging.velorapriveag.com/scripts/send-booking-reminders.p
 ```
 
 Run it every minute. The worker is protected by a database advisory lock and processes at most 25 due messages per run. Confirm the configured sender and reply-to mailboxes in `includes/contact-config.php`, SPF/DKIM alignment and delivery to a controlled test mailbox before enabling customer reminders. The worker does not send reminders for held, cancelled or otherwise unconfirmed bookings.
+
+
+## Signed webhook integrations (migration 021)
+
+The provider-neutral webhook outbox supports event delivery to owner-configured HTTPS receivers without committing provider credentials to source control.
+
+1. Apply `021_webhook_delivery_outbox.sql` after migrations 001–020.
+2. Confirm PHP `sodium` and `curl` extensions are available.
+3. Open `/admin/integrations.php` as a Super Admin with `integrations.manage`.
+4. Add a public HTTPS receiver, a random signing secret of at least 32 characters and event keys such as `booking.scheduled`, `booking.rescheduled` and `booking.status_changed`. New endpoints are disabled until explicitly enabled.
+5. Back up `velora-private/webhook-encryption.key` separately to encrypted offline storage. Restoring the database without the matching key makes existing endpoint secrets unreadable; do not regenerate the key to recover old secrets.
+6. Configure the cPanel Cron Jobs UI to run `scripts/dispatch-webhooks.php` after HostSailor confirms the PHP CLI path.
+
+Requests are signed as `sha256=<HMAC-SHA256>` over the exact JSON body and include delivery/event identifiers. The worker verifies TLS, refuses non-public destinations, pins the resolved public IPv4 address, disables redirects, limits request duration and applies bounded exponential retries. Payloads contain booking references and schedule/status metadata only; customer contact details, private notes, private locations and pricing are excluded. Delivery attempts are retained for operational review. Configure the receiver to verify signatures and deduplicate by delivery ID.
+
+This is a generic outbound webhook transport, not a WhatsApp/SMS provider integration. It does not invent delivery success: a delivery is marked successful only after a 2xx response. Specific provider APIs, credentials, legal review and inbound webhook verification remain separate integration work.
