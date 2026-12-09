@@ -17,7 +17,7 @@
   try { fetch('/analytics-event.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ route: location.pathname, locale: document.documentElement.lang || 'en' }), keepalive: true, credentials: 'same-origin' }).catch(() => {}); } catch (_) {}
 
   const previewMode = new URLSearchParams(location.search).get('velora_preview') === '1';
-  fetch(previewMode ? '/site-structure-data.php?preview=1' : '/site-structure-data.php', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+  fetch(previewMode ? '/admin/homepage-preview-data.php' : '/site-structure-data.php', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
     .then((r) => r.ok ? r.json() : Promise.reject())
     .then((data) => {
       const adminPreview = previewMode && data.preview === true;
