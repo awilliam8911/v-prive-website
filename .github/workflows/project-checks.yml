@@ -146,6 +146,8 @@ jobs:
         run: php tests/admin-dashboard-operations-test.php
       - name: Run locale cache isolation regression tests
         run: php tests/locale-cache-isolation-test.php
+      - name: Run UTC announcement scheduling regression tests
+        run: php tests/announcement-scheduling-test.php
       - name: Run public CMS rendering regression tests
         run: php tests/frontend-cms-test.php
       - name: Run platform operations regression tests
