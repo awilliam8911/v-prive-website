@@ -19,6 +19,7 @@ function velora_admin_execute_approval(PDO $pdo,array $request,int $approverId):
  if($request['action_key']==='security.mfa_policy'){
   $required=!empty($payload['require_mfa'])?1:0;
   $pdo->prepare('UPDATE admin_security_policy SET require_mfa=:required,updated_by=:actor WHERE id=1')->execute(['required'=>$required,'actor'=>$approverId]);
+  velora_admin_audit($approverId,'security.mfa_policy_updated','admin_security_policy','1','success',['require_mfa'=>(bool)$required,'approval_id'=>(int)$request['id']]);
   return $required?'Mandatory administrator MFA enabled.':'Mandatory administrator MFA disabled.';
  }
  if($request['action_key']==='admin.role_change'){
