@@ -3,6 +3,7 @@ declare(strict_types=1);
 $root=dirname(__DIR__);
 $view=file_get_contents($root.'/profile-view.php');
 $admin=file_get_contents($root.'/admin/profiles.php');
+$safeguarding=file_get_contents($root.'/admin/private-media.php');
 $data=file_get_contents($root.'/profiles-data.php');
 $home=file_get_contents($root.'/index.html');
 $runtime=file_get_contents($root.'/assets/theme/platform-runtime.js');
@@ -15,6 +16,7 @@ foreach([
  [$view,"\$verifiedAgeValues = \$profileAttributes['age'] ?? [];",'route requires age evidence'],
  [$view,"s.record_type IN ('identity_check','age_check','written_consent','image_release')",'route requires four evidence types'],
  [$admin,'Publishing requires clean, verified identity, age, written-consent and public image-release evidence','admin evidence gate'],
+ [$safeguarding,'public profile','public consent scope guidance'],
  [$data,"sm.scan_status='clean'",'public data clean scan gate'],
  [$data,"LOWER(s.issuer_or_scope) LIKE '%public profile%'",'public consent scope gate'],
  [$admin,'verified numeric age of at least 18','admin publication requires adult age'],
