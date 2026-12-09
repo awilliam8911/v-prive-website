@@ -21,12 +21,15 @@ try {
     error_log('Velora profile lookup failed: ' . $e->getMessage());
     http_response_code(503); header('Retry-After: 60'); exit('Profile temporarily unavailable.');
 }
-if (!$profile) {
-    if (is_file($staticFile)) { header('Content-Type: text/html; charset=utf-8'); readfile($staticFile); exit; }
+// Static source files are import material only. A missing SQL record or a Legacy Review
+// record must never bypass the publication, age and consent gates.
+if (!$profile
+    || $profile['profile_status'] !== 'published'
+    || empty($profile['consent_confirmed'])
+    || trim((string)$profile['age_statement']) === ''
+    || $profile['availability'] === 'not_listed') {
     velora_profile_404();
 }
-if (!in_array($profile['profile_status'], ['published','legacy_review'], true)) velora_profile_404();
-if ($profile['profile_status'] === 'published' && (empty($profile['consent_confirmed']) || trim((string)$profile['age_statement']) === '' || $profile['availability'] === 'not_listed')) velora_profile_404();
 $sourceQuery = $pdo->prepare('SELECT source_html FROM profile_source_pages WHERE profile_id=:id LIMIT 1');
 $sourceQuery->execute(['id'=>(int)$profile['id']]);
 $sourceHtml = $sourceQuery->fetchColumn();
