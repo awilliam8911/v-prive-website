@@ -10,7 +10,7 @@ $seen=[];
 foreach($matches[1] as $card){
  $alt=preg_match('/<img[^>]*\\balt="([^"]*)"/i',$card,$altMatch)?html_entity_decode($altMatch[1],ENT_QUOTES|ENT_HTML5,'UTF-8'):'';
  $name=preg_match('/<h3[^>]*>([\\s\\S]*?)<\\/h3>/i',$card,$nameMatch)?trim(strip_tags($nameMatch[1])):'';
- $slug=preg_match('/href="\\/model/([a-z0-9-]+)\\/"/i',$card,$slugMatch)?$slugMatch[1]:'';
+ $slug=preg_match('~href="/model/([a-z0-9-]+)/"~i',$card,$slugMatch)?$slugMatch[1]:'';
  if($name===''||$alt!==$name)throw new RuntimeException('Homepage VIP image alt text must match its displayed profile name: '.$name);
  if($slug!==strtolower($name))throw new RuntimeException('Homepage VIP profile route does not match its displayed name: '.$name);
  if(in_array($name,$seen,true))throw new RuntimeException('Duplicate VIP profile card: '.$name);
@@ -21,10 +21,10 @@ if($seen!==$sorted)throw new RuntimeException('Homepage VIP section must contain
 foreach($expected as $name){
  $slug=strtolower($name);$path=$root.'/model/'.$slug.'/index.html';
  $page=is_file($path)?file_get_contents($path):false;
- if(!is_string($page)||!preg_match('/<h1[^>]*class="[^"]*wp-block-post-title[^"]*"[^>]*>'.$name.'<\\/h1>/i',$page))throw new RuntimeException('Model page heading does not match route: '.$slug);
+ if(!is_string($page)||!preg_match('~<h1[^>]*class="[^"]*wp-block-post-title[^"]*"[^>]*>\\s*'.$name.'\\s*</h1>~i',$page))throw new RuntimeException('Model page heading does not match route: '.$slug);
  if(!str_contains($page,'/booking/?companion='.$slug))throw new RuntimeException('Model booking link does not match route: '.$slug);
  if(!str_contains($page,'/assets/uploads/2026/'))throw new RuntimeException('Model page is missing its matched 2026 photo: '.$slug);
- preg_match_all('/<img[^>]*src="[^"]*\\/assets\\/uploads\\/2026\\/([^"]+)"/i',$page,$photoMatches);
+ preg_match_all('~<img[^>]*src="[^"]*/assets/uploads/2026/([^"]+)"~i',$page,$photoMatches);
  if(!$photoMatches[1])throw new RuntimeException('Model page has no matched gallery photos: '.$slug);
  foreach($photoMatches[1] as $photo)if(!is_file($root.'/assets/uploads/2026/'.$photo))throw new RuntimeException('Missing model photo asset: '.$photo);
 }
