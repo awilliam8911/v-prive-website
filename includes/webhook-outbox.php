@@ -66,7 +66,7 @@ function velora_webhook_register(PDO $pdo,string $name,string $url,array $events
 
 function velora_webhook_queue(PDO $pdo,string $eventKey,array $payload,?string $eventId=null): string {
     if(!preg_match('/^[a-z][a-z0-9_.-]{2,119}$/',$eventKey))throw new InvalidArgumentException('Invalid webhook event key.');
-    $eventId=$eventId??sprintf('%s-%s',gmdate('YmdHis'),bin2hex(random_bytes(12)));
+    $eventId=$eventId??sprintf('%s-%s-%s-%s-%s',bin2hex(random_bytes(4)),bin2hex(random_bytes(2)),bin2hex(random_bytes(2)),bin2hex(random_bytes(2)),bin2hex(random_bytes(6)));
     if(strlen($eventId)>36)throw new InvalidArgumentException('Webhook event ID is too long.');
     $json=json_encode(['id'=>$eventId,'type'=>$eventKey,'created_at'=>gmdate('c'),'data'=>$payload],JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
     $q=$pdo->query('SELECT id,event_filter_json FROM webhook_endpoints WHERE is_enabled=1 ORDER BY id');
