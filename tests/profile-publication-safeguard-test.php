@@ -6,11 +6,11 @@ $data=file_get_contents($root.'/profiles-data.php');
 $home=file_get_contents($root.'/index.html');
 $runtime=file_get_contents($root.'/assets/theme/platform-runtime.js');
 foreach([
- [$view,"$profile['profile_status'] !== 'published'",'published-only profile route'],
- [$view,"empty($profile['consent_confirmed'])",'consent gate'],
- [$view,"trim((string)$profile['age_statement']) === ''",'age evidence gate'],
- [$view,"$profile['availability'] === 'not_listed'",'availability gate'],
- [$view,"if (!$profile",'missing profile denial'],
+ [$view,"\$profile['profile_status'] !== 'published'",'published-only profile route'],
+ [$view,"empty(\$profile['consent_confirmed'])",'consent gate'],
+ [$view,"trim((string)\$profile['age_statement']) === ''",'age evidence gate'],
+ [$view,"\$profile['availability'] === 'not_listed'",'availability gate'],
+ [$view,'if (!$profile','missing profile denial'],
  [$data,"WHERE p.profile_status='published'",'public directory publication gate'],
  [$data,'p.consent_confirmed=1','public directory consent gate'],
  [$data,'Cache-Control: private, no-store, max-age=0','revocation cache policy'],
