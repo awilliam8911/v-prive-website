@@ -156,7 +156,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                 $syncProfile->execute(['name'=>$name,'bio'=>$biography !== '' ? $biography : null,'id'=>$profileId]);
                 $pdo->prepare('DELETE FROM profile_media WHERE profile_id=:profile')->execute(['profile'=>$profileId]);
                 $pdo->prepare('DELETE FROM profile_source_media WHERE profile_id=:profile')->execute(['profile'=>$profileId]);
-                $pdo->prepare("DELETE FROM profile_attributes WHERE profile_id=:profile AND source_key='legacy_import' AND is_owner_edited=0")->execute(['profile'=>$profileId]);
+                // Keep existing profile attributes intact; this targeted refresh is limited to the selected name, source snapshot and photo associations.
             }
             $relative = 'model/' . $slug . '/index.html';
             $snapshot = $pdo->prepare('INSERT INTO profile_source_pages(profile_id,source_path,source_sha256,source_html) VALUES(:id,:path,:hash,:html) ON DUPLICATE KEY UPDATE source_path=VALUES(source_path),source_sha256=VALUES(source_sha256),source_html=VALUES(source_html),updated_at=NOW()');
