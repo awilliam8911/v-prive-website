@@ -164,6 +164,8 @@ jobs:
         run: php tests/webhook-outbox-test.php
       - name: Run encrypted remote backup regression tests
         run: php tests/remote-backup-test.php
+      - name: Run private media malware scanner regression tests
+        run: php tests/malware-scanner-test.php
       - name: Run managed header/footer and navigation regression tests
         run: php tests/site-chrome-test.php
 
