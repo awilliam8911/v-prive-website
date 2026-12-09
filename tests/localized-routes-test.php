@@ -12,11 +12,12 @@ foreach(['pathLocale','defaultLocale','history.replaceState','velora-locale','ve
 $structure=$read('site-structure-data.php');
 foreach(['nav.','chrome.header.tagline','chrome.footer.tagline'] as $needle)if(!str_contains($structure,$needle))throw new RuntimeException('Localized navigation/chrome labels missing '.$needle);
 $resolver=$read('localized-route.php');
-foreach(['translation_status','localized_slug','realpath','profile-view.php','blog-post.php','service-view.php'] as $needle)if(!str_contains($resolver,$needle))throw new RuntimeException('Localized route resolver missing '.$needle);
+foreach(['translation_status','localized_slug','realpath','profile-view.php','blog-post.php','service-view.php','velora-private','admin','404.html'] as $needle)if(!str_contains($resolver,$needle))throw new RuntimeException('Localized route resolver missing '.$needle);
 $admin=$read('admin/page-localizations.php');
-foreach(['content.translate','translation_status','localized_slug','page_section_translations','translations.publish'] as $needle)if(!str_contains($admin,$needle))throw new RuntimeException('Localized CMS editor missing '.$needle);
+foreach(['content.translate','translation_status','localized_slug','page_section_translations','translations.publish','UNION SELECT id AS page_id'] as $needle)if(!str_contains($admin,$needle))throw new RuntimeException('Localized CMS editor missing '.$needle);
 $sitemap=$read('sitemap.php');
 foreach(['localized_slug','hreflang','translation_status'] as $needle)if(!str_contains($sitemap,$needle))throw new RuntimeException('Localized sitemap alternates missing '.$needle);
+$translationData=$read('translation-data.php');if(!str_contains($translationData,"'languages'=>velora_i18n_languages()")||!str_contains($translationData,"'defaultLocale'=>$default"))throw new RuntimeException('Enabled locale list/default locale is not available to route switcher.');
 $site=$read('assets/theme/site.js');
 foreach(["page-data.php' + routeQuery","static-page-data.php' + staticRouteQuery","page.alternates"] as $needle)if(!str_contains($site,$needle))throw new RuntimeException('Localized CMS frontend integration missing '.$needle);
 echo "Localized CMS routes, navigation, site chrome, editor and sitemap regression checks passed.",PHP_EOL;
