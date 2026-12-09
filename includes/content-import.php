@@ -10,7 +10,7 @@ function velora_content_import_h(string $value): string {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-function velora_content_import_profile_sources(PDO $pdo, string $root, int $actorId): array {
+function velora_content_import_profile_sources(PDO $pdo, string $root, int $actorId, ?array $onlySlugs = null): array {
     $root = realpath($root) ?: '';
     if ($root === '' || !is_dir($root)) throw new RuntimeException('Project root could not be resolved.');
     if (!class_exists(DOMDocument::class) || !class_exists(DOMXPath::class)) {
@@ -87,8 +87,14 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     foreach ([$directoryFile,$homepageFile] as $catalogFile) if (is_file($catalogFile)) $sourceHashes[] = basename(dirname($catalogFile)) . '/' . basename($catalogFile) . ':' . hash_file('sha256',$catalogFile);
     $files = glob($root . '/model/*/index.html') ?: [];
     sort($files, SORT_STRING);
+    if ($onlySlugs !== null) {
+        $allowedSlugs = array_fill_keys(array_values(array_filter($onlySlugs, static fn($value): bool => is_string($value) && preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $value))), true);
+        $files = array_values(array_filter($files, static fn(string $file): bool => isset($allowedSlugs[basename(dirname($file))])));
+    }
     if (count($files) > 200) throw new RuntimeException('The profile source count exceeds the safety limit.');
     $result = ['source_pages'=>count($files),'profiles_created'=>0,'profiles_existing'=>0,'source_snapshots_saved'=>0,'media_created'=>0,'media_linked'=>0,'attributes_created'=>0,'skipped_images'=>0,'errors'=>[]];
+    // Owner-requested synchronization is deliberately limited to these twelve model routes.
+    $synchronizeProfileSlugs = array_fill_keys(['angel','anna','chloe','ella','emily','emma','jenny','lizzy','monica','nicole','nina','tina'], true);
     foreach ($files as $file) {
         $slug = basename(dirname($file));
         if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
@@ -144,12 +150,20 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
             } else {
                 $result['profiles_existing']++;
             }
+            if (isset($synchronizeProfileSlugs[$slug])) {
+                // Refresh only the twelve requested records; consent, age, availability and publication state remain unchanged.
+                $syncProfile = $pdo->prepare('UPDATE profiles SET display_name=:name, biography=:bio, is_featured=1 WHERE id=:id');
+                $syncProfile->execute(['name'=>$name,'bio'=>$biography !== '' ? $biography : null,'id'=>$profileId]);
+                $pdo->prepare('DELETE FROM profile_media WHERE profile_id=:profile')->execute(['profile'=>$profileId]);
+                $pdo->prepare('DELETE FROM profile_source_media WHERE profile_id=:profile')->execute(['profile'=>$profileId]);
+                // Keep existing profile attributes intact; this targeted refresh is limited to the selected name, source snapshot and photo associations.
+            }
             $relative = 'model/' . $slug . '/index.html';
             $snapshot = $pdo->prepare('INSERT INTO profile_source_pages(profile_id,source_path,source_sha256,source_html) VALUES(:id,:path,:hash,:html) ON DUPLICATE KEY UPDATE source_path=VALUES(source_path),source_sha256=VALUES(source_sha256),source_html=VALUES(source_html),updated_at=NOW()');
             $snapshot->execute(['id'=>$profileId,'path'=>$relative,'hash'=>hash('sha256',$html),'html'=>$html]);
             $result['source_snapshots_saved']++;
 
-            $attributeData = $directoryAttributes[$slug] ?? [];
+            $attributeData = isset($synchronizeProfileSlugs[$slug]) ? [] : ($directoryAttributes[$slug] ?? []);
             $locationNode = $xpath->query('//h3[contains(concat(" ",normalize-space(@class)," ")," wp-block-mfb-meta-field-block ")]//*[contains(concat(" ",normalize-space(@class)," ")," value ")]')->item(0);
             if ($locationNode && trim((string)$locationNode->textContent) !== '') $attributeData['location'][] = trim((string)$locationNode->textContent);
             foreach (['language'=>'taxonomy-language','service'=>'taxonomy-service'] as $attributeKey=>$taxonomyClass) {

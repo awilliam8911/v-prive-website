@@ -23,11 +23,12 @@ $checks=[
  [$delete,"profile_status='deleted'"],[$delete,'velora_admin_check_csrf'],[$delete,'velora_admin_audit'],
  [$profileMedia,"velora_admin_require('profiles.manage')"],[$profileMedia,"'attach'"],[$profileMedia,"'replace'"],[$profileMedia,"'detach'"],[$profileMedia,"'delete'"],[$profileMedia,"'replace_one'"],[$profileMedia,"'move'"],[$profileMedia,"'alt'"],[$profileMedia,'profile_source_media'],[$profileMedia,'media_status'],
  [$media,'INSERT INTO profile_media'],[$media,'profile_id'],
- [$renderer,'profile_source_pages'],[$renderer,'legacy_review'],[$renderer,'profile_media'],[$renderer,'profile-gallery-empty'],[$renderer,'profile_attributes'],[$renderer,'taxonomy-language'],[$renderer,'taxonomy-service'],
- [$directory,'is_directory_visible'],[$directory,'content_import_runs'],[$directory,'managed'],[$directory,'profile_attributes'],[$directory,"'legacy_review'"],
+ [$renderer,'profile_source_pages'],[$renderer,"profile_status'] !== 'published'"],[$renderer,'profile_media'],[$renderer,'profile-gallery-empty'],[$renderer,'profile_attributes'],[$renderer,'taxonomy-language'],[$renderer,'taxonomy-service'],
+ [$directory,'is_directory_visible'],[$directory,'content_import_runs'],[$directory,'managed'],[$directory,'profile_attributes'],[$directory,"WHERE p.profile_status='published'"],
  [$rewrite,'profile-view.php?slug=$1'],[$site,"fetch('/profiles-data.php'"],[$site,'SQL-backed profile cards keep the directory']
 ];
 foreach($checks as [$source,$needle])if(!str_contains($source,$needle))throw new RuntimeException('Profile CMS migration requirement missing: '.$needle);
 if(preg_match('/DELETE\\s+FROM\\s+profiles/i',$profiles))throw new RuntimeException('Profile removal must retain the profile row and enquiry relationships.');
+if(str_contains($importer,"DELETE FROM profile_attributes WHERE profile_id=:profile AND source_key='legacy_import'"))throw new RuntimeException('The twelve-profile targeted refresh must preserve existing profile attributes.');
 if(!str_contains($importer,"'not_listed','legacy_review',:featured,:directory_visible,0"))throw new RuntimeException('Legacy import must not invent availability or consent.');
 echo "Profile import, route rendering, directory sync, soft-delete and photo management checks passed.",PHP_EOL;

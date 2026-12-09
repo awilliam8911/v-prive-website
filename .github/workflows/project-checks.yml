@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ["8.1", "8.4", "8.5"]
+        php-version: ["8.3", "8.4", "8.5", "8.6"]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -91,6 +91,8 @@ jobs:
         run: php tests/admin-profiles-test.php
       - name: Run profile content import and photo lifecycle regression tests
         run: php tests/profile-content-import-test.php
+      - name: Run profile publication and consent safeguard regression tests
+        run: php tests/profile-publication-safeguard-test.php
       - name: Run profile detail attribute regression tests
         run: php tests/profile-details-test.php
       - name: Run FAQ and SEO import regression tests
@@ -140,6 +142,16 @@ jobs:
         run: php tests/admin-pages-test.php
       - name: Run page section regression tests
         run: php tests/admin-page-sections-test.php
+      - name: Run homepage builder scheduling, revision and ordering regression tests
+        run: php tests/admin-homepage-builder-test.php
+      - name: Run authenticated homepage preview security regression tests
+        run: php tests/homepage-preview-security-test.php
+      - name: Run Super Admin dashboard operational widget regression tests
+        run: php tests/admin-dashboard-operations-test.php
+      - name: Run locale cache isolation regression tests
+        run: php tests/locale-cache-isolation-test.php
+      - name: Run UTC announcement scheduling regression tests
+        run: php tests/announcement-scheduling-test.php
       - name: Run public CMS rendering regression tests
         run: php tests/frontend-cms-test.php
       - name: Run platform operations regression tests

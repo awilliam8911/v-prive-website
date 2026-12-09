@@ -16,16 +16,54 @@
   loadScript('/assets/theme/i18n.js');
   try { fetch('/analytics-event.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ route: location.pathname, locale: document.documentElement.lang || 'en' }), keepalive: true, credentials: 'same-origin' }).catch(() => {}); } catch (_) {}
 
-  fetch('/site-structure-data.php', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+  const previewMode = new URLSearchParams(location.search).get('velora_preview') === '1';
+  fetch(previewMode ? '/admin/homepage-preview-data.php' : '/site-structure-data.php', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
     .then((r) => r.ok ? r.json() : Promise.reject())
     .then((data) => {
+      const adminPreview = previewMode && data.preview === true;
+      if (adminPreview) {
+        document.body.classList.add('velora-homepage-preview-active');
+        const banner = h('div', 'velora-homepage-preview-banner', 'ADMIN PREVIEW · Draft and published homepage sections · Not visible to visitors');
+        banner.setAttribute('role', 'status');
+        document.body.prepend(banner);
+      }
       const main = document.querySelector('main') || document.querySelector('.wp-site-blocks');
       const isHomeRoute = location.pathname === '/' || location.pathname === '/index.html';
+      if (isHomeRoute) {
+        const vipSection = document.querySelector('.vip-models-section[data-vip-gated="true"]');
+        if (vipSection) {
+          const vipCards = Array.from(vipSection.querySelectorAll('.vip-model-card'));
+          fetch('/profiles-data.php', { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' })
+            .then((response) => response.ok ? response.json() : Promise.reject(new Error('VIP directory unavailable')))
+            .then((directory) => {
+              const approved = new Map((Array.isArray(directory.profiles) ? directory.profiles : [])
+                .filter((profile) => profile && profile.featured && typeof profile.slug === 'string' && safePath(profile.image))
+                .map((profile) => [profile.slug, profile]));
+              vipCards.forEach((card) => {
+                const link = card.querySelector('a[href*="/model/"]');
+                const match = link && link.getAttribute('href').match(/^\/model\/([a-z0-9-]+)\/?$/);
+                const profile = match ? approved.get(match[1]) : null;
+                if (!profile) { card.remove(); return; }
+                const image = card.querySelector('img');
+                if (image) { image.src = profile.image; image.alt = String(profile.alt || profile.name || 'Profile photograph'); }
+                const heading = card.querySelector('h3');
+                if (heading) heading.textContent = String(profile.name || heading.textContent);
+              });
+              if (vipSection.querySelector('.vip-model-card')) { vipSection.removeAttribute('data-vip-gated'); vipSection.removeAttribute('style'); }
+              else vipSection.hidden = true;
+            })
+            .catch(() => { vipSection.hidden = true; });
+        }
+      }
       if (isHomeRoute && main && Array.isArray(data.blocks) && data.blocks.length && !document.querySelector('[data-velora-home-builder]')) {
         const wrapper = h('div', 'velora-homepage-builder');
         wrapper.setAttribute('data-velora-home-builder', 'true');
         data.blocks.forEach((block) => {
           const section = h('section', 'velora-homepage-block velora-homepage-block--' + String(block.block_type || 'intro'));
+          if (adminPreview) {
+            section.classList.add('velora-homepage-block--preview');
+            section.append(h('span', 'velora-homepage-preview-status', String(block.status || 'published').toUpperCase() + ' PREVIEW'));
+          }
           if (block.eyebrow) section.append(h('p', 'velora-homepage-eyebrow', block.eyebrow));
           if (block.title) section.append(h('h2', '', block.title));
           if (block.body) section.append(h('p', '', block.body));

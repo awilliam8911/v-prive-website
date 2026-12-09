@@ -1,6 +1,6 @@
 # Velora Privé — Platform operations implementation and deployment notes
 
-This document describes the operations and Super Admin blueprint work on branch `feat/velora-blueprint-continuation-main`. It is not a statement that production deployment or host acceptance has happened.
+This document describes the operations and Super Admin implementation on the `audit/full-implementation-remediation` release candidate, based on the twelve-model update. It is not a statement that production deployment or HostSailor acceptance has happened.
 
 ## Database updates
 
@@ -29,7 +29,7 @@ Do not edit or rerun an already-recorded migration with a changed checksum. The 
 - `/admin/platform.php?tab=security`: triage security events. Repeated failed administrator sign-ins and permission denials are recorded for investigation.
 - `/admin/editorial.php`: create/edit journal articles and announcement content in enabled languages, maintain SEO fields, publish now or queue future article publication; `/admin/platform.php?tab=publishing` retains consent-gated testimonial review.
 - `/admin/platform.php?tab=analytics`: review operational counts and first-party page-view totals; export a privacy-minimised CSV from `/admin/report-export.php`.
-- `/admin/private-media.php`: upload restricted images/PDFs to quarantine, associate gallery assets with a profile, record safeguarding evidence, approve member-gallery visibility and grant/revoke profile-specific member access. Files are never placed in public uploads. The member area only serves clean images when the member grant is active and a current verified consent record explicitly names the private/member gallery scope.
+- `/admin/private-media.php`: upload restricted images/PDFs to quarantine, associate gallery assets with a profile, record safeguarding evidence, approve member-gallery visibility and grant/revoke profile-specific member access. Files are never placed in public uploads. The member area only serves clean images when the member grant is active and a current verified consent record explicitly names the private/member gallery scope. Public profile routes and homepage VIP cards additionally require current clean/verified identity, age, written-consent and image-release evidence; the written-consent and image-release scope must explicitly name “public profile”, “public website” or “VIP homepage”. Legacy Review imports remain hidden until all publication checks are completed.
 - `/privacy-request.php`: public privacy-request intake, with CSRF protection and a hashed-IP hourly submission limit.
 - `/journal/` and `/journal/{slug}/`: public journal listing and article rendering for published database records.
 - `/sitemap.xml`: database-aware sitemap extension that retains the existing static sitemap URLs and adds eligible published profiles, CMS pages and journal posts.
@@ -50,7 +50,7 @@ Uploads are quarantined as `pending`. This build does not contain an on-host ant
 
 ## Database backup and restore
 
-The database and file backup runners are CLI-only. File archives require the PHP `ZipArchive` extension and include project files plus the external private-media directory; private database/storage configuration files are deliberately excluded.
+The database and file backup runners are CLI-only. A cPanel account does not need Terminal or SSH to schedule them: use the **Cron Jobs** screen in cPanel to enter the command, after the hosting provider confirms the correct PHP CLI binary path and the private backup directory is configured. File archives require the PHP `ZipArchive` extension and include project files plus the external private-media directory; private database/storage configuration files are deliberately excluded. If Cron Jobs or a PHP CLI binary is unavailable, use cPanel Backup Wizard and phpMyAdmin Export for manual backups instead.
 
 Database backup:
 
@@ -84,7 +84,7 @@ File restore validates the archive checksum and rejects path traversal and symbo
 
 ## Scheduled publishing
 
-The CLI worker at `scripts/publish-scheduled.php` processes approved due jobs in `scheduled_content`. Configure a cPanel Cron Job to run it once per minute after testing the PHP CLI path:
+The CLI worker at `scripts/publish-scheduled.php` processes approved due jobs in `scheduled_content`. In cPanel **Cron Jobs** (no Terminal/SSH required), configure the command to run once per minute after the hosting provider confirms the PHP CLI path:
 
 ```sh
 php /home/CPANEL_USER/staging.velorapriveag.com/scripts/publish-scheduled.php
@@ -96,7 +96,7 @@ The worker publishes scheduled journal posts, announcements and CMS pages; faile
 
 This branch materially advances the requested platform, but the following are still partial or require another implementation pass before the full blueprint can be certified:
 
-- Homepage builder supports ordered section creation/editing and publication state, but not drag-and-drop, rich block types, full-page visual preview, page-version comparison, scheduled section publication or per-locale section editing. The original homepage remains intact.
+- Homepage builder now supports typed section records, creation/editing, drag-and-drop ordering, keyboard-accessible move controls, UTC start/end publication windows, revision snapshots and comparison of the two latest saved revisions. The public endpoint evaluates publication windows in UTC. Locale-dependent public configuration, announcement and translation responses are no-store and vary by Cookie to prevent cross-visitor language cache contamination; announcement schedules are stored/evaluated in UTC. An authenticated, non-cacheable preview endpoint now renders draft and published homepage sections on the actual homepage for authorized Super Admins; the public endpoint remains published-only. Still incomplete: richer block-specific content/rendering, per-locale section editing/review and scheduled section notifications. The original homepage remains intact unless an administrator publishes eligible blocks.
 - Header/footer management has draft/publish separation, revision snapshots, rollback-to-draft and a responsive identity/contact preview. Primary/footer menu items support add/edit/reparent/reorder/hide/show and safe leaf deletion; the public header renders an accessible responsive menu and footer. Remaining gaps include separate mobile/desktop menu configurations, a full visual preview of every public route, per-locale chrome content and multiple custom menu locations.
 - Booking operations provide timezone-aware month/week/day calendar views, slot creation, overlap checks, assignment, conflict-checked rescheduling/reassignment, status events, private notes and a per-booking activity/communication/reminder history. A CLI email reminder worker rechecks current booking confirmation, consent and start time before delivery; it requires a tested cPanel cron job and host mail transport. Broader outbound communication channels and conflict rules across all service/resource availability constraints remain incomplete.
 - Private gallery assets can be explicitly released to individually authorized member accounts, but only after a clean manual scan, confirmed profile consent and a current verified safeguarding record whose scope explicitly names the private/member gallery. Gallery sharing links, malware scanner integration, document expiry automation and automated emergency takedown are not complete. The legacy file-based gallery remains compatible and is still available to signed-in members; audit and migrate those legacy files to profile-specific SQL grants before relying on the new per-member authorization model.

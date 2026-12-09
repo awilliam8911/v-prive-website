@@ -1,11 +1,11 @@
 # Release Checklist — Velora Privé
 
-Use this checklist on the staging copy before production deployment. The remediation source is already merged to `main`; keep production and member records backed up.
+Use this checklist on the staging copy before production deployment. Deploy only the exact reviewed release-candidate commit after its pull request is approved; do not assume the current main branch or a merged commit is already deployed. Keep production and member records backed up.
 
 ## Owner-approved content that must be preserved
 
-- [ ] All five current payment methods remain in the booking form: Cryptocurrency, Bank card, Bank transfer, Zelle, and PayPal.
-- [ ] All five current payment methods remain in the membership form.
+- [ ] All five current payment methods remain in the booking form: Cryptocurrency, Visa/Mastercard, Bank Transfer, Zelle and PayPal.
+- [ ] All five current payment methods remain in the membership form: Cryptocurrency, Visa/Mastercard, Bank Transfer, Zelle and PayPal.
 - [ ] All five footer payment marks remain; the caption explains that payment preferences are arranged privately and does not imply on-site processing.
 - [ ] The currently published address remains unchanged.
 - [ ] No profile availability, location, badge, testimonial, rate, or coverage claim is invented.
@@ -14,7 +14,7 @@ Use this checklist on the staging copy before production deployment. The remedia
 ## Hosting and deployment
 
 - [ ] Confirm the domain document root and that the site is deployed to the intended host.
-- [ ] Confirm Apache/cPanel and PHP 8.4 or newer are active; verify PDO MySQL and fileinfo, plus GD/WebP for media uploads.
+- [ ] Confirm Apache/cPanel and PHP 8.5 or newer are active (PHP 8.4 is an acceptable fallback while security-supported); verify PDO MySQL and fileinfo, plus GD/WebP for media uploads.
 - [ ] Confirm `.htaccess` overrides, `mod_rewrite`, and `mod_headers` work on the host.
 - [ ] Confirm HTTPS works and Force HTTPS Redirect is enabled.
 - [ ] Use the approved project-local `velora-private/` directory shipped in the ZIP. Set directory mode 0700 and populated PHP files mode 0600; verify both root and nested `.htaccess` deny direct web access before adding secrets.
@@ -47,6 +47,8 @@ Use this checklist on the staging copy before production deployment. The remedia
 - [ ] Verify SPF and DKIM with the mail provider and test spam-folder behavior.
 
 ## Locations and profile data
+
+- [ ] Before public profile or VIP publication, verify a numeric age attribute of at least 18, recorded consent, reviewed availability, an active public photo, and current clean/verified identity, age, written-consent and image-release evidence. The written-consent and image-release scope must explicitly name “public profile”, “public website” or “VIP homepage”.
 
 - [ ] Review each country status with the operator; retain Coming Soon until actual coverage is confirmed.
 - [ ] Use Requires Confirmation when an enquiry needs manual availability verification.
@@ -83,15 +85,15 @@ Use this checklist on the staging copy before production deployment. The remedia
 - [ ] Create a separate staging MySQL/MariaDB database and restricted database user in cPanel.
 - [ ] Back up staging files and data before schema import.
 - [ ] Import `database/schema.sql` then `database/seed.sql` through phpMyAdmin.
-- [ ] Apply migrations 002, 003, 004, 005, 006, 007, 008 and 009 in order after the baseline schema/seed import, through phpMyAdmin SQL tab or the CLI-only migration runner. Migration 001 is the baseline schema, not an additional incremental import.
+- [ ] Apply every incremental migration 002–020 in numeric order after the baseline schema/seed import. Use phpMyAdmin's SQL tab for the no-Terminal cPanel workflow; the CLI runner is optional and must never be exposed over HTTP. Inspect migration history first and do not blindly rerun migration 006 on a partial installation. Migration 001 is the baseline schema, not an additional incremental import.
 - [ ] Configure `velora-private/database.php` in the uploaded project-local directory; confirm directory mode 0700, file mode 0600, and HTTP denial before adding credentials.
 - [ ] Verify PHP PDO MySQL extension and database connectivity on staging.
 - [ ] Verify all expected tables, foreign keys, indexes, baseline roles, five languages and five payment preferences.
 - [ ] Test migration runner on a restored staging copy and verify checksum behavior.
 - [ ] Test database-backed Super Admin provisioning, login, role/permission checks, first-login password change, last-Super-Admin safeguards and audit logging.
-- [ ] Run /admin/import-content.php after migrations 006–008; compare all discovered profile routes, source snapshots, media asset counts and profile-photo relationships.
+- [ ] Run the reviewed content imports after migrations 006–020 and compare route counts, source snapshots, media assets and profile-photo relationships. For the VIP update, use only **Refresh the 12 VIP profiles only** for Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina; do not run a full catalogue refresh for this task.
 - [ ] Confirm all 35 profile routes are accounted for, the original 24 directory entries and four homepage VIP cards remain intact, and the other seven routes are not silently added to curated lists.
-- [ ] Test adding, editing, soft-deleting/restoring and publishing profiles; verify consent, adult-status and photo requirements.
+- [ ] Test adding, editing, soft-deleting/restoring and publishing profiles; verify consent, numeric adult-age evidence, four current clean/verified safeguarding evidence types, reviewed availability and approved public-photo requirements.
 - [ ] Test adding, replacing, reordering, removing and deleting individual profile photographs; verify public profile routes and directory cards update from SQL.
 - [ ] Test editing and removing imported profile attributes (age display, measurements, country, languages, services and appearance); rerun the importer and verify owner edits/exclusions remain intact.
 - [ ] Import the 237-country JSON directory separately through /admin/locations.php; preserve all Coming Soon statuses.
@@ -100,4 +102,7 @@ Use this checklist on the staging copy before production deployment. The remedia
 - [ ] Test database outage, duplicate submissions, concurrent edits, backup, restore and rollback.
 - [ ] Keep existing public routes, approved address and all five payment methods unchanged during cutover.
 - [ ] Do not merge or deploy until staging verification and owner approval.
-\n- [ ] Confirm `appearance.theme` is seeded as `classic` and the original current design remains the default.\n- [ ] Verify only the Super Admin can switch to `discovery-noir` or `concierge-ivory`; verify the public pages load the chosen theme without changing content, routes, profiles, photographs or payment preferences.\n- [ ] Switch back to `classic` and verify the original appearance is restored exactly.\n
+
+- [ ] Confirm `appearance.theme` is seeded as `classic` and the original current design remains the default.
+- [ ] Verify only the Super Admin can switch to `discovery-noir` or `concierge-ivory`; verify the public pages load the chosen theme without changing content, routes, profiles, photographs or payment preferences.
+- [ ] Switch back to `classic` and verify the original appearance is restored exactly.

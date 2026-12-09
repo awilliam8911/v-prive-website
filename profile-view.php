@@ -21,12 +21,25 @@ try {
     error_log('Velora profile lookup failed: ' . $e->getMessage());
     http_response_code(503); header('Retry-After: 60'); exit('Profile temporarily unavailable.');
 }
-if (!$profile) {
-    if (is_file($staticFile)) { header('Content-Type: text/html; charset=utf-8'); readfile($staticFile); exit; }
+// Static source files are import material only. A missing SQL record or a Legacy Review
+// record must never bypass the publication, age and consent gates.
+if (!$profile
+    || $profile['profile_status'] !== 'published'
+    || empty($profile['consent_confirmed'])
+    || trim((string)$profile['age_statement']) === ''
+    || $profile['availability'] === 'not_listed') {
     velora_profile_404();
 }
-if (!in_array($profile['profile_status'], ['published','legacy_review'], true)) velora_profile_404();
-if ($profile['profile_status'] === 'published' && (empty($profile['consent_confirmed']) || trim((string)$profile['age_statement']) === '' || $profile['availability'] === 'not_listed')) velora_profile_404();
+try {
+    $evidenceQuery = $pdo->prepare("SELECT COUNT(DISTINCT s.record_type) FROM safeguarding_records s JOIN private_media_assets m ON m.id=s.private_media_id AND m.scan_status='clean' WHERE s.profile_id=:id AND s.record_type IN ('identity_check','age_check','written_consent','image_release') AND s.status='verified' AND s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL AND s.issuer_or_scope IS NOT NULL AND TRIM(s.issuer_or_scope)<>'' AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP()) AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP()) AND (s.record_type NOT IN ('written_consent','image_release') OR LOWER(s.issuer_or_scope) LIKE '%public profile%' OR LOWER(s.issuer_or_scope) LIKE '%public website%' OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%')");
+    $evidenceQuery->execute(['id'=>(int)$profile['id']]);
+    if ((int)$evidenceQuery->fetchColumn() < 4) velora_profile_404();
+} catch (Throwable $e) {
+    error_log('Velora profile safeguarding evidence lookup failed: ' . $e->getMessage());
+    http_response_code(503);
+    header('Retry-After: 60');
+    exit('Profile verification temporarily unavailable.');
+}
 $sourceQuery = $pdo->prepare('SELECT source_html FROM profile_source_pages WHERE profile_id=:id LIMIT 1');
 $sourceQuery->execute(['id'=>(int)$profile['id']]);
 $sourceHtml = $sourceQuery->fetchColumn();
@@ -51,7 +64,11 @@ $attributeQuery = $pdo->prepare('SELECT attribute_key,attribute_value,is_exclude
 $attributeQuery->execute(['id'=>(int)$profile['id']]);
 $profileAttributes = []; $profileAttributeKeysSeen = [];
 foreach ($attributeQuery->fetchAll(PDO::FETCH_ASSOC) as $attribute) { $key=(string)$attribute['attribute_key']; $profileAttributeKeysSeen[$key]=true; if (!(int)$attribute['is_excluded']) $profileAttributes[$key][]=(string)$attribute['attribute_value']; }
-foreach (($profileAttributes['age'] ?? []) as $ageValue) if (preg_match('/^\s*(\d{1,3})/',$ageValue,$ageMatch) && (int)$ageMatch[1]<18) velora_profile_404();
+$verifiedAgeValues = $profileAttributes['age'] ?? [];
+if (!$verifiedAgeValues) velora_profile_404();
+foreach ($verifiedAgeValues as $ageValue) {
+    if (!preg_match('/^\s*(\d{1,3})\b/',$ageValue,$ageMatch) || (int)$ageMatch[1] < 18) velora_profile_404();
+}
 $dom = new DOMDocument('1.0','UTF-8');
 $previous = libxml_use_internal_errors(true);
 $loaded = $dom->loadHTML('<?xml encoding="utf-8" ?>' . $sourceHtml, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR);

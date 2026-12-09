@@ -2,7 +2,7 @@
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
-header('Cache-Control: public, max-age=60, stale-while-revalidate=120');
+header('Cache-Control: private, no-store, max-age=0');
 try {
     require_once __DIR__ . '/includes/database.php';
     $pdo = velora_db();
@@ -11,8 +11,25 @@ try {
             FROM profiles p
             LEFT JOIN profile_media pm ON pm.profile_id=p.id
             LEFT JOIN media_assets m ON m.id=pm.media_id AND m.visibility='public' AND m.media_status='active'
-            WHERE p.profile_status IN ('published','legacy_review')
-              AND (p.profile_status='legacy_review' OR (p.consent_confirmed=1 AND p.age_statement IS NOT NULL AND p.age_statement<>'' AND p.availability<>'not_listed'))
+            WHERE p.profile_status='published'
+              AND p.consent_confirmed=1
+              AND p.age_statement IS NOT NULL
+              AND TRIM(p.age_statement)<>''
+              AND p.availability<>'not_listed'
+              AND (SELECT COUNT(DISTINCT s.record_type)
+                   FROM safeguarding_records s
+                   JOIN private_media_assets sm ON sm.id=s.private_media_id AND sm.scan_status='clean'
+                   WHERE s.profile_id=p.id
+                     AND s.record_type IN ('identity_check','age_check','written_consent','image_release')
+                     AND s.status='verified'
+                     AND s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL
+                     AND s.issuer_or_scope IS NOT NULL AND TRIM(s.issuer_or_scope)<>''
+                     AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP())
+                     AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP())
+                     AND (s.record_type NOT IN ('written_consent','image_release')
+                          OR LOWER(s.issuer_or_scope) LIKE '%public profile%'
+                          OR LOWER(s.issuer_or_scope) LIKE '%public website%'
+                          OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%'))=4
             ORDER BY p.is_featured DESC,p.sort_order ASC,p.display_name ASC,pm.is_primary DESC,pm.sort_order ASC";
     $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     $lastImport = $pdo->query("SELECT result_data FROM content_import_runs WHERE import_key='legacy_profiles' ORDER BY id DESC LIMIT 1")->fetchColumn();
@@ -40,8 +57,10 @@ try {
             if ($profileSlug !== null) $profiles[$profileSlug]['attributes'][(string)$attribute['attribute_key']][] = (string)$attribute['attribute_value'];
         }
         foreach ($profiles as $profileSlug=>$profileData) {
-            foreach (($profileData['attributes']['age'] ?? []) as $ageValue) {
-                if (preg_match('/^\s*(\d{1,3})/',$ageValue,$ageMatch) && (int)$ageMatch[1]<18) { unset($profiles[$profileSlug]); break; }
+            $ageValues = $profileData['attributes']['age'] ?? [];
+            if (!$ageValues) { unset($profiles[$profileSlug]); continue; }
+            foreach ($ageValues as $ageValue) {
+                if (!preg_match('/^\s*(\d{1,3})\b/',$ageValue,$ageMatch) || (int)$ageMatch[1] < 18) { unset($profiles[$profileSlug]); break; }
             }
         }
     }

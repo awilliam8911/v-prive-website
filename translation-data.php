@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/includes/i18n.php';
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
-header('Cache-Control: public, max-age=300, stale-while-revalidate=60');
+header('Cache-Control: private, no-store, max-age=0');header('Vary: Cookie');
 $locale=velora_i18n_locale();
 try{
  $pdo=velora_db();

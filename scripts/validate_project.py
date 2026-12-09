@@ -163,6 +163,7 @@ for relative in ("index.html", "privacy-policy/index.html"):
 try:
     apache_rules = (ROOT / ".htaccess").read_text(encoding="utf-8")
     expected_apache_rules = [
+        'Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS',
         r'<FilesMatch "(^\.|^contact-config\.php$|^member-config\.php$|^member-lib\.php$)">',
         r"RewriteRule ^velora-private(?:/|$) - [F,L,NC]",
         r"RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]",
@@ -175,6 +176,11 @@ try:
     for rule in expected_apache_rules:
         if rule not in apache_rules:
             errors.append(f".htaccess: expected Apache security or rewrite rule missing/incorrect: {rule}")
+    hsts_rule = 'Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS'
+    if hsts_rule not in [line.strip() for line in apache_rules.splitlines()]:
+        errors.append(".htaccess: HSTS must be a standalone Apache directive, not embedded in a comment or escaped line")
+    if r'\n  Header always set Strict-Transport-Security' in apache_rules:
+        errors.append(".htaccess: HSTS directive contains literal escaped newline characters")
 except OSError as exc:
     errors.append(f".htaccess: unable to validate Apache rules ({exc})")
 
