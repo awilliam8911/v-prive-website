@@ -14,7 +14,7 @@ A static HTML and vanilla JavaScript public website with PHP endpoints and a MyS
 
 ## Booking and enquiries
 
-- The booking form accepts a profile, service, preferred date/time, duration, general area, and reply details. A request is not a confirmed booking; the team must confirm availability and quote.
+- The booking form accepts a profile, service, preferred date/time, duration, general area, and reply details. A request is not a confirmed booking; the team must confirm availability and quote. The CRM supports owner-configured service concurrency, staff/room/vehicle/equipment resource capacity, buffer windows and blackout periods after migration 025.
 - Model pages link to the booking form with the profile preselected. The models directory supports the fields already in the project (language, gender, service), search, and sorting.
 - Optional location, availability, and profile badges appear when those fields have verified values in assets/data/model-search.json. All booking and membership prices are private and must never be published as numeric amounts. Public profile metadata must not contain price, rate, fee or currency fields.
 - Optional direct messaging links are controlled by assets/data/contact-channels.json. Enter the business WhatsApp number in international digits and/or a Telegram username only when those channels are active.
