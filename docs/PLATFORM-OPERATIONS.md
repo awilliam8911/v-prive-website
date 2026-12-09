@@ -50,7 +50,7 @@ Uploads are quarantined as `pending`. This build does not contain an on-host ant
 
 ## Database backup and restore
 
-The database and file backup runners are CLI-only. File archives require the PHP `ZipArchive` extension and include project files plus the external private-media directory; private database/storage configuration files are deliberately excluded.
+The database and file backup runners are CLI-only. A cPanel account does not need Terminal or SSH to schedule them: use the **Cron Jobs** screen in cPanel to enter the command, after the hosting provider confirms the correct PHP CLI binary path and the private backup directory is configured. File archives require the PHP `ZipArchive` extension and include project files plus the external private-media directory; private database/storage configuration files are deliberately excluded. If Cron Jobs or a PHP CLI binary is unavailable, use cPanel Backup Wizard and phpMyAdmin Export for manual backups instead.
 
 Database backup:
 
