@@ -10,7 +10,7 @@ function velora_content_import_h(string $value): string {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-function velora_content_import_profile_sources(PDO $pdo, string $root, int $actorId): array {
+function velora_content_import_profile_sources(PDO $pdo, string $root, int $actorId, ?array $onlySlugs = null): array {
     $root = realpath($root) ?: '';
     if ($root === '' || !is_dir($root)) throw new RuntimeException('Project root could not be resolved.');
     if (!class_exists(DOMDocument::class) || !class_exists(DOMXPath::class)) {
@@ -87,6 +87,10 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     foreach ([$directoryFile,$homepageFile] as $catalogFile) if (is_file($catalogFile)) $sourceHashes[] = basename(dirname($catalogFile)) . '/' . basename($catalogFile) . ':' . hash_file('sha256',$catalogFile);
     $files = glob($root . '/model/*/index.html') ?: [];
     sort($files, SORT_STRING);
+    if ($onlySlugs !== null) {
+        $allowedSlugs = array_fill_keys(array_values(array_filter($onlySlugs, static fn($value): bool => is_string($value) && preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $value))), true);
+        $files = array_values(array_filter($files, static fn(string $file): bool => isset($allowedSlugs[basename(dirname($file))])));
+    }
     if (count($files) > 200) throw new RuntimeException('The profile source count exceeds the safety limit.');
     $result = ['source_pages'=>count($files),'profiles_created'=>0,'profiles_existing'=>0,'source_snapshots_saved'=>0,'media_created'=>0,'media_linked'=>0,'attributes_created'=>0,'skipped_images'=>0,'errors'=>[]];
     // Owner-requested synchronization is deliberately limited to these twelve model routes.
