@@ -140,6 +140,8 @@ jobs:
         run: php tests/admin-pages-test.php
       - name: Run page section regression tests
         run: php tests/admin-page-sections-test.php
+      - name: Run homepage builder scheduling, revision and ordering regression tests
+        run: php tests/admin-homepage-builder-test.php
       - name: Run public CMS rendering regression tests
         run: php tests/frontend-cms-test.php
       - name: Run platform operations regression tests
