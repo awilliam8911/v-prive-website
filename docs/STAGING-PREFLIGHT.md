@@ -8,32 +8,25 @@ This is a read-only host verification step for the staging deployment. It does n
 2. In cPanel, create the MySQL database and database user, assign the required privileges, and configure the protected velora-private/database.php.
 3. Configure velora-private/private-storage.php with absolute private-media and backup directories outside the document root. Create both directories and set them to 0700; set private configuration files to 0600.
 4. Back up the staging database before applying migrations.
-5. Apply the migrations using the documented migration runner. The runner refuses changed checksums for previously applied migrations.
+5. Apply migrations 002–020 individually through phpMyAdmin after reconciling schema_migrations. Do not blindly rerun migration 006 on a partial installation.
 
-## Run the read-only check
+## Read-only CLI check (optional)
 
-From cPanel Terminal, run:
+The repository includes scripts/staging-preflight.php for a hosting operator or developer who has PHP CLI access. It is not required for the cPanel deployment and must not be exposed as a public web endpoint.
 
-```sh
-php /home/CPANEL_USER/staging.velorapriveag.com/scripts/staging-preflight.php
-```
+If a CLI is available, the command is: php /home/CPANEL_USER/staging.velorapriveag.com/scripts/staging-preflight.php
 
-Replace CPANEL_USER with the actual cPanel account directory. The script exits non-zero if a required PHP extension, database connection, migration checksum, private storage path/permission, MFA key (when MFA is already enabled), or required CLI worker is missing.
+**For this HostSailor workflow, do not assume cPanel Terminal or SSH is available.** If the account has no Terminal, skip this optional script. Do not try to run it from a browser. Use the cPanel-only checks below instead.
 
-The script intentionally does not reveal database credentials or private key material. It also does not repair permissions or generate replacement encryption keys.
+## cPanel-only checks (no Terminal or SSH)
 
-## Manual acceptance still required
-
-A successful preflight is necessary but not sufficient. Record evidence for:
-
-- HTTPS redirects and HSTS response header on the staging hostname.
-- Apache rewrite behavior, private directory denial, dotfile denial and clean routes.
-- Login, role denial, MFA enrollment/challenge/recovery and session revocation.
-- Real test enquiries and booking writes/rollback using non-customer data.
-- Controlled mailbox delivery, SPF/DKIM alignment and reminder worker behavior.
-- Private-media upload, quarantine, reviewer release, member-specific authorization and direct URL denial.
-- Database and file backup creation, then restore into a separate disposable staging database/directory.
-- Desktop, tablet and mobile layout, keyboard navigation, screen-reader landmarks and browser console/network errors.
-- Crawl all public routes and verify canonical URLs, sitemap, robots directives, localized route behavior and no public pricing leakage.
+1. **PHP version and extensions:** In MultiPHP Manager, select PHP 8.5 or 8.6 (PHP 8.4 is an acceptable fallback while security-supported). Confirm PDO MySQL and fileinfo in the hosting PHP selector/extension screen; confirm GD/WebP and ZipArchive if those features are enabled.
+2. **Database:** Use phpMyAdmin to confirm migrations 001–020 are recorded once in schema_migrations, with no duplicate versions or checksum mismatches. Use the Super Admin dashboard and the relevant admin pages to confirm the configured database connects.
+3. **Private configuration:** In File Manager, confirm velora-private/ and the private storage directories are outside the document root and set to 0700; populated config/key files must be 0600. Confirm /velora-private/ and direct config URLs return 403/404.
+4. **Workers:** If cPanel Cron Jobs is available, configure each worker only after confirming the PHP CLI path with HostSailor. Run a controlled staging test using non-customer data, inspect the worker log/queue, then disable or set the intended schedule. If Cron Jobs or PHP CLI is unavailable, keep scheduled automation disabled and use the documented manual admin workflows.
+5. **Mail:** Configure a mailbox controlled by the business, verify SPF/DKIM with the mail provider and submit a test enquiry. Do not enable customer reminders until delivery is confirmed.
+6. **Apache and HTTPS:** Open the staging site and admin login over HTTPS. Confirm clean routes, direct private-directory denial, dotfile denial and security headers in browser developer tools. Host-specific HSTS behavior must be verified before production.
+7. **Profile publication:** Imported Legacy Review profiles must remain hidden. Verify the required age, identity, written-consent and image-release evidence, scan/review states, availability and approved public photographs before publishing any profile.
+8. **Browser acceptance:** Test public routes and critical forms on desktop, tablet and mobile; check keyboard navigation, screen-reader labels, browser console/network errors, sitemap, robots, canonical URLs and absence of public pricing.
 
 Do not use real payment details, real identity documents or unverified profile/availability data during staging acceptance. Do not deploy to production based solely on a successful automated preflight or CI run.
