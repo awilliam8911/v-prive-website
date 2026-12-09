@@ -48,6 +48,8 @@ Use this checklist on the staging copy before production deployment. Deploy only
 
 ## Locations and profile data
 
+- [ ] Before public profile or VIP publication, verify a numeric age attribute of at least 18, recorded consent, reviewed availability, an active public photo, and current clean/verified identity, age, written-consent and image-release evidence. The written-consent and image-release scope must explicitly name “public profile”, “public website” or “VIP homepage”.
+
 - [ ] Review each country status with the operator; retain Coming Soon until actual coverage is confirmed.
 - [ ] Use Requires Confirmation when an enquiry needs manual availability verification.
 - [ ] Add city-level and profile-location relationships only after the business supplies verified source data.
@@ -91,7 +93,7 @@ Use this checklist on the staging copy before production deployment. Deploy only
 - [ ] Test database-backed Super Admin provisioning, login, role/permission checks, first-login password change, last-Super-Admin safeguards and audit logging.
 - [ ] Run the reviewed content imports after migrations 006–020 and compare route counts, source snapshots, media assets and profile-photo relationships. For the VIP update, use only **Refresh the 12 VIP profiles only** for Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina; do not run a full catalogue refresh for this task.
 - [ ] Confirm all 35 profile routes are accounted for, the original 24 directory entries and four homepage VIP cards remain intact, and the other seven routes are not silently added to curated lists.
-- [ ] Test adding, editing, soft-deleting/restoring and publishing profiles; verify consent, adult-status and photo requirements.
+- [ ] Test adding, editing, soft-deleting/restoring and publishing profiles; verify consent, numeric adult-age evidence, four current clean/verified safeguarding evidence types, reviewed availability and approved public-photo requirements.
 - [ ] Test adding, replacing, reordering, removing and deleting individual profile photographs; verify public profile routes and directory cards update from SQL.
 - [ ] Test editing and removing imported profile attributes (age display, measurements, country, languages, services and appearance); rerun the importer and verify owner edits/exclusions remain intact.
 - [ ] Import the 237-country JSON directory separately through /admin/locations.php; preserve all Coming Soon statuses.
