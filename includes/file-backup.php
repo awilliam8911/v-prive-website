@@ -55,7 +55,7 @@ function velora_file_backup_restore(PDO $pdo,int $backupId,?int $actorId=null):v
    $temporary=$target.'.restore-'.bin2hex(random_bytes(4));if(file_put_contents($temporary,$contents,LOCK_EX)===false)throw new RuntimeException('Could not write restored file.');
    @chmod($temporary,0600);if(!rename($temporary,$target)){@unlink($temporary);throw new RuntimeException('Could not install restored file.');}
   }
-  $zip->close();
+  $zip->close();if($restorePath!==$path)@unlink($restorePath);
   $pdo->prepare("UPDATE backup_records SET status='restored' WHERE id=:id")->execute(['id'=>$backupId]);
   $pdo->prepare("INSERT INTO backup_job_runs(backup_record_id,job_type,trigger_type,status,started_at,finished_at,log_summary,initiated_by) VALUES(:id,'files','manual','restored',NOW(),NOW(),'File restore completed; private configuration was excluded',:actor)")->execute(['id'=>$backupId,'actor'=>$actorId]);
   if($actorId!==null&&function_exists('velora_admin_audit'))velora_admin_audit($actorId,'backup.files_restored','backup_record',(string)$backupId,'success');
