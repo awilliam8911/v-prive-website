@@ -168,6 +168,8 @@ jobs:
         run: php tests/malware-scanner-test.php
       - name: Run booking capacity and resources regression tests
         run: php tests/booking-capacity-test.php
+      - name: Run SEO crawl diagnostics regression tests
+        run: php tests/seo-crawl-test.php
       - name: Run managed header/footer and navigation regression tests
         run: php tests/site-chrome-test.php
 
