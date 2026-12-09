@@ -1,6 +1,6 @@
 # Release Checklist — Velora Privé
 
-Use this checklist on the staging copy before production deployment. The remediation source is already merged to `main`; keep production and member records backed up.
+Use this checklist on the staging copy before production deployment. Deploy only the exact reviewed release-candidate commit after its pull request is approved; do not assume the current main branch or a merged commit is already deployed. Keep production and member records backed up.
 
 ## Owner-approved content that must be preserved
 
