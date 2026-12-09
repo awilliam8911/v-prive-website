@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__).'/includes/admin-auth.php';
+require_once dirname(__DIR__).'/includes/webhook-outbox.php';
 $actor=velora_admin_require('platform.manage');
 $pdo=velora_db();
 function platform_h(string $v):string{return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
@@ -52,6 +53,8 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     }
     $pdo->prepare("INSERT INTO booking_events(booking_id,actor_admin_id,event_key,from_status,to_status,note) VALUES(:booking,:actor,:event,NULL,'held','Calendar slot created or updated')")->execute(['booking'=>$bookingId,'actor'=>(int)$actor['id'],'event'=>$event]);
     velora_admin_audit((int)$actor['id'],$event,'booking',(string)$bookingId,'success',['enquiry_id'=>$enquiryId]);
+    $publicBooking=$pdo->prepare('SELECT internal_reference,starts_at,ends_at,timezone_name,status FROM booking_operations WHERE id=:id');$publicBooking->execute(['id'=>$bookingId]);$bookingPayload=$publicBooking->fetch();
+    if($bookingPayload)velora_webhook_queue($pdo,$event,['booking_reference'=>$bookingPayload['internal_reference'],'starts_at_utc'=>$bookingPayload['starts_at'],'ends_at_utc'=>$bookingPayload['ends_at'],'timezone'=>$bookingPayload['timezone_name'],'status'=>$bookingPayload['status']]);
     $pdo->commit();$pdo->query("SELECT RELEASE_LOCK('velora_booking_calendar')");
     header('Location:/admin/platform.php?tab=calendar&saved=1',true,303);exit;
    }elseif($action==='booking_note'){
@@ -89,7 +92,9 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
      $q->execute(['id'=>$id,'ends'=>$endDt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),'starts'=>$startDt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),'profile_check'=>$profileId,'profile_match'=>$profileId,'assignee_check'=>$assignee,'assignee_match'=>$assignee]);if($q->fetchColumn())throw new RuntimeException('Calendar conflict: the selected profile or administrator already has an overlapping booking.');
      $pdo->prepare('UPDATE booking_operations SET starts_at=:starts,ends_at=:ends,timezone_name=:timezone,profile_id=:profile,assigned_admin_id=:assignee WHERE id=:id')->execute(['starts'=>$startDt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),'ends'=>$endDt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),'timezone'=>$timezone,'profile'=>$profileId,'assignee'=>$assignee,'id'=>$id]);
      $pdo->prepare("INSERT INTO booking_events(booking_id,actor_admin_id,event_key,from_status,to_status,note) VALUES(:booking,:actor,'booking.rescheduled',:from_status,:to_status,'Schedule or assignment updated from CRM reschedule form')")->execute(['booking'=>$id,'actor'=>(int)$actor['id'],'from_status'=>$current['status'],'to_status'=>$current['status']]);
-     velora_admin_audit((int)$actor['id'],'booking.rescheduled','booking',(string)$id,'success',['timezone'=>$timezone,'starts_at_utc'=>$startDt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s')]);$pdo->commit();
+     velora_admin_audit((int)$actor['id'],'booking.rescheduled','booking',(string)$id,'success',['timezone'=>$timezone,'starts_at_utc'=>$startDt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s')]);
+     $publicBooking=$pdo->prepare('SELECT internal_reference,starts_at,ends_at,timezone_name,status FROM booking_operations WHERE id=:id');$publicBooking->execute(['id'=>$id]);$bookingPayload=$publicBooking->fetch();
+     if($bookingPayload)velora_webhook_queue($pdo,'booking.rescheduled',['booking_reference'=>$bookingPayload['internal_reference'],'starts_at_utc'=>$bookingPayload['starts_at'],'ends_at_utc'=>$bookingPayload['ends_at'],'timezone'=>$bookingPayload['timezone_name'],'status'=>$bookingPayload['status']]);$pdo->commit();
     }finally{if($lockHeld)$pdo->query("SELECT RELEASE_LOCK('velora_booking_calendar')");}
     header('Location:/admin/platform.php?tab=calendar&saved=rescheduled',true,303);exit;
    }elseif($action==='booking_status'){
@@ -98,7 +103,9 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     $pdo->beginTransaction();$q=$pdo->prepare('SELECT status FROM booking_operations WHERE id=:id FOR UPDATE');$q->execute(['id'=>$id]);$old=$q->fetchColumn();if($old===false)throw new RuntimeException('Booking not found.');
     $pdo->prepare('UPDATE booking_operations SET status=:status WHERE id=:id')->execute(['status'=>$status,'id'=>$id]);
     $pdo->prepare('INSERT INTO booking_events(booking_id,actor_admin_id,event_key,from_status,to_status,note) VALUES(:id,:actor,\'booking.status_changed\',:old,:new,:note)')->execute(['id'=>$id,'actor'=>(int)$actor['id'],'old'=>$old,'new'=>$status,'note'=>$statusNote!==''?$statusNote:null]);
-    velora_admin_audit((int)$actor['id'],'booking.status_changed','booking',(string)$id,'success',['from'=>$old,'to'=>$status]);$pdo->commit();
+    velora_admin_audit((int)$actor['id'],'booking.status_changed','booking',(string)$id,'success',['from'=>$old,'to'=>$status]);
+    $publicBooking=$pdo->prepare('SELECT internal_reference,starts_at,ends_at,timezone_name,status FROM booking_operations WHERE id=:id');$publicBooking->execute(['id'=>$id]);$bookingPayload=$publicBooking->fetch();
+    if($bookingPayload)velora_webhook_queue($pdo,'booking.status_changed',['booking_reference'=>$bookingPayload['internal_reference'],'starts_at_utc'=>$bookingPayload['starts_at'],'ends_at_utc'=>$bookingPayload['ends_at'],'timezone'=>$bookingPayload['timezone_name'],'from_status'=>$old,'status'=>$status]);$pdo->commit();
     header('Location:/admin/platform.php?tab=calendar&saved=1',true,303);exit;
    }elseif($action==='privacy_status'){
     if(!velora_admin_can('privacy.manage'))throw new RuntimeException('Not permitted.');
