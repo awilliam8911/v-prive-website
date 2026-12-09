@@ -89,7 +89,7 @@ Use this checklist on the staging copy before production deployment. The remedia
 - [ ] Verify all expected tables, foreign keys, indexes, baseline roles, five languages and five payment preferences.
 - [ ] Test migration runner on a restored staging copy and verify checksum behavior.
 - [ ] Test database-backed Super Admin provisioning, login, role/permission checks, first-login password change, last-Super-Admin safeguards and audit logging.
-- [ ] Run /admin/import-content.php after migrations 006–008; compare all discovered profile routes, source snapshots, media asset counts and profile-photo relationships.
+- [ ] Run the reviewed content imports after migrations 006–020 and compare route counts, source snapshots, media assets and profile-photo relationships. For the VIP update, use only **Refresh the 12 VIP profiles only** for Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina; do not run a full catalogue refresh for this task.
 - [ ] Confirm all 35 profile routes are accounted for, the original 24 directory entries and four homepage VIP cards remain intact, and the other seven routes are not silently added to curated lists.
 - [ ] Test adding, editing, soft-deleting/restoring and publishing profiles; verify consent, adult-status and photo requirements.
 - [ ] Test adding, replacing, reordering, removing and deleting individual profile photographs; verify public profile routes and directory cards update from SQL.
