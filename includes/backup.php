@@ -99,6 +99,13 @@ function velora_backup_remote_config(): ?array {
  $cfg['_parts']=$parts;$cfg['_host']=$host;$cfg['_prefix']=$prefix;return $cfg;
 }
 
+function velora_backup_public_ipv4(string $host): string {
+ $records=@dns_get_record($host,DNS_A);$ips=[];if(is_array($records))foreach($records as $record)if(isset($record['ip'])&&filter_var($record['ip'],FILTER_VALIDATE_IP,FILTER_FLAG_IPV4))$ips[]=$record['ip'];
+ if(!$ips){$fallback=gethostbynamel($host);if(is_array($fallback))$ips=$fallback;}
+ foreach(array_unique($ips) as $ip)if(filter_var($ip,FILTER_VALIDATE_IP,FILTER_FLAG_IPV4|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE))return $ip;
+ throw new RuntimeException('Remote backup endpoint did not resolve to a public IPv4 address.');
+}
+
 /** Upload an already-encrypted archive with AWS Signature Version 4 over pinned HTTPS. */
 function velora_backup_remote_upload(PDO $pdo,int $backupId,string $path): void {
  try{
@@ -130,7 +137,7 @@ function velora_backup_remote_upload(PDO $pdo,int $backupId,string $path): void 
   $authorization='AWS4-HMAC-SHA256 Credential='.$cfg['access_key_id'].'/'.$scope.', SignedHeaders='.$signedHeaders.', Signature='.$signature;
   $httpHeaders=['Authorization: '.$authorization,'Content-Length: '.$size];
   foreach($headers as $key=>$value)$httpHeaders[]=$key.': '.$value;
-  $ip=velora_webhook_public_ipv4($host);$input=@fopen($path,'rb');if(!$input)throw new RuntimeException('Encrypted backup archive could not be opened for remote upload.');
+  $ip=velora_backup_public_ipv4($host);$input=@fopen($path,'rb');if(!$input)throw new RuntimeException('Encrypted backup archive could not be opened for remote upload.');
   $ch=curl_init($url);if($ch===false){fclose($input);throw new RuntimeException('Remote backup HTTP client could not start.');}
   curl_setopt_array($ch,[CURLOPT_PUT=>true,CURLOPT_UPLOAD=>true,CURLOPT_INFILE=>$input,CURLOPT_INFILESIZE=>$size,CURLOPT_HTTPHEADER=>$httpHeaders,CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_TIMEOUT=>900,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_MAXREDIRS=>0,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_RESOLVE=>[$host.':'.$port.':'.$ip]]);
   $response=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$error=curl_error($ch);curl_close($ch);fclose($input);
