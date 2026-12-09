@@ -43,8 +43,10 @@ try {
             if ($profileSlug !== null) $profiles[$profileSlug]['attributes'][(string)$attribute['attribute_key']][] = (string)$attribute['attribute_value'];
         }
         foreach ($profiles as $profileSlug=>$profileData) {
-            foreach (($profileData['attributes']['age'] ?? []) as $ageValue) {
-                if (preg_match('/^\s*(\d{1,3})/',$ageValue,$ageMatch) && (int)$ageMatch[1]<18) { unset($profiles[$profileSlug]); break; }
+            $ageValues = $profileData['attributes']['age'] ?? [];
+            if (!$ageValues) { unset($profiles[$profileSlug]); continue; }
+            foreach ($ageValues as $ageValue) {
+                if (!preg_match('/^\s*(\d{1,3})\b/',$ageValue,$ageMatch) || (int)$ageMatch[1] < 18) { unset($profiles[$profileSlug]); break; }
             }
         }
     }
