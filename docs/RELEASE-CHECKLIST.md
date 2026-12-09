@@ -83,7 +83,7 @@ Use this checklist on the staging copy before production deployment. The remedia
 - [ ] Create a separate staging MySQL/MariaDB database and restricted database user in cPanel.
 - [ ] Back up staging files and data before schema import.
 - [ ] Import `database/schema.sql` then `database/seed.sql` through phpMyAdmin.
-- [ ] Apply migrations 002, 003, 004, 005, 006, 007, 008 and 009 in order after the baseline schema/seed import, through phpMyAdmin SQL tab or the CLI-only migration runner. Migration 001 is the baseline schema, not an additional incremental import.
+- [ ] Apply every incremental migration 002–020 in numeric order after the baseline schema/seed import. Use phpMyAdmin's SQL tab for the no-Terminal cPanel workflow; the CLI runner is optional and must never be exposed over HTTP. Inspect migration history first and do not blindly rerun migration 006 on a partial installation. Migration 001 is the baseline schema, not an additional incremental import.
 - [ ] Configure `velora-private/database.php` in the uploaded project-local directory; confirm directory mode 0700, file mode 0600, and HTTP denial before adding credentials.
 - [ ] Verify PHP PDO MySQL extension and database connectivity on staging.
 - [ ] Verify all expected tables, foreign keys, indexes, baseline roles, five languages and five payment preferences.
