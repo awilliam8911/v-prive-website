@@ -1,5 +1,19 @@
 # Remediation Tracker
 
+> **Current status (9 December 2026):** The historical tracker below records earlier audit phases and must not be read as the current source inventory. The authoritative release-candidate status is in docs/audit/SUPER-ADMIN-BLUEPRINT-STATUS.md and docs/audit/FINAL-VERIFICATION.md. Current candidate: audit/full-implementation-remediation. CI run 48307094950 passed PHP 8.1/8.4/8.5. HostSailor staging acceptance remains open.
+
+| Current gate | Status | Evidence / next action |
+|---|---|---|
+| 20 SQL migrations and core Super Admin modules | Implemented in source | Apply/reconcile migrations 002–020 in a backed-up staging database; never blindly rerun migration 006 |
+| Twelve named VIP profiles | Implemented in release candidate | Exact names/routes/booking links/image paths pass repository tests; visually verify the photographs and consent before public launch |
+| Homepage builder | Enhanced in source | UTC scheduling, revisions/comparison and accessible drag/keyboard ordering pass CI; staging browser verification remains |
+| Super Admin operational queues | Implemented in source | Permission-filtered attention counts for privacy, security, safeguarding, booking, publishing and backups pass CI |
+| PHP/JavaScript/project-data checks | Passed | CI run 48307094950 passed on PHP 8.1, 8.4 and 8.5 |
+| Remaining product gaps | Open / provider-dependent | See current blueprint status for full list: advanced previews, full locale coverage, external messaging, malware scanning, privacy erasure/retention, mandatory MFA, advanced analytics/SEO and encrypted off-site backups |
+| HostSailor acceptance | Blocked pending operator tests | phpMyAdmin migrations, private storage permissions, mail/DNS, Cron Jobs, browser/accessibility/performance, restore rehearsal |
+| Owner/legal verification | Requires owner input | Profile identity/age/consent/image rights, coverage/availability, legal operator and privacy/retention details |
+
+
 Baseline: `main@4d50615c85c56ac36c93b924640869688c2773a1`  
 Working branch: `audit/remediation`
 
