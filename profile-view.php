@@ -30,6 +30,9 @@ if (!$profile
     || $profile['availability'] === 'not_listed') {
     velora_profile_404();
 }
+$evidenceQuery = $pdo->prepare("SELECT COUNT(DISTINCT s.record_type) FROM safeguarding_records s JOIN private_media_assets m ON m.id=s.private_media_id AND m.scan_status='clean' WHERE s.profile_id=:id AND s.record_type IN ('identity_check','age_check','written_consent','image_release') AND s.status='verified' AND s.issuer_or_scope IS NOT NULL AND TRIM(s.issuer_or_scope)<>'' AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP()) AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP()) AND (s.record_type NOT IN ('written_consent','image_release') OR LOWER(s.issuer_or_scope) LIKE '%public profile%' OR LOWER(s.issuer_or_scope) LIKE '%public website%' OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%')");
+$evidenceQuery->execute(['id'=>(int)$profile['id']]);
+if ((int)$evidenceQuery->fetchColumn() < 4) velora_profile_404();
 $sourceQuery = $pdo->prepare('SELECT source_html FROM profile_source_pages WHERE profile_id=:id LIMIT 1');
 $sourceQuery->execute(['id'=>(int)$profile['id']]);
 $sourceHtml = $sourceQuery->fetchColumn();
