@@ -49,7 +49,7 @@
                 const heading = card.querySelector('h3');
                 if (heading) heading.textContent = String(profile.name || heading.textContent);
               });
-              if (vipSection.querySelector('.vip-model-card')) vipSection.removeAttribute('data-vip-gated');
+              if (vipSection.querySelector('.vip-model-card')) { vipSection.removeAttribute('data-vip-gated'); vipSection.removeAttribute('style'); }
               else vipSection.hidden = true;
             })
             .catch(() => { vipSection.hidden = true; });
