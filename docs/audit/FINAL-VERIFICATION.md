@@ -2,8 +2,8 @@
 
 **Status:** Source-level implementation and CI verification passed; HostSailor staging acceptance is still required.  
 **Audit branch:** audit/full-implementation-remediation  
-**Verified commit:** 0ddfc3576f3ca7d074e6c7d56b1a33e0c9bd6464  
-**CI run:** 48307094950 — PHP 8.1, 8.4 and 8.5 all passed.
+**Verified commit:** 1f1663c894d0ecb461e54955d05ef8b7092ce093  
+**CI run:** 48308958530 — PHP 8.1, 8.4 and 8.5 all passed.
 
 ## Repository verification
 
