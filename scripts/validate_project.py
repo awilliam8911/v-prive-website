@@ -177,9 +177,9 @@ try:
         if rule not in apache_rules:
             errors.append(f".htaccess: expected Apache security or rewrite rule missing/incorrect: {rule}")
     hsts_rule = 'Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS'
-    if hsts_rule not in apache_rules.splitlines():
+    if hsts_rule not in [line.strip() for line in apache_rules.splitlines()]:
         errors.append(".htaccess: HSTS must be a standalone Apache directive, not embedded in a comment or escaped line")
-    if r'\\n  Header always set Strict-Transport-Security' in apache_rules:
+    if r'\n  Header always set Strict-Transport-Security' in apache_rules:
         errors.append(".htaccess: HSTS directive contains literal escaped newline characters")
 except OSError as exc:
     errors.append(f".htaccess: unable to validate Apache rules ({exc})")
