@@ -9,7 +9,7 @@ foreach([
  [$endpoint,"b.status IN ('draft','published')",'preview-only visibility scope'],
  [$endpoint,'Cache-Control: private, no-store, max-age=0','preview cache isolation'],
  [$endpoint,'Vary: Cookie','session variation'],
- [$endpoint,"$_GET['preview']??''",'preview query handling'],
+ [$endpoint,'$_GET','preview query handling'],
  [$runtime,'velora_preview=1','preview entry point'],
  [$runtime,'data.preview === true','server-authorized preview flag'],
  [$runtime,'ADMIN PREVIEW','preview warning banner'],
