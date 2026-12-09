@@ -110,6 +110,8 @@ function velora_backup_public_ipv4(string $host): string {
 function velora_backup_remote_upload(PDO $pdo,int $backupId,string $path): void {
  try{
   $cfg=velora_backup_remote_config();if($cfg===null)return;
+  $magicHandle=@fopen($path,'rb');$magic=is_resource($magicHandle)?fread($magicHandle,4):false;if(is_resource($magicHandle))fclose($magicHandle);if($magic!=='VPE1')throw new RuntimeException('Only client-encrypted VPE1 backup archives may be replicated off-site.');
+  $pdo->prepare("UPDATE backup_records SET remote_status='pending',remote_attempt_count=remote_attempt_count+1,remote_error=NULL,remote_next_attempt_at=NULL WHERE id=:id")->execute(['id'=>$backupId]);
   if(!extension_loaded('curl'))throw new RuntimeException('PHP cURL is required for remote backup replication.');
   $size=filesize($path);$payloadHash=hash_file('sha256',$path);
   if($size===false||!is_string($payloadHash))throw new RuntimeException('Encrypted backup archive could not be verified before upload.');
@@ -143,9 +145,9 @@ function velora_backup_remote_upload(PDO $pdo,int $backupId,string $path): void 
   $response=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$error=curl_error($ch);curl_close($ch);fclose($input);
   if($response===false||$status<200||$status>=300)throw new RuntimeException('Remote backup upload failed (HTTP '.($status?:0).'): '.substr($error?:'Provider rejected the upload',0,350));
   $reference=(string)$cfg['bucket'].'/'.$object;
-  $pdo->prepare("UPDATE backup_records SET remote_status='uploaded',remote_reference=:reference,remote_error=NULL,remote_uploaded_at=UTC_TIMESTAMP() WHERE id=:id")->execute(['reference'=>$reference,'id'=>$backupId]);
+  $pdo->prepare("UPDATE backup_records SET remote_status='uploaded',remote_reference=:reference,remote_error=NULL,remote_uploaded_at=UTC_TIMESTAMP(),remote_next_attempt_at=NULL WHERE id=:id")->execute(['reference'=>$reference,'id'=>$backupId]);
  }catch(Throwable $e){
-  try{$pdo->prepare("UPDATE backup_records SET remote_status='failed',remote_error=:error WHERE id=:id")->execute(['error'=>substr($e->getMessage(),0,500),'id'=>$backupId]);}catch(Throwable $dbError){error_log('Remote backup status could not be recorded: '.$dbError->getMessage());}
+  try{$attemptQuery=$pdo->prepare('SELECT remote_attempt_count FROM backup_records WHERE id=:id');$attemptQuery->execute(['id'=>$backupId]);$attempt=(int)$attemptQuery->fetchColumn();$delay=min(86400,300*(2**min(8,max(0,$attempt-1))));$pdo->prepare("UPDATE backup_records SET remote_status='failed',remote_error=:error,remote_next_attempt_at=IF(remote_attempt_count<8,DATE_ADD(UTC_TIMESTAMP(),INTERVAL :delay SECOND),NULL) WHERE id=:id")->execute(['error'=>substr($e->getMessage(),0,500),'delay'=>$delay,'id'=>$backupId]);}catch(Throwable $dbError){error_log('Remote backup status could not be recorded: '.$dbError->getMessage());}
   error_log('Remote backup replication failed for record '.$backupId.': '.$e->getMessage());
  }
 }
