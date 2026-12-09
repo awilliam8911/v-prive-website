@@ -172,6 +172,8 @@ jobs:
         run: php tests/seo-crawl-test.php
       - name: Run mandatory administrator MFA policy regression tests
         run: php tests/mandatory-mfa-policy-test.php
+      - name: Run dual approval workflow regression tests
+        run: php tests/admin-approvals-test.php
       - name: Run managed header/footer and navigation regression tests
         run: php tests/site-chrome-test.php
 
