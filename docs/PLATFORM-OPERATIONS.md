@@ -141,3 +141,8 @@ The provider-neutral webhook outbox supports event delivery to owner-configured 
 Requests are signed as `sha256=<HMAC-SHA256>` over the exact JSON body and include delivery/event identifiers. The worker verifies TLS, refuses non-public destinations, pins the resolved public IPv4 address, disables redirects, limits request duration and applies bounded exponential retries. Payloads contain booking references and schedule/status metadata only; customer contact details, private notes, private locations and pricing are excluded. Delivery attempts are retained for operational review. Configure the receiver to verify signatures and deduplicate by delivery ID.
 
 This is a generic outbound webhook transport, not a WhatsApp/SMS provider integration. It does not invent delivery success: a delivery is marked successful only after a 2xx response. Specific provider APIs, credentials, legal review and inbound webhook verification remain separate integration work.
+
+
+## Encrypted backup archives
+
+Database and project/private-media backup archives are now encrypted at rest with libsodium secretstream in bounded-memory chunks before checksums are recorded. The host-local key is `velora-private/backup-encryption.key` (directory 0700, key 0600) and is deliberately excluded from all project/file archives. Back up this key separately to encrypted offline storage and restore the exact same key before restoring any encrypted archive. Without it, encrypted backups are unrecoverable. Existing legacy unencrypted archives remain readable for migration, but all newly created archives are encrypted. Confirm the PHP sodium extension before enabling scheduled backups.
