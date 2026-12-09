@@ -25,6 +25,8 @@ php tests/admin-sessions-test.php
 php tests/admin-seo-test.php
 php tests/admin-pages-test.php
 php tests/admin-page-sections-test.php
+php tests/admin-homepage-builder-test.php
+php tests/admin-dashboard-operations-test.php
 php tests/frontend-cms-test.php
 php tests/frontend-directory-test.php
 php tests/form-enquiry-storage-test.php
