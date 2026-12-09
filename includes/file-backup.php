@@ -22,7 +22,7 @@ function velora_file_backup_create(PDO $pdo,?int $actorId=null):int{
   $privateIterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($privatePath,FilesystemIterator::SKIP_DOTS),RecursiveIteratorIterator::LEAVES_ONLY);
   foreach($privateIterator as $file){if(!$file->isFile()||$file->isLink())continue;$relative='private-media/'.basename($file->getFilename());if(!$zip->addFile($file->getPathname(),$relative))throw new RuntimeException('Could not add private media file to archive.');$manifest[]=$relative;}
   $zip->addFromString('backup-manifest.json',json_encode(['format'=>1,'created_at'=>gmdate('c'),'files'=>$manifest],JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
-  $zip->close();@chmod($path,0600);$hash=hash_file('sha256',$path);$size=filesize($path);if(!is_string($hash)||$size===false)throw new RuntimeException('File archive checksum could not be verified.');
+  $zip->close();velora_backup_encrypt_file($path);@chmod($path,0600);$hash=hash_file('sha256',$path);$size=filesize($path);if(!is_string($hash)||$size===false)throw new RuntimeException('File archive checksum could not be verified.');
   $pdo->prepare("INSERT INTO backup_records(backup_type,storage_reference,checksum_sha256,file_size,status,created_by,verified_at) VALUES('files',:ref,:hash,:size,'verified',:actor,NOW())")->execute(['ref'=>$name,'hash'=>$hash,'size'=>$size,'actor'=>$actorId]);$id=(int)$pdo->lastInsertId();
   $pdo->prepare("INSERT INTO backup_job_runs(backup_record_id,job_type,trigger_type,status,started_at,finished_at,log_summary,initiated_by) VALUES(:id,'files',:trigger,'verified',NOW(),NOW(),'Project files and private media archived; SHA-256 verified',:actor)")->execute(['id'=>$id,'trigger'=>$actorId===null?'scheduled':'manual','actor'=>$actorId]);
   if($actorId!==null&&function_exists('velora_admin_audit'))velora_admin_audit($actorId,'backup.files_created','backup_record',(string)$id,'success',['size'=>$size]);
@@ -38,7 +38,7 @@ function velora_file_backup_restore(PDO $pdo,int $backupId,?int $actorId=null):v
  $hash=hash_file('sha256',$path);if(!is_string($hash)||!hash_equals((string)$record['checksum_sha256'],$hash))throw new RuntimeException('File backup checksum verification failed.');
  $config=require dirname(__DIR__).'/velora-private/private-storage.php';$privatePath=realpath((string)($config['private_media_path']??''));$root=realpath(dirname(__DIR__));if($privatePath===false||$root===false||$privatePath===$root||strpos($privatePath,rtrim($root,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)===0)throw new RuntimeException('Private media or project path is unavailable or unsafe.');
  $preId=velora_file_backup_create($pdo,$actorId);$pre=$pdo->prepare('SELECT storage_reference,checksum_sha256,file_size FROM backup_records WHERE id=:id');$pre->execute(['id'=>$preId]);$preRecord=$pre->fetch();if(!$preRecord)throw new RuntimeException('Pre-restore file snapshot failed.');
- $zip=new ZipArchive();if($zip->open($path)!==true)throw new RuntimeException('File archive could not be opened.');
+ $restorePath=velora_backup_decrypt_file($path);$zip=new ZipArchive();if($zip->open($restorePath)!==true){if($restorePath!==$path)@unlink($restorePath);throw new RuntimeException('File archive could not be opened.');}
  try{
   for($i=0;$i<$zip->numFiles;$i++){
    $entry=$zip->getNameIndex($i);if(!is_string($entry)||$entry===''||$entry==='backup-manifest.json')continue;
@@ -59,5 +59,5 @@ function velora_file_backup_restore(PDO $pdo,int $backupId,?int $actorId=null):v
   $pdo->prepare("UPDATE backup_records SET status='restored' WHERE id=:id")->execute(['id'=>$backupId]);
   $pdo->prepare("INSERT INTO backup_job_runs(backup_record_id,job_type,trigger_type,status,started_at,finished_at,log_summary,initiated_by) VALUES(:id,'files','manual','restored',NOW(),NOW(),'File restore completed; private configuration was excluded',:actor)")->execute(['id'=>$backupId,'actor'=>$actorId]);
   if($actorId!==null&&function_exists('velora_admin_audit'))velora_admin_audit($actorId,'backup.files_restored','backup_record',(string)$backupId,'success');
- }catch(Throwable $e){$zip->close();throw $e;}
+ }catch(Throwable $e){$zip->close();if(isset($restorePath)&&$restorePath!==$path&&is_file($restorePath))@unlink($restorePath);throw $e;}
 }
