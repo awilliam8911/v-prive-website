@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__) . '/includes/admin-auth.php';
+require_once dirname(__DIR__).'/includes/admin-approvals.php';
 $actor=velora_admin_require('admins.manage');
 $pdo=velora_db();
 function admin_users_h(string $v): string { return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'); }
@@ -20,6 +21,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     $roleStmt=$pdo->prepare('SELECT role_key FROM roles WHERE id=:id');$roleStmt->execute(['id'=>$roleId]);$roleKey=$roleStmt->fetchColumn();
     if(!$roleKey)$errors[]='Choose a valid role.';
     elseif($roleKey==='super_admin'&&!$actorIsSuper){http_response_code(403);exit('Forbidden');}
+    elseif($roleKey==='super_admin')$errors[]='Create this administrator with a non-Super Admin role first. After the account enrolls MFA, request Super Admin promotion through two-person approval.';
     else try{
      $pdo->beginTransaction();
      $stmt=$pdo->prepare("INSERT INTO admin_users(email,display_name,password_hash,status,must_change_password) VALUES(:email,:name,:hash,'active',1)");
@@ -45,6 +47,8 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
      if(!$roleKey)throw new RuntimeException('Choose a valid role.');
      if($roleKey==='super_admin'&&!$actorIsSuper){$pdo->rollBack();http_response_code(403);exit('Forbidden');}
      $old=$pdo->prepare('SELECT role_id FROM admin_user_roles WHERE admin_user_id=:id');$old->execute(['id'=>$target]);$oldRoles=$old->fetchAll(PDO::FETCH_COLUMN);
+     $isSensitive=$roleKey==='super_admin'||in_array((string)$superRole,array_map('strval',$oldRoles),true);
+     if($isSensitive){$approvalId=velora_admin_create_approval($pdo,(int)$actor['id'],'admin.role_change','admin_user',(string)$target,['target_id'=>$target,'role_id'=>$roleId,'role_key'=>$roleKey]);$pdo->commit();header('Location:/admin/users.php?approval_requested=1',true,303);exit;}
      $pdo->prepare('DELETE FROM admin_user_roles WHERE admin_user_id=:id')->execute(['id'=>$target]);
      $pdo->prepare('DELETE FROM admin_user_permissions WHERE admin_user_id=:id')->execute(['id'=>$target]);
      $pdo->prepare('INSERT INTO admin_user_roles(admin_user_id,role_id,assigned_by) VALUES(:user,:role,:actor)')->execute(['user'=>$target,'role'=>$roleId,'actor'=>(int)$actor['id']]);
@@ -59,7 +63,8 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
      if($status!=='active'){
       $count=$pdo->prepare("SELECT COUNT(*) FROM admin_users u JOIN admin_user_roles aur ON aur.admin_user_id=u.id WHERE u.status='active' AND aur.role_id=:role");$count->execute(['role'=>$superRole]);
       $isSuper=$pdo->prepare('SELECT 1 FROM admin_user_roles WHERE admin_user_id=:id AND role_id=:role');$isSuper->execute(['id'=>$target,'role'=>$superRole]);
-      if($isSuper->fetchColumn()&&(int)$count->fetchColumn()<=1)throw new RuntimeException('The last active Super Admin cannot be suspended or disabled.');
+      if($isSuper->fetchColumn()){$approvalId=velora_admin_create_approval($pdo,(int)$actor['id'],'admin.status_change','admin_user',(string)$target,['target_id'=>$target,'status'=>$status]);$pdo->commit();header('Location:/admin/users.php?approval_requested=1',true,303);exit;}
+      if(false&&(int)$count->fetchColumn()<=1)throw new RuntimeException('The last active Super Admin cannot be suspended or disabled.');
      }
      $pdo->prepare('UPDATE admin_users SET status=:status WHERE id=:id')->execute(['status'=>$status,'id'=>$target]);
      if($status!=='active')$pdo->prepare('UPDATE admin_sessions SET revoked_at=NOW() WHERE admin_user_id=:id AND revoked_at IS NULL')->execute(['id'=>$target]);
