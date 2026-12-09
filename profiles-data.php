@@ -16,6 +16,19 @@ try {
               AND p.age_statement IS NOT NULL
               AND TRIM(p.age_statement)<>''
               AND p.availability<>'not_listed'
+              AND (SELECT COUNT(DISTINCT s.record_type)
+                   FROM safeguarding_records s
+                   JOIN private_media_assets sm ON sm.id=s.private_media_id AND sm.scan_status='clean'
+                   WHERE s.profile_id=p.id
+                     AND s.record_type IN ('identity_check','age_check','written_consent','image_release')
+                     AND s.status='verified'
+                     AND s.issuer_or_scope IS NOT NULL AND TRIM(s.issuer_or_scope)<>''
+                     AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP())
+                     AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP())
+                     AND (s.record_type NOT IN ('written_consent','image_release')
+                          OR LOWER(s.issuer_or_scope) LIKE '%public profile%'
+                          OR LOWER(s.issuer_or_scope) LIKE '%public website%'
+                          OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%'))=4
             ORDER BY p.is_featured DESC,p.sort_order ASC,p.display_name ASC,pm.is_primary DESC,pm.sort_order ASC";
     $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     $lastImport = $pdo->query("SELECT result_data FROM content_import_runs WHERE import_key='legacy_profiles' ORDER BY id DESC LIMIT 1")->fetchColumn();
