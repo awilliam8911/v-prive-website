@@ -3,7 +3,7 @@ declare(strict_types=1);
 require dirname(__DIR__).'/includes/admin-auth.php';
 $actor=velora_admin_require('content.translate');$pdo=velora_db();
 function page_localizations_h(string $v):string{return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
-$pages=$pdo->query("SELECT p.id,p.slug,p.status,COALESCE(d.title,p.slug) AS source_title FROM content_pages p LEFT JOIN page_translations d ON d.page_id=p.id AND d.language_id=(SELECT id FROM languages WHERE is_default=1 LIMIT 1) WHERE p.status IN ('draft','published') ORDER BY p.slug")->fetchAll();
+$pages=$pdo->query("SELECT p.id,p.slug,p.status,COALESCE(d.title,p.slug) AS source_title FROM content_pages p LEFT JOIN page_translations d ON d.page_id=p.id AND d.language_id=(SELECT id FROM languages WHERE is_default=1 LIMIT 1) WHERE p.template_key='cms' AND p.status IN ('draft','published') ORDER BY p.slug")->fetchAll();
 $languages=$pdo->query('SELECT id,locale,language_name,is_default FROM languages WHERE is_enabled=1 ORDER BY is_default DESC,language_name')->fetchAll();
 $pageId=filter_input(INPUT_GET,'page_id',FILTER_VALIDATE_INT);$pageId=is_int($pageId)&&$pageId>0?$pageId:(int)($pages[0]['id']??0);
 $nonDefaultLanguages=array_values(array_filter($languages,static fn($language)=>(int)$language['is_default']!==1));if(!$nonDefaultLanguages){http_response_code(503);exit('Enable at least one additional language in the Translations settings before creating localized routes.');}
