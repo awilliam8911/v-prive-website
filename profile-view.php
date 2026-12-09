@@ -54,7 +54,11 @@ $attributeQuery = $pdo->prepare('SELECT attribute_key,attribute_value,is_exclude
 $attributeQuery->execute(['id'=>(int)$profile['id']]);
 $profileAttributes = []; $profileAttributeKeysSeen = [];
 foreach ($attributeQuery->fetchAll(PDO::FETCH_ASSOC) as $attribute) { $key=(string)$attribute['attribute_key']; $profileAttributeKeysSeen[$key]=true; if (!(int)$attribute['is_excluded']) $profileAttributes[$key][]=(string)$attribute['attribute_value']; }
-foreach (($profileAttributes['age'] ?? []) as $ageValue) if (preg_match('/^\s*(\d{1,3})/',$ageValue,$ageMatch) && (int)$ageMatch[1]<18) velora_profile_404();
+$verifiedAgeValues = $profileAttributes['age'] ?? [];
+if (!$verifiedAgeValues) velora_profile_404();
+foreach ($verifiedAgeValues as $ageValue) {
+    if (!preg_match('/^\s*(\d{1,3})\b/',$ageValue,$ageMatch) || (int)$ageMatch[1] < 18) velora_profile_404();
+}
 $dom = new DOMDocument('1.0','UTF-8');
 $previous = libxml_use_internal_errors(true);
 $loaded = $dom->loadHTML('<?xml encoding="utf-8" ?>' . $sourceHtml, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR);
