@@ -8,6 +8,8 @@ $module=$read('includes/webhook-outbox.php');
 foreach(['sodium_crypto_secretbox','sodium_crypto_secretbox_open','webhook-encryption.key','0700','0600','https','FILTER_FLAG_NO_PRIV_RANGE','FILTER_FLAG_NO_RES_RANGE','CURLOPT_FOLLOWLOCATION=>false','CURLOPT_RESOLVE','hash_hmac','delivery_status','attempt_count','next_attempt_at'] as $needle)if(!str_contains($module,$needle))throw new RuntimeException('Webhook security/delivery control is missing '.$needle);
 $worker=$read('scripts/dispatch-webhooks.php');
 foreach(["PHP_SAPI!=='cli'","GET_LOCK","RELEASE_LOCK","processing","DATE_SUB(UTC_TIMESTAMP(),INTERVAL 20 MINUTE)","LIMIT 25"] as $needle)if(!str_contains($worker,$needle))throw new RuntimeException('Webhook worker guard is missing '.$needle);
+$platform=$read('admin/platform.php');foreach(['webhook-outbox.php','booking.scheduled','booking.rescheduled','booking.status_changed','velora_webhook_queue'] as $needle)if(!str_contains($platform,$needle))throw new RuntimeException('Booking event is not connected to webhook outbox: '.$needle);
+$dashboard=$read('admin/index.php');if(!str_contains($dashboard,'/admin/integrations.php'))throw new RuntimeException('Integration management is not linked from the dashboard.');
 $admin=$read('admin/integrations.php');
 foreach(["velora_admin_require('integrations.manage')",'velora_admin_check_csrf','Save disabled webhook','Disable','Enable','admin_integrations_h','webhook-encryption.key'] as $needle)if(!str_contains($admin,$needle))throw new RuntimeException('Webhook admin control is missing '.$needle);
 echo "Webhook outbox encryption, SSRF controls, signatures, retry worker and admin safeguards passed.",PHP_EOL;
