@@ -26,6 +26,7 @@ The codebase is **not yet production-accepted**. Some requested functionality is
 - Database/file backup and restore runners with checksum checks and pre-restore snapshots; CLI-only by design.
 - Classic design remains default; optional Discovery Noir and Concierge Ivory themes are Super Admin controlled.
 - Homepage builder now includes section types, drag-and-drop ordering, keyboard-accessible move controls, UTC start/end publication windows, revision snapshots and comparison of the two latest saved revisions.
+- Locale-cookie-dependent homepage configuration, announcement and translation endpoints use private no-store caching with Vary: Cookie, preventing shared caches from mixing visitors' selected languages. Announcement publication windows are parsed, stored and evaluated in UTC.
 - Homepage VIP catalogue contains exactly the twelve requested profiles: Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina. The dedicated importer action refreshes only these twelve profiles and matching galleries; it does not replace the full-catalogue import workflow.
 
 ## Remaining code and product implementation gaps
