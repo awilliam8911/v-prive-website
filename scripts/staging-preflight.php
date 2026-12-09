@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Read-only HostSailor staging preflight. Run from cPanel Terminal:
- * php /home/CPANEL_USER/staging.velorapriveag.com/scripts/staging-preflight.php
+ * Optional read-only HostSailor staging preflight for operators with PHP CLI access.
+ * It is not required for cPanel accounts without Terminal/SSH and must never be exposed over HTTP.
  * This script never changes the database, files, permissions or settings.
  */
 if (PHP_SAPI !== 'cli') {
