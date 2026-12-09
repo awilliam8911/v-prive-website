@@ -48,7 +48,8 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
      $old=$pdo->prepare('SELECT role_id FROM admin_user_roles WHERE admin_user_id=:id');$old->execute(['id'=>$target]);$oldRoles=$old->fetchAll(PDO::FETCH_COLUMN);
      $isSensitive=$roleKey==='super_admin'||in_array((string)$superRole,array_map('strval',$oldRoles),true);
      if($isSensitive){
-      $activeCountQuery=$pdo->prepare("SELECT COUNT(*) FROM admin_users u JOIN admin_user_roles aur ON aur.admin_user_id=u.id WHERE u.status='active' AND aur.role_id=:role");$activeCountQuery->execute(['role'=>$superRole]);$activeCount=(int)$activeCountQuery->fetchColumn();
+      $activeCountQuery=$pdo->prepare("SELECT COUNT(*) FROM admin_users u JOIN admin_user_roles aur ON aur.admin_user_id=u.id WHERE u.status='active' AND aur.role_id=:role");$activeCountQuery->execute(['role'=>$superRole]);$activeCount=(int)$activeCountQuery->fetchColumn();$wasSuper=in_array((string)$superRole,array_map('strval',$oldRoles),true);
+      if($wasSuper&&$roleKey!=='super_admin'&&$targetUser['status']==='active'&&$activeCount<=1)throw new RuntimeException('The last active Super Admin cannot be demoted.');
       if($roleKey==='super_admin'&&!in_array((string)$superRole,array_map('strval',$oldRoles),true)&&$activeCount<2){
        if(!velora_mfa_enabled($target))throw new RuntimeException('The target administrator must enroll MFA before the one-time second-Super-Admin bootstrap promotion.');
        $pdo->prepare('DELETE FROM admin_user_roles WHERE admin_user_id=:id')->execute(['id'=>$target]);$pdo->prepare('DELETE FROM admin_user_permissions WHERE admin_user_id=:id')->execute(['id'=>$target]);$pdo->prepare('INSERT INTO admin_user_roles(admin_user_id,role_id,assigned_by) VALUES(:user,:role,:actor)')->execute(['user'=>$target,'role'=>$roleId,'actor'=>(int)$actor['id']]);
