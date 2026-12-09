@@ -102,4 +102,7 @@ Use this checklist on the staging copy before production deployment. Deploy only
 - [ ] Test database outage, duplicate submissions, concurrent edits, backup, restore and rollback.
 - [ ] Keep existing public routes, approved address and all five payment methods unchanged during cutover.
 - [ ] Do not merge or deploy until staging verification and owner approval.
-\n- [ ] Confirm `appearance.theme` is seeded as `classic` and the original current design remains the default.\n- [ ] Verify only the Super Admin can switch to `discovery-noir` or `concierge-ivory`; verify the public pages load the chosen theme without changing content, routes, profiles, photographs or payment preferences.\n- [ ] Switch back to `classic` and verify the original appearance is restored exactly.\n
+
+- [ ] Confirm `appearance.theme` is seeded as `classic` and the original current design remains the default.
+- [ ] Verify only the Super Admin can switch to `discovery-noir` or `concierge-ivory`; verify the public pages load the chosen theme without changing content, routes, profiles, photographs or payment preferences.
+- [ ] Switch back to `classic` and verify the original appearance is restored exactly.
