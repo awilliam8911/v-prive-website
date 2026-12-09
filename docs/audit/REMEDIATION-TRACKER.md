@@ -1,6 +1,6 @@
 # Remediation Tracker
 
-> **Current status (9 December 2026):** The historical tracker below records earlier audit phases and must not be read as the current source inventory. The authoritative release-candidate status is in docs/audit/SUPER-ADMIN-BLUEPRINT-STATUS.md and docs/audit/FINAL-VERIFICATION.md. Current candidate: audit/full-implementation-remediation. CI run 48307094950 passed PHP 8.1/8.4/8.5. HostSailor staging acceptance remains open.
+> **Current status (9 December 2026):** The historical tracker below records earlier audit phases and must not be read as the current source inventory. The authoritative release-candidate status is in docs/audit/SUPER-ADMIN-BLUEPRINT-STATUS.md and docs/audit/FINAL-VERIFICATION.md. Current candidate: audit/full-implementation-remediation. CI run 48308958530 passed PHP 8.1/8.4/8.5 on source commit 1f1663c894d0ecb461e54955d05ef8b7092ce093. HostSailor staging acceptance remains open.
 
 | Current gate | Status | Evidence / next action |
 |---|---|---|
