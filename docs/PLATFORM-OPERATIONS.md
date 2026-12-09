@@ -171,3 +171,10 @@ An optional ClamAV daemon adapter is included for private evidence and gallery u
 5. If HostSailor does not offer clamd, leave automated scanning disabled and continue the existing independent malware-scan evidence workflow. Do not mark files clean without an actual scan.
 
 Every automated/manual scan outcome is recorded in `private_media_scan_runs`. The worker checks the stored SHA-256 before scanning and is CLI-only. Scanner signatures must be updated by the hosting operator through their supported ClamAV service.
+
+
+## Booking service capacity and multi-resource scheduling (migration 025)
+
+Migration 025 adds owner-configured service concurrency limits, named resource pools (staff, rooms, vehicles, equipment or other), per-resource capacity/buffer windows, and global/resource-specific blackout windows. The Super Admin manages these at `/admin/booking-resources.php`. No sample resources, capacities or availability are seeded.
+
+When a booking is scheduled or rescheduled, the CRM now checks the selected service limit, resource capacity and buffer, blackout windows, and the existing profile/administrator overlap rules inside the booking-calendar lock. Assignments are saved transactionally with the booking. Existing bookings remain unassigned until an administrator selects actual resources; no resource availability is inferred. Resource and service rules are only enforced after migration 025 is applied.
