@@ -46,7 +46,9 @@
   document.addEventListener('click', (event) => { const link = event.target.closest && event.target.closest('a[href]'); if (!link) return; const href = link.getAttribute('href') || ''; if (/^(?:tel:|mailto:)/i.test(href) || /(?:wa\.me|api\.whatsapp\.com)/i.test(href)) sendAnalytics('contact_click'); });
 
   const previewMode = new URLSearchParams(location.search).get('velora_preview') === '1';
-  fetch(previewMode ? '/admin/homepage-preview-data.php' : '/site-structure-data.php', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+  const routeLocaleMatch = location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)(?=\/|$)/i);
+  const structureLocale = routeLocaleMatch ? routeLocaleMatch[1] : (document.cookie.match(/(?:^|; )velora_locale=([^;]+)/)?.[1] ? decodeURIComponent(document.cookie.match(/(?:^|; )velora_locale=([^;]+)/)[1]) : (document.documentElement.lang || 'en'));
+  fetch(previewMode ? '/admin/homepage-preview-data.php' : '/site-structure-data.php?lang=' + encodeURIComponent(structureLocale), { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
     .then((r) => r.ok ? r.json() : Promise.reject())
     .then((data) => {
       const adminPreview = previewMode && data.preview === true;
