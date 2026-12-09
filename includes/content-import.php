@@ -148,7 +148,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
             }
             if (isset($synchronizeProfileSlugs[$slug])) {
                 // Refresh only the twelve requested records; consent, age, availability and publication state remain unchanged.
-                $syncProfile = $pdo->prepare('UPDATE profiles SET display_name=:name, biography=:bio WHERE id=:id');
+                $syncProfile = $pdo->prepare('UPDATE profiles SET display_name=:name, biography=:bio, is_featured=1 WHERE id=:id');
                 $syncProfile->execute(['name'=>$name,'bio'=>$biography !== '' ? $biography : null,'id'=>$profileId]);
                 $pdo->prepare('DELETE FROM profile_media WHERE profile_id=:profile')->execute(['profile'=>$profileId]);
                 $pdo->prepare('DELETE FROM profile_source_media WHERE profile_id=:profile')->execute(['profile'=>$profileId]);
