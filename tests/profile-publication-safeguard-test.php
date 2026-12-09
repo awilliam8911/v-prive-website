@@ -18,6 +18,7 @@ foreach([
  [$data,'p.consent_confirmed=1','public directory consent gate'],
  [$data,"\$ageValues = \$profileData['attributes']['age'] ?? [];",'directory requires age evidence'],
  [$data,'Cache-Control: private, no-store, max-age=0','revocation cache policy'],
+ [$home,'style="visibility:hidden"','homepage VIP flash prevention'],
  [$home,'data-vip-gated="true"','homepage VIP initial hidden state'],
  [$runtime,"fetch('/profiles-data.php'",'VIP eligibility endpoint'],
  [$runtime,'profile.featured','featured-only VIP eligibility'],
