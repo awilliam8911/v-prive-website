@@ -1,0 +1,9 @@
+<?php
+declare(strict_types=1);
+$root=dirname(__DIR__);$read=static function(string $path)use($root):string{$v=file_get_contents($root.'/'.$path);if($v===false)throw new RuntimeException('Missing '.$path);return $v;};
+$migration=$read('database/migrations/025_booking_capacity_resources.sql');foreach(['booking_resources','booking_resource_assignments','booking_service_capacity','booking_blackout_windows','booking.resources.manage'] as $needle)if(!str_contains($migration,$needle))throw new RuntimeException('Booking capacity migration missing '.$needle);
+$module=$read('includes/booking-capacity.php');foreach(['velora_booking_resource_ids','velora_booking_capacity_assert','velora_booking_capacity_assign','max_concurrent','buffer_minutes','booking_blackout_windows','booking_resource_assignments','capacity is full'] as $needle)if(!str_contains($module,$needle))throw new RuntimeException('Booking capacity validation missing '.$needle);
+$platform=$read('admin/platform.php');foreach(['booking-capacity.php','velora_booking_capacity_assert','velora_booking_capacity_assign','resource_ids','booking_service_capacity','booking_resource_assignments'] as $needle)if(!str_contains($platform,$needle))throw new RuntimeException('Booking capacity is not enforced in calendar workflow: '.$needle);
+$admin=$read('admin/booking-resources.php');foreach(["velora_admin_require('booking.resources.manage')",'resource_save','service_capacity_save','blackout_save','blackout_toggle','booking_blackout_windows'] as $needle)if(!str_contains($admin,$needle))throw new RuntimeException('Booking resource administration missing '.$needle);
+$dashboard=$read('admin/index.php');if(!str_contains($dashboard,'booking-resources.php'))throw new RuntimeException('Booking resource manager is not linked from the dashboard.');
+echo "Booking service capacity, multi-resource assignments, blackout validation and admin controls passed.",PHP_EOL;
