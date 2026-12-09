@@ -185,3 +185,10 @@ When a booking is scheduled or rescheduled, the CRM now checks the selected serv
 Migration 026 stores crawl runs, page metadata and issue reports. The crawler is disabled by default. Copy `velora-private/seo-crawler.example.php` to `velora-private/seo-crawler.php`, set the staging HTTPS origin, then schedule `scripts/seo-crawl.php` using cPanel Cron Jobs. It reads the sitemap, maps sitemap paths onto the configured origin (so staging can be crawled even when the published sitemap uses the live hostname), checks same-origin links and redirects, and reports HTTP errors, missing titles/descriptions/canonicals, off-origin canonicals and duplicate titles. It pins requests to public DNS, verifies TLS, refuses off-origin redirects, uses a page/response cap and is CLI-only.
 
 Open `/admin/seo-crawl.php` to review reports. This is an internal technical crawler, not Google Search Console integration; Search Console OAuth/API credentials and provider account setup remain separate.
+
+
+## Mandatory administrator MFA policy (migration 027)
+
+Migration 027 adds a central MFA enforcement policy, disabled by default to avoid unexpectedly locking out existing administrators. Before enabling it, each administrator should configure an authenticator and store single-use recovery codes. A Super Admin with MFA enabled can enable the policy at `/admin/security-policy.php`. Administrators without MFA are routed into a restricted, password-reauthenticated enrollment flow and cannot access the dashboard until they verify a TOTP code. Existing sessions without MFA are revoked when enforcement is observed. Mandatory MFA cannot be disabled from an individual account while the central policy is active.
+
+The MFA encryption key must remain in private storage with 0600 permissions and be backed up separately. The central policy defaults to off; the owner must enable it after confirming recovery readiness. If the policy table is unavailable, the authentication helper fails closed and requires enrollment.
