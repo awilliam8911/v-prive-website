@@ -8,7 +8,7 @@
 ## Repository verification
 
 - Default branch main is still at 55e16a1a8b515378eaf84f18a161d404d3799748; the current release candidate is separate and has not been deployed.
-- The release candidate contains 20 numbered SQL migrations, 138 PHP files and 40 PHP test files.
+- The release candidate contains 20 numbered SQL migrations, 140 PHP files and 42 PHP test files.
 - GitHub Actions passed on PHP 8.1, PHP 8.4 and PHP 8.5. All PHP lint, JavaScript syntax, regression-test and protected-content/data validation steps passed.
 - The workflow includes regression tests for the exact twelve VIP cards/profile routes, homepage builder UTC scheduling/revision/order behavior and permission-aware Super Admin operational widgets.
 - The homepage VIP section contains exactly Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina. Their profile headings, booking links and referenced named photo assets passed repository checks.
