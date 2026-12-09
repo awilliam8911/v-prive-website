@@ -158,3 +158,16 @@ Migration `022_remote_backup_storage.sql` adds remote replication status to the 
 4. Check remote replication state in Super Admin → Platform operations → Backup history. A failed remote upload does not invalidate the local encrypted backup; it is recorded as failed and logged for retry/review. The retry worker is `scripts/sync-remote-backups.php`; schedule it in cPanel Cron Jobs (for example every 15 minutes) after confirming the PHP CLI path. Retries use exponential backoff and stop after eight attempts; inspect and correct the provider/configuration issue before manually creating a new backup.
 
 The owner must configure bucket access policy, versioning, lifecycle/retention rules, region, data residency and restore credentials with the selected provider. No provider account or credentials are fabricated. Remote deletion and automatic lifecycle enforcement are provider-policy responsibilities; local backup retention remains separately governed. A successful upload is recorded only after the object store returns a 2xx response.
+
+
+## Automated private-media malware scanning (migration 024)
+
+An optional ClamAV daemon adapter is included for private evidence and gallery uploads. It uses ClamAV's INSTREAM protocol over a local Unix socket or loopback-only TCP; it does not invoke shell commands or contact a public scanner host.
+
+1. Ask HostSailor whether a local ClamAV `clamd` daemon is available and obtain its Unix socket path or loopback port.
+2. Copy `velora-private/malware-scan.example.php` to `velora-private/malware-scan.php` and set `enabled=true` plus the confirmed local connection details. Keep the directory at 0700 and the config at 0600.
+3. Schedule `scripts/scan-private-media.php` in cPanel Cron Jobs using the PHP CLI path confirmed by HostSailor.
+4. Review scan outcomes and errors under Super Admin → Private gallery & safeguarding. Only an explicit ClamAV `OK` marks a file clean; `FOUND` marks it rejected; timeouts/daemon errors mark it unavailable. Unavailable files remain inaccessible until requeued or independently scanned and reviewed.
+5. If HostSailor does not offer clamd, leave automated scanning disabled and continue the existing independent malware-scan evidence workflow. Do not mark files clean without an actual scan.
+
+Every automated/manual scan outcome is recorded in `private_media_scan_runs`. The worker checks the stored SHA-256 before scanning and is CLI-only. Scanner signatures must be updated by the hosting operator through their supported ClamAV service.
