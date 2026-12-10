@@ -173,11 +173,12 @@
         });
         return list;
       };
-      const header = document.querySelector('header');
+      if (chrome.identity && typeof chrome.identity.favicon_url === 'string' && safePath(chrome.identity.favicon_url)) { let iconLink = document.querySelector('link[rel~="icon"]'); if (!iconLink) { iconLink = document.createElement('link'); iconLink.rel = 'icon'; document.head.append(iconLink); } iconLink.href = chrome.identity.favicon_url; }\n      const header = document.querySelector('header');
       if (header) {
         const logo = header.querySelector('.site-brand-logo');
         if (logo) {
           if (typeof headerConfig.logo_url === 'string' && safePath(headerConfig.logo_url)) logo.src = headerConfig.logo_url;
+          if (headerConfig.brand_alt) logo.alt = String(headerConfig.brand_alt);
           if (headerConfig.brand_alt) logo.alt = String(headerConfig.brand_alt);
         }
         const oldNav = header.querySelector('.wp-block-navigation');
@@ -234,7 +235,7 @@
           if (footerConfig.contact_email) { const a = h('a', '', footerConfig.contact_email); a.href = 'mailto:' + footerConfig.contact_email; contact.append(a); }
           if (footerConfig.telephone) { const a = h('a', '', footerConfig.telephone); a.href = 'tel:' + String(footerConfig.telephone).replace(/[^+0-9]/g, ''); contact.append(a); }
           [['whatsapp_url','WhatsApp'],['instagram_url','Instagram'],['facebook_url','Facebook'],['linkedin_url','LinkedIn']].forEach(([key,label]) => { if (!footerConfig[key]) return; try { const external = new URL(footerConfig[key]); if (external.protocol !== 'https:' || external.username || external.password) return; const a = h('a', '', label); a.href = external.href; a.rel = 'noopener noreferrer'; a.target = '_blank'; contact.append(a); } catch (_) {} });
-          if (footerConfig.show_address && footerConfig.address) contact.append(h('p', 'velora-managed-footer__address', footerConfig.address));
+          const publicAddresses = Array.isArray(footerConfig.addresses) ? footerConfig.addresses : (footerConfig.show_address && footerConfig.address && !String(footerConfig.address).includes('Calle Falsa 123') ? [{ label: '', line1: footerConfig.address }] : []);\n          publicAddresses.forEach((address) => { if (!address || typeof address !== 'object') return; const parts = [address.line1,address.line2,address.city,address.region,address.postal_code,address.country].filter((part) => typeof part === 'string' && part.trim()); if (!parts.length) return; const item = h('p', 'velora-managed-footer__address'); if (address.label) item.append(h('strong', '', address.label + ': ')); item.append(document.createTextNode(parts.join(', '))); if (typeof address.map_url === 'string' && address.map_url) { try { const map = new URL(address.map_url); if (map.protocol === 'https:' && !map.username && !map.password) { const link = h('a', '', ' Map'); link.href = map.href; link.rel = 'noopener noreferrer'; link.target = '_blank'; item.append(link); } } catch (_) {} } contact.append(item); });
           if (contact.childNodes.length) brandPanel.append(contact);
           if (payment && payment.parentNode === footer) footer.insertBefore(brandPanel, payment); else footer.prepend(brandPanel);
         }
