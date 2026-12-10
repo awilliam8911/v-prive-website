@@ -5,7 +5,7 @@ $actor=velora_admin_require('content.read');$pdo=velora_db();
 function admin_pages_h(string $v):string{return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function admin_pages_route_exists(string $slug):bool{
  if(!preg_match('/^[a-z0-9][a-z0-9\/-]*$/',$slug)||str_contains($slug,'..')||str_contains($slug,'//'))return false;
- $root=realpath(dirname(__DIR__));$relative=$slug==='index'?'index.html':$slug.'/index.html';$file=realpath(dirname(__DIR__).'/'.$relative);
+ $root=realpath(dirname(__DIR__));$relative=$slug==='index'?'index.php':$slug.'/index.php';$file=realpath(dirname(__DIR__).'/'.$relative);
  return $root!==false&&$file!==false&&str_starts_with($file,$root.DIRECTORY_SEPARATOR)&&is_file($file);
 }
 $language=$pdo->query('SELECT id,locale FROM languages WHERE is_default=1 AND is_enabled=1 LIMIT 1')->fetch();
