@@ -64,10 +64,12 @@ function velora_private_storage_config(): array
     if (is_array($config)) {
         return $config;
     }
-    $legacy = velora_private_config_file('private-storage.php');
+    $mediaEnvironmentPath = velora_env_value('VELORA_PRIVATE_MEDIA_PATH');
+    $backupEnvironmentPath = velora_env_value('VELORA_BACKUP_PATH');
+    $legacy = ($mediaEnvironmentPath !== null && $backupEnvironmentPath !== null) ? [] : velora_private_config_file('private-storage.php');
     $config = [
-        'private_media_path' => velora_env_value('VELORA_PRIVATE_MEDIA_PATH', (string)($legacy['private_media_path'] ?? '')) ?? '',
-        'backup_path' => velora_env_value('VELORA_BACKUP_PATH', (string)($legacy['backup_path'] ?? '')) ?? '',
+        'private_media_path' => $mediaEnvironmentPath ?? (string)($legacy['private_media_path'] ?? ''),
+        'backup_path' => $backupEnvironmentPath ?? (string)($legacy['backup_path'] ?? ''),
         'max_upload_bytes' => velora_env_int('VELORA_MAX_UPLOAD_BYTES', (int)($legacy['max_upload_bytes'] ?? 15728640), 1024, 15728640),
     ];
     return $config;
