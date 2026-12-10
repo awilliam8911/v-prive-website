@@ -46,7 +46,7 @@ try {
           AND NOT EXISTS (
               SELECT 1 FROM profile_attributes age
               WHERE age.profile_id=p.id AND age.attribute_key='age' AND age.is_excluded=0
-                AND (TRIM(age.attribute_value) NOT REGEXP '^[0-9]{1,3}([[:space:]]|$|[^0-9])'
+                AND (TRIM(age.attribute_value) NOT REGEXP '^[0-9]{1,3}([[:space:]]|$|[+.,])'
                      OR CAST(TRIM(age.attribute_value) AS UNSIGNED)<18)
           )
           AND (
