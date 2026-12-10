@@ -1,0 +1,25 @@
+-- Localized static-page content with separate editor, reviewer and publisher identities.
+CREATE TABLE IF NOT EXISTS static_page_translations (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ static_page_id BIGINT UNSIGNED NOT NULL,
+ language_id SMALLINT UNSIGNED NOT NULL,
+ page_title VARCHAR(220) NOT NULL,
+ main_html MEDIUMTEXT NOT NULL,
+ translation_status ENUM('draft','review','approved','published') NOT NULL DEFAULT 'draft',
+ version_no INT UNSIGNED NOT NULL DEFAULT 1,
+ updated_by BIGINT UNSIGNED NULL,
+ reviewed_by BIGINT UNSIGNED NULL,
+ review_note VARCHAR(2000) NULL,
+ reviewed_at DATETIME NULL,
+ published_by BIGINT UNSIGNED NULL,
+ published_at DATETIME NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_static_page_translation (static_page_id,language_id),
+ KEY idx_static_page_translation_status (language_id,translation_status),
+ CONSTRAINT fk_static_translation_page FOREIGN KEY (static_page_id) REFERENCES static_page_sources(id) ON DELETE CASCADE,
+ CONSTRAINT fk_static_translation_language FOREIGN KEY (language_id) REFERENCES languages(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_static_translation_editor FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+ CONSTRAINT fk_static_translation_reviewer FOREIGN KEY (reviewed_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+ CONSTRAINT fk_static_translation_publisher FOREIGN KEY (published_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

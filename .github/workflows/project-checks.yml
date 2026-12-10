@@ -99,6 +99,14 @@ jobs:
         run: php tests/site-content-import-test.php
       - name: Run static page HTML sanitizer tests
         run: php tests/static-page-cms-test.php
+      - name: Run static page lifecycle permission tests
+        run: php tests/static-page-lifecycle-test.php
+      - name: Run static page destructive action permission tests
+        run: php tests/static-page-destructive-actions-test.php
+      - name: Run localized static page workflow tests
+        run: php tests/static-page-localizations-test.php
+      - name: Run translated header and footer runtime tests
+        run: php tests/localized-chrome-test.php
       - name: Run profile location association regression tests
         run: php tests/admin-profile-locations-test.php
 
@@ -150,8 +158,26 @@ jobs:
         run: php tests/homepage-visual-editor-ui-test.php
       - name: Run page control centre regression tests
         run: php tests/page-management-centre-test.php
+      - name: Run authenticated live homepage preview regression tests
+        run: php tests/homepage-live-preview-test.php
+      - name: Run shared homepage runtime WYSIWYG regression tests
+        run: php tests/homepage-runtime-wysiwyg-test.php
+      - name: Run CMS page lifecycle regression tests
+        run: php tests/page-lifecycle-test.php
+      - name: Run authenticated CMS page preview regression tests
+        run: php tests/page-live-preview-test.php
+      - name: Run Super Admin control centre regression tests
+        run: php tests/control-centre-test.php
+      - name: Run configurable dashboard widget regression tests
+        run: php tests/dashboard-widget-preferences-test.php
       - name: Run editorial review and release lifecycle regression tests
         run: php tests/editorial-review-workflow-test.php
+      - name: Run announcement independent approval regression tests
+        run: php tests/announcement-review-workflow-test.php
+      - name: Run configurable data retention regression tests
+        run: php tests/data-retention-test.php
+      - name: Run browser database migration manager regression tests
+        run: php tests/database-migrations-ui-test.php
       - name: Run authenticated homepage preview security regression tests
         run: php tests/homepage-preview-security-test.php
       - name: Run Super Admin dashboard operational widget regression tests

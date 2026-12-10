@@ -25,16 +25,16 @@
   const showConsentBanner = () => {
     if (document.querySelector('.velora-consent-banner')) return;
     const banner = h('aside', 'velora-consent-banner'); banner.setAttribute('role', 'dialog'); banner.setAttribute('aria-labelledby', 'velora-consent-title');
-    const copy = h('div', 'velora-consent-banner__copy'); const heading = h('strong', '', 'Your privacy choices'); heading.id = 'velora-consent-title';
-    copy.append(heading, h('p', '', 'Allow anonymous, aggregate site analytics to help improve the website. We do not use analytics to build customer profiles. Essential site functions continue if you decline.'));
+    const copy = h('div', 'velora-consent-banner__copy'); const heading = h('strong', '', (window.veloraChromeI18n&&window.veloraChromeI18n.consent_heading)||'Your privacy choices'); heading.id = 'velora-consent-title';
+    copy.append(heading, h('p', '', (window.veloraChromeI18n&&window.veloraChromeI18n.consent_copy)||'Allow anonymous, aggregate site analytics to help improve the website. We do not use analytics to build customer profiles. Essential site functions continue if you decline.'));
     const actions = h('div', 'velora-consent-banner__actions');
-    const accept = h('button', 'velora-consent-banner__accept', 'Allow analytics'); accept.type = 'button'; accept.addEventListener('click', () => { setAnalyticsConsent('accepted'); banner.remove(); sendAnalytics('page_view'); });
-    const reject = h('button', 'velora-consent-banner__reject', 'Reject analytics'); reject.type = 'button'; reject.addEventListener('click', () => { setAnalyticsConsent('rejected'); banner.remove(); });
+    const accept = h('button', 'velora-consent-banner__accept', (window.veloraChromeI18n&&window.veloraChromeI18n.consent_accept)||'Allow analytics'); accept.type = 'button'; accept.addEventListener('click', () => { setAnalyticsConsent('accepted'); banner.remove(); sendAnalytics('page_view'); });
+    const reject = h('button', 'velora-consent-banner__reject', (window.veloraChromeI18n&&window.veloraChromeI18n.consent_reject)||'Reject analytics'); reject.type = 'button'; reject.addEventListener('click', () => { setAnalyticsConsent('rejected'); banner.remove(); });
     actions.append(accept, reject); banner.append(copy, actions); document.body.append(banner);
   };
   const installPrivacyChoices = () => {
     if (document.querySelector('.velora-privacy-choices')) return;
-    const button = h('button', 'velora-privacy-choices', 'Privacy choices'); button.type = 'button';
+    const button = h('button', 'velora-privacy-choices', (window.veloraChromeI18n&&window.veloraChromeI18n.privacy_choices)||'Privacy choices'); button.type = 'button';
     button.addEventListener('click', () => { document.cookie = 'velora_analytics_consent=; Max-Age=0; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); showConsentBanner(); });
     (document.querySelector('footer') || document.body).append(button);
   };
@@ -89,8 +89,18 @@
       if (isHomeRoute && main && Array.isArray(data.blocks) && data.blocks.length && !document.querySelector('[data-velora-home-builder]')) {
         const wrapper = h('div', 'velora-homepage-builder');
         wrapper.setAttribute('data-velora-home-builder', 'true');
+        const makeEditable = (node, field) => {
+          if (adminPreview) {
+            node.contentEditable = 'true';
+            node.dataset.editField = field;
+            node.setAttribute('aria-label', 'Edit ' + field.replaceAll('_', ' '));
+            node.title = 'Click to edit ' + field.replaceAll('_', ' ');
+          }
+          return node;
+        };
         data.blocks.forEach((block) => {
           const section = h('section', 'velora-homepage-block velora-homepage-block--' + String(block.block_type || 'intro'));
+          section.dataset.blockId = String(block.id || '');
           if (adminPreview) {
             section.classList.add('velora-homepage-block--preview');
             section.append(h('span', 'velora-homepage-preview-status', String(block.status || 'published').toUpperCase() + ' PREVIEW'));
@@ -101,20 +111,44 @@
           Object.entries(options).forEach(([key, values]) => { if (values.includes(settings[key])) section.classList.add('velora-homepage-block--' + key + '-' + settings[key]); });
           if (settings.eyebrow_visible === false) section.classList.add('velora-homepage-block--hide-eyebrow');
           const content = h('div', 'velora-homepage-block__content');
-          if (block.eyebrow) content.append(h('p', 'velora-homepage-eyebrow', block.eyebrow));
-          if (block.title) content.append(h('h2', '', block.title));
-          if (block.body) content.append(h('p', 'velora-homepage-block__body', block.body));
-          if (block.button_label && safePath(block.button_url)) { const link = h('a', 'velora-homepage-button', block.button_label); link.href = block.button_url; content.append(link); }
+          if (block.eyebrow) content.append(makeEditable(h('p', 'velora-homepage-eyebrow', block.eyebrow), 'eyebrow'));
+          if (block.title) content.append(makeEditable(h('h2', '', block.title), 'title'));
+          if (block.body) content.append(makeEditable(h('p', 'velora-homepage-block__body', block.body), 'body'));
+          if (block.button_label && safePath(block.button_url)) { const link = makeEditable(h('a', 'velora-homepage-button', block.button_label), 'button_label'); link.href = block.button_url; if (adminPreview) link.addEventListener('click', (event) => event.preventDefault()); content.append(link); }
           if (settings.image_url && safePath(settings.image_url) && settings.image_alt) { const image = h('img', 'velora-homepage-block__image'); image.src = settings.image_url; image.alt = String(settings.image_alt); image.loading = 'lazy'; image.decoding = 'async'; const figure = h('figure', 'velora-homepage-block__media'); figure.append(image); section.append(figure); }
-          if (Array.isArray(settings.cards)) { const cards = h('div', 'velora-homepage-cards'); settings.cards.slice(0,8).forEach((item) => { if (!item || typeof item !== 'object') return; const card = h('article','velora-homepage-card'); if(item.image_url && safePath(item.image_url) && item.image_alt){const image=h('img','','');image.src=item.image_url;image.alt=String(item.image_alt);image.loading='lazy';card.append(image);} if(item.title)card.append(h('h3','',item.title));if(item.body)card.append(h('p','',item.body));if(item.button_label&&safePath(item.url)){const link=h('a','velora-homepage-button',item.button_label);link.href=item.url;card.append(link);}cards.append(card); }); if(cards.childElementCount)content.append(cards); }
+          if (Array.isArray(settings.cards)) { const cards = h('div', 'velora-homepage-cards'); settings.cards.slice(0,8).forEach((item) => { if (!item || typeof item !== 'object') return; const card = h('article','velora-homepage-card'); if(item.image_url && safePath(item.image_url) && item.image_alt){const image=h('img','','');image.src=item.image_url;image.alt=String(item.image_alt);image.loading='lazy';card.append(image);} if(item.title)card.append(makeEditable(h('h3','',item.title),'card_title_'+cards.childElementCount));if(item.body)card.append(makeEditable(h('p','',item.body),'card_body_'+cards.childElementCount));if(item.button_label&&safePath(item.url)){const link=makeEditable(h('a','velora-homepage-button',item.button_label),'card_button_label_'+cards.childElementCount);link.href=item.url;if(adminPreview)link.addEventListener('click',event=>event.preventDefault());card.append(link);}cards.append(card); }); if(cards.childElementCount)content.append(cards); }
           section.append(content);
           wrapper.append(section);
         });
         main.prepend(wrapper);
+        if (adminPreview) {
+          wrapper.addEventListener('input', (event) => {
+            const target = event.target.closest && event.target.closest('[data-edit-field]');
+            const section = target && target.closest('[data-block-id]');
+            if (!target || !section || window.parent === window) return;
+            window.parent.postMessage({ type: 'velora-homepage-preview-edit', blockId: section.dataset.blockId, field: target.dataset.editField, value: target.textContent }, location.origin);
+          });
+          window.dispatchEvent(new CustomEvent('velora-homepage-preview-ready', { detail: { count: data.blocks.length } }));
+        }
       }
       const chrome = data.chrome && typeof data.chrome === 'object' ? data.chrome : {};
       const headerConfig = chrome.header || {};
       const footerConfig = chrome.footer || {};
+      const chromeI18n = chrome.i18n || {};
+      window.veloraChromeI18n = chromeI18n;
+      const privacyButton = document.querySelector('.velora-privacy-choices');
+      if (privacyButton) privacyButton.textContent = chromeI18n.privacy_choices || privacyButton.textContent;
+      const consent = document.querySelector('.velora-consent-banner');
+      if (consent) {
+        const consentHeading = consent.querySelector('#velora-consent-title');
+        const consentCopy = consent.querySelector('.velora-consent-banner__copy p');
+        const consentAccept = consent.querySelector('.velora-consent-banner__accept');
+        const consentReject = consent.querySelector('.velora-consent-banner__reject');
+        if (consentHeading) consentHeading.textContent = chromeI18n.consent_heading || consentHeading.textContent;
+        if (consentCopy) consentCopy.textContent = chromeI18n.consent_copy || consentCopy.textContent;
+        if (consentAccept) consentAccept.textContent = chromeI18n.consent_accept || consentAccept.textContent;
+        if (consentReject) consentReject.textContent = chromeI18n.consent_reject || consentReject.textContent;
+      }
       const menus = Array.isArray(data.menus) ? data.menus : [];
       const menuGroups = { primary: menus.filter((item) => item.menu_key === 'primary'), footer: menus.filter((item) => item.menu_key === 'footer') };
       const buildTree = (source, parentId, depth = 0, seen = new Set()) => {
@@ -131,7 +165,7 @@
           const children = source.filter((child) => String(child.parent_id || '') === String(item.id));
           if (children.length) {
             const details = h('details', 'velora-menu-children');
-            const summary = h('summary', '', 'More');
+            const summary = h('summary', '', chromeI18n.more_label || 'More');
             summary.setAttribute('aria-label', 'More links under ' + String(item.label || 'this section'));
             details.append(summary, buildTree(source, item.id, depth + 1, nextSeen)); li.append(details);
           }
@@ -149,14 +183,14 @@
         const oldNav = header.querySelector('.wp-block-navigation');
         if (oldNav && menuGroups.primary.length) {
           const nav = h('nav', 'velora-site-navigation'); nav.setAttribute('aria-label', 'Primary navigation');
-          const toggle = h('button', 'velora-site-navigation__toggle', 'Menu'); toggle.type = 'button'; toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-controls', 'velora-primary-menu');
+          const toggle = h('button', 'velora-site-navigation__toggle', chromeI18n.menu_label || 'Menu'); toggle.type = 'button'; toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-controls', 'velora-primary-menu');
           const panel = h('div', 'velora-site-navigation__panel'); panel.id = 'velora-primary-menu'; panel.hidden = true;
           const primaryItems = menuGroups.primary.filter((item) => headerConfig.show_member_login !== false || item.url !== '/login/');
           panel.append(buildTree(primaryItems, null));
           const memberAlreadyInMenu = primaryItems.some((item) => item.url === '/login/');
-          const memberLink = headerConfig.show_member_login && !memberAlreadyInMenu ? h('a', 'velora-site-navigation__member', 'Member Login') : null;
+          const memberLink = headerConfig.show_member_login && !memberAlreadyInMenu ? h('a', 'velora-site-navigation__member', chromeI18n.member_login || 'Member Login') : null;
           if (memberLink) { memberLink.href = '/login/'; panel.append(memberLink); }
-          const ctaLabel = String(headerConfig.cta_label || 'Make an Enquiry');
+          const ctaLabel = String(chromeI18n.cta_label || headerConfig.cta_label || 'Make an Enquiry');
           const ctaUrl = safePath(headerConfig.cta_url) ? headerConfig.cta_url : '/contact/';
           const cta = h('a', 'velora-site-navigation__cta', ctaLabel); cta.href = ctaUrl; panel.append(cta);
           nav.append(toggle, panel);
@@ -178,7 +212,7 @@
         }
       }
       if (header && !document.querySelector('.velora-skip-link')) {
-        const skip = h('a', 'velora-skip-link', 'Skip to content'); skip.href = '#main-content';
+        const skip = h('a', 'velora-skip-link', chromeI18n.skip_to_content || 'Skip to content'); skip.href = '#main-content';
         const mainTarget = document.querySelector('main,[role="main"]');
         if (mainTarget && !mainTarget.id) mainTarget.id = 'main-content';
         document.body.prepend(skip);
@@ -208,7 +242,7 @@
         if (copyright && footerConfig.copyright_name) copyright.textContent = '© ' + new Date().getFullYear() + ' ' + footerConfig.copyright_name;
         const privacyChoices = h('button', 'velora-privacy-choices', 'Privacy choices'); privacyChoices.type='button'; privacyChoices.addEventListener('click', () => { document.cookie='velora_analytics_consent=; Max-Age=0; Path=/; SameSite=Lax' + (location.protocol==='https:'?'; Secure':''); showConsentBanner(); }); if(!document.querySelector('.velora-privacy-choices'))footer.append(privacyChoices);
         const legal = footer.querySelector('.velora-footer-legal');
-        if (legal) legal.textContent = footerConfig.show_address === false ? '' : 'Legal name: Velora Privé · Calle Falsa 123, Colonia Centro, Ciudad de México, CDMX, Mexico';
+        if (legal) legal.textContent = footerConfig.show_address === false ? '' : (chromeI18n.footer_legal || ('Legal name: ' + String(footerConfig.copyright_name || 'Velora Privé') + ' · ' + String(footerConfig.address || '')));
       }
     }).catch(() => {});
 
@@ -225,7 +259,7 @@
         const link = h('a', '', item.action_label); link.href = item.action_url; banner.append(link);
       }
       if (Number(item.dismissible) === 1) {
-        const close = h('button', 'velora-announcement__close', 'Dismiss');
+        const close = h('button', 'velora-announcement__close', (window.veloraChromeI18n&&window.veloraChromeI18n.announcement_dismiss)||'Dismiss');
         close.type = 'button';
         close.addEventListener('click', () => {
           try { sessionStorage.setItem('velora-announcement-' + item.announcement_key, 'dismissed'); } catch (_) {}
