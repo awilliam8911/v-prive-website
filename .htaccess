@@ -4,11 +4,11 @@ DirectoryIndex index.php index.html
 Options -Indexes
 ErrorDocument 404 /404.html
 
-<FilesMatch "(^\.|^contact-config\.php$|^member-config\.php$|^member-lib\.php$)">
+<FilesMatch "(^\\.|^contact-config\\.php$|^member-config\\.php$|^member-lib\\.php$)">
   Require all denied
 </FilesMatch>
 
-<FilesMatch "(?i)(?:\.sql|\.sqlite3?|\.log|\.ini|\.conf|\.bak|\.old|\.orig|\.swp|~)$">
+<FilesMatch "(?i)(?:\\.sql|\\.sqlite3?|\\.log|\\.ini|\\.conf|\\.bak|\\.old|\\.orig|\\.swp|~)$">
   Require all denied
 </FilesMatch>
 
@@ -18,33 +18,38 @@ AddType font/woff2 .woff2
 <IfModule mod_rewrite.c>
   RewriteEngine On
   # Canonicalize direct requests for directory entry scripts to clean URLs.
-  RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.php(?:[\s?]|$) [NC]
-  RewriteRule ^(.*/)?index\.php$ /$1 [R=301,L,NE]
-  RewriteRule ^sitemap\.xml$ /sitemap.php [R=301,L]
-  RewriteRule ^robots\.txt$ /robots.php [L]
-  # Never route administrative/private/system paths through the public locale resolver.
-  RewriteRule ^[a-z]{2}(?:-[a-z]{2})?/(?:admin|velora-private|database|tests|scripts|docs|includes|config|assets|api|\.well-known)(?:/|$) - [F,L,NC]
+  RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.php(?:[\\s?]|$) [NC]
+  RewriteRule ^(.*/)?index\\.php$ /$1 [R=301,L,NE]
+
+  # Keep the XML sitemap URL canonical; serve the PHP-generated document internally.
+  RewriteRule ^sitemap\\.xml$ sitemap.php [L]
+
+  # Never route administrative, private, source or tooling paths through the CMS resolver.
+  # Keep these denials before the generic CMS fallback, including for nonexistent children.
+  RewriteRule ^[a-z]{2}(?:-[a-z]{2})?/(?:admin|velora-private|database|tests|scripts|docs|includes|config|assets|api|\\.well-known)(?:/|$) - [F,L,NC]
+  RewriteRule ^velora-private(?:/|$) - [F,L,NC]
+  RewriteRule (^|/)\\.(?!well-known(?:/|$)) - [F,L,NC]
+  RewriteRule ^(?:config|database|tests|scripts|docs|includes)/ - [F,L,NC]
+
   # Locale-prefixed public routes map to the existing route while preserving the browser URL.
   RewriteRule ^([a-z]{2}(?:-[a-z]{2})?)/?$ index.php?lang=$1 [QSA,L,NC]
   RewriteRule ^([a-z]{2}(?:-[a-z]{2})?)/(.+)$ localized-route.php?lang=$1&slug=$2 [QSA,L,NC]
-  RewriteRule ^velora-private(?:/|$) - [F,L,NC]
-  RewriteRule ^sitemap\.xml$ sitemap.php [L]
   RewriteRule ^journal/?$ blog.php [QSA,L]
   RewriteRule ^journal/([a-z0-9-]+)/?$ blog-post.php?slug=$1 [QSA,L]
   RewriteRule ^model/([a-z0-9-]+)/?$ profile-view.php?slug=$1 [QSA,L,NC]
   RewriteRule ^service/([a-z0-9-]+)/?$ service-view.php?slug=$1 [QSA,L,NC]
+
   # CMS-managed pages may use new routes that do not have a physical HTML directory.
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^([a-z0-9][a-z0-9/-]*)/?$ page-route.php?slug=$1 [QSA,L,NC]
-  RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]
-  RewriteRule ^(?:config|database|tests|scripts|docs|includes)/ - [F,L,NC]
+
   # The custom 404 document and upload-directory placeholders intentionally remain static HTML.
-  RewriteRule ^404\.html$ - [L]
-  RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.(?:htm|html)(?:[\s?]|$) [NC]
-  RewriteRule ^(.*/)?index\.(?:htm|html)$ /$1 [R=301,L,NE]
-  RewriteCond %{THE_REQUEST} \s/+(.+)\.html(?:[\s?]|$) [NC]
-  RewriteRule ^(.+)\.html$ /$1/ [R=301,L,NE]
+  RewriteRule ^404\\.html$ - [L]
+  RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.(?:htm|html)(?:[\\s?]|$) [NC]
+  RewriteRule ^(.*/)?index\\.(?:htm|html)$ /$1 [R=301,L,NE]
+  RewriteCond %{THE_REQUEST} \\s/+(.+)\\.html(?:[\\s?]|$) [NC]
+  RewriteRule ^(.+)\\.html$ /$1/ [R=301,L,NE]
 </IfModule>
 
 <IfModule mod_headers.c>
