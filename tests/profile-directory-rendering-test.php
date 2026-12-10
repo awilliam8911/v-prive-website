@@ -58,7 +58,7 @@ if ($modelsRule === false || $languageRule === false || $localeRule === false ||
 if (!str_contains($localized, "preg_match('/^language\\/([a-z0-9-]+)$/i'") || !str_contains($localized, "if(\$route==='models')") || !str_contains($localized, "require __DIR__.'/profile-directory.php'")) {
     throw new RuntimeException('Locale-prefixed language taxonomy routes bypass the gated renderer.');
 }
-if (!str_contains($staticEndpoint, "str_starts_with($route,'language/')") || !str_contains($staticEndpoint, "$route==='models'")) {
+if (!str_contains($staticEndpoint, "str_starts_with(\$route,'language/')") || !str_contains($staticEndpoint, "\$route==='models'")) {
     throw new RuntimeException('Static CMS endpoint must refuse legacy model and language directory snapshots.');
 }
 if (!str_contains($siteJs, 'routeWithoutLocale') || !str_contains($siteJs, "'/language/'") || !str_contains($siteJs, 'routeWithoutLocale.startsWith(prefix)')) {
