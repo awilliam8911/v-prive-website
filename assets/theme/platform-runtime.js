@@ -174,6 +174,15 @@
         return list;
       };
       if (chrome.identity && typeof chrome.identity.favicon_url === 'string' && safePath(chrome.identity.favicon_url)) { let iconLink = document.querySelector('link[rel~="icon"]'); if (!iconLink) { iconLink = document.createElement('link'); iconLink.rel = 'icon'; document.head.append(iconLink); } iconLink.href = chrome.identity.favicon_url; }
+      const privacyAddress = document.querySelector('[data-velora-privacy-address]');
+      if (privacyAddress) {
+        const privacyAddresses = chrome.identity && Array.isArray(chrome.identity.addresses) ? chrome.identity.addresses : [];
+        const selectedAddress = privacyAddresses.find((address) => address && address.type === 'registered_office') || privacyAddresses.find((address) => address && address.type === 'business') || privacyAddresses[0];
+        if (selectedAddress) {
+          const parts = [selectedAddress.line1,selectedAddress.line2,selectedAddress.city,selectedAddress.region,selectedAddress.postal_code,selectedAddress.country].filter((part) => typeof part === 'string' && part.trim());
+          if (parts.length) privacyAddress.textContent = parts.join(', ');
+        }
+      }
       const contactAddressSection = document.querySelector('[data-velora-business-addresses]');
       if (contactAddressSection) {
         const list = contactAddressSection.querySelector('[data-velora-business-address-list]');
