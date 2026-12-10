@@ -17,6 +17,7 @@ foreach(['document.createElement','textContent','replaceChildren','cms-page','ro
 }
 if(str_contains($renderer,'innerHTML'))throw new RuntimeException('Public CMS renderer must not use innerHTML.');
 $static=file_get_contents($root.'/static-page-data.php');if($static===false||!str_contains($static,'$_GET'))throw new RuntimeException('Static page endpoint must resolve the requested browser route.');
+foreach(['window.veloraPageDataReady','Promise.resolve(window.veloraPageDataReady)','template.content.querySelector(\'#models\')','window.veloraPlatformReady'] as $needle)if(!str_contains($site,$needle))throw new RuntimeException('CMS, static-page and homepage runtime sequencing is missing '.$needle);
 if(!str_contains($home,'/assets/theme/site.js'))throw new RuntimeException('Homepage must load the global CMS renderer.');
 foreach($routes as $route){$html=file_get_contents($root.'/'.$route);if($html===false||!str_contains($html,'/assets/theme/site.js'))throw new RuntimeException('Global CMS renderer is missing from '.$route);}
 echo "Public CMS route, visibility and text-only rendering checks passed.",PHP_EOL;
