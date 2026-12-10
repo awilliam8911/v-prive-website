@@ -6,6 +6,7 @@ $firstSegment=strtolower((string)strtok($slug,'/'));if(in_array($firstSegment,['
 if(!preg_match('/^[a-z]{2}(?:-[a-z]{2})?$/i',$locale)||$slug===''||strlen($slug)>500||!preg_match('/^[a-z0-9][a-z0-9\/-]*$/i',$slug)||str_contains($slug,'..')||str_contains($slug,'//')){http_response_code(404);require __DIR__.'/404.html';exit;}
 function velora_localized_include(string $route, ?string $locale = null):never{
  $route=trim($route,'/');
+ if($route==='models'){$_GET['mode']='models';$_GET['directory_locale']=$locale??'';require __DIR__.'/profile-directory.php';exit;}
  if(preg_match('/^language\\/([a-z0-9-]+)$/i',$route,$languageMatch)){
   $_GET['mode']='language';$_GET['slug']=strtolower($languageMatch[1]);$_GET['directory_locale']=$locale??'';require __DIR__.'/profile-directory.php';exit;
  }
