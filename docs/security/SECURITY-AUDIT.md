@@ -1,64 +1,77 @@
-# Security Audit — Remediation Branch
+# Velora Privé — Source Security Review
 
-**Baseline:** `main@4d50615c85c56ac36c93b924640869688c2773a1`  
-**Working branch:** `audit/remediation`  
-**Status:** Partial source review and regression testing; no penetration-test or staging-runtime claim.
+**Review date:** 10 December 2026  
+**Working release candidate:** `feature/code-completion-program` (PR #14)  
+**Scope:** Repository-level source review and regression coverage.  
+**Status:** Source controls improved; live-host acceptance, independent penetration testing and full ASVS verification remain outstanding.
 
-## Scope and method
-Reviewed PHP authentication, session handling, form processing, database access, admin RBAC, upload handling, protected configuration, `.htaccess` rules and public data endpoints. OWASP Top 10:2025 and ASVS 5.0.0 are reference frameworks. This is not a certification or complete ASVS assessment.
+## Method and limitations
 
-## Implemented controls
-- SQL Super Admin setup is HTTPS-only, requires a one-time high-entropy setup key, an empty admin table, CSRF validation, a 14+ character password and a serialized first-account lock. Setup becomes unavailable after the first account.
-- SQL admin authentication uses PHP password hashing/verification, session ID regeneration, strict/HTTP-only/SameSite cookies, a 30-minute idle timeout, database-backed session revocation and login throttling.
-- Server-side permission checks guard admin modules. Writes use CSRF validation and prepared statements; admin output is escaped.
-- First-login password change is enforced by `velora_admin_require()`. Password change verifies the current password, updates the hash and revokes all sessions.
-- Administrator password recovery is available from the login page. It stores only SHA-256 token hashes, expires links after 30 minutes, invalidates older links, uses generic account-existence responses, throttles requests, sends via the configured sender on an allowlisted HTTPS host, and revokes active sessions when a reset completes. Actual delivery still requires staging verification.
-- Admin user management blocks self-modification, restricts Super Admin assignment to a current Super Admin, serializes last-Super-Admin changes with a role-row lock, and suspends/disables rather than hard-deletes accounts.
-- Privileged operations write audit events. Audit History is read-only through the UI.
-- Public forms validate POST, CSRF, a honeypot, allowed form types/payment preferences and a short hashed-IP throttle. Requests are stored transactionally in SQL before successful receipt is reported. Email notification is separate.
-- SQL queries use PDO prepared statements. The location import is transactional and only allowed when the SQL countries table is empty.
-- Public media accepts JPEG/PNG/WebP only, verifies PHP upload provenance and MIME/signature, limits size/dimensions/pixel count, re-encodes image bytes and uses random filenames. Media is public only; private upload is disabled.
-- The public FAQ hydrator renders text using `textContent`, not `innerHTML`.
-- `velora-private/` is project-local, protected by both project-root and directory `.htaccess` rules, and populated PHP config files use restrictive permissions. The one-time admin setup file must be deleted after provisioning.
+This review covers the PHP application, SQL migrations, Apache rewrite/security configuration, admin authentication and authorization, public endpoints, upload/private-media flows, background workers, client-side runtime and regression tests. OWASP ASVS 5.0.0 is used as a verification reference. This document is not an ASVS certification, penetration-test report, legal opinion or proof of HostSailor runtime configuration. No destructive testing or tests against customer data were performed.
 
-## Findings and status
-| ID | Severity | Finding | Status | Remaining evidence |
+## Implemented source controls
+
+### Identity, sessions and authorization
+- SQL-backed administrator identities, password hashing/rehashing, forced first-login password change, password reset using hashed single-use expiring tokens, login throttling, session ID regeneration, strict/HTTP-only/SameSite cookies, idle expiry and database-backed session revocation.
+- Server-side permission checks on administration modules, CSRF validation on privileged writes, prepared SQL statements, output escaping and audit events.
+- Optional TOTP MFA with encrypted secret storage, replay-counter protection and single-use recovery codes.
+- Migration 027 adds central mandatory-MFA policy and a restricted first-login enrollment path. It is disabled by default to avoid accidental lockout; a Super Admin with MFA must request a policy change.
+- Migration 028 adds independent MFA-enrolled two-person approval for central MFA policy changes and Super Admin role/status changes. The requester cannot approve their own request; payload integrity hashes and target binding are checked; requests expire after 48 hours. The one-time second-Super-Admin bootstrap requires both the existing Super Admin and target account to have MFA.
+- The approval workflow does not yet cover every destructive operation, including privacy erasure, backup restore and retention deletion.
+
+### Public inputs and data handling
+- Public form handlers validate POST, CSRF, honeypot, field constraints and bounded request rates; accepted requests are persisted transactionally before success is reported.
+- Public analytics is opt-in, uses an allowlisted event vocabulary and stores aggregate route/event data without customer contact details or full browsing identity.
+- Public data endpoints use allowlists, no-store/Vary headers where locale cookies affect responses, and publication/consent/safeguarding gates.
+- Public profile routes, directory data, homepage VIP cards and sitemap entries require published state, confirmed consent, numeric adult-age attribute, reviewed availability, an active public photo and four current clean/verified safeguarding evidence classes. Written-consent and image-release scope must explicitly cover the public profile/site/VIP homepage. No evidence is fabricated by importers.
+- Payment method labels remain enquiry/payment preferences, not evidence of a live payment gateway. Public pricing remains private.
+
+### Media and storage
+- Public images are MIME/signature checked, size/dimension bounded and re-encoded before public storage.
+- Restricted media is stored outside the document root with random storage keys, checksum verification, restrictive permissions and access-controlled download routes.
+- Private uploads remain quarantined until a clean scan result is recorded. Manual independent-scan evidence is supported. An optional ClamAV worker supports only a host-provided Unix socket or loopback TCP daemon; scan errors result in unavailable status, never clean.
+- Member gallery access is profile/member-specific and gated by active grants, clean image state and current consent scope.
+- Encrypted database/file backups use libsodium secretstream. Optional S3-compatible replication uses client-side encryption, AWS Signature Version 4, pinned public IPv4, TLS verification and bounded retries. Encryption keys remain host-local and must be backed up separately.
+
+### Network-facing workers and integrations
+- Outbound webhook endpoints are disabled by default; secrets are encrypted with a host-local key. Delivery uses HMAC-SHA256 signatures, public IPv4 DNS pinning, TLS verification, HTTPS-only requests, redirects disabled, bounded timeouts and retry limits. Booking event payloads intentionally exclude customer contact details, private notes, private location notes and prices.
+- The internal SEO crawler is CLI-only, bounded by page/response/time limits, HTTPS-only, pins requests to a public address, blocks off-origin redirects and parses sitemap/page metadata with network-disabled XML parsing.
+- cPanel background workers are CLI-only. They must be scheduled only after the host confirms the PHP CLI path and required extensions.
+
+### Hosting configuration
+- `.htaccess` denies private/system paths and common secret/backup file extensions, disables directory listings, provides clean route rewrites, and emits baseline security headers including conditional HSTS.
+- Private configuration files are expected outside public access with restrictive permissions. Real provider credentials, encryption keys and setup secrets must never be committed to Git.
+
+## Remaining findings and required evidence
+
+| ID | Severity | Finding / limitation | Current state | Required next evidence |
 |---|---|---|---|---|
-| SEC-001 | High | Legacy member setup uses a setup secret | Partially remediated | `VELORA_SETUP_KEY` remains separate from `VELORA_ADMIN_SETUP_KEY`; verify the legacy flow on staging |
-| SEC-002 | High | Private member files rely on configured storage and web-server denial | Partially remediated | Legacy member store remains filesystem-backed; verify actual document-root boundary, permissions and direct URL denial |
-| SEC-003 | Medium | Rate-limit state uses local filesystem storage | Open | Test concurrent submissions, cleanup and multi-process behavior on HostSailor |
-| SEC-004 | Medium | Secure-cookie behavior depends on PHP HTTPS detection | Open | Verify TLS termination and cookie flags on the actual host; do not trust arbitrary forwarded headers |
-| SEC-005 | Medium | CSP/HSTS are not enabled in repository configuration | Open | Inventory inline scripts/external assets, stage compatible CSP, then confirm HSTS policy with host |
-| SEC-006 | Medium | Honeypot response path must not create side effects | Fixed in source and regression test | Honeypot exits before SQL persistence and email delivery; CI asserts this ordering |
-| SEC-007 | Medium | Password reset and MFA were not implemented | Partially remediated | Admin reset flow now uses hashed, single-use 30-minute tokens, email delivery, generic responses, throttling, CSRF, session revocation and audit events. Apply migration 004 and verify mail on staging. Optional TOTP/recovery workflow remains open |
-| SEC-008 | Medium | Sensitive-operation approval workflow is absent | Partially remediated | Admin session review/revocation is implemented and regression-tested; sensitive changes still lack approval workflow |
-| SEC-009 | High | Member JSON storage previously failed open on malformed input | Fixed in source | Fail-closed decoding and regression tests exist; staging file-permission tests remain |
-| SEC-010 | Medium | Protocol-relative form return URLs | Fixed in source | Same-site redirect validation and regression tests exist |
-| SEC-011 | Medium | Stale/unlocked member login limiter state | Fixed in source | Locked reads/writes, stale-entry pruning and regression test exist |
-| SEC-012 | Low | Location status used unsafe CSS class interpolation | Fixed in source | Class tokens restricted to safe characters |
-| SEC-013 | Low | Mobile navigation lacked focus containment and dialog semantics | Fixed in source | Keyboard focus trap, Escape close and focus return implemented; browser test remains |
-| SEC-014 | High | Public forms previously lacked SQL persistence | Partially remediated | Transactional SQL storage added; real database insert/rollback and mail tests remain |
-| SEC-015 | Medium | Public media upload path did not have a complete admin-safe flow | Partially remediated | Public-only image re-encoding added; private media, antivirus scanning and recovery remain disabled |
+| SEC-001 | High | Legacy member identity/storage remains a separate filesystem-backed subsystem | Partially remediated; SQL-backed member workflows exist alongside legacy compatibility | Review migration completeness, private path permissions and direct URL denial on staging |
+| SEC-002 | High | Private media, backup and encryption paths depend on real host directory boundaries and permissions | Source guards implemented | Verify 0700 directories, 0600 key/config files, actual outside-document-root placement and secure downloads on HostSailor |
+| SEC-003 | Medium | Rate limiting includes local filesystem-backed state in legacy flows | Open | Test concurrency, cleanup, multi-process behavior and account-level throttling on the actual host |
+| SEC-004 | Medium | Secure-cookie behavior depends on PHP HTTPS detection at the application server | Open | Verify TLS termination, cookie Secure/HttpOnly/SameSite/Path flags and proxy topology; do not trust arbitrary forwarded headers |
+| SEC-005 | Medium | A strict Content Security Policy is not yet deployed | Open | Inventory inline scripts, styles and external assets; design nonce/hash policy and verify on staging before enforcement |
+| SEC-006 | Medium | HSTS and Apache/LiteSpeed behavior depend on host configuration | Partially implemented in source | Verify HTTPS-only HSTS response headers, redirects, subdomain policy and direct access denial on staging |
+| SEC-007 | Medium | Two-person approval coverage is limited to MFA policy and Super Admin role/status changes | Implemented for allow-listed actions | Extend only after owner-approved workflows for erasure, restore and retention; test with two distinct MFA-enrolled admins |
+| SEC-008 | High | Privacy erasure, statutory deadlines and retention execution require approved policies | Not implemented as automatic destructive execution | Owner/legal-approved retention schedule, data map, exception rules, dual approval and tested reversible/irreversible deletion plan |
+| SEC-009 | Medium | Consent/evidence expiry can fail closed in publication checks, but proactive renewal/takedown workflows are incomplete | Partially implemented | Test expiry, review-due and withdrawal scenarios; add owner-approved notifications and incident process |
+| SEC-010 | Medium | Provider-specific WhatsApp/SMS and inbound webhook verification are not configured | Provider-neutral signed outbound webhooks implemented | Choose provider, obtain credentials, approve privacy disclosures, implement provider adapter/signature verification and run sandbox tests |
+| SEC-011 | Medium | Automated malware scanning requires HostSailor-provided ClamAV | Optional worker implemented; disabled without daemon config | Confirm daemon availability, signature update policy, cron schedule, quarantine behavior and alert handling |
+| SEC-012 | Medium | Remote backup retention and restore depend on external S3-compatible provider configuration | Encrypted off-site replication and bounded retries implemented | Configure provider credentials privately, lifecycle/retention, remote access controls and witnessed restore rehearsal |
+| SEC-013 | Medium | SEO Search Console integration and complete dynamic-route server-rendered metadata are not implemented | Internal crawler and sitemap diagnostics implemented | Owner-managed Search Console OAuth/API setup, route metadata review, alt-text audit and live crawl evidence |
+| SEC-014 | Medium | Full localized route/navigation/footer coverage requires reviewed translations | Localized CMS routes, page/section translations and published sitemap alternates implemented | Human-reviewed translations, route coverage, translated chrome, reciprocal hreflang and locale-by-locale QA |
+| SEC-015 | Medium | No independent penetration test or full ASVS assessment has been performed | Not performed | Independent tester, scoped staging environment, documented threat model and evidence-based ASVS assessment |
 
-## Important privacy/commercial consistency risks
-- Payment method names remain preferences only; no website checkout/payment processing is implemented. The existing public badges and payment wording require owner review to ensure they do not imply a processor integration that is not present.
-- The current language selector uses a Google Translate proxy, which must be disclosed accurately. A complete first-party translation catalog is not implemented.
-- Profile consent, adult-status evidence, legal operator identity, jurisdiction, retention, actual communication providers and third-party disclosures require owner evidence and professional review.
-- Existing static profile and testimonial content has not been independently verified. Do not treat it as confirmed or fabricate replacements.
+## Commercial, privacy and safeguarding boundaries
 
-## ASVS / OWASP coverage status
-- Authentication/session management: source controls implemented; reset/MFA and live-host verification outstanding.
-- Access control: module permission checks exist; complete route/IDOR matrix and database integration tests outstanding.
-- Injection/output encoding: prepared statements and escaped admin output observed; full sink-by-sink review outstanding.
-- CSRF: tokens are checked on privileged writes; browser integration tests outstanding.
-- File handling: public media re-encoding exists; private media and malware scanning are not implemented.
-- Security configuration: `.htaccess` and private path protections exist; CSP/HSTS and proxy/TLS behavior need staging validation.
-- Logging/privacy: audit records exist; retention, tamper resistance and data minimisation require further review.
+- Existing payment methods remain visible as configured preferences; the website does not collect card data or claim an integrated payment processor.
+- No numeric public pricing, fabricated identity/adult-status evidence, consent, image rights, availability, profile verification or service coverage may be created to make a profile appear publishable.
+- Legal operator identity, applicable jurisdiction, privacy notice, retention durations, third-party provider disclosures and consent wording require owner/legal approval.
+- A booking enquiry is not a confirmed booking. Availability and service coverage must remain accurately represented.
+- Provider integrations must remain disabled until credentials, contracts, data handling and privacy disclosures have been reviewed.
 
-No Critical finding is asserted from current source evidence. High and Medium findings remain open or partially remediated. No destructive, denial-of-service or unauthorised testing was performed.
+## Release posture
 
-## Forensic follow-up — 2026-12-08
-
-- SEC-016 — Medium — Apache regex escaping regression: The remediation branch root .htaccess had doubled backslashes in the dotfile FilesMatch expression and clean-URL rewrite rules. This prevented those expressions from matching the intended ordinary dotfiles and HTML paths. Corrected in 4aff6880e04bea385e9b3de88ff48223a66d680c; added exact-rule regression assertions in scripts/validate_project.py in 1575c91ba54b01d5cb10a70e63a9e79afb3faeef. Both PHP-version jobs passed in run 48046940392. Host-side Apache behavior and direct URL denial still require staging verification.
-- The initial setup-disabled error text was corrected to reference VELORA_ADMIN_SETUP_KEY and VELORA_ADMIN_SETUP_KEY_FILE in 861568a76470d10668ffd3bbb630fc39fcad3aec. Run 48047071058 passed on PHP 8.4 and 8.5.
-- No evidence was found that this regex defect exposed a particular secret file; the risk is classified Medium pending inspection of the actual deployed document root. Do not infer a live compromise from the source defect alone.
+- **Repository checks:** PHP syntax and regression tests run across PHP 8.3, 8.4, 8.5 and 8.6; JavaScript syntax and protected-content validation are also part of CI.
+- **HostSailor staging:** not verified by this source review. Database migrations, actual CRUD/transactions, mail, cron, file permissions, Apache/LiteSpeed behavior, browser/mobile/accessibility/performance and restore rehearsal remain operator acceptance tasks.
+- **Production:** not approved by this document. A merge to `main` is not a deployment.
