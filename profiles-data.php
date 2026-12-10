@@ -16,7 +16,7 @@ try {
               AND p.age_statement IS NOT NULL
               AND TRIM(p.age_statement)<>''
               AND p.availability<>'not_listed'
-              AND (p.is_directory_visible=1 OR p.is_featured=1)
+              AND (p.is_directory_visible=1 OR p.is_featured=1 OR p.is_homepage_featured=1)
               AND EXISTS(SELECT 1 FROM profile_media public_pm JOIN media_assets public_m ON public_m.id=public_pm.media_id AND public_m.visibility='public' AND public_m.media_status='active' WHERE public_pm.profile_id=p.id AND (public_m.storage_name LIKE '/assets/uploads/%' OR public_m.storage_name LIKE '/uploads/media/%'))
               AND NOT EXISTS(SELECT 1 FROM safeguarding_records w WHERE w.profile_id=p.id AND w.record_type='withdrawal' AND w.status='verified' AND w.verified_by IS NOT NULL AND w.verified_at IS NOT NULL)
               AND (SELECT COUNT(DISTINCT s.record_type)
@@ -41,7 +41,7 @@ try {
     $profiles = [];
     foreach ($rows as $row) {
         $slug = (string)$row['slug'];
-        if (!isset($profiles[$slug])) $profiles[$slug] = ['id'=>(int)$row['id'],'slug'=>$slug,'name'=>(string)$row['display_name'],'directory_visible'=>(bool)$row['is_directory_visible'],'featured'=>(bool)$row['is_featured'],'availability'=>(string)$row['availability'],'image'=>null,'alt'=>'','attributes'=>[]];
+        if (!isset($profiles[$slug])) $profiles[$slug] = ['id'=>(int)$row['id'],'slug'=>$slug,'name'=>(string)$row['display_name'],'directory_visible'=>(bool)$row['is_directory_visible'],'featured'=>(bool)$row['is_featured'],'homepage_featured'=>(bool)$row['is_homepage_featured'],'availability'=>(string)$row['availability'],'image'=>null,'alt'=>'','attributes'=>[]];
         $path = (string)($row['image_path'] ?? '');
         if ($profiles[$slug]['image'] === null && (str_starts_with($path,'/assets/uploads/') || str_starts_with($path,'/uploads/media/'))) {
             $profiles[$slug]['image'] = $path;
