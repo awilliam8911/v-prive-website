@@ -44,7 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           versions="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM schema_migrations")"
-          test "$versions" = "35"
+          test "$versions" = "36"
           bad_checksums="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM schema_migrations WHERE checksum NOT REGEXP '^[0-9a-f]{64}$'")"
           test "$bad_checksums" = "0"
           foreign_keys="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema='velora_test' AND constraint_type='FOREIGN KEY'")"
