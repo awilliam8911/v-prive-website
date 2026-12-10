@@ -18,7 +18,7 @@
     image_position: ['left','right','background'],
     body_width: ['narrow','normal','wide']
   };
-  const fields = (data) => {
+  const fields = (data, textarea) => {
     const root = create('fieldset', { className: 'admin-visual-editor', 'data-visual-layout-editor': '' });
     const legend = create('legend', {}, 'Visual section design');
     root.append(legend);
@@ -122,7 +122,7 @@
   document.querySelectorAll('textarea[name="content_data"]').forEach(textarea => {
     let data = {};
     try { const parsed = JSON.parse(textarea.value || '{}'); if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) data = parsed; } catch (_) {}
-    const editor = fields(data);
+    const editor = fields(data, textarea);
     textarea.hidden = true;
     textarea.before(editor.root);
     const form = textarea.form;
