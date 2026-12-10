@@ -30,7 +30,7 @@ The shared request and worker configuration entry point is `includes/bootstrap.p
 
 - The booking form accepts a profile, service, preferred date/time, duration, general area, and reply details. A request is not a confirmed booking; the team must confirm availability and quote. The CRM supports owner-configured service concurrency, staff/room/vehicle/equipment resource capacity, buffer windows and blackout periods after migration 025.
 - Model pages link to the booking form with the profile preselected. The models directory supports the fields already in the project (language, gender, service), search, and sorting.
-- Optional location, availability, and profile badges appear when those fields have verified values in assets/data/model-search.json. All booking and membership prices are private and must never be published as numeric amounts. Public profile metadata must not contain price, rate, fee or currency fields.
+- Optional location, availability, and profile badges are returned only by profiles-data.php after publication, consent, adult-age, safeguarding and public-image checks. Update those values through the protected profile-management workflow. All booking and membership prices are private and must never be published as numeric amounts. Public profile metadata must not contain price, rate, fee or currency fields.
 - Optional direct messaging links are controlled by assets/data/contact-channels.json. Enter the business WhatsApp number in international digits and/or a Telegram username only when those channels are active.
 - Public forms use server-side validation, a session-bound CSRF token, a honeypot, a short hashed-IP submission throttle and SQL persistence. If SQL storage fails, the form reports an unavailable state rather than silently treating an untracked request as received. Set `VELORA_MAIL_RECIPIENT` and `VELORA_MAIL_SENDER` in `velora-private/.env` for email notifications; `includes/contact-config.php` reads these centralized values.
 
@@ -66,7 +66,7 @@ The site includes a privacy-conscious tawk.to launcher on every page. It does no
 
 ## Before publishing
 
-- The files in assets/data/model-search.json are blank metadata slots. Fill location, current availability, and badge values only after the business verifies them. Booking and membership pricing remains on request; clear availability promptly when schedules change.
+- The historical blank metadata snapshot is retained at velora-private/model-search.example.json for audit purposes only and is not served to visitors. Manage location, current availability and badges in the protected profile database after the business verifies them. Booking and membership pricing remains on request; clear availability promptly when schedules change.
 - Check every profile, service description, testimonial, image, and usage right. The site keeps the existing sample profile content and does not verify those claims.
 - Review privacy-policy/ for the actual legal operator, hosting/email providers, retention schedule, and any analytics or embedded third-party content. It is a template notice, not legal advice.
 - Add real social/messaging contacts in the JSON config or remove those channels. No competitor contact details are copied.
