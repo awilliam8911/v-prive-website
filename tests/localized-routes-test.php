@@ -19,6 +19,6 @@ $sitemap=$read('sitemap.php');
 foreach(['localized_slug','hreflang','translation_status','private_media_assets','scan_status=\'clean\'','identity_check','age_check','written_consent','image_release','age_statement','attribute_key=\'age\''] as $needle)if(!str_contains($sitemap,$needle))throw new RuntimeException('Localized sitemap alternates missing '.$needle);
 $translationData=$read('translation-data.php');if(!str_contains($translationData,"'languages'=>velora_i18n_languages()")||!str_contains($translationData,"'defaultLocale'=>".'$default'))throw new RuntimeException('Enabled locale list/default locale is not available to route switcher.');
 $site=$read('assets/theme/site.js');
-foreach(["page-data.php' + routeQuery","static-page-data.php' + staticRouteQuery","page.alternates"] as $needle)if(!str_contains($site,$needle))throw new RuntimeException('Localized CMS frontend integration missing '.$needle);
+foreach(["page-data.php' + routeQuery","static-page-data.php' + staticRouteQuery","page.alternates",'routeWithoutLocale','window.veloraPageDataReady'] as $needle)if(!str_contains($site,$needle))throw new RuntimeException('Localized CMS frontend integration missing '.$needle);
 foreach(['blog.php','blog-post.php'] as $blogPath){$blog=$read($blogPath);if(!str_contains($blog,'platform-runtime.js')||!str_contains($blog,'hreflang'))throw new RuntimeException('Localized blog runtime/canonical metadata missing in '.$blogPath);}
 echo "Localized CMS routes, navigation, site chrome, editor and sitemap regression checks passed.",PHP_EOL;
