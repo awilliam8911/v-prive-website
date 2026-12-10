@@ -101,6 +101,8 @@ jobs:
         run: php tests/static-page-cms-test.php
       - name: Run static page lifecycle permission tests
         run: php tests/static-page-lifecycle-test.php
+      - name: Run localized static page workflow tests
+        run: php tests/static-page-localizations-test.php
       - name: Run profile location association regression tests
         run: php tests/admin-profile-locations-test.php
 
