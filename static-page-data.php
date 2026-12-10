@@ -16,8 +16,9 @@ try{
         http_response_code(404);echo json_encode(['managed'=>false]);exit;
     }
     $pdo=velora_db();
-    $query=$pdo->prepare("SELECT page_title,main_html FROM static_page_sources WHERE route_path=:route AND status='published' LIMIT 1");
-    $query->execute(['route'=>$route]);$page=$query->fetch(PDO::FETCH_ASSOC);
+    $query=$pdo->prepare("SELECT s.page_title,s.main_html,t.page_title AS translated_title,t.main_html AS translated_html FROM static_page_sources s LEFT JOIN static_page_translations t ON t.static_page_id=s.id AND t.language_id=(SELECT id FROM languages WHERE locale=:locale AND is_enabled=1 LIMIT 1) AND t.translation_status='published' WHERE s.route_path=:route AND s.status='published' LIMIT 1");
+    $query->execute(['route'=>$route,'locale'=>$locale]);$page=$query->fetch(PDO::FETCH_ASSOC);
+    if($page&&is_string($page['translated_html']??null)){$page['page_title']=$page['translated_title'];$page['main_html']=$page['translated_html'];}
     if(!$page){http_response_code(404);echo json_encode(['managed'=>false]);exit;}
     $html=velora_sanitize_public_html((string)$page['main_html']);
     echo json_encode(['managed'=>true,'title'=>(string)$page['page_title'],'html'=>$html],JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE);
