@@ -20,6 +20,9 @@ AddType font/woff2 .woff2
   # Canonicalize direct requests for directory entry scripts to clean URLs.
   RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.php(?:[\s?]|$) [NC]
   RewriteRule ^(.*/)?index\.php$ /$1 [R=301,L,NE]
+  # Source directory templates contain legacy profile cards; never expose them as standalone files.
+  RewriteRule ^models/index\.php$ - [F,L,NC]
+  RewriteRule ^language/[a-z0-9-]+/index\.php$ - [F,L,NC]
   # Profile source snapshots are import-only; never serve them directly if canonicalization is bypassed.
   RewriteRule ^model/[a-z0-9-]+/index\.php$ - [F,L,NC]
   # Keep the PHP-generated sitemap endpoint canonical for crawlers and robots.txt.
