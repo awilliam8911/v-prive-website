@@ -22,6 +22,7 @@ try{
     if(!$page){http_response_code(404);echo json_encode(['managed'=>false]);exit;}
     $html=velora_sanitize_public_html((string)$page['main_html']);
     if ($route === 'index') $html = preg_replace('~<article\\b[^>]*class="[^"]*\\bvip-model-card\\b[^"]*"[^>]*>.*?</article>~is', '', $html) ?? $html;
+    if ($route === 'index') $html = preg_replace('~<li\\b[^>]*class="[^"]*\\btype-model\\b[^"]*"[^>]*>.*?</li>~is', '', $html) ?? $html;
     if ($route === 'models') $html = preg_replace('~<li\\b[^>]*class="[^"]*\\bwp-block-post\\b[^"]*"[^>]*>.*?</li>~is', '', $html) ?? $html;
     echo json_encode(['managed'=>true,'title'=>(string)$page['page_title'],'html'=>$html],JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE);
 }catch(Throwable $e){
