@@ -7,7 +7,7 @@
       else if (key === 'text') node.textContent = val;
       else node.setAttribute(key, String(val));
     });
-    if (value !== '') node.value = value;
+    if (value !== '') { if ('value' in node) node.value = value; else node.textContent = value; }
     return node;
   };
   const options = {
@@ -67,7 +67,6 @@
       article.append(remove); cardRows.append(article); renumber(); sync();
     };
     const renumber = () => Array.from(cardRows.children).forEach((row, i) => { row.querySelector('legend').textContent = 'Card ' + (i + 1); });
-    initialCards.forEach(addCard);
     add.addEventListener('click', () => addCard());
     add.disabled = cardRows.children.length >= 8;
     const previewShell = create('section', { className: 'admin-visual-preview', 'aria-label': 'Responsive section preview' });
@@ -115,6 +114,7 @@
       add.disabled = cardRows.children.length >= 8;
       root.dataset.eyebrow = eyebrowInput?.value || '';
     };
+    initialCards.forEach(addCard);
     root.addEventListener('input', sync); root.addEventListener('change', sync);
     [titleInput, bodyInput, eyebrowInput].filter(Boolean).forEach(input => input.addEventListener('input', sync));
     return { root, sync };
