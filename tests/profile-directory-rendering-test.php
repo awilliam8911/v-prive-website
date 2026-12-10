@@ -28,7 +28,7 @@ foreach ([
     "sm.scan_status='clean'",
     'p.biography',
     "profile_attributes WHERE is_excluded=0",
-    "return ['managed' => $managed, 'profiles' => array_values($profiles)]"
+    "return ['managed' => \$managed, 'profiles' => array_values(\$profiles)]"
 ] as $needle) {
     if (!str_contains($catalogue, $needle)) throw new RuntimeException('Shared public catalogue safeguard missing: ' . $needle);
 }
