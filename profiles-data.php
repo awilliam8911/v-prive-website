@@ -6,7 +6,7 @@ header('Cache-Control: private, no-store, max-age=0');
 try {
     require_once __DIR__ . '/includes/database.php';
     $pdo = velora_db();
-    $sql = "SELECT p.id,p.slug,p.display_name,p.profile_status,p.availability,p.is_directory_visible,p.is_featured,
+    $sql = "SELECT p.id,p.slug,p.display_name,p.profile_status,p.availability,p.is_directory_visible,p.is_featured,p.is_homepage_featured,
                    m.storage_name AS image_path,m.alt_text AS image_alt
             FROM profiles p
             LEFT JOIN profile_media pm ON pm.profile_id=p.id
