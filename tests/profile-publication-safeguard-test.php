@@ -18,7 +18,7 @@ foreach([
  [$view,"\$profile['availability'] === 'not_listed'",'availability gate'],
  [$view,'is_directory_visible,is_featured','profile visibility metadata for server-rendered robots policy'],
  [$view,"'noindex,follow'",'unlisted profile direct links are noindex'],
- [$view,"'index,follow'",'featured or directory profiles are indexable'],
+ [$view,"'index,follow'",'VIP, homepage or directory profiles are indexable'],
  [$view,'if (!$profile','missing profile denial'],
  [$view,'if(!$validMedia)velora_profile_404();','profile route requires an active public photo'],
  [$data,'public_pm.profile_id=p.id','directory and VIP data require an active public photo'],
@@ -46,7 +46,7 @@ foreach([
  [$data,'s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL','directory requires verified reviewer evidence'],
  [$admin,'The displayed age must be a numeric age of at least 18','admin publication requires adult age'],
  [$data,"WHERE p.profile_status='published'",'public directory publication gate'],
- [$data,'p.is_directory_visible=1 OR p.is_featured=1','public profile API only returns explicitly listed profiles'],
+ [$data,'p.is_directory_visible=1 OR p.is_featured=1 OR p.is_homepage_featured=1','public profile API only returns explicitly listed profiles'],
  [$sitemap,'p.is_directory_visible=1 OR p.is_featured=1','sitemap only discovers explicitly listed profiles'],
  [$data,'p.consent_confirmed=1','public directory consent gate'],
  [$data,"\$ageValues = \$profileData['attributes']['age'] ?? [];",'directory requires age evidence'],
@@ -60,7 +60,7 @@ foreach([
  if(!is_string($source)||!str_contains($source,$needle))throw new RuntimeException('Profile publication safeguard failed: '.$label);
 }
 if(str_contains($data,"'legacy_review'"))throw new RuntimeException('Legacy Review profiles must not be returned by the public directory endpoint.');
-if(preg_match('~<article\\b[^>]*class=["\\'][^"\\']*\\bvip-model-card\\b~i',(string)$home)||str_contains((string)$home,'href="/model/'))throw new RuntimeException('Raw homepage HTML must not expose unpublished VIP profile cards or routes.');
+if(preg_match('~<article\\b[^>]*class=["\\'][^"\\']*\\bvip-model-card\\b~i',(string)$home)||preg_match('~<li\\b[^>]*class="[^"]*\\btype-model\\b~i',(string)$home)||preg_match('~href="(?:https?://[^/]+)?/?model/[a-z0-9-]+/~i',(string)$home))throw new RuntimeException('Raw homepage HTML must not expose unpublished VIP profile cards or routes.');
 if(!is_string($staticSitemap)||preg_match('~<loc>https?://[^<]+/(?:model|service)/~i',$staticSitemap)===1)throw new RuntimeException('Static sitemap must not list model or service routes outside publication gates.');
 $indexRedirect=strpos($rules,'RewriteRule ^(.*/)?index\\.php$ /$1 [R=301,L,NE]');$sourceDeny=strpos($rules,'RewriteRule ^model/[a-z0-9-]+/index\\.php$ - [F,L,NC]');$profileRoute=strpos($rules,'RewriteRule ^model/([a-z0-9-]+)/?$ profile-view.php?slug=$1 [QSA,L,NC]');if($indexRedirect===false||$sourceDeny===false||$profileRoute===false||$indexRedirect>$sourceDeny||$sourceDeny>$profileRoute)throw new RuntimeException('Import-only model source files must not bypass the gated profile route.');
-echo "Public profiles, directory results and homepage VIP cards fail closed until SQL publication, age and consent checks pass.",PHP_EOL;
+echo "Public profiles, directory results, homepage model cards and VIP cards fail closed until SQL publication, placement, age and consent checks pass.",PHP_EOL;
