@@ -175,6 +175,7 @@ else:
 try:
     apache_rules = (ROOT / ".htaccess").read_text(encoding="utf-8")
     expected_apache_rules = [
+        'DirectoryIndex index.php index.html',
         'Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS',
         r'<FilesMatch "(^\.|^contact-config\.php$|^member-config\.php$|^member-lib\.php$)">',
         r"RewriteRule ^velora-private(?:/|$) - [F,L,NC]",
