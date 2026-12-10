@@ -203,7 +203,7 @@ $makeCard = static function (array $profile) use ($dom, $xpath, $templateCard, $
             $rawValue = trim((string)$values[0]);
             $valueText = $rawValue;
             $unitText = $defaultUnit;
-            if (preg_match('/^(\\d{1,3}(?:\\.\\d+)?)\\s*(.*)$/u', $rawValue, $parts)) {
+            if (preg_match('/^(\\d{1,3}(?:\\.\\d+)?)\\s*([a-zA-Z]*)$/u', $rawValue, $parts)) {
                 $valueText = $parts[1];
                 $unitText = trim((string)($parts[2] ?? '')) ?: $defaultUnit;
             }
