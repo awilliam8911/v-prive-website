@@ -55,7 +55,7 @@ The optional remote-backup, ClamAV and SEO-crawler `*_ENABLED` values are intent
 
 New installations should use the project-local `.env` as the single configuration source. Existing private PHP files such as `database.php`, `private-storage.php`, `backup-remote.php`, `malware-scan.php`, `seo-crawler.php` and `admin-setup.php` remain supported as backwards-compatible fallbacks during migration. The safe `*.example.php` templates remain in source control. Do not maintain conflicting values in both sources; after verifying the `.env` values on staging, remove obsolete populated PHP config files from the server.
 
-An explicitly configured `VELORA_DB_CONFIG` or `VELORA_ADMIN_SETUP_KEY_FILE` absolute path remains a legacy hosting-operator override; new deployments should keep application configuration inside the project-local private folder.
+An explicitly configured `VELORA_DB_CONFIG`, `VELORA_ADMIN_SETUP_KEY_FILE` or `VELORA_MFA_KEY_FILE` absolute path remains a legacy hosting-operator override; new deployments should keep application configuration inside the project-local private folder.
 
 ## Encryption and recovery
 
@@ -64,6 +64,7 @@ An explicitly configured `VELORA_DB_CONFIG` or `VELORA_ADMIN_SETUP_KEY_FILE` abs
 - If using `VELORA_BACKUP_ENCRYPTION_KEY_BASE64`, preserve an offline, recoverable copy of the exact key. Losing it makes encrypted backups unrecoverable.
 - If using the generated `velora-private/backup-encryption.key` file, preserve a protected offline copy and keep it out of GitHub and deployment ZIPs.
 - If moving an existing `velora-private/admin-mfa.key` into `.env`, base64-encode the exact existing 32 bytes. Do not replace it with a newly generated key while administrators have active TOTP enrollment; the previous key is required to decrypt their stored seeds.
+- If retaining the generated `velora-private/admin-mfa.key` file, preserve a protected offline copy and keep it out of GitHub and deployment ZIPs.
 - Rotate credentials after suspected exposure and verify that old backups remain decryptable before retiring old keys.
 - Never print environment values in logs, admin screens, diagnostics or browser output.
 - Use separate staging and production credentials; keep production debug disabled.
