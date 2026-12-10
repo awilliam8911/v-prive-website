@@ -180,6 +180,7 @@ $makeCard = static function (array $profile) use ($dom, $xpath, $templateCard, $
     if ($oldSpecs && $oldSpecs->parentNode) {
         $specs = $dom->createElement('div');
         $specs->setAttribute('class', $oldSpecs->getAttribute('class'));
+        if ($oldSpecs->hasAttribute('style')) $specs->setAttribute('style', $oldSpecs->getAttribute('style'));
         foreach (['age' => 'Age', 'height' => 'Height', 'weight' => 'Weight'] as $key => $label) {
             $values = $profile['attributes'][$key] ?? [];
             if (!$values) continue;
