@@ -1,35 +1,40 @@
 <?php
 declare(strict_types=1);
 $root=dirname(__DIR__);
-$html=file_get_contents($root.'/index.php');
-if($html===false)throw new RuntimeException('Homepage is missing.');
-$expected=['Angel','Anna','Chloe','Ella','Emily','Emma','Jenny','Lizzy','Monica','Nicole','Nina','Tina'];
-preg_match_all('/<article class="vip-model-card">([\\s\\S]*?)<\\/article>/i',$html,$matches);
-if(count($matches[1])!==count($expected))throw new RuntimeException('Homepage VIP section must contain exactly the 12 requested model cards.');
-$seen=[];
-foreach($matches[1] as $card){
- $alt=preg_match('/<img[^>]*\\balt="([^"]*)"/i',$card,$altMatch)?html_entity_decode($altMatch[1],ENT_QUOTES|ENT_HTML5,'UTF-8'):'';
- $name=preg_match('/<h3[^>]*>([\\s\\S]*?)<\\/h3>/i',$card,$nameMatch)?trim(strip_tags($nameMatch[1])):'';
- $slug=preg_match('~href="/model/([a-z0-9-]+)/"~i',$card,$slugMatch)?$slugMatch[1]:'';
- if($name===''||$alt!==$name)throw new RuntimeException('Homepage VIP image alt text must match its displayed profile name: '.$name);
- $cardImage=preg_match('/<img[^>]*\\bsrc="([^"]+)"/i',$card,$imageMatch)?basename((string)parse_url($imageMatch[1],PHP_URL_PATH)):'';
- if($cardImage===''||stripos($cardImage,$name.'photo_')!==0||!is_file($root.'/assets/uploads/2026/'.$cardImage))throw new RuntimeException('Homepage VIP photograph does not match the named profile: '.$name);
- if($slug!==strtolower($name))throw new RuntimeException('Homepage VIP profile route does not match its displayed name: '.$name);
- if(in_array($name,$seen,true))throw new RuntimeException('Duplicate VIP profile card: '.$name);
- $seen[]=$name;
+$home=file_get_contents($root.'/index.php');
+$directory=file_get_contents($root.'/models/index.php');
+$site=file_get_contents($root.'/assets/theme/site.js');
+$runtime=file_get_contents($root.'/assets/theme/platform-runtime.js');
+$profiles=file_get_contents($root.'/profiles-data.php');
+$staticPage=file_get_contents($root.'/static-page-data.php');
+$importer=file_get_contents($root.'/includes/content-import.php');
+$privateDirectory=file_get_contents($root.'/velora-private/model-directory-source.example.html');
+$vipManifest=json_decode((string)file_get_contents($root.'/velora-private/vip-featured.example.json'),true);
+$privateHtaccess=file_get_contents($root.'/velora-private/.htaccess');
+if(!is_string($home)||!is_string($directory)||!is_string($site)||!is_string($runtime)||!is_string($profiles)||!is_string($staticPage)||!is_string($importer)||!is_string($privateDirectory)||!is_array($vipManifest)||!is_string($privateHtaccess))throw new RuntimeException('Homepage and protected profile catalogue sources are required.');
+if(preg_match('~vip-model-card|/model/[a-z0-9-]+/|/assets/uploads/2026/[^"\']+~i',$home))throw new RuntimeException('Homepage source must not disclose static VIP names, routes or profile photographs.');
+if(!str_contains($home,'data-vip-gated="true"')||!str_contains($home,'class="vip-models-grid"')||!preg_match('~<section[^>]*vip-models-section[^>]*hidden~i',$home))throw new RuntimeException('VIP section must remain hidden and empty until approved profiles load.');
+if(preg_match('~<li[^>]*class=["\'][^"\']*wp-block-post[^"\']*["\']~i',$directory)||preg_match('~href=["\']/model/[a-z0-9-]+~i',$directory)||preg_match('~src=["\']/assets/uploads/2026/~i',$directory))throw new RuntimeException('Public directory source must not disclose static profile cards or photographs.');
+if(!str_contains($directory,'data-directory-gated="true"')||!str_contains($directory,'hidden'))throw new RuntimeException('Directory list must remain hidden until approved profiles load.');
+if(is_file($root.'/assets/data/model-search.json'))throw new RuntimeException('The ungated public model metadata JSON must be removed.');
+if(count($vipManifest)!==12)throw new RuntimeException('The protected VIP manifest must preserve exactly twelve selected profiles.');
+$vipSlugs=[];
+foreach($vipManifest as $entry){
+ if(!is_array($entry))throw new RuntimeException('VIP manifest entries must be objects.');
+ $slug=(string)($entry['slug']??'');$name=(string)($entry['alt']??'');$image=(string)($entry['image']??'');
+ if(!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$slug)||$name===''||isset($vipSlugs[$slug]))throw new RuntimeException('VIP manifest contains an invalid or duplicate profile.');
+ if(!str_starts_with($image,'/assets/uploads/2026/'))throw new RuntimeException('VIP manifest image must use an approved public upload path.');
+ $filename=basename((string)parse_url($image,PHP_URL_PATH));
+ if(!is_file($root.'/assets/uploads/2026/'.$filename)||stripos($filename,$name.'photo_')!==0)throw new RuntimeException('VIP manifest photograph does not match the selected profile: '.$slug);
+ if(!is_file($root.'/model/'.$slug.'/index.php'))throw new RuntimeException('VIP manifest route is missing: '.$slug);
+ $vipSlugs[$slug]=true;
 }
-sort($seen);$sorted=$expected;sort($sorted);
-if($seen!==$sorted)throw new RuntimeException('Homepage VIP section must contain exactly the approved twelve names.');
-foreach($expected as $name){
- $slug=strtolower($name);$path=$root.'/model/'.$slug.'/index.php';
- $page=is_file($path)?file_get_contents($path):false;
- if(!is_string($page)||!preg_match('~<h1[^>]*class="[^"]*wp-block-post-title[^"]*"[^>]*>\\s*'.$name.'\\s*</h1>~i',$page))throw new RuntimeException('Model page heading does not match route: '.$slug);
- if(!str_contains($page,'<link rel="canonical" href="/model/'.$slug.'/">'))throw new RuntimeException('Model page canonical URL does not match route: '.$slug);
- if(!preg_match('~<title>\\s*'.$name.'\\s+&#8211; Velora Privé</title>~i',$page))throw new RuntimeException('Model page title does not match route: '.$slug);
- if(!str_contains($page,'/booking/?companion='.$slug))throw new RuntimeException('Model booking link does not match route: '.$slug);
- if(!str_contains($page,'/assets/uploads/2026/'))throw new RuntimeException('Model page is missing its matched 2026 photo: '.$slug);
- preg_match_all('~<img[^>]*src="[^"]*/assets/uploads/2026/([^"]+)"~i',$page,$photoMatches);
- if(!$photoMatches[1])throw new RuntimeException('Model page has no matched gallery photos: '.$slug);
- foreach($photoMatches[1] as $photo){if(!is_file($root.'/assets/uploads/2026/'.$photo))throw new RuntimeException('Missing model photo asset: '.$photo);if(stripos($photo,$name.'photo_')!==0)throw new RuntimeException('Profile gallery contains a photograph assigned to a different name: '.$slug);}
-}
-echo "The 12 requested VIP cards, profile routes, booking links and named photo assets are consistent.",PHP_EOL;
+if(substr_count($privateDirectory,'<li')!==24||substr_count($privateDirectory,'/model/')<24)throw new RuntimeException('The protected directory source must preserve all 24 curated directory records.');
+if(!str_contains($privateHtaccess,'Require all denied'))throw new RuntimeException('Protected profile source manifests must be denied over HTTP.');
+foreach(["fetch('/profiles-data.php'","const createVipCard","const createDirectoryCard","profiles.filter((profile) => profile.featured)","profile.directory_visible","section.hidden = cards.length === 0","list.hidden = cards.length === 0"] as $needle)if(!str_contains($site,$needle))throw new RuntimeException('Approved profile rendering behavior is missing: '.$needle);
+if(str_contains($runtime,'vipSection')||str_contains($runtime,'vipCards'))throw new RuntimeException('Duplicate homepage VIP renderer must not reintroduce static profile cards.');
+if(!str_contains($staticPage,'vip-model-card')||!str_contains($staticPage,'wp-block-post'))throw new RuntimeException('Public static-page endpoint must strip legacy database snapshots containing static profile cards.');
+if(!str_contains($importer,'velora-private/model-directory-source.example.html')||!str_contains($importer,'velora-private/vip-featured.example.json'))throw new RuntimeException('Content importer must preserve the directory and VIP catalogues from protected manifests.');
+if(!str_contains($profiles,"WHERE p.profile_status='published'")||!str_contains($profiles,'p.consent_confirmed=1')||!str_contains($profiles,"record_type='withdrawal'"))throw new RuntimeException('Public profile API must retain publication, consent and withdrawal gates.');
+if(str_contains($site,'model-search.json')||str_contains($site,'vip-model-card">Angel'))throw new RuntimeException('Frontend must not contain static profile catalogue data.');
+echo "VIP and directory source privacy, protected import manifests and approval-gated rendering checks passed.",PHP_EOL;
