@@ -1,0 +1,80 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+$expectedCounts = [
+    'model' => 35,
+    'language' => 26,
+    'service' => 10,
+];
+foreach ($expectedCounts as $folder => $expected) {
+    $files = glob($root . '/' . $folder . '/*/index.php') ?: [];
+    if (count($files) !== $expected) {
+        throw new RuntimeException($folder . ' route count changed: expected ' . $expected . ', found ' . count($files) . '.');
+    }
+    foreach ($files as $file) {
+        if (!is_file($file) || preg_match('/<\\?(?:php|=)/i', (string)file_get_contents($file))) {
+            throw new RuntimeException('A converted public page contains executable PHP or is unreadable: ' . basename(dirname($file)) . '.');
+        }
+        if (is_file(dirname($file) . '/index.html')) {
+            throw new RuntimeException('A legacy HTML entry page remains beside its PHP replacement: ' . basename(dirname($file)) . '.');
+        }
+    }
+}
+
+$required = [
+    'index.php',
+    'booking/index.php',
+    'contact/index.php',
+    'faq/index.php',
+    'membership/index.php',
+    'models/index.php',
+    'privacy-policy/index.php',
+    'services/index.php',
+];
+foreach ($required as $relative) {
+    if (!is_file($root . '/' . $relative)) throw new RuntimeException('Required PHP public route is missing: ' . $relative . '.');
+}
+
+$expectedLegacyHtml = [
+    '404.html',
+    'uploads/brand/index.html',
+    'uploads/media/index.html',
+    'docs/legacy/homepage-snapshots/index-copy.html',
+    'docs/legacy/homepage-snapshots/index-copy-2.html',
+];
+$actualHtml = [];
+$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+foreach ($iterator as $entry) {
+    if ($entry->isFile() && strtolower($entry->getExtension()) === 'html') {
+        $actualHtml[] = str_replace(DIRECTORY_SEPARATOR, '/', substr($entry->getPathname(), strlen($root) + 1));
+    }
+}
+sort($actualHtml);
+sort($expectedLegacyHtml);
+if ($actualHtml !== $expectedLegacyHtml) {
+    throw new RuntimeException('Unexpected HTML files remain: ' . implode(', ', array_diff($actualHtml, $expectedLegacyHtml)) . '.');
+}
+
+$rules = (string)file_get_contents($root . '/.htaccess');
+foreach ([
+    'DirectoryIndex index.php index.html',
+    'RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.php(?:[\\s?]|$) [NC]',
+    'RewriteRule ^(.*/)?index\\.php$ /$1 [R=301,L,NE]',
+    'RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.(?:htm|html)(?:[\\s?]|$) [NC]',
+    'RewriteRule ^(.*/)?index\\.(?:htm|html)$ /$1 [R=301,L,NE]',
+]) {
+    if (!str_contains($rules, $needle)) throw new RuntimeException('PHP route canonicalization rule is missing: ' . $needle . '.');
+}
+
+$importer = (string)file_get_contents($root . '/includes/content-import.php');
+foreach ([
+    "glob(\$root . '/model/*/index.php')",
+    "'source_path'=>'model/' . \$slug . '/index.html'",
+    "\$sourceRelative=preg_replace('~/index\\.php$~','/index.html',\$relative)??\$relative;",
+    "\$sourceRelative=str_replace('index.php','index.html',\$relative);",
+]) {
+    if (!str_contains($importer, $needle)) throw new RuntimeException('Content importer lost PHP source or legacy source identity support: ' . $needle . '.');
+}
+
+echo "Public route PHP migration passed: 88 public pages, 35 models, 26 language routes, 10 services; legacy source identities and redirects preserved.\n";
