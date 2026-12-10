@@ -245,3 +245,6 @@ Use the cPanel Cron Jobs interface (no Terminal required). Ask HostSailor for th
 - Booking reminder worker: retain the existing configured reminder schedule and verify mail delivery before enabling.
 
 All workers are safe to leave unscheduled while their feature remains disabled or unconfigured. Confirm log handling, timeouts and execution frequency with the host.
+
+
+Schedule scripts/reconcile-safeguarding.php daily through cPanel Cron Jobs to expire safeguarding records after their configured expiry/review dates and revoke expired member grants. It does not delete evidence files or profile content. A verified withdrawal record immediately unlists the profile and revokes member/gallery access; the worker provides a second reconciliation path.
