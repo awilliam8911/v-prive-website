@@ -27,6 +27,7 @@ foreach($vipManifest as $entry){
  $filename=basename((string)parse_url($image,PHP_URL_PATH));
  if(!is_file($root.'/assets/uploads/2026/'.$filename)||stripos($filename,$name.'photo_')!==0)throw new RuntimeException('VIP manifest photograph does not match the selected profile: '.$slug);
  if(!is_file($root.'/model/'.$slug.'/index.php'))throw new RuntimeException('VIP manifest route is missing: '.$slug);
+ if(str_contains($home,$image)||str_contains($directory,$image))throw new RuntimeException('Selected VIP photograph must not be embedded in public static HTML: '.$slug);
  $vipSlugs[$slug]=true;
 }
 if(substr_count($privateDirectory,'<li')!==24||substr_count($privateDirectory,'/model/')<24)throw new RuntimeException('The protected directory source must preserve all 24 curated directory records.');
