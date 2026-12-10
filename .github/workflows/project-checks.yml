@@ -220,6 +220,8 @@ jobs:
         run: php tests/analytics-consent-test.php
       - name: Run localized routes regression tests
         run: php tests/localized-routes-test.php
+      - name: Run unified PHP public route migration tests
+        run: php tests/php-route-migration-test.php
       - name: Run managed header/footer and navigation regression tests
         run: php tests/site-chrome-test.php
       - name: Run Super Admin business identity regression tests
