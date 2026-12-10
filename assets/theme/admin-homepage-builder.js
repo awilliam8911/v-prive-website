@@ -63,12 +63,12 @@
       const input=editor.querySelector('[name="'+editField+'"]');if(!input)return;
       input.value=data.value;input.dispatchEvent(new Event('input',{bubbles:true}));
     }else{
-      const cardMatch=/^card_(title|body)_(\\d+)$/.exec(editField);if(!cardMatch)return;
+      const cardMatch=/^card_(title|body|button_label)_(\\d+)$/.exec(editField);if(!cardMatch)return;
       const index=Number(cardMatch[2]);if(!Number.isInteger(index)||index<0||index>7)return;
       const textarea=editor.querySelector('[name="content_data"]');if(!textarea)return;
       let contentData={};try{contentData=JSON.parse(textarea.value||'{}');}catch(_){return;}
       if(!contentData||typeof contentData!=='object'||Array.isArray(contentData)||!Array.isArray(contentData.cards)||!contentData.cards[index])return;
-      const key=cardMatch[1]==='title'?'title':'body';contentData.cards[index][key]=data.value;
+      const key=cardMatch[1];contentData.cards[index][key]=data.value;
       const cardControl=editor.querySelectorAll('.admin-visual-card')[index]?.querySelector('[data-card-field="'+key+'"]');
       if(cardControl){cardControl.value=data.value;cardControl.dispatchEvent(new Event('input',{bubbles:true}));}
       else textarea.value=JSON.stringify(contentData);
