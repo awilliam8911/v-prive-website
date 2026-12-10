@@ -7,7 +7,8 @@ if (!is_string($rules)) {
 }
 
 $sitemap = strpos($rules, 'RewriteRule ^sitemap\\.xml$ sitemap.php [L]');
-if ($sitemap === false || preg_match('/RewriteRule\\s+\^sitemap\\\\\\.xml\\$\\s+\\/sitemap\\.php\\s+\\[R=301/i', $rules) === 1) {
+$legacySitemapRedirect = strpos($rules, 'RewriteRule ^sitemap\\.xml$ /sitemap.php [R=301,L]');
+if ($sitemap === false || $legacySitemapRedirect !== false) {
     throw new RuntimeException('The XML sitemap must be served internally without a redirect to the PHP implementation.');
 }
 
