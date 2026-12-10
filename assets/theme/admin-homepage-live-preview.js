@@ -2,6 +2,12 @@
   'use strict';
   const frame=document.getElementById('velora-live-homepage'),status=document.getElementById('preview-status');
   if(!frame||!status)return;
+  const deviceStatus=document.getElementById('preview-device-status');
+  document.querySelectorAll('[data-preview-width]').forEach(button=>button.addEventListener('click',()=>{
+    const width=button.dataset.previewWidth||'100%';frame.style.width=width;frame.style.maxWidth=width==='100%'?'100%':width;frame.style.marginInline='auto';
+    document.querySelectorAll('[data-preview-width]').forEach(item=>item.setAttribute('aria-pressed',item===button?'true':'false'));
+    if(deviceStatus)deviceStatus.textContent=(width==='100%'?'Desktop':width==='768px'?'Tablet':'Mobile')+' viewport selected ('+width+').';
+  }));
   const markReady=()=>{
     const doc=frame.contentDocument;if(!doc)return false;
     const wrapper=doc.querySelector('[data-velora-home-builder]');
