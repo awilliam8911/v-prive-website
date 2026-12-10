@@ -69,6 +69,7 @@ $environmentKeys = [
     'VELORA_DB_USER',
     'VELORA_DB_PASSWORD',
     'VELORA_DB_PORT',
+    'VELORA_BAD_BOOL',
 ];
 $originalEnvironment = [];
 foreach ($environmentKeys as $key) $originalEnvironment[$key] = getenv($key);
