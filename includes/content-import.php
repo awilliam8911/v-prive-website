@@ -20,6 +20,8 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     $directoryImages = [];
     $featuredSlugs = [];
     $featuredImages = [];
+    $homepageFeaturedSlugs = [];
+    $homepageFeaturedImages = [];
     $directoryAttributes = [];
     $sourceHashes = [];
     $directoryCandidates = [$root . '/velora-private/model-directory-source.html', $root . '/velora-private/model-directory-source.example.html'];
@@ -80,7 +82,23 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
         $featuredImages[$cardSlug] = ['src'=>$imagePath,'alt'=>trim((string)($entry['alt'] ?? $cardSlug)),'base'=>$root];
     }
     if (count($featuredSlugs) !== 12) throw new RuntimeException('The protected VIP selection manifest must contain twelve unique valid profile slugs.');
-    foreach ([$directoryFile,$homepageFile,$vipManifestPath] as $catalogFile) if (is_file($catalogFile)) $sourceHashes[] = basename(dirname($catalogFile)) . '/' . basename($catalogFile) . ':' . hash_file('sha256',$catalogFile);
+    $homepageManifestCandidates = [$root . '/velora-private/homepage-featured.json', $root . '/velora-private/homepage-featured.example.json'];
+    $homepageManifestPath = '';
+    foreach ($homepageManifestCandidates as $candidate) if (is_file($candidate)) { $homepageManifestPath = $candidate; break; }
+    if ($homepageManifestPath === '') throw new RuntimeException('The protected homepage selection manifest is missing.');
+    $homepageManifest = json_decode((string)file_get_contents($homepageManifestPath), true);
+    if (!is_array($homepageManifest) || count($homepageManifest) !== 12) throw new RuntimeException('The protected homepage selection manifest must contain exactly twelve entries.');
+    foreach ($homepageManifest as $entry) {
+        if (!is_array($entry)) continue;
+        $cardSlug = strtolower(trim((string)($entry['slug'] ?? '')));
+        if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $cardSlug) || isset($homepageFeaturedSlugs[$cardSlug])) continue;
+        $imagePath = trim((string)($entry['image'] ?? ''));
+        if (!str_starts_with($imagePath, '/assets/uploads/') && !str_starts_with($imagePath, '/uploads/media/')) throw new RuntimeException('The protected homepage manifest contains an unsafe image path.');
+        $homepageFeaturedSlugs[$cardSlug] = true;
+        $homepageFeaturedImages[$cardSlug] = ['src'=>$imagePath,'alt'=>trim((string)($entry['alt'] ?? $cardSlug)),'base'=>$root];
+    }
+    if (count($homepageFeaturedSlugs) !== 12) throw new RuntimeException('The protected homepage selection manifest must contain twelve unique valid profile slugs.');
+    foreach ([$directoryFile,$homepageFile,$vipManifestPath,$homepageManifestPath] as $catalogFile) if (is_file($catalogFile)) $sourceHashes[] = basename(dirname($catalogFile)) . '/' . basename($catalogFile) . ':' . hash_file('sha256',$catalogFile);
     $files = glob($root . '/model/*/index.php') ?: [];
     sort($files, SORT_STRING);
     if ($onlySlugs !== null) {
@@ -139,8 +157,8 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                 $profileId = (int)$findBySlug->fetchColumn();
             }
             if ($profileId < 1) {
-                $insert = $pdo->prepare("INSERT INTO profiles(profile_key,slug,display_name,biography,age_statement,availability,profile_status,is_featured,is_directory_visible,consent_confirmed) VALUES(:key,:slug,:name,:bio,NULL,'not_listed','legacy_review',:featured,:directory_visible,0)");
-                $insert->execute(['key'=>'legacy-' . $slug,'slug'=>$slug,'name'=>$name,'bio'=>$biography !== '' ? $biography : null,'featured'=>isset($featuredSlugs[$slug]) ? 1 : 0,'directory_visible'=>isset($directorySlugs[$slug]) ? 1 : 0]);
+                $insert = $pdo->prepare("INSERT INTO profiles(profile_key,slug,display_name,biography,age_statement,availability,profile_status,is_featured,is_directory_visible,is_homepage_featured,consent_confirmed) VALUES(:key,:slug,:name,:bio,NULL,'not_listed','legacy_review',:featured,:directory_visible,:homepage_featured,0)");
+                $insert->execute(['key'=>'legacy-' . $slug,'slug'=>$slug,'name'=>$name,'bio'=>$biography !== '' ? $biography : null,'featured'=>isset($featuredSlugs[$slug]) ? 1 : 0,'directory_visible'=>isset($directorySlugs[$slug]) ? 1 : 0,'homepage_featured'=>isset($homepageFeaturedSlugs[$slug]) ? 1 : 0]);
                 $profileId = (int)$pdo->lastInsertId();
                 $result['profiles_created']++;
             } else {
@@ -177,7 +195,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                 $imageNodes = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," gallery-image ")][@src]');
             }
             $imageEntries = [];
-            $cover = $featuredImages[$slug] ?? $directoryImages[$slug] ?? null;
+            $cover = $featuredImages[$slug] ?? $homepageFeaturedImages[$slug] ?? $directoryImages[$slug] ?? null;
             if (is_array($cover)) $imageEntries[] = $cover;
             foreach ($imageNodes ?: [] as $imageNode) $imageEntries[] = ['src'=>(string)$imageNode->getAttribute('src'),'alt'=>(string)$imageNode->getAttribute('alt'),'base'=>dirname($file)];
             $seenPaths = [];
