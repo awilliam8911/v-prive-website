@@ -75,8 +75,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $page->execute(['path' => $sourceName]);
                 $seo = $pdo->prepare('SELECT COUNT(*) FROM seo_metadata WHERE og_image=:path');
                 $seo->execute(['path' => $sourceName]);
+                $static = $pdo->prepare('SELECT COUNT(*) FROM static_page_sources WHERE source_html LIKE :needle OR main_html LIKE :needle');
+                $static->execute(['needle' => '%' . $sourceName . '%']);
+                $pageBody = $pdo->prepare('SELECT COUNT(*) FROM page_translations WHERE body LIKE :needle');
+                $pageBody->execute(['needle' => '%' . $sourceName . '%']);
+                $blogBody = $pdo->prepare('SELECT COUNT(*) FROM blog_translations WHERE body LIKE :needle']);
+                $blogBody->execute(['needle' => '%' . $sourceName . '%']);
                 $shared = (int)$blog->fetchColumn() + (int)$service->fetchColumn()
-                    + (int)$page->fetchColumn() + (int)$seo->fetchColumn() > 0;
+                    + (int)$page->fetchColumn() + (int)$seo->fetchColumn()
+                    + (int)$static->fetchColumn() + (int)$pageBody->fetchColumn()
+                    + (int)$blogBody->fetchColumn() > 0;
 
                 if ($shared) {
                     $insert = $pdo->prepare("INSERT INTO media_assets(storage_name,original_name,mime_type,file_size,width,height,alt_text,visibility,media_status,uploaded_by)
