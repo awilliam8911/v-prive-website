@@ -83,7 +83,7 @@ function velora_backup_decrypt_file(string $path): string {
 }
 
 
-/** Read S3-compatible backup credentials only from the host-local private config file. */
+/** Read S3-compatible backup credentials from .env, with a legacy private-file fallback. */
 function velora_backup_remote_config(): ?array {
  $legacy=velora_private_config_file('backup-remote.php');
  $cfg=[
