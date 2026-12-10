@@ -85,8 +85,8 @@ function velora_backup_decrypt_file(string $path): string {
 
 /** Read S3-compatible backup credentials from .env, with a legacy private-file fallback. */
 function velora_backup_remote_config(): ?array {
- $remoteKeys=['VELORA_BACKUP_REMOTE_ENABLED','VELORA_BACKUP_REMOTE_ENDPOINT','VELORA_BACKUP_REMOTE_REGION','VELORA_BACKUP_REMOTE_BUCKET','VELORA_BACKUP_REMOTE_ACCESS_KEY_ID','VELORA_BACKUP_REMOTE_SECRET_ACCESS_KEY','VELORA_BACKUP_REMOTE_SESSION_TOKEN','VELORA_BACKUP_REMOTE_PREFIX','VELORA_BACKUP_REMOTE_SERVER_SIDE_ENCRYPTION'];
- $legacy=velora_env_any($remoteKeys)?[]:velora_private_config_file('backup-remote.php');
+ $useEnvironment=velora_env_value('VELORA_BACKUP_REMOTE_ENABLED')!==null;
+ $legacy=$useEnvironment?[]:velora_private_config_file('backup-remote.php');
  $cfg=[
   'enabled'=>velora_env_bool('VELORA_BACKUP_REMOTE_ENABLED',(bool)($legacy['enabled']??false)),
   'endpoint'=>velora_env_value('VELORA_BACKUP_REMOTE_ENDPOINT',(string)($legacy['endpoint']??''))??'',
