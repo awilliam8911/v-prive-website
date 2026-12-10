@@ -623,9 +623,8 @@ INSERT INTO payment_methods (method_key,label,is_enabled,sort_order) VALUES
 ('paypal','PayPal',1,5)
 ON DUPLICATE KEY UPDATE label=VALUES(label), is_enabled=VALUES(is_enabled), sort_order=VALUES(sort_order);
 
--- Record the baseline migration (001 is byte-for-byte identical to schema.sql).
-INSERT INTO schema_migrations (version, checksum) VALUES ('001_initial_schema', '87c88ac9df55361013dd5fccb9b496efd317d33961743ac52357561a8af51120');
-
+-- Record baseline migration 001 (identical to database/schema.sql).
+INSERT INTO schema_migrations (version, checksum) VALUES ('001_initial_schema', 'd7744f833ccf77328948a7a215b393409dd564d644648dfcf0bdc5841b64eb25');
 
 -- BEGIN 002_membership_requested_plan
 -- Retain the requested membership plan even when the plan catalogue is not yet configured.
@@ -644,7 +643,7 @@ PREPARE velora_requested_plan_stmt FROM @velora_requested_plan_sql;
 EXECUTE velora_requested_plan_stmt;
 DEALLOCATE PREPARE velora_requested_plan_stmt;
 -- END 002_membership_requested_plan
-INSERT INTO schema_migrations (version, checksum) VALUES ('002_membership_requested_plan', '2d14fd9f4bd4622f68123480f160a880eb0b2997e05b2ffd1b334bdf4ccbdd5e');
+INSERT INTO schema_migrations (version, checksum) VALUES ('002_membership_requested_plan', 'ca3d4cf07a5d73f1a5a00cb39c0499ceb8b0ea532d114d9f1ab3a38ed7cb97ef');
 
 -- BEGIN 003_faq_management_permission
 -- Add FAQ administration permission for existing installations.
@@ -655,7 +654,7 @@ INSERT IGNORE INTO role_permissions (role_id,permission_id)
 SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key='faqs.manage'
 WHERE r.role_key='super_admin';
 -- END 003_faq_management_permission
-INSERT INTO schema_migrations (version, checksum) VALUES ('003_faq_management_permission', '78780bd6ecf13ef88bfe2bae7806c18c1505a16a2824aea106b57f098ffefbf0');
+INSERT INTO schema_migrations (version, checksum) VALUES ('003_faq_management_permission', '2bd072a1c41379c2c5e3436d526baf289f3b54509567e7246f51bfee7c3f7223');
 
 -- BEGIN 004_admin_password_resets
 -- Store only hashes of single-use administrator password-reset tokens.
@@ -672,7 +671,7 @@ CREATE TABLE IF NOT EXISTS admin_password_resets (
   CONSTRAINT fk_admin_reset_user FOREIGN KEY (admin_user_id) REFERENCES admin_users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 -- END 004_admin_password_resets
-INSERT INTO schema_migrations (version, checksum) VALUES ('004_admin_password_resets', '10d2bd9b8f270c727c88062257f77cb035710169db25e1435ff15485db8850b0');
+INSERT INTO schema_migrations (version, checksum) VALUES ('004_admin_password_resets', 'bfb2de1a9145e7a0b015aa973e5a009b542456d005fa5f4c0ab1fd18c7697a7e');
 
 -- BEGIN 005_member_accounts
 -- SQL-backed member accounts with a one-time legacy JSON import marker.
@@ -697,7 +696,7 @@ CREATE TABLE IF NOT EXISTS member_account_imports (
   CONSTRAINT chk_member_account_import_singleton CHECK (id=1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 -- END 005_member_accounts
-INSERT INTO schema_migrations (version, checksum) VALUES ('005_member_accounts', '40e946154217d795a7c0c938fb919047393cde110ad53a82158fa26d42a43da0');
+INSERT INTO schema_migrations (version, checksum) VALUES ('005_member_accounts', '4f2d38dd832f9e5a061888280256b9d08cd1bae82f466d969ea675bb967bc311');
 
 -- BEGIN 006_profile_source_import
 -- Preserve the original public profile pages as editable database source records.
@@ -760,7 +759,7 @@ CREATE TABLE IF NOT EXISTS profile_attributes (
   CONSTRAINT fk_profile_attributes_profile FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 -- END 006_profile_source_import
-INSERT INTO schema_migrations (version, checksum) VALUES ('006_profile_source_import', 'a98d32f7e667f9fc2cf58cc7115c6e3347ee4b14fd02735d258c651ec4401c5f');
+INSERT INTO schema_migrations (version, checksum) VALUES ('006_profile_source_import', '9007201b4d17f5650665d7b6108be34f833fe984c3ef9568a2aa1ea16bc01203');
 
 -- BEGIN 007_service_source_import
 CREATE TABLE IF NOT EXISTS service_source_pages (
@@ -772,7 +771,7 @@ CREATE TABLE IF NOT EXISTS service_source_pages (
   CONSTRAINT fk_service_source_page FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 -- END 007_service_source_import
-INSERT INTO schema_migrations (version, checksum) VALUES ('007_service_source_import', 'f1a3a80e803f3994ea5d1de7a703b150062a336b095e32a4bdea358f0dc634ab');
+INSERT INTO schema_migrations (version, checksum) VALUES ('007_service_source_import', 'dc99dad2d8efaa6ae5c8c89a4bac0f675e782d9a97813153e51c3b58ca1aa795');
 
 -- BEGIN 008_static_page_cms
 CREATE TABLE IF NOT EXISTS static_page_sources (
@@ -796,7 +795,7 @@ CREATE TABLE IF NOT EXISTS static_page_sources (
   CONSTRAINT fk_static_page_editor FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 -- END 008_static_page_cms
-INSERT INTO schema_migrations (version, checksum) VALUES ('008_static_page_cms', '849df34ec2d8be08f0899fdb5a4d5e029232ba1930ef7c70624057aa6bd214de');
+INSERT INTO schema_migrations (version, checksum) VALUES ('008_static_page_cms', '503f53c3b18878ebce787487dfa200a5d6694aa9e0435279caadbd74320e1669');
 
 -- BEGIN 009_super_admin_website_themes
 -- Only Super Admin receives the authority to change the public website theme.
@@ -816,7 +815,7 @@ WHERE r.role_key='super_admin';
 INSERT IGNORE INTO site_settings (setting_key,setting_value,is_sensitive)
 VALUES ('appearance.theme','classic',0);
 -- END 009_super_admin_website_themes
-INSERT INTO schema_migrations (version, checksum) VALUES ('009_super_admin_website_themes', '0d2d7fd9792bbb3deb2d47c242d4aaf765fdcb2c174fe748b3142064f23f6d45');
+INSERT INTO schema_migrations (version, checksum) VALUES ('009_super_admin_website_themes', '04410a62fd2a4bca06c3944de8d8e20d356173fcb0966e1ec14e107edf4fcb20');
 
 -- BEGIN 010_platform_operations
 -- Velora Privé platform operations: bookings, safeguarding, privacy, publishing,
@@ -1148,4 +1147,4 @@ SELECT r.id,p.id FROM roles r CROSS JOIN permissions p
 WHERE r.role_key='super_admin'
 AND p.permission_key IN ('platform.manage','booking.manage','safeguarding.manage','privacy.manage','security.monitor','analytics.read','publishing.manage','backup.manage');
 -- END 010_platform_operations
-INSERT INTO schema_migrations (version, checksum) VALUES ('010_platform_operations', '9a57437fa26ac10beae9154370469af8aeafe41efd2681a8331dddf602fb2a15');
+INSERT INTO schema_migrations (version, checksum) VALUES ('010_platform_operations', 'b6a36610cbf08f6103d5857344c28a102d7aa67ae2954cd7397443de92737cad');
