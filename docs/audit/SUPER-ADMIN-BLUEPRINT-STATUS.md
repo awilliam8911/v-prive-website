@@ -1,13 +1,13 @@
 # Velora Privé — Current Super Admin and platform implementation status
 
 **Audit date:** 10 December 2026  
-**Release candidate:** feature/code-completion-program (PR #14 pending CI/merge)  
+**Merged main:** f958f1331d433c84155d5bbb0ac9a1857f66dac1 (PR #14 merged; CI run 48461454972 passed)  
 **Starting point:** main@8ff696c711ba21e07a744cc21b1ee982d28bf9e9  
 **Scope:** Source-level repository audit and remediation. This is not a HostSailor deployment certificate, penetration test, legal opinion or live-data verification.
 
 ## Executive finding
 
-The repository contains a substantial PHP/MySQL platform: 29 numbered database migrations, permission-gated Super Admin modules, public data endpoints, content import/rendering workflows and a PHP 8.3/8.4/8.5/8.6 CI matrix. The follow-on code-completion PR adds outbound webhooks, encrypted remote backups, optional ClamAV scanning, booking capacity, internal SEO crawling, central MFA policy, two-person approvals and localized CMS routes. The original classic theme, five payment methods and approved address are protected project requirements.
+The repository contains a substantial PHP/MySQL platform: 29 numbered database migrations, permission-gated Super Admin modules, public data endpoints, content import/rendering workflows and a PHP 8.3/8.4/8.5/8.6 CI matrix. The merged code-completion tranche adds outbound webhooks, encrypted remote backups, optional ClamAV scanning, booking capacity, internal SEO crawling, central MFA policy, two-person approvals, localized CMS routes and safeguarding expiry/withdrawal automation. The original classic theme, five payment methods and approved address are protected project requirements.
 
 The codebase is **not yet production-accepted**. Some requested functionality is intentionally gated on verified owner information or external hosting/provider capabilities. A green CI run proves repository checks only; it does not prove that HostSailor's database, mail, private storage, cron, Apache configuration or browser behavior works.
 
