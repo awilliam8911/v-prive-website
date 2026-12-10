@@ -20,6 +20,8 @@ The Details screen supports adding, editing and removing imported or owner-suppl
 
 The Photos screen supports uploading and attaching images, adding from the media library, replacing the primary photograph, changing the primary image, removing an image from one profile and deleting an unused uploaded copy. Shared assets cannot be deleted while other content records still reference them. Original bundled project assets are retained rather than physically removed.
 
+Profile-context uploads made from the Photos screen are stored under `/uploads/profile-media/`, which is denied by Apache and served only through the publication-gated `/profile-media.php` endpoint. Do not upload a profile photograph from the general media-library form without a profile context; general site media remains publicly accessible. If older profile photographs are still stored in `/uploads/media/`, use the **Move them into protected storage** link on the profile's Photos screen and process each batch until the remaining count reaches zero. The original is retained when it is also referenced by public editorial, service or SEO content.
+
 
 ### Services
 Create, edit and archive service records. New records should remain Draft until their description and commercial claims are owner-approved. Published services can appear in the public booking service selector. The existing static service options remain as a fallback when no SQL services are published.
