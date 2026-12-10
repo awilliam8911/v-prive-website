@@ -7,8 +7,8 @@ $booking=file_get_contents($root.'/booking/index.php');
 $locations=file_get_contents($root.'/assets/theme/locations.js');
 $directory=file_get_contents($root.'/models/index.php');
 if($features===false||$site===false||$booking===false||$locations===false||$directory===false)throw new RuntimeException('Frontend directory source files are missing.');
-if(!str_contains($features,"fetch('/models/'"))throw new RuntimeException('Booking profile selector must use the public profile directory.');
-if(!str_contains($features,"new RegExp('^/model/([a-z0-9-]+)/?$','i')"))throw new RuntimeException('Public profile route matching is missing.');
+if(!str_contains($features,"fetch('/profiles-data.php'"))throw new RuntimeException('Booking profile selector must use the publication-gated profile API.');
+if(!str_contains($features,'profile.directory_visible'))throw new RuntimeException('Booking profile selector must respect public directory visibility.');
 if(str_contains($features,'"slug":"ahmed"')||str_contains($features,'"slug":"takumi"'))throw new RuntimeException('Booking must not use a hard-coded partial profile list.');
 if(str_contains($site,"const modelForm = document.querySelector('#model-filter')"))throw new RuntimeException('Duplicate model filter controller remains in site.js.');
 if(substr_count($booking,'velora-features.js')!==1)throw new RuntimeException('Booking page must load the feature controller exactly once.');
@@ -19,4 +19,6 @@ if(!str_contains($directory,'<details class="model-filter-advanced">')||!str_con
 if(!str_contains($features,"const form=document.querySelector('#model-filter')")||!str_contains($features,'model-filter-empty')||!str_contains($features,'age-asc'))throw new RuntimeException('Unified directory search, sort and empty state are missing.');
 if(substr_count($features,"const form=document.querySelector('#model-filter')")!==1)throw new RuntimeException('Directory filter controller must be defined exactly once.');
 if(str_contains($features,'innerHTML'))throw new RuntimeException('Directory filters must use safe DOM APIs.');
+if(str_contains($features,'model-search.json')||str_contains($features,"fetch('/models/'"))throw new RuntimeException('Public profile metadata must not use an ungated static catalogue.');
+if(!str_contains($site,'createDirectoryCard')||!str_contains($site,'list.hidden = cards.length === 0'))throw new RuntimeException('Directory cards must be created only after the gated API responds.');
 echo "Booking, locations and progressive profile-directory synchronization checks passed.",PHP_EOL;
