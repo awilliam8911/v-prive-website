@@ -40,7 +40,7 @@ try {
     $profiles = [];
     foreach ($rows as $row) {
         $slug = (string)$row['slug'];
-        if (!isset($profiles[$slug])) $profiles[$slug] = ['id'=>(int)$row['id'],'slug'=>$slug,'name'=>(string)$row['display_name'],'directory_visible'=>(bool)$row['is_directory_visible'],'featured'=>(bool)$row['is_featured'],'image'=>null,'alt'=>'','attributes'=>[]];
+        if (!isset($profiles[$slug])) $profiles[$slug] = ['id'=>(int)$row['id'],'slug'=>$slug,'name'=>(string)$row['display_name'],'directory_visible'=>(bool)$row['is_directory_visible'],'featured'=>(bool)$row['is_featured'],'availability'=>(string)$row['availability'],'image'=>null,'alt'=>'','attributes'=>[]];
         $path = (string)($row['image_path'] ?? '');
         if ($profiles[$slug]['image'] === null && (str_starts_with($path,'/assets/uploads/') || str_starts_with($path,'/uploads/media/'))) {
             $profiles[$slug]['image'] = $path;
