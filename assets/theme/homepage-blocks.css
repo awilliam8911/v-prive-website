@@ -1,0 +1,26 @@
+/* SQL-backed homepage sections; used identically by public and authenticated preview renderers. */
+.velora-homepage-blocks{position:relative;isolation:isolate;width:100%;margin:0 auto;max-width:1440px}
+.velora-homepage-blocks-preview-banner{position:sticky;top:0;z-index:9999;padding:12px 18px;background:#30281f;color:#fff;text-align:center;font:600 12px/1.4 Arial,sans-serif;letter-spacing:.08em}
+.velora-homepage-block{margin:24px auto;padding:clamp(28px,5vw,72px);background:#f6f1e8;color:#27231e}
+.velora-homepage-block[data-theme=dark],.velora-homepage-block[data-background=ink]{background:#17191d;color:#f7f4ed}
+.velora-homepage-block[data-theme=brand],.velora-homepage-block[data-background=brand]{background:#30281f;color:#f7f4ed}
+.velora-homepage-block[data-theme=muted],.velora-homepage-block[data-background=soft]{background:#e7e3dc;color:#30281f}
+.velora-homepage-block[data-background=surface]{background:#fff;color:#27231e}
+.velora-homepage-block[data-alignment=center]{text-align:center}
+.velora-homepage-block[data-alignment=right]{text-align:right}
+.velora-homepage-block-inner{max-width:1120px;margin:auto}
+.velora-homepage-block[data-layout=wide] .velora-homepage-block-inner{max-width:none}
+.velora-homepage-block[data-layout=split] .velora-homepage-block-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;align-items:center}
+.velora-homepage-block[data-layout=banner]{padding:clamp(42px,8vw,110px)}
+.velora-homepage-block-eyebrow{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase}
+.velora-homepage-block h2{font:500 clamp(2rem,5vw,4rem)/1.08 Georgia,serif}
+.velora-homepage-block-inner>p:not(.velora-homepage-block-eyebrow){max-width:760px;font-size:1.05rem;line-height:1.8}
+.velora-homepage-block-button{display:inline-block;margin-top:1rem;padding:.85rem 1.3rem;border:1px solid currentColor;color:inherit;text-decoration:none}
+.velora-homepage-block-image{display:block;max-width:min(100%,560px);max-height:440px;object-fit:cover;margin:0 auto 1.2rem}
+.velora-homepage-block[data-image-position=left] .velora-homepage-block-image{margin-left:0}
+.velora-homepage-block-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-top:1.5rem}
+.velora-homepage-block-card{padding:1rem;border:1px solid currentColor}
+.velora-homepage-block-card img{display:block;width:100%;height:190px;object-fit:cover}
+.velora-homepage-blocks [contenteditable=true]{outline:1px dashed transparent;outline-offset:4px;cursor:text}
+.velora-homepage-blocks [contenteditable=true]:hover,.velora-homepage-blocks [contenteditable=true]:focus{outline-color:#b28a55;background:rgba(178,138,85,.09)}
+@media(max-width:680px){.velora-homepage-block[data-layout=split] .velora-homepage-block-inner{display:block}.velora-homepage-block{padding:24px 16px}}
