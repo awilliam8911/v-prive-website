@@ -16,7 +16,7 @@ function velora_file_backup_create(PDO $pdo,?int $actorId=null):int{
   $iterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root,FilesystemIterator::SKIP_DOTS),RecursiveIteratorIterator::LEAVES_ONLY);
   foreach($iterator as $file){
    if(!$file->isFile()||$file->isLink())continue;$absolute=$file->getPathname();$relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($absolute,strlen($root)+1));
-   if(str_starts_with($relative,'.git/')||str_starts_with($relative,'node_modules/')||str_starts_with($relative,'velora-private/'))continue;
+   if(str_starts_with($relative,'.git/')||str_starts_with($relative,'node_modules/')||str_starts_with($relative,'velora-private/')||str_starts_with($relative,'includes/.private/'))continue;
    if(str_starts_with($relative,'vendor/')||str_starts_with($relative,'cache/'))continue;
    if(!$zip->addFile($absolute,$relative))throw new RuntimeException('Could not add project file to archive.');$manifest[]=$relative;
   }
