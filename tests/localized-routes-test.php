@@ -12,7 +12,7 @@ foreach(['pathLocale','defaultLocale','history.replaceState','velora-locale','ve
 $structure=$read('site-structure-data.php');
 foreach(['nav.','chrome.header.tagline','chrome.footer.tagline'] as $needle)if(!str_contains($structure,$needle))throw new RuntimeException('Localized navigation/chrome labels missing '.$needle);
 $resolver=$read('localized-route.php');
-foreach(['translation_status','localized_slug','realpath','profile-view.php','blog-post.php','service-view.php','velora-private','admin','404.html'] as $needle)if(!str_contains($resolver,$needle))throw new RuntimeException('Localized route resolver missing '.$needle);
+foreach(['translation_status','localized_slug','realpath','profile-view.php','blog-post.php','service-view.php','velora-private','admin','404.html','index.php'] as $needle)if(!str_contains($resolver,$needle))throw new RuntimeException('Localized route resolver missing '.$needle);
 $admin=$read('admin/page-localizations.php');
 foreach(['content.translate','translation_status','localized_slug','page_section_translations','translations.publish','UNION SELECT id AS page_id'] as $needle)if(!str_contains($admin,$needle))throw new RuntimeException('Localized CMS editor missing '.$needle);
 $sitemap=$read('sitemap.php');
