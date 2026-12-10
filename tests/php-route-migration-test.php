@@ -30,7 +30,7 @@ foreach ($publicIterator as $entry) {
     if ($relative === 'admin/index.php') continue;
     $publicEntries[] = $relative;
     $source = file_get_contents($entry->getPathname());
-    if (!is_string($source) || preg_match('/<\\\\?(?:php|=)/i', $source)) {
+    if (!is_string($source) || preg_match('/<\\?(?:php|=)/i', $source)) {
         throw new RuntimeException('A public PHP route contains executable PHP rather than the preserved page markup: ' . $relative . '.');
     }
 }
