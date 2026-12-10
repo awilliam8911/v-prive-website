@@ -113,7 +113,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     'duplicated_for_shared_content' => $shared,
                 ]);
                 $pdo->commit();
-                if (!$shared) @unlink($source);
+                if (!$shared && is_file($source) && !@unlink($source)) $errors[] = 'Media #' . $id . ' was migrated, but its original public copy could not be removed. Remove that exact old file in cPanel File Manager after confirming the protected copy is present.';
                 $migrated++;
             } catch (Throwable $e) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
