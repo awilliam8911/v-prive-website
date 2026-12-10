@@ -1,7 +1,10 @@
 Options -Indexes
+<IfModule mod_mime.c>
+  RemoveHandler .php .php3 .php4 .php5 .php7 .php8 .pht .phtml .phar
+</IfModule>
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
 </IfModule>
-<FilesMatch "(?i)\.(php[0-9]?|phtml|phar|cgi|pl|py|sh|shtml|htaccess)$">
+<FilesMatch "(?i)\\.(php[0-9.]*|pht|phtml|phar|cgi|pl|py|sh|shtml|htaccess)$">
   Require all denied
 </FilesMatch>
