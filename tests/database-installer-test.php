@@ -26,7 +26,7 @@ if (count($migrations) !== 35) {
     throw new RuntimeException('Expected exactly 35 numbered source migrations; found ' . count($migrations) . '.');
 }
 
-$previousPosition = -1;
+$previousChecksumPosition = -1;\n$previousBodyPosition = -1;
 foreach ($migrations as $index => $path) {
     $version = basename($path, '.sql');
     $source = file_get_contents($path);
@@ -39,10 +39,10 @@ foreach ($migrations as $index => $path) {
         throw new RuntimeException('Missing, duplicate or incorrect SHA-256 registration for migration: ' . $version);
     }
     $recordPosition = strpos($master, $record);
-    if ($recordPosition === false || $recordPosition <= $previousPosition) {
+    if ($recordPosition === false || $recordPosition <= $previousChecksumPosition) {
         throw new RuntimeException('Migration checksums are not registered in numeric order at: ' . $version);
     }
-    $previousPosition = $recordPosition;
+    $previousChecksumPosition = $recordPosition;
 
     if ($index === 0) {
         continue; // 001 is represented by schema.sql and is checksum-registered above.
@@ -62,7 +62,7 @@ foreach ($migrations as $index => $path) {
     if (trim($embedded) !== trim($source)) {
         throw new RuntimeException('Embedded SQL differs from the source migration: ' . $version);
     }
-    if ($startPosition < $previousPosition && $index > 1) {
+    if ($startPosition <= $previousBodyPosition) {
         throw new RuntimeException('Migration body order is inconsistent: ' . $version);
     }
 }
