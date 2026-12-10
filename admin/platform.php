@@ -150,13 +150,17 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     if($startDt&&$endDt&&$endDt<=$startDt)throw new RuntimeException('The announcement end time must be later than the start time.');
     if($status==='scheduled'){if(!$startDt)throw new RuntimeException('Choose a start time for a scheduled announcement.');$status='published';}if($status==='published'&&$startDt&&$startDt>new DateTimeImmutable('now'))$status='published';
     $pdo->prepare('UPDATE site_announcements SET status=:status,starts_at=:starts,ends_at=:ends WHERE id=:id')->execute(['status'=>$status,'starts'=>$startDt?$startDt->format('Y-m-d H:i:s'):null,'ends'=>$endDt?$endDt->format('Y-m-d H:i:s'):null,'id'=>$id]);
+    $pdo->prepare("UPDATE announcement_review_requests SET status='withdrawn' WHERE announcement_id=:id AND status IN ('in_review','approved')")->execute(['id'=>$id]);
     velora_admin_audit((int)$actor['id'],'announcement.status_changed','announcement',(string)$id,'success',['status'=>$status]);header('Location:/admin/platform.php?tab=publishing&saved=1',true,303);exit;
    }elseif($action==='blog_status'){
     if(!velora_admin_can('publishing.manage'))throw new RuntimeException('Not permitted.');
     $status=(string)($_POST['status']??'');if(!is_int($id)||$id<1||!in_array($status,['draft','published','archived','deleted'],true))throw new RuntimeException('Invalid blog status.');
     if($status==='published')throw new RuntimeException('Direct journal publication is disabled. Use the version-bound Editorial Review and Release queue.');
     
-    $pdo->prepare('UPDATE blog_posts SET status=:status,published_at=IF(:published=1,COALESCE(published_at,NOW()),published_at) WHERE id=:id')->execute(['status'=>$status,'published'=>$status==='published'?1:0,'id'=>$id]);velora_admin_audit((int)$actor['id'],'blog.status_changed','blog_post',(string)$id,'success',['status'=>$status]);header('Location:/admin/platform.php?tab=publishing&saved=1',true,303);exit;
+    $pdo->prepare('UPDATE blog_posts SET status=:status,published_at=IF(:published=1,COALESCE(published_at,NOW()),published_at) WHERE id=:id')->execute(['status'=>$status,'published'=>$status==='published'?1:0,'id'=>$id]);
+    $pdo->prepare("UPDATE scheduled_content SET status='cancelled' WHERE entity_type='blog_post' AND entity_id=:id AND status='pending'")->execute(['id'=>$id]);
+    $pdo->prepare("UPDATE editorial_review_requests SET status='withdrawn' WHERE post_id=:id AND status IN ('in_review','changes_requested','approved','scheduled')")->execute(['id'=>$id]);
+    velora_admin_audit((int)$actor['id'],'blog.status_changed','blog_post',(string)$id,'success',['status'=>$status]);header('Location:/admin/platform.php?tab=publishing&saved=1',true,303);exit;
    }elseif($action==='testimonial_decision'){
     if(!velora_admin_can('publishing.manage'))throw new RuntimeException('Not permitted.');
     $decision=(string)($_POST['decision']??'');$consentReference=trim((string)($_POST['consent_reference']??''));$consentScope=trim((string)($_POST['consent_scope']??''));if(!is_int($id)||$id<1||!in_array($decision,['approved','rejected','withdrawn'],true)||strlen($consentReference)>255||strlen($consentScope)>500)throw new RuntimeException('Invalid testimonial decision or consent reference.');
