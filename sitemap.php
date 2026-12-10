@@ -8,7 +8,14 @@ $base=velora_app_url();
 function sitemap_xml(string $v):string{return htmlspecialchars($v,ENT_XML1|ENT_QUOTES,'UTF-8');}
 $urls=[];
 $static=@file_get_contents(__DIR__.'/sitemap.xml');
-if(is_string($static)&&preg_match_all('~<loc>\s*(https?://[^<]+)\s*</loc>~i',$static,$matches))foreach($matches[1] as $url)$urls[$url]=['lastmod'=>null,'alternates'=>[]];
+if(is_string($static)&&preg_match_all('~<loc>\s*(https?://[^<]+)\s*</loc>~i',$static,$matches)){
+ foreach($matches[1] as $url){
+  $decoded=html_entity_decode((string)$url,ENT_QUOTES|ENT_XML1,'UTF-8');$path=parse_url($decoded,PHP_URL_PATH);
+  if(is_string($path)&&str_starts_with($path,'/')&&!str_contains(rawurldecode($path),'..')){
+   $canonical=$base.$path;$urls[$canonical]=['lastmod'=>null,'alternates'=>[]];
+  }
+ }
+}
 try{
  $pdo=velora_db();
  $languageRows=$pdo->query('SELECT id,locale,is_default FROM languages WHERE is_enabled=1 ORDER BY is_default DESC')->fetchAll();$defaultLocale='en';foreach($languageRows as $language)if((int)$language['is_default']===1)$defaultLocale=(string)$language['locale'];
