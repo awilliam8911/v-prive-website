@@ -26,7 +26,8 @@ function member_private_dir(): string {
             throw new RuntimeException('The project-local velora-private directory must use 0700 permissions.');
         }
     }
-    $dir = $configured !== '' ? $configured : $privateRoot . DIRECTORY_SEPARATOR . 'member-data';
+    $legacyMemberDirectory = __DIR__ . DIRECTORY_SEPARATOR . '.private';
+    $dir = $configured !== '' ? $configured : (is_dir($legacyMemberDirectory) && !is_link($legacyMemberDirectory) ? $legacyMemberDirectory : $privateRoot . DIRECTORY_SEPARATOR . 'member-data');
     if (is_link($dir)) throw new RuntimeException('Member storage cannot be a symbolic link.');
     if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
         throw new RuntimeException('Private member storage is unavailable.');
@@ -39,7 +40,9 @@ function member_private_dir(): string {
     $insideDocumentRoot = $documentRoot !== false && ($real === $documentRoot || str_starts_with($real, rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR));
     $insideProjectRoot = $real === $projectRoot || str_starts_with($real, rtrim($projectRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR);
     $insidePrivateRoot = $real === $privateRoot || str_starts_with($real, rtrim($privateRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR);
-    if (($insideDocumentRoot || $insideProjectRoot) && !$insidePrivateRoot) {
+    $legacyMemberReal = realpath($legacyMemberDirectory);
+    $isLegacyMemberDirectory = $legacyMemberReal !== false && $real === $legacyMemberReal;
+    if (($insideDocumentRoot || $insideProjectRoot) && !$insidePrivateRoot && !$isLegacyMemberDirectory) {
         throw new RuntimeException('Member storage inside the project must remain under the protected velora-private directory.');
     }
     if (DIRECTORY_SEPARATOR === '/') {
