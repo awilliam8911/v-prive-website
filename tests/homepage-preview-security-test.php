@@ -15,7 +15,7 @@ foreach([
  [$runtime,'/admin/homepage-preview-data.php','admin-scoped preview endpoint'],
  [$runtime,'data.preview === true','server-authorized preview flag'],
  [$runtime,'ADMIN PREVIEW','preview warning banner'],
- [$builder,'/?velora_preview=1','Super Admin preview link']
+ [$builder,'/admin/homepage-live-preview.php','Super Admin authenticated live preview link']
 ] as [$source,$needle,$label]){
  if(!is_string($source)||!str_contains($source,$needle))throw new RuntimeException('Homepage preview security check failed: '.$label);
 }
