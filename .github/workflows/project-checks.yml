@@ -71,6 +71,8 @@ jobs:
 
       - name: Run database schema and migration regression tests
         run: php tests/database-schema-test.php
+      - name: Run consolidated fresh-install database regression tests
+        run: php tests/database-installer-test.php
       - name: Run external database configuration regression test
         run: php tests/database-config-path-test.php
       - name: Run project-local private configuration regression test

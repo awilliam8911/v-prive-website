@@ -10,10 +10,11 @@ CREATE TABLE IF NOT EXISTS blog_categories (
  CONSTRAINT fk_blog_category_actor FOREIGN KEY (created_by) REFERENCES admin_users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- languages.id is SMALLINT UNSIGNED; every child FK must use the identical integer width and sign.
 CREATE TABLE IF NOT EXISTS blog_category_translations (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
  category_id BIGINT UNSIGNED NOT NULL,
- language_id BIGINT UNSIGNED NOT NULL,
+ language_id SMALLINT UNSIGNED NOT NULL,
  name VARCHAR(160) NOT NULL,
  description TEXT NULL,
  UNIQUE KEY uq_blog_category_locale (category_id,language_id),
@@ -34,7 +35,7 @@ CREATE TABLE IF NOT EXISTS blog_tags (
 CREATE TABLE IF NOT EXISTS blog_tag_translations (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
  tag_id BIGINT UNSIGNED NOT NULL,
- language_id BIGINT UNSIGNED NOT NULL,
+ language_id SMALLINT UNSIGNED NOT NULL,
  name VARCHAR(120) NOT NULL,
  UNIQUE KEY uq_blog_tag_locale (tag_id,language_id),
  CONSTRAINT fk_blog_tag_translation_tag FOREIGN KEY (tag_id) REFERENCES blog_tags(id) ON DELETE CASCADE,
@@ -60,7 +61,7 @@ CREATE TABLE IF NOT EXISTS blog_post_tags (
 CREATE TABLE IF NOT EXISTS blog_post_revisions (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
  post_id BIGINT UNSIGNED NOT NULL,
- language_id BIGINT UNSIGNED NOT NULL,
+ language_id SMALLINT UNSIGNED NOT NULL,
  revision_no INT UNSIGNED NOT NULL,
  snapshot_json MEDIUMTEXT NOT NULL,
  changed_by BIGINT UNSIGNED NULL,
