@@ -66,6 +66,8 @@ if (file_exists($envPath) || is_link($envPath)) {
 $originalDirMode = fileperms($privateDir) & 0777;
 $environmentKeys = [
     'VELORA_ENV_TEST_VALUE',
+    'VELORA_APP_ENV',
+    'VELORA_APP_URL',
     'VELORA_DB_CONFIG',
     'VELORA_DB_HOST',
     'VELORA_DB_NAME',
@@ -95,6 +97,8 @@ $setupSecret = 'test-only-one-time-setup-secret-32-chars';
 try {
     chmod($privateDir, 0700);
     $dotenv = "VELORA_ENV_TEST_VALUE=from-file\n"
+        . "VELORA_APP_ENV=staging\n"
+        . "VELORA_APP_URL=https://staging.example.com\n"
         . "VELORA_APP_DEBUG=false\n"
         . "VELORA_DB_HOST=127.0.0.1\n"
         . "VELORA_DB_NAME=velora_env_test\n"
@@ -122,6 +126,10 @@ try {
     }
     if (velora_env_bool('VELORA_APP_DEBUG', true) !== false) {
         throw new RuntimeException('Strict boolean environment parsing failed.');
+    }
+    $app = velora_app_config();
+    if (($app['environment'] ?? null) !== 'staging' || ($app['debug'] ?? null) !== false || ($app['url'] ?? null) !== 'https://staging.example.com') {
+        throw new RuntimeException('Central application environment or canonical URL settings were not applied.');
     }
     putenv('VELORA_BAD_BOOL=maybe');
     try {
