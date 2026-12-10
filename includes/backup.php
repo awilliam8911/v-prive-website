@@ -1,10 +1,9 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/database.php';
+require_once __DIR__.'/private-config.php';
 function velora_backup_directory(): string {
- $file=dirname(__DIR__).'/velora-private/private-storage.php';
- if(!is_file($file)||!is_readable($file))throw new RuntimeException('Private storage configuration is missing.');
- $cfg=require $file;$path=is_array($cfg)?($cfg['backup_path']??''):null;
+ $cfg=velora_private_storage_config();$path=$cfg['backup_path']??'';
  if(!is_string($path)||$path===''||$path[0]!==DIRECTORY_SEPARATOR)throw new RuntimeException('Configure an absolute backup_path outside the document root.');
  if(!is_dir($path)&&!mkdir($path,0700,true)&&!is_dir($path))throw new RuntimeException('Backup directory could not be created.');
  $real=realpath($path);$doc=PHP_SAPI==='cli'?realpath(dirname(__DIR__)):(isset($_SERVER['DOCUMENT_ROOT'])?realpath((string)$_SERVER['DOCUMENT_ROOT']):false);
@@ -16,6 +15,12 @@ function velora_backup_directory(): string {
 /** Host-local encryption key for backup archives; never included in project archives. */
 function velora_backup_encryption_key(): string {
  if(!extension_loaded('sodium'))throw new RuntimeException('PHP sodium is required for encrypted backups.');
+ $encoded=velora_env_value('VELORA_BACKUP_ENCRYPTION_KEY_BASE64');
+ if($encoded!==null){
+  $configuredKey=base64_decode($encoded,true);
+  if(!is_string($configuredKey)||strlen($configuredKey)!==SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES)throw new RuntimeException('VELORA_BACKUP_ENCRYPTION_KEY_BASE64 must decode to the required secretstream key length.');
+  return $configuredKey;
+ }
  $dir=realpath(dirname(__DIR__).'/velora-private');
  if($dir===false||!is_dir($dir))throw new RuntimeException('Private application storage is unavailable.');
  if(DIRECTORY_SEPARATOR==='/'&&((fileperms($dir)&0077)!==0))throw new RuntimeException('Private application storage must use 0700 permissions.');
@@ -80,11 +85,18 @@ function velora_backup_decrypt_file(string $path): string {
 
 /** Read S3-compatible backup credentials only from the host-local private config file. */
 function velora_backup_remote_config(): ?array {
- $path=dirname(__DIR__).'/velora-private/backup-remote.php';
- if(!is_file($path))return null;
- if(!is_readable($path))throw new RuntimeException('Remote backup configuration is unreadable.');
- if(DIRECTORY_SEPARATOR==='/'&&((fileperms($path)&0077)!==0))throw new RuntimeException('Remote backup configuration must use 0600 permissions.');
- $cfg=require $path;if(!is_array($cfg))throw new RuntimeException('Remote backup configuration is invalid.');
+ $legacy=velora_private_config_file('backup-remote.php');
+ $cfg=[
+  'enabled'=>velora_env_bool('VELORA_BACKUP_REMOTE_ENABLED',(bool)($legacy['enabled']??false)),
+  'endpoint'=>velora_env_value('VELORA_BACKUP_REMOTE_ENDPOINT',(string)($legacy['endpoint']??''))??'',
+  'region'=>velora_env_value('VELORA_BACKUP_REMOTE_REGION',(string)($legacy['region']??''))??'',
+  'bucket'=>velora_env_value('VELORA_BACKUP_REMOTE_BUCKET',(string)($legacy['bucket']??''))??'',
+  'access_key_id'=>velora_env_value('VELORA_BACKUP_REMOTE_ACCESS_KEY_ID',(string)($legacy['access_key_id']??''))??'',
+  'secret_access_key'=>velora_env_value('VELORA_BACKUP_REMOTE_SECRET_ACCESS_KEY',(string)($legacy['secret_access_key']??''))??'',
+  'session_token'=>velora_env_value('VELORA_BACKUP_REMOTE_SESSION_TOKEN',(string)($legacy['session_token']??''))??'',
+  'prefix'=>velora_env_value('VELORA_BACKUP_REMOTE_PREFIX',(string)($legacy['prefix']??'velora-backups'))??'velora-backups',
+  'server_side_encryption'=>velora_env_bool('VELORA_BACKUP_REMOTE_SERVER_SIDE_ENCRYPTION',(bool)($legacy['server_side_encryption']??true)),
+ ];
  if(empty($cfg['enabled']))return null;
  foreach(['endpoint','region','bucket','access_key_id','secret_access_key'] as $key)if(!isset($cfg[$key])||!is_string($cfg[$key])||trim($cfg[$key])==='')throw new RuntimeException('Remote backup configuration is incomplete: '.$key.'.');
  $parts=parse_url((string)$cfg['endpoint']);
@@ -95,7 +107,7 @@ function velora_backup_remote_config(): ?array {
  if(!preg_match('/^[a-z0-9-]{1,64}$/',(string)$cfg['region']))throw new RuntimeException('Remote backup region is invalid.');
  $prefix=trim((string)($cfg['prefix']??'velora-backups'),'/');
  if($prefix!==''&&!preg_match('~^[A-Za-z0-9._/-]{1,300}$~',$prefix))throw new RuntimeException('Remote backup prefix is invalid.');
- foreach(['access_key_id','secret_access_key','session_token'] as $key)if(isset($cfg[$key])&&is_string($cfg[$key])&&preg_match('/[\r\n]/',$cfg[$key]))throw new RuntimeException('Remote backup credentials contain invalid characters.');
+ foreach(['access_key_id','secret_access_key','session_token'] as $key)if(isset($cfg[$key])&&is_string($cfg[$key])&&preg_match('/[\\r\\n]/',$cfg[$key]))throw new RuntimeException('Remote backup credentials contain invalid characters.');
  $cfg['_parts']=$parts;$cfg['_host']=$host;$cfg['_prefix']=$prefix;return $cfg;
 }
 
