@@ -260,7 +260,9 @@ $seo = [
     'robots' => $catalogueError ? 'noindex,nofollow' : (!$profiles ? 'noindex,follow' : 'index,follow'),
     'og_type' => 'website',
 ];
-if ($pdo instanceof PDO) $seo = array_merge($seo, velora_seo_route_overrides($pdo, $seoRoute));
+if (!$catalogueError && $pdo instanceof PDO) $seo = array_merge($seo, velora_seo_route_overrides($pdo, $seoRoute));
+if ($catalogueError) $seo['robots'] = 'noindex,nofollow';
+elseif (!$profiles) $seo['robots'] = 'noindex,follow';
 velora_seo_apply_document($dom, $seo);
 
 if ($catalogueError) http_response_code(503);
