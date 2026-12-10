@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" role="img" aria-label="Profile photograph pending approval">
+  <rect width="640" height="800" fill="#151515"/>
+  <circle cx="320" cy="270" r="112" fill="#6b625b"/>
+  <path d="M112 760c18-154 101-242 208-242s190 88 208 242" fill="#6b625b"/>
+  <path d="M0 0h640v800H0z" fill="none" stroke="#b89b72" stroke-opacity=".32" stroke-width="2"/>
+</svg>
