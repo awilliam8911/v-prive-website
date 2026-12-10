@@ -184,6 +184,7 @@ try:
         r"RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.php(?:[\s?]|$) [NC]",
         r"RewriteRule ^(.*/)?index\.php$ /$1 [R=301,L,NE]",
         r"RewriteRule ^sitemap\.xml$ /sitemap.php [R=301,L]",
+        r"RewriteRule ^robots\.txt$ /robots.php [L]",
         r"RewriteRule ^404\.html$ - [L]",
         r"RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.(?:htm|html)(?:[\s?]|$) [NC]",
         r"RewriteRule ^(.*/)?index\.(?:htm|html)$ /$1 [R=301,L,NE]",
