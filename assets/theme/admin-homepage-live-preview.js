@@ -23,6 +23,7 @@
   });
   window.addEventListener('message',event=>{
     if(event.origin!==location.origin||event.source!==frame.contentWindow||!event.data||event.data.type!=='velora-homepage-preview-edit')return;
+    try{if('BroadcastChannel' in window){const channel=new BroadcastChannel('velora-homepage-preview');channel.postMessage(event.data);channel.close();}}catch(_){}
     if(window.opener&&!window.opener.closed)window.opener.postMessage(event.data,location.origin);
   });
 })();
