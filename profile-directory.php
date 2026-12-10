@@ -196,13 +196,35 @@ $makeCard = static function (array $profile) use ($dom, $xpath, $templateCard, $
         $specs = $dom->createElement('div');
         $specs->setAttribute('class', $oldSpecs->getAttribute('class'));
         if ($oldSpecs->hasAttribute('style')) $specs->setAttribute('style', $oldSpecs->getAttribute('style'));
-        foreach (['age' => 'Age', 'height' => 'Height', 'weight' => 'Weight'] as $key => $label) {
+        $factCount = 0;
+        foreach (['age' => 'yrs', 'height' => 'cm', 'weight' => 'kg'] as $key => $defaultUnit) {
             $values = $profile['attributes'][$key] ?? [];
             if (!$values) continue;
-            $fact = $dom->createElement('span');
-            $fact->setAttribute('class', 'profile-directory-fact');
-            $fact->appendChild($dom->createTextNode($label . ': ' . implode(', ', array_map('strval', $values))));
-            $specs->appendChild($fact);
+            $rawValue = trim((string)$values[0]);
+            $valueText = $rawValue;
+            $unitText = $defaultUnit;
+            if (preg_match('/^(\\d{1,3}(?:\\.\\d+)?)\\s*(.*)$/u', $rawValue, $parts)) {
+                $valueText = $parts[1];
+                $unitText = trim((string)($parts[2] ?? '')) ?: $defaultUnit;
+            }
+            if ($factCount > 0) {
+                $separator = $dom->createElement('p');
+                $separator->setAttribute('class', 'has-accent-3-color has-text-color has-link-color has-medium-font-size');
+                $separator->appendChild($dom->createTextNode('/'));
+                $specs->appendChild($separator);
+            }
+            $field = $dom->createElement('div');
+            $field->setAttribute('class', 'is-display-inline-block is-acf-field has-text-align-left wp-block-mfb-meta-field-block');
+            $value = $dom->createElement('div');
+            $value->setAttribute('class', 'value');
+            $value->appendChild($dom->createTextNode($valueText));
+            $unit = $dom->createElement('div');
+            $unit->setAttribute('class', 'suffix');
+            $unit->appendChild($dom->createTextNode($unitText));
+            $field->appendChild($value);
+            $field->appendChild($unit);
+            $specs->appendChild($field);
+            $factCount++;
         }
         if ($specs->hasChildNodes()) $oldSpecs->parentNode->replaceChild($specs, $oldSpecs);
         else $oldSpecs->parentNode->removeChild($oldSpecs);
