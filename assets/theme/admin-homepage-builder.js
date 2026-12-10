@@ -56,14 +56,14 @@
   const receivePreviewEdit=(data)=>{
     if(!data||data.type!=='velora-homepage-preview-edit')return;
     const id=String(data.blockId||'');const editField=String(data.field||'');
-    if(!/^\\d+$/.test(id)||typeof data.value!=='string'||data.value.length>20000)return;
+    if(!/^\d+$/.test(id)||typeof data.value!=='string'||data.value.length>20000)return;
     const row=table.querySelector('[data-home-block-row][data-block-id="'+id+'"]');
     const editor=row&&row.querySelector('form.admin-form');if(!editor)return;
     if(['title','eyebrow','body','button_label'].includes(editField)){
       const input=editor.querySelector('[name="'+editField+'"]');if(!input)return;
       input.value=data.value;input.dispatchEvent(new Event('input',{bubbles:true}));
     }else{
-      const cardMatch=/^card_(title|body|button_label)_(\\d+)$/.exec(editField);if(!cardMatch)return;
+      const cardMatch=/^card_(title|body|button_label)_(\d+)$/.exec(editField);if(!cardMatch)return;
       const index=Number(cardMatch[2]);if(!Number.isInteger(index)||index<0||index>7)return;
       const textarea=editor.querySelector('[name="content_data"]');if(!textarea)return;
       let contentData={};try{contentData=JSON.parse(textarea.value||'{}');}catch(_){return;}
