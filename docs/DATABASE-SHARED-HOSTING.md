@@ -74,7 +74,7 @@ The relational schema, baseline seed data, PDO bootstrap and 35 numbered version
 
 ### Additional membership plan migration
 
-After importing the baseline schema and seed, run the migration runner again to apply all pending migrations, including `002_membership_requested_plan.sql`. This adds a nullable `requested_plan_key` to retain a visitor's monthly/annual request even when the corresponding plan catalogue record has not yet been configured. The migration checks the column first and is safe to rerun.
+Migration `002_membership_requested_plan.sql` adds a nullable `requested_plan_key` to retain a visitor's monthly/annual request even when the corresponding plan catalogue record has not yet been configured. It is already included and recorded by `database/database.sql` on a fresh installation. On an existing installation, apply it only if it is still pending in `schema_migrations`; do not run it separately after importing the consolidated installer.
 
 ## Current admin modules and limits
 
