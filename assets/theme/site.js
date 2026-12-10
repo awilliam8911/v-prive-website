@@ -260,8 +260,9 @@
 
 (() => {
   const routePath = location.pathname.replace(/\/+$/, '/') || '/';
+  const routeWithoutLocale = routePath.replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/)/i, '') || '/';
   const dedicatedPrefixes = ['/model/','/service/','/models/','/services/','/faq/','/booking/','/contact/','/login/','/register/','/member/','/locations/','/admin/'];
-  if (dedicatedPrefixes.some((prefix) => routePath.startsWith(prefix))) {
+  if (dedicatedPrefixes.some((prefix) => routeWithoutLocale.startsWith(prefix))) {
     window.veloraPageDataReady = Promise.resolve(false);
     return;
   }
@@ -343,8 +344,9 @@
 // the editable CMS page and the protected profile-placement sections.
 (() => {
   const path = window.location.pathname.replace(/\/+$/, '/') || '/';
+  const routeWithoutLocale = path.replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/)/i, '') || '/';
   const blocked = ['/model/','/service/','/models/','/services/','/faq/','/booking/','/contact/','/login/','/register/','/member/','/locations/','/admin/'];
-  if (blocked.some((prefix) => path.startsWith(prefix))) {
+  if (blocked.some((prefix) => routeWithoutLocale.startsWith(prefix))) {
     window.veloraStaticPageReady = Promise.resolve(false);
     return;
   }
@@ -358,7 +360,7 @@
       const main = document.querySelector('main');
       if (!main) return false;
       if (main.dataset.cmsRendered === 'true') {
-        const isHomeRoute = path === '/' || /^\/[a-z]{2}(?:-[a-z]{2})?\/$/i.test(path);
+        const isHomeRoute = routeWithoutLocale === '/';
         if (isHomeRoute) {
           const template = document.createElement('template');
           template.innerHTML = payload.html;
@@ -380,7 +382,7 @@
 (() => {
   const routeSlug = (href) => {
     try {
-      const path = new URL(href, window.location.href).pathname;
+      const path = new URL(href, window.location.href).pathname.replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/)/i, '') || '/';
       const match = path.match(/^\/model\/([a-z0-9-]+)\/?$/i);
       return match ? match[1].toLowerCase() : '';
     } catch (_) { return ''; }
@@ -560,7 +562,8 @@
         if (homeSection) homeSection.hidden = cards.length === 0;
       }
 
-      const isDirectory = window.location.pathname.replace(/\/+$/, '/') === '/models/';
+      const directoryPath = window.location.pathname.replace(/\/+$/, '/') || '/';
+      const isDirectory = (directoryPath.replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/)/i, '') || '/') === '/models/';
       if (isDirectory) {
         const list = document.querySelector('.wp-block-query ul.wp-block-post-template');
         if (list) {
