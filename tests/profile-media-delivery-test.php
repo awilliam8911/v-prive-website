@@ -52,7 +52,7 @@ foreach ([
 if (!str_contains($uploadDeny, 'Require all denied') || !str_contains($uploadDeny, 'Deny from all')) {
     throw new RuntimeException('Protected profile upload folder must deny direct access on Apache 2.4 and legacy Apache.');
 }
-if (!str_contains($adminMedia, "$profileId>0?'/uploads/profile-media':'/uploads/media'")) {
+if (!str_contains($adminMedia, "\$profileId>0?'/uploads/profile-media':'/uploads/media'")) {
     throw new RuntimeException('Profile-context uploads must be stored in the web-denied profile media folder.');
 }
 if (!str_contains($adminProfile, "storage_name LIKE '/uploads/profile-media/%'") || !str_contains($adminProfile, '/admin/media-preview.php?id=')) {
