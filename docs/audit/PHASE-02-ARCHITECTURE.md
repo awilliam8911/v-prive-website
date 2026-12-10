@@ -1,4 +1,6 @@
-# Phase 02 — Current Architecture and Code Quality Review
+# Phase 02 — Historical Architecture and Code Quality Review
+
+> **Historical snapshot notice (10 December 2026, before public PHP route unification and later Super Admin/environment releases):** the file inventory, architecture description and remaining-work list below describe the earlier Phase 02 audit. They are not a current statement of repository contents or outstanding work. For the current implementation, file counts, CI coverage and hosting acceptance boundaries, see [docs/ARCHITECTURE.md](../ARCHITECTURE.md). This historical record is retained to preserve the audit trail.
 
 **Merged main commit:** `f958f1331d433c84155d5bbb0ac9a1857f66dac1` (PR #14)  
 **Last updated:** 10 December 2026

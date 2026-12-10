@@ -79,6 +79,9 @@ jobs:
         run: php tests/database-config-path-test.php
       - name: Run project-local private configuration regression test
         run: php tests/project-local-private-config-test.php
+      - name: Run central PHP bootstrap regression tests
+        run: php tests/bootstrap-test.php
+
       - name: Run environment configuration regression tests
         run: php tests/environment-config-test.php
       - name: Run legacy private configuration fallback tests
