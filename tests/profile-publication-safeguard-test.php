@@ -9,6 +9,7 @@ $home=file_get_contents($root.'/index.php');
 $runtime=file_get_contents($root.'/assets/theme/platform-runtime.js');
 $sitemap=file_get_contents($root.'/sitemap.php');
 $staticSitemap=file_get_contents($root.'/sitemap.xml');
+$rules=file_get_contents($root.'/.htaccess');
 $gallery=file_get_contents($root.'/includes/member-gallery.php');
 foreach([
  [$view,"\$profile['profile_status'] !== 'published'",'published-only profile route'],
@@ -55,4 +56,5 @@ foreach([
 }
 if(str_contains($data,"'legacy_review'"))throw new RuntimeException('Legacy Review profiles must not be returned by the public directory endpoint.');
 if(!is_string($staticSitemap)||preg_match('~<loc>https?://[^<]+/(?:model|service)/~i',$staticSitemap)===1)throw new RuntimeException('Static sitemap must not list model or service routes outside publication gates.');
+$indexRedirect=strpos($rules,'RewriteRule ^(.*/)?index\\.php$ /$1 [R=301,L,NE]');$sourceDeny=strpos($rules,'RewriteRule ^model/[a-z0-9-]+/index\\.php$ - [F,L,NC]');$profileRoute=strpos($rules,'RewriteRule ^model/([a-z0-9-]+)/?$ profile-view.php?slug=$1 [QSA,L,NC]');if($indexRedirect===false||$sourceDeny===false||$profileRoute===false||$indexRedirect>$sourceDeny||$sourceDeny>$profileRoute)throw new RuntimeException('Import-only model source files must not bypass the gated profile route.');
 echo "Public profiles, directory results and homepage VIP cards fail closed until SQL publication, age and consent checks pass.",PHP_EOL;
