@@ -17,6 +17,7 @@ $adminMedia = $read('admin/media.php');
 $adminProfile = $read('admin/profile-media.php');
 $adminPreview = $read('admin/media-preview.php');
 $migration = $read('admin/profile-media-migrate.php');
+$importer = $read('includes/content-import.php');
 
 foreach ([
     "p.profile_status='published'",
@@ -60,6 +61,9 @@ if (!str_contains($adminProfile, "storage_name LIKE '/uploads/profile-media/%'")
 }
 if (!str_contains($adminPreview, "velora_admin_can('media.manage')") || !str_contains($adminPreview, "velora_admin_can('profiles.manage')")) {
     throw new RuntimeException('Admin media preview must require an authorized media or profile role.');
+}
+if (!str_contains($importer, 'source.source_path=:storage') || !str_contains($migration, 'UPDATE profile_source_media SET media_id=:new')) {
+    throw new RuntimeException('Profile imports must reuse migrated source media mappings without creating duplicate public files.');
 }
 if (!str_contains($migration, 'LIMIT 10') || !str_contains($migration, 'duplicated_for_shared_content') || !str_contains($migration, 'UPDATE profile_media SET media_id=:new')) {
     throw new RuntimeException('Legacy media migration must be batched and preserve shared public content.');
