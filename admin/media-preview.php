@@ -6,6 +6,8 @@ if (velora_admin_can('media.manage')) $actor = velora_admin_require('media.manag
 elseif (velora_admin_can('profiles.manage')) $actor = velora_admin_require('profiles.manage');
 else { http_response_code(403); exit; }
 
+$method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+if (!in_array($method, ['GET', 'HEAD'], true)) { http_response_code(405); header('Allow: GET, HEAD'); exit; }
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 if (!is_int($id) || $id < 1) { http_response_code(404); exit; }
 $pdo = velora_db();
@@ -37,4 +39,4 @@ header('Content-Length: ' . (string)filesize($file));
 header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: private, no-store, max-age=0');
-if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'HEAD') readfile($file);
+if ($method === 'GET') readfile($file);
