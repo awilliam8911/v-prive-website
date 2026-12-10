@@ -286,7 +286,7 @@ foreach ($xpath->query('//img[@src]') ?: [] as $imageNode) {
         $imageNode->removeAttribute('srcset');
     }
 }
-foreach ($xpath->query('//img[@srcset]') ?: [] as $responsiveImage) {
+foreach ($xpath->query('//*[@srcset]') ?: [] as $responsiveImage) {
     if (preg_match('~(?:assets/uploads/2025/01|assets/uploads/2026|uploads/profile-media|uploads/media)/~', (string)$responsiveImage->getAttribute('srcset'))) {
         $responsiveImage->removeAttribute('srcset');
     }
