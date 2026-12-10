@@ -23,7 +23,7 @@ if (!class_exists(DOMDocument::class) || !class_exists(DOMXPath::class)) {
 }
 require_once $root . '/includes/seo-meta.php';
 $dom = new DOMDocument('1.0', 'UTF-8');
-$dom->loadHTML('<!doctype html><html><head><title>Old title</title><meta name="description" content="Old description"><link rel="canonical" href="https://example.test/old/"></head><body><h1>Example</h1></body></html>', LIBXML_NONET);
+$dom->loadHTML('<!doctype html><html><head><title>Old title</title><meta name="description" content="Old description"><meta name="description" content="Duplicate old description"><link rel="canonical" href="https://example.test/old/"><link rel="canonical" href="https://example.test/duplicate/"></head><body><h1>Example</h1></body></html>', LIBXML_NONET);
 velora_seo_apply_document($dom, [
     'title' => 'Approved profile | Velora Privé',
     'description' => 'Approved public biography and profile summary.',
