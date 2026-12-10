@@ -11,6 +11,10 @@ $api = $read('profiles-data.php');
 $renderer = $read('profile-directory.php');
 $rules = $read('.htaccess');
 $localized = $read('localized-route.php');
+$staticEndpoint = $read('static-page-data.php');
+$siteJs = $read('assets/theme/site.js');
+$importer = $read('includes/content-import.php');
+$importAdmin = $read('admin/import-content.php');
 foreach ([
     "p.profile_status='published'",
     'p.consent_confirmed=1',
@@ -53,6 +57,15 @@ if ($modelsRule === false || $languageRule === false || $localeRule === false ||
 }
 if (!str_contains($localized, "preg_match('/^language\\/([a-z0-9-]+)$/i'") || !str_contains($localized, "if(\$route==='models')") || !str_contains($localized, "require __DIR__.'/profile-directory.php'")) {
     throw new RuntimeException('Locale-prefixed language taxonomy routes bypass the gated renderer.');
+}
+if (!str_contains($staticEndpoint, "str_starts_with($route,'language/')") || !str_contains($staticEndpoint, "$route==='models'")) {
+    throw new RuntimeException('Static CMS endpoint must refuse legacy model and language directory snapshots.');
+}
+if (!str_contains($siteJs, 'routeWithoutLocale') || !str_contains($siteJs, "'/language/'") || !str_contains($siteJs, 'routeWithoutLocale.startsWith(prefix)')) {
+    throw new RuntimeException('Browser static-page hydration must not overwrite gated language/model directories, including locale-prefixed routes.');
+}
+if (!str_contains($importer, "'models','language','services'") || !str_contains($importAdmin, "'models','language','services'")) {
+    throw new RuntimeException('Future static-page imports must exclude dynamic language directory routes.');
 }
 if (str_contains($renderer, 'readfile($templatePath)') || str_contains($renderer, 'include $templatePath') || str_contains($renderer, 'require $templatePath')) {
     throw new RuntimeException('Directory renderer must transform static templates; it must never serve their original profile cards.');
