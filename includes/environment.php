@@ -41,14 +41,13 @@ function velora_env_parse(string $contents): array
             if (!preg_match('/^"((?:\\\\.|[^"\\\\])*)"\\s*(?:#.*)?$/D', $raw, $quoted)) {
                 throw new RuntimeException('Invalid double-quoted environment value on line ' . ($lineNumber + 1) . '.');
             }
-            $value = preg_replace_callback('/\\\\([\\\\nrt"])/', static function (array $match): string {
-                return match ($match[1]) {
-                    'n' => "\\n",
-                    'r' => "\\r",
-                    't' => "\\t",
-                    default => $match[1],
-                };
-            }, $quoted[1]) ?? $quoted[1];
+            $value = strtr($quoted[1], [
+                '\\n' => "\n",
+                '\\r' => "\r",
+                '\\t' => "\t",
+                '\\"' => '"',
+                '\\\\' => '\\',
+            ]);
         } elseif ($raw !== '' && $raw[0] === "'") {
             if (!preg_match("/^'([^']*)'\\s*(?:#.*)?$/D", $raw, $quoted)) {
                 throw new RuntimeException('Invalid single-quoted environment value on line ' . ($lineNumber + 1) . '.');
