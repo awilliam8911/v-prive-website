@@ -14,7 +14,7 @@ function velora_profile_404(): never {
 }
 try {
     $pdo = velora_db();
-    $query = $pdo->prepare('SELECT id,slug,display_name,biography,age_statement,availability,profile_status,consent_confirmed FROM profiles WHERE slug=:slug LIMIT 1');
+    $query = $pdo->prepare('SELECT id,slug,display_name,biography,age_statement,availability,profile_status,consent_confirmed,is_directory_visible,is_featured FROM profiles WHERE slug=:slug LIMIT 1');
     $query->execute(['slug'=>$slug]);
     $profile = $query->fetch(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {
@@ -80,6 +80,55 @@ $xpath = new DOMXPath($dom);
 $name = (string)$profile['display_name'];
 $title = $dom->getElementsByTagName('title')->item(0);
 if ($title) $title->textContent = $name . ' – Velora Privé';
+$head = $dom->getElementsByTagName('head')->item(0);
+$canonicalPath = '/model/' . rawurlencode($slug) . '/';
+$canonicalUrl = 'https://www.velorapriveag.com' . $canonicalPath;
+$canonicalNode = null;
+if ($head) {
+    foreach ($head->getElementsByTagName('link') as $linkNode) {
+        if (strtolower(trim($linkNode->getAttribute('rel'))) === 'canonical') { $canonicalNode = $linkNode; break; }
+    }
+    if ($canonicalNode) {
+        $existingCanonical = trim($canonicalNode->getAttribute('href'));
+        $existingHost = strtolower((string)parse_url($existingCanonical, PHP_URL_HOST));
+        if ($existingCanonical !== '' && ($existingHost === '' || in_array($existingHost, ['www.velorapriveag.com','velorapriveag.com'], true))) {
+            $canonicalUrl = $existingHost === '' ? 'https://www.velorapriveag.com/' . ltrim($existingCanonical, '/') : $existingCanonical;
+        }
+    } else {
+        $canonicalNode = $dom->createElement('link');
+        $canonicalNode->setAttribute('rel','canonical');
+        $head->appendChild($canonicalNode);
+    }
+    $canonicalNode?->setAttribute('href',$canonicalUrl);
+}
+$description = trim(preg_replace('/\\s+/u', ' ', strip_tags((string)($profile['biography'] ?? ''))) ?? '');
+if (preg_match('/(?:₦|[$€£]|(?:NGN|USD|EUR|GBP)\\s*\\d)/iu', $description)) $description = '';
+if ($description === '') $description = 'Approved profile information and photographs for ' . $name . '. Contact Velora Privé to enquire privately.';
+$description = function_exists('mb_substr') ? mb_substr($description,0,160,'UTF-8') : substr($description,0,160);
+$setMeta = static function(string $attribute,string $key,string $value) use ($dom,$head): void {
+    if (!$head || $value === '') return;
+    $target = null;
+    $matches = [];
+    foreach ($head->getElementsByTagName('meta') as $metaNode) if (strcasecmp($metaNode->getAttribute($attribute),$key) === 0) $matches[] = $metaNode;
+    foreach ($matches as $index=>$metaNode) {
+        if ($index === 0) $target = $metaNode;
+        else $metaNode->parentNode?->removeChild($metaNode);
+    }
+    if (!$target) {
+        $target = $dom->createElement('meta');
+        $target->setAttribute($attribute,$key);
+        $head->appendChild($target);
+    }
+    $target->setAttribute('content',$value);
+};
+$isDiscoverable = !empty($profile['is_directory_visible']) || !empty($profile['is_featured']);
+$setMeta('name','description',$description);
+$setMeta('name','robots',$isDiscoverable ? 'index,follow' : 'noindex,follow');
+$setMeta('property','og:title',$name . ' – Velora Privé');
+$setMeta('property','og:description',$description);
+$setMeta('property','og:url',$canonicalUrl);
+$setMeta('property','og:type','profile');
+$setMeta('property','og:site_name','Velora Privé');
 $headings = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," wp-block-post-title ")]');
 if (!$headings || $headings->length === 0) $headings = $xpath->query('//main//h1');
 if ($headings) foreach ($headings as $heading) $heading->textContent = $name;
@@ -138,6 +187,7 @@ foreach ($media as $item) {
     $validMedia[] = ['src'=>$path,'alt'=>(string)($item['alt_text'] ?? '')];
 }
 if(!$validMedia)velora_profile_404();
+if ($validMedia && $head) { $ogImage = (string)$validMedia[0]['src']; $ogHost = strtolower((string)parse_url($ogImage, PHP_URL_HOST)); if ($ogHost === '') $ogImage = 'https://www.velorapriveag.com/' . ltrim($ogImage, '/'); $setMeta('property','og:image',$ogImage); }
 if (!$hasOwnSource) {
     $head = $dom->getElementsByTagName('head')->item(0);
     if ($head) {
