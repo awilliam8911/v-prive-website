@@ -14,9 +14,17 @@ function member_private_dir(): string {
     if ($configured !== '' && !str_starts_with($configured, DIRECTORY_SEPARATOR)) {
         throw new RuntimeException('VELORA_PRIVATE_DIR must be an absolute path.');
     }
-    $privateRoot = realpath(dirname(__DIR__) . '/velora-private');
-    if ($privateRoot === false || !is_dir($privateRoot) || is_link(dirname(__DIR__) . '/velora-private')) {
+    $privateDirectory = dirname(__DIR__) . '/velora-private';
+    $privateRoot = realpath($privateDirectory);
+    $projectRoot = realpath(dirname(__DIR__));
+    if ($privateRoot === false || !is_dir($privateRoot) || is_link($privateDirectory) || $projectRoot === false) {
         throw new RuntimeException('Project-local private storage is unavailable.');
+    }
+    if (DIRECTORY_SEPARATOR === '/') {
+        $privatePermissions = fileperms($privateRoot);
+        if ($privatePermissions === false || ($privatePermissions & 0077) !== 0) {
+            throw new RuntimeException('The project-local velora-private directory must use 0700 permissions.');
+        }
     }
     $dir = $configured !== '' ? $configured : $privateRoot . DIRECTORY_SEPARATOR . 'member-data';
     if (is_link($dir)) throw new RuntimeException('Member storage cannot be a symbolic link.');
@@ -29,8 +37,9 @@ function member_private_dir(): string {
     }
     $documentRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string)$_SERVER['DOCUMENT_ROOT']) : false;
     $insideDocumentRoot = $documentRoot !== false && ($real === $documentRoot || str_starts_with($real, rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR));
+    $insideProjectRoot = $real === $projectRoot || str_starts_with($real, rtrim($projectRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR);
     $insidePrivateRoot = $real === $privateRoot || str_starts_with($real, rtrim($privateRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR);
-    if ($insideDocumentRoot && !$insidePrivateRoot) {
+    if (($insideDocumentRoot || $insideProjectRoot) && !$insidePrivateRoot) {
         throw new RuntimeException('Member storage inside the project must remain under the protected velora-private directory.');
     }
     if (DIRECTORY_SEPARATOR === '/') {
