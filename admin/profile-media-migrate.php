@@ -43,7 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $errors[] = 'Protected profile media storage could not be prepared.';
                 break;
             }
-            if (!function_exists('imagecreatefromstring') || !function_exists('imagejpeg') || !function_exists('imagepng') || !function_exists('imagewebp')) {
+            if (!function_exists('imagecreatefromstring') || ($mime === 'image/jpeg' && !function_exists('imagejpeg')) || ($mime === 'image/png' && !function_exists('imagepng')) || ($mime === 'image/webp' && !function_exists('imagewebp'))) {
                 $errors[] = 'PHP GD with WebP support is required to sanitize legacy profile photographs. No files were changed.';
                 break;
             }
