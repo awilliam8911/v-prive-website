@@ -13,6 +13,8 @@ $directory = $read('profile-directory.php');
 $home = $read('index.php');
 $rules = $read('.htaccess');
 $uploadDeny = $read('uploads/profile-media/.htaccess');
+$legacy2025Deny = $read('assets/uploads/2025/01/.htaccess');
+$legacy2026Deny = $read('assets/uploads/2026/.htaccess');
 $adminMedia = $read('admin/media.php');
 $adminProfile = $read('admin/profile-media.php');
 $adminPreview = $read('admin/media-preview.php');
@@ -50,7 +52,7 @@ foreach ([
 ] as $needle) {
     if (!str_contains($rules, $needle)) throw new RuntimeException('Direct profile photo path is not denied: ' . $needle);
 }
-if (!str_contains($uploadDeny, 'Require all denied') || !str_contains($uploadDeny, 'Deny from all')) {
+if (!str_contains($uploadDeny, 'Require all denied') || !str_contains($uploadDeny, 'Deny from all') || !str_contains($legacy2025Deny, 'Require all denied') || !str_contains($legacy2026Deny, 'Require all denied')) {
     throw new RuntimeException('Protected profile upload folder must deny direct access on Apache 2.4 and legacy Apache.');
 }
 if (!str_contains($adminMedia, "\$profileId>0?'/uploads/profile-media':'/uploads/media'")) {
