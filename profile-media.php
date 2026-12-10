@@ -39,6 +39,16 @@ try {
               WHERE w.profile_id=p.id AND w.record_type='withdrawal'
                 AND w.status='verified' AND w.verified_by IS NOT NULL AND w.verified_at IS NOT NULL
           )
+          AND EXISTS (
+              SELECT 1 FROM profile_attributes age
+              WHERE age.profile_id=p.id AND age.attribute_key='age' AND age.is_excluded=0
+          )
+          AND NOT EXISTS (
+              SELECT 1 FROM profile_attributes age
+              WHERE age.profile_id=p.id AND age.attribute_key='age' AND age.is_excluded=0
+                AND (TRIM(age.attribute_value) NOT REGEXP '^[0-9]{1,3}([[:space:]]|$|[^0-9])'
+                     OR CAST(TRIM(age.attribute_value) AS UNSIGNED)<18)
+          )
           AND (
               SELECT COUNT(DISTINCT s.record_type)
               FROM safeguarding_records s
@@ -61,16 +71,7 @@ try {
     $record = $query->fetch(PDO::FETCH_ASSOC);
     if (!is_array($record)) velora_profile_media_not_found();
 
-    $ages = $pdo->prepare("SELECT attribute_value FROM profile_attributes
-        WHERE profile_id=:profile AND attribute_key='age' AND is_excluded=0 ORDER BY sort_order,id");
-    $ages->execute(['profile' => (int)$record['profile_id']]);
-    $ageValues = $ages->fetchAll(PDO::FETCH_COLUMN);
-    if (!$ageValues) velora_profile_media_not_found();
-    foreach ($ageValues as $ageValue) {
-        if (!preg_match('/^\\s*(\\d{1,3})\\b/', (string)$ageValue, $match) || (int)$match[1] < 18) {
-            velora_profile_media_not_found();
-        }
-    }
+    if (!is_array($record)) velora_profile_media_not_found();
 } catch (Throwable $e) {
     error_log('Protected profile media lookup failed: ' . $e->getMessage());
     http_response_code(503);
