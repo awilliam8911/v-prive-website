@@ -170,6 +170,8 @@ jobs:
         run: php tests/booking-capacity-test.php
       - name: Run booking profile safeguarding eligibility regression tests
         run: php tests/booking-profile-eligibility-test.php
+      - name: Run safeguarding expiry and takedown regression tests
+        run: php tests/safeguarding-expiry-worker-test.php
       - name: Run SEO crawl diagnostics regression tests
         run: php tests/seo-crawl-test.php
       - name: Run mandatory administrator MFA policy regression tests
