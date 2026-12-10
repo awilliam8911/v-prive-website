@@ -41,6 +41,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $homepageFeatured = isset($_POST['is_homepage_featured']) && (string)$_POST['is_homepage_featured']==='1' ? 1 : 0;
         $consent = isset($_POST['consent_confirmed']) && (string)$_POST['consent_confirmed']==='1' ? 1 : 0;
         $sort = filter_var($_POST['sort_order'] ?? '0', FILTER_VALIDATE_INT);
+        $form = array_merge($form,[
+            'display_name'=>$name,'slug'=>$slug,'biography'=>$bio,'age_statement'=>$age,'availability'=>$availability,'profile_status'=>$status,
+            'is_featured'=>$featured,'is_directory_visible'=>$directoryVisible,'is_homepage_featured'=>$homepageFeatured,'sort_order'=>$sort,'consent_confirmed'=>$consent
+        ]);
 
         if (!is_int($id) || $id < 0) $errors[] = 'Invalid profile identifier.';
         if ($name === '' || strlen($name)>120) $errors[] = 'Enter a display name of up to 120 characters.';
