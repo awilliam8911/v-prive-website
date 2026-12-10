@@ -6,5 +6,7 @@
 !.env.example
 *.key
 *.json
+!*.example.json
+model-directory-source.html
 *.imported
 *.tmp
