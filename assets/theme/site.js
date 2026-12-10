@@ -259,15 +259,21 @@
 
 
 (() => {
-  const localeMatch = location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)(?=\/|$)/i);
+  const routePath = location.pathname.replace(/\\/+$/, '/') || '/';
+  const dedicatedPrefixes = ['/model/','/service/','/models/','/services/','/faq/','/booking/','/contact/','/login/','/register/','/member/','/locations/','/admin/'];
+  if (dedicatedPrefixes.some((prefix) => routePath.startsWith(prefix))) {
+    window.veloraPageDataReady = Promise.resolve(false);
+    return;
+  }
+  const localeMatch = location.pathname.match(/^\\/([a-z]{2}(?:-[a-z]{2})?)(?=\\/|$)/i);
   const pageLocale = new URLSearchParams(location.search).get('lang') || (localeMatch ? localeMatch[1] : '') || (document.cookie.match(/(?:^|; )velora_locale=([^;]+)/)?.[1] ? decodeURIComponent(document.cookie.match(/(?:^|; )velora_locale=([^;]+)/)[1]) : '') || document.documentElement.lang || 'en';
   const routeQuery = '?route=' + encodeURIComponent(location.pathname) + '&lang=' + encodeURIComponent(pageLocale);
-  fetch('/page-data.php' + routeQuery, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+  window.veloraPageDataReady = fetch('/page-data.php' + routeQuery, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
     .then(response => response.ok ? response.json() : Promise.reject(new Error('CMS page unavailable')))
     .then(data => {
       const page = data && data.page;
       const main = document.querySelector('main');
-      if (!page || !main || main.dataset.cmsRendered === 'true') return;
+      if (!page || !main || main.dataset.cmsRendered === 'true') return false;
       if (!document.documentElement.dataset.seoManaged && page.title) document.title = page.seo_title || page.title;
       if (!document.documentElement.dataset.seoManaged) {
         const setMeta = (name, value, property = false) => { if (!value) return; const selector = property ? 'meta[property="' + name + '"]' : 'meta[name="' + name + '"]'; let node = document.head.querySelector(selector); if (!node) { node = document.createElement('meta'); node.setAttribute(property ? 'property' : 'name', name); document.head.append(node); } node.setAttribute('content', value); };
@@ -282,7 +288,7 @@
       heading.textContent = page.title || '';
       article.append(heading);
       if (typeof page.body === 'string' && page.body.trim()) {
-        page.body.split(/\r?\n\s*\r?\n/).map(text => text.trim()).filter(Boolean).forEach(text => {
+        page.body.split(/\\r?\\n\\s*\\r?\\n/).map(text => text.trim()).filter(Boolean).forEach(text => {
           const paragraph = document.createElement('p');
           paragraph.textContent = text;
           article.append(paragraph);
@@ -324,31 +330,45 @@
         }
         if (wrapper.childNodes.length) article.append(wrapper);
       });
-      if (!article.childNodes.length) return;
+      if (!article.childNodes.length) return false;
       main.replaceChildren(article);
       main.dataset.cmsRendered = 'true';
+      return true;
     })
-    .catch(() => {});
+    .catch(() => false);
 })();
 
 
-// SQL-backed static page content loads before profile cards so the homepage remains consistent.
+// Static page rendering follows the CMS route renderer. On the homepage, keep both
+// the editable CMS page and the protected profile-placement sections.
 (() => {
-  const path = window.location.pathname.replace(/\/+$/, '/') || '/';
+  const path = window.location.pathname.replace(/\\/+$/, '/') || '/';
   const blocked = ['/model/','/service/','/models/','/services/','/faq/','/booking/','/contact/','/login/','/register/','/member/','/locations/','/admin/'];
   if (blocked.some((prefix) => path.startsWith(prefix))) {
     window.veloraStaticPageReady = Promise.resolve(false);
     return;
   }
-  const staticLocaleMatch = location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)(?=\/|$)/i);
+  const staticLocaleMatch = location.pathname.match(/^\\/([a-z]{2}(?:-[a-z]{2})?)(?=\\/|$)/i);
   const staticPageLocale = new URLSearchParams(location.search).get('lang') || (staticLocaleMatch ? staticLocaleMatch[1] : '') || (document.cookie.match(/(?:^|; )velora_locale=([^;]+)/)?.[1] ? decodeURIComponent(document.cookie.match(/(?:^|; )velora_locale=([^;]+)/)[1]) : '') || document.documentElement.lang || 'en';
   const staticRouteQuery = '?route=' + encodeURIComponent(location.pathname) + '&lang=' + encodeURIComponent(staticPageLocale);
-  window.veloraStaticPageReady = fetch('/static-page-data.php' + staticRouteQuery, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
-    .then((response) => response.ok ? response.json() : null)
+  window.veloraStaticPageReady = Promise.resolve(window.veloraPageDataReady).then(() => fetch('/static-page-data.php' + staticRouteQuery, { credentials: 'same-origin', headers: { Accept: 'application/json' } }))
+    .then((response) => response && response.ok ? response.json() : null)
     .then((payload) => {
       if (!payload || payload.managed !== true || typeof payload.html !== 'string') return false;
       const main = document.querySelector('main');
       if (!main) return false;
+      if (main.dataset.cmsRendered === 'true') {
+        const isHomeRoute = path === '/' || /^\\/[a-z]{2}(?:-[a-z]{2})?\\/$/i.test(path);
+        if (isHomeRoute) {
+          const template = document.createElement('template');
+          template.innerHTML = payload.html;
+          const models = template.content.querySelector('#models');
+          const vip = template.content.querySelector('.vip-models-section');
+          if (models) main.append(models);
+          if (vip) main.append(vip);
+        }
+        return false;
+      }
       main.innerHTML = payload.html;
       main.dataset.staticCmsManaged = 'true';
       return true;
@@ -478,7 +498,7 @@
     card.dataset.profileSlug = profile.slug;
     return card;
   };
-  Promise.resolve(window.veloraStaticPageReady).then(() => fetch('/profiles-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } }))
+  Promise.all([Promise.resolve(window.veloraPageDataReady),Promise.resolve(window.veloraStaticPageReady)]).then(() => fetch('/profiles-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } }))
     .then((response) => response.ok ? response.json() : Promise.reject(new Error('Profile directory unavailable')))
     .then((payload) => {
       if (payload.managed !== true || !Array.isArray(payload.profiles)) return;
@@ -686,4 +706,4 @@
 
 
 // Load the first-party localization, homepage builder, managed navigation and announcement runtime.
-(() => { const script = document.createElement('script'); script.src = '/assets/theme/platform-runtime.js?v=20261210-business-identity'; script.defer = true; document.head.append(script); })();
+(() => { window.veloraPlatformReady = Promise.resolve(window.veloraStaticPageReady).then(() => new Promise((resolve) => { const script = document.createElement('script'); script.src = '/assets/theme/platform-runtime.js?v=20261210-business-identity'; script.defer = true; script.onload = () => resolve(true); script.onerror = () => resolve(false); document.head.append(script); })); })();
