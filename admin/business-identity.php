@@ -9,7 +9,6 @@ function identity_address_empty(array $a):bool{return trim(implode('',array_map(
 $q=$pdo->query('SELECT draft_json,published_json,revision_no,published_revision_no,published_at FROM site_chrome_config WHERE id=1');$row=$q->fetch();if(!$row){http_response_code(503);exit('Apply migration 015 before managing business identity.');}
 $draft=identity_config((string)$row['draft_json']);$published=identity_config((string)$row['published_json']);$errors=[];$notice='';
 $maxUpload=5*1024*1024;$brandDir=dirname(__DIR__).'/uploads/brand';
-$validPublicPath=static fn(string $v):bool=>$v===''||(preg_match('~^/uploads/brand/[a-f0-9]{40}\\.webp$~',$v)===1);
 $validMap=static function(string $v):bool{if(strlen($v)>500)return false;if($v==='')return true;$p=parse_url($v);return is_array($p)&&($p['scheme']??'')==='https'&&!empty($p['host'])&&!isset($p['user'])&&!isset($p['pass']);};
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
  if(!velora_admin_check_csrf($_POST['csrf_token']??null))$errors[]='Your session expired. Reload and try again.';
