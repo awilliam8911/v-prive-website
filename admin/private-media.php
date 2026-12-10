@@ -44,11 +44,22 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
    }elseif($action==='safeguarding_review'){
     $id=filter_var($_POST['id']??0,FILTER_VALIDATE_INT);$status=(string)($_POST['status']??'');$note=trim((string)($_POST['notes_private']??''));$reviewDue=trim((string)($_POST['review_due_at']??''));
     if(!is_int($id)||$id<1||!in_array($status,['verified','rejected','expired','withdrawn'],true)||strlen($note)>10000||($reviewDue!==''&&!preg_match('/^\d{4}-\d{2}-\d{2}$/',$reviewDue)))throw new RuntimeException('Invalid safeguarding review.');
-    $recordLookup=$pdo->prepare('SELECT profile_id,record_type FROM safeguarding_records WHERE id=:id AND private_media_id IS NOT NULL');$recordLookup->execute(['id'=>$id]);$recordMeta=$recordLookup->fetch();
+    $pdo->beginTransaction();
+    try{
+     $recordLookup=$pdo->prepare('SELECT profile_id,record_type FROM safeguarding_records WHERE id=:id AND private_media_id IS NOT NULL FOR UPDATE');$recordLookup->execute(['id'=>$id]);$recordMeta=$recordLookup->fetch();if(!$recordMeta)throw new RuntimeException('Safeguarding record not found.');
      $q=$pdo->prepare("UPDATE safeguarding_records SET status=:status,verified_by=:actor,verified_at=IF(:verified=1,UTC_TIMESTAMP(),NULL),review_due_at=:review,notes_private=:notes WHERE id=:id AND private_media_id IS NOT NULL AND EXISTS(SELECT 1 FROM private_media_assets m WHERE m.id=safeguarding_records.private_media_id AND m.scan_status='clean')");
-    $q->execute(['status'=>$status,'actor'=>(int)$actor['id'],'verified'=>$status==='verified'?1:0,'review'=>$reviewDue!==''?$reviewDue:null,'notes'=>$note!==''?$note:null,'id'=>$id]);
-    if(!$q->rowCount())throw new RuntimeException('Review not saved. Confirm the evidence is scanned clean and the record exists.');
-    velora_admin_audit((int)$actor['id'],'safeguarding.record_reviewed','safeguarding_record',(string)$id,'success',['status'=>$status]);
+     $q->execute(['status'=>$status,'actor'=>(int)$actor['id'],'verified'=>$status==='verified'?1:0,'review'=>$reviewDue!==''?$reviewDue:null,'notes'=>$note!==''?$note:null,'id'=>$id]);
+     if(!$q->rowCount())throw new RuntimeException('Review not saved. Confirm the evidence is scanned clean and the record exists.');
+     if($recordMeta['record_type']==='withdrawal'&&$status==='verified'){
+      $profileId=(int)$recordMeta['profile_id'];
+      $pdo->prepare("UPDATE profiles SET availability='not_listed' WHERE id=:profile")->execute(['profile'=>$profileId]);
+      $pdo->prepare("UPDATE member_profile_access SET access_status='revoked' WHERE profile_id=:profile AND access_status='active'")->execute(['profile'=>$profileId]);
+      $pdo->prepare("UPDATE private_gallery_items SET status='withdrawn',visibility='restricted' WHERE profile_id=:profile")->execute(['profile'=>$profileId]);
+      velora_admin_audit((int)$actor['id'],'safeguarding.emergency_takedown','profile',(string)$profileId,'success',['withdrawal_record_id'=>$id]);
+     }
+     velora_admin_audit((int)$actor['id'],'safeguarding.record_reviewed','safeguarding_record',(string)$id,'success',['status'=>$status]);
+     $pdo->commit();
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
     header('Location:/admin/private-media.php?saved=review',true,303);exit;
    }elseif($action==='gallery_visibility'){
     if(!velora_admin_can('member_gallery.manage'))throw new RuntimeException('Not permitted.');
