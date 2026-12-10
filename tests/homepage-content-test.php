@@ -13,7 +13,7 @@ foreach($matches[1] as $card){
  $slug=preg_match('~href="/model/([a-z0-9-]+)/"~i',$card,$slugMatch)?$slugMatch[1]:'';
  if($name===''||$alt!==$name)throw new RuntimeException('Homepage VIP image alt text must match its displayed profile name: '.$name);
  $cardImage=preg_match('/<img[^>]*\\bsrc="([^"]+)"/i',$card,$imageMatch)?basename((string)parse_url($imageMatch[1],PHP_URL_PATH)):'';
- if($cardImage===''||stripos($cardImage,$name.'photo_')!==0||!is_file($root.'/assets/uploads/2026/'.$cardImage))throw new RuntimeException('Homepage VIP photograph does not match the named profile: '.$name);
+ if($cardImage!=='profile-placeholder.svg'||!is_file($root.'/assets/brand/'.$cardImage)||str_contains($card,'/assets/uploads/2026/'))throw new RuntimeException('Homepage VIP markup must use a safe placeholder and must not expose a direct profile photo URL: '.$name);
  if($slug!==strtolower($name))throw new RuntimeException('Homepage VIP profile route does not match its displayed name: '.$name);
  if(in_array($name,$seen,true))throw new RuntimeException('Duplicate VIP profile card: '.$name);
  $seen[]=$name;
