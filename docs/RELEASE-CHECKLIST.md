@@ -35,7 +35,7 @@ Use this checklist against the exact reviewed commit deployed to **staging**. A 
 ## 4. Database installation and upgrade safety
 
 - [ ] Create a separate staging database and least-privilege database user in cPanel.
-- [ ] For a fresh empty database only, import database/database.sql once through phpMyAdmin. It contains the baseline schema, seed data and migrations 001–035 with checksums.
+- [ ] For a fresh empty database only, import database/database.sql once through phpMyAdmin. It contains the baseline schema, seed data and migrations 001–036 with checksums.
 - [ ] Never import database/database.sql over a populated database.
 - [ ] For an existing database, take and verify a backup first; inspect schema_migrations; compare every recorded version/checksum with repository migrations; apply only genuinely pending migrations in numeric order.
 - [ ] Use the authenticated Super Admin migration manager for supported pending migrations, one at a time, with required backup and MFA confirmation. phpMyAdmin remains the cPanel recovery/inspection tool.
@@ -50,6 +50,7 @@ Use this checklist against the exact reviewed commit deployed to **staging**. A 
 - [ ] Confirm all 35 existing model profile routes/folders remain available to the importer and route resolver.
 - [ ] Preserve the original 24 curated directory cards unless the owner approves a specific change.
 - [ ] Preserve the twelve owner-selected VIP homepage profiles: Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina.
+- [ ] Verify the separate twelve-card homepage “Our Models” selection, VIP selection and 24-card directory selection are independently controlled in Super Admin and rendered only from the publication-gated profile API.
 - [ ] Treat the twelve VIP cards, 24 directory cards and 35 profile routes as separate sets. Do not automatically publish every profile or add all profiles to curated lists.
 - [ ] Run only the targeted 12-profile VIP refresh when that is the intended operation; do not substitute a full catalogue refresh.
 - [ ] Compare imported profile counts, source snapshots, photo associations, route slugs and owner-edited exclusions before and after import.
