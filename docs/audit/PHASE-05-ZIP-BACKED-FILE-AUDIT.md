@@ -37,7 +37,7 @@ The local DOM/XML limitation is environmental, not a test failure in the reposit
 - 10 service route folders.
 - 88 public PHP entry routes.
 - 12 homepage VIP cards verified directly from the homepage markup: Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina.
-- 24 curated directory metadata entries verified in assets/data/model-search.json.
+- 24 curated directory metadata entries preserved in the protected source catalogue; the historical blank metadata snapshot is retained at velora-private/model-search.example.json.
 - The 12 VIP cards, 24 directory entries and 35 model source routes remain distinct sets.
 - Five retained HTML files match the route migration regression contract.
 - No profile publication state, consent, age evidence, image rights or availability was changed during this audit.
@@ -64,7 +64,23 @@ Nine groups of byte-identical files were found. These are not automatically dele
 
 This is a repository-source audit. It does not inspect untracked cPanel files, populated private configuration, live member data, actual database records or live filesystem permissions.
 
-## 5. Critical sitemap publication-gate finding
+## 5. Additional profile-card source exposure finding
+
+The homepage contained twelve VIP model cards and the /models/ page contained twenty-four directory cards in raw static HTML. JavaScript later replaced/removed cards using the publication-gated profiles-data.php endpoint, but the original names, route links and image URLs remained visible in page source and could be read without executing JavaScript. The same 24-record metadata JSON was also publicly served from assets/data/model-search.json.
+
+The follow-up work in [PR #28](https://github.com/awilliam8911/v-prive-website/pull/28):
+
+- Removes static VIP cards and directory cards from public HTML; both grids begin empty and hidden.
+- Renders cards only from profiles-data.php after the existing publication, consent, age, safeguarding, clean-media and active-public-photo gates.
+- Removes the public model-search.json and moves its historical snapshot to the protected velora-private directory.
+- Preserves the 12 VIP selections and 24 curated directory source records in protected example manifests used by the content importer.
+- Updates booking and profile-detail selectors to use the same gated API.
+- Strips stale VIP/directory cards from existing SQL-backed static-page snapshots before public delivery.
+- Removes the duplicate VIP renderer from platform-runtime.js so site.js is the single card renderer.
+
+This preserves all model routes and source data while preventing unpublished profile cards from leaking through the raw homepage or directory HTML. The PR must pass CI before merge.
+
+## 6. Critical sitemap publication-gate finding
 
 The original sitemap.php loaded every URL from sitemap.xml before applying database publication checks. The static seed contained 24 model routes and 10 service routes. That meant model URLs could appear in the public sitemap even when their SQL profile was unpublished, consent was absent, age evidence was incomplete, a public image was unavailable, or a verified withdrawal existed. The later SQL profile query had strong publication gates, but the static seed bypassed them.
 
@@ -79,7 +95,7 @@ The follow-up remediation in [PR #27](https://github.com/awilliam8911/v-prive-we
 
 The result is fail-closed behavior: if the database is unavailable, the sitemap can still serve ordinary static pages, but it does not leak model or service URLs from the static seed.
 
-## 6. SEO metadata coverage findings still open
+## 7. SEO metadata coverage findings still open
 
 A static source scan of the 88 public index pages found:
 
@@ -93,7 +109,7 @@ The shared JavaScript updates SEO metadata after page load from SQL, but the rep
 
 The 35 model source pages already contain canonical links, including the intentional Enma-to-Mila canonical alias. The dynamic profile renderer should derive the visible description from approved profile biography only after its publication/safeguarding gates pass.
 
-## 7. Remaining acceptance boundaries
+## 8. Remaining acceptance boundaries
 
 - Complete the SEO metadata coverage described above and verify the crawler against staging.
 - Obtain owner confirmation on the Enma/Mila alias before changing profile identity or route mappings.
@@ -103,6 +119,6 @@ The 35 model source pages already contain canonical links, including the intenti
 - Complete independent penetration testing/OWASP ASVS verification and owner/legal approval of privacy retention and erasure.
 - Keep production untouched until staging acceptance and explicit owner authorization.
 
-## 8. Scope statement
+## 9. Scope statement
 
 This phase used the complete tracked source ZIP, automated syntax/data/image/security scans across the extracted tree, all available local PHP regression scripts, the repository's successful CI matrix and the MySQL installer workflow. It is materially deeper than a Git tree-only inventory, but it is not a manual semantic review of every line of all 830 files and cannot certify the live cPanel deployment or populated database.
