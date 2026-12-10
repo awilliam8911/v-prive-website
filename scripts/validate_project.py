@@ -68,7 +68,7 @@ except (OSError, json.JSONDecodeError) as exc:
 # These five methods are approved project content and must remain in both enquiry forms
 # and in the server-side allowlist. This is a regression guard, not a payment integration.
 payment_values = ("crypto", "card", "bank_transfer", "zelle", "paypal")
-for relative in ("booking/index.html", "membership/index.html", "send-message.php"):
+for relative in ("booking/index.php", "membership/index.php", "send-message.php"):
     try:
         content = (ROOT / relative).read_text(encoding="utf-8")
         for value in payment_values:
@@ -113,7 +113,7 @@ for path in sorted(p for p in ROOT.rglob("*-data.php") if p.is_file()):
 
 # Keep the public payment explanation accurate: these are preferences arranged
 # privately, not a payment gateway or a claim that the site accepts payments.
-for relative in ("index.html", "booking/index.html", "membership/index.html", "privacy-policy/index.html"):
+for relative in ("index.php", "booking/index.php", "membership/index.php", "privacy-policy/index.php"):
     try:
         content = (ROOT / relative).read_text(encoding="utf-8")
         if "Payment preferences are arranged privately." not in content:
@@ -124,9 +124,9 @@ for relative in ("index.html", "booking/index.html", "membership/index.html", "p
         errors.append(f"{relative}: unable to validate payment caption ({exc})")
 
 
-# Public pages that display payment marks must use the accurate private-arrangement
+# Public PHP pages that display payment marks must use the accurate private-arrangement
 # caption or load the shared deferred site script that enforces the same wording.
-for path in sorted(ROOT.rglob("*.html")):
+for path in sorted(ROOT.rglob("*.php")):
     if private_parts.intersection(path.relative_to(ROOT).parts):
         continue
     try:
@@ -149,9 +149,9 @@ if isinstance(profiles, dict):
             errors.append(f"model-search.json: private pricing fields found for {slug!r}")
 
 # Business identity is configured centrally by an authorized administrator.
-# Static HTML must never ship an invented/sample street address; only explicitly
+# PHP-rendered public routes must never ship an invented/sample street address; only explicitly
 # public addresses are projected from site-structure-data.php at runtime.
-for relative in ("index.html", "privacy-policy/index.html", "contact/index.html"):
+for relative in ("index.php", "privacy-policy/index.php", "contact/index.php"):
     try:
         content = (ROOT / relative).read_text(encoding="utf-8")
         if "Calle Falsa 123" in content or "Grafton Street" in content:
@@ -180,6 +180,8 @@ try:
         r"RewriteRule ^velora-private(?:/|$) - [F,L,NC]",
         r"RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]",
         r"RewriteRule ^(?:config|database|tests|scripts|docs|includes)/ - [F,L,NC]",
+        r"RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.php(?:[\s?]|$) [NC]",
+        r"RewriteRule ^(.*/)?index\.php$ /$1 [R=301,L,NE]",
         r"RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.(?:htm|html)(?:[\s?]|$) [NC]",
         r"RewriteRule ^(.*/)?index\.(?:htm|html)$ /$1 [R=301,L,NE]",
         r"RewriteCond %{THE_REQUEST} \s/+(.+)\.html(?:[\s?]|$) [NC]",
