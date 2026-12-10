@@ -23,4 +23,9 @@ if ($private === false || $private > $fallback) {
     throw new RuntimeException('The private configuration directory must be denied before the generic CMS route fallback.');
 }
 
+$staticPaths = strpos($rules, 'RewriteRule ^(?:admin|assets|uploads)(?:/|$) - [L]');
+if ($staticPaths === false || $staticPaths > $fallback) {
+    throw new RuntimeException('Admin and asset paths must bypass the generic CMS route fallback.');
+}
+
 echo "Apache routing and protected-path ordering tests passed.\n";
