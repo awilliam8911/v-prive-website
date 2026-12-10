@@ -33,7 +33,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $mime = $finfo->file($source);
             $info = @getimagesize($source);
             $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-            if (!isset($extensions[$mime]) || !is_array($info) || ($info['mime'] ?? '') !== $mime) {
+            if (!isset($extensions[$mime]) || !is_array($info) || ($info['mime'] ?? '') !== $mime || (int)$info[0] > 12000 || (int)$info[1] > 12000 || ((int)$info[0] * (int)$info[1]) > 40000000 || (int)filesize($source) > 25 * 1024 * 1024) {
                 $errors[] = 'Media #' . (int)$candidate['id'] . ' was skipped because it is not a valid supported image.';
                 continue;
             }
