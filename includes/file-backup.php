@@ -4,8 +4,8 @@ require_once __DIR__.'/backup.php';
 
 function velora_file_backup_create(PDO $pdo,?int $actorId=null):int{
  if(!class_exists(ZipArchive::class))throw new RuntimeException('PHP ZipArchive is required for file backups.');
- $configFile=dirname(__DIR__).'/velora-private/private-storage.php';$config=is_file($configFile)?require $configFile:[];
- if(!is_array($config)||empty($config['private_media_path']))throw new RuntimeException('Private media storage must be configured before file backup.');
+ $config=velora_private_storage_config();
+ if(empty($config['private_media_path']))throw new RuntimeException('Private media storage must be configured before file backup.');
  $privatePath=realpath((string)$config['private_media_path']);$root=realpath(dirname(__DIR__));$backupDir=velora_backup_directory();
  if($privatePath===false||$root===false||$privatePath===$root||strpos($privatePath,rtrim($root,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)===0)throw new RuntimeException('Private media must be stored outside the project root.');
  $name='velora-files-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4)).'.zip';$path=$backupDir.DIRECTORY_SEPARATOR.$name;
