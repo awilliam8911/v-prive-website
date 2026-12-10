@@ -1,0 +1,23 @@
+<?php
+declare(strict_types=1);
+$root=dirname(__DIR__);
+$read=static function(string $path)use($root):string{$v=file_get_contents($root.'/'.$path);if($v===false)throw new RuntimeException('Missing '.$path);return $v;};
+$page=$read('admin/business-identity.php');
+foreach(['site_chrome.manage','velora_admin_check_csrf','velora_mfa_enabled','is_uploaded_file','finfo','getimagesize','imagecreatefromstring','imagewebp','random_bytes','bin2hex','upload_logo','upload_favicon','registered_office','correspondence','branch_','save_draft','published_json','draft_json','site_chrome_revisions','velora_admin_audit'] as $needle)if(!str_contains($page,$needle))throw new RuntimeException('Missing business identity safeguard or feature: '.$needle);
+foreach(['image/svg+xml','image/gif','image/bmp'] as $forbidden)if(str_contains($page,$forbidden))throw new RuntimeException('Unsafe or unsupported upload type enabled: '.$forbidden);
+if(!str_contains($page,'5*1024*1024')||!str_contains($page,'12000000')||!str_contains($page,'5000')||!str_contains($page,'public'))throw new RuntimeException('Upload size, image dimensions or public visibility controls missing.');
+$endpoint=$read('site-structure-data.php');
+foreach(['$publicAddresses','public','favicon_url','business_name'] as $needle)if(!str_contains($endpoint,$needle))throw new RuntimeException('Public/private identity projection missing: '.$needle);
+if(!str_contains($endpoint, '$chrome[\'identity\']=[') || !str_contains($endpoint, '$chrome[\'footer\'][\'addresses\']=$publicAddresses'))throw new RuntimeException('Private registered or correspondence address could leak through the public endpoint.');
+$runtime=$read('assets/theme/platform-runtime.js');
+foreach(['favicon_url','publicAddresses','velora-managed-footer__address','new URL(address.map_url)','data-velora-business-addresses','velora-contact-address','data-velora-privacy-address'] as $needle)if(!str_contains($runtime,$needle))throw new RuntimeException('Public identity renderer missing '.$needle);
+$migration=$read('database/migrations/035_business_identity_management.sql');
+foreach(['JSON_SET','JSON_ARRAY()','JSON_OBJECT()','site_chrome_config','site_chrome_revisions'] as $needle)if(!str_contains($migration,$needle))throw new RuntimeException('Legacy address cleanup migration missing '.$needle);
+if(str_contains($migration,'Calle Falsa 123'))throw new RuntimeException('Migration must not reintroduce the placeholder address.');
+$privacy=$read('privacy-policy/index.html');if(!str_contains($privacy,'data-velora-privacy-address')||str_contains($privacy,'Calle Falsa 123'))throw new RuntimeException('Privacy policy must use the managed public address, never a sample address.');
+$contact=$read('contact/index.html');if(!str_contains($contact,'data-velora-business-addresses')||str_contains($contact,'Grafton Street'))throw new RuntimeException('Contact page must use managed public addresses instead of a hard-coded map.');
+$rules=$read('uploads/brand/.htaccess');
+foreach(['Options -Indexes','Require all denied','X-Content-Type-Options'] as $needle)if(!str_contains($rules,$needle))throw new RuntimeException('Brand upload directory hardening missing '.$needle);
+$chrome=$read('admin/site-chrome.php');
+if(!str_contains($chrome, '$config=$draft')||!str_contains($chrome, '$config[\'identity\']'))throw new RuntimeException('Legacy header/footer editor would discard identity settings.');
+echo "Business identity, privacy projection, upload and rollback regression tests passed.",PHP_EOL;

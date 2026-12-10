@@ -13,7 +13,7 @@
     <div class="velora-footer-bottom">
       <p class="velora-footer-copyright">© 2026 Velora Privé</p>
       <nav class="velora-luxury-footer-links" aria-label="Footer links"><a href="/privacy-policy/" data-i18n="journal.footer.privacy">Privacy</a><span aria-hidden="true">·</span><a href="/booking-policies/" data-i18n="journal.footer.booking_policies">Booking Policies</a><span aria-hidden="true">·</span><a href="/faq/" data-i18n="journal.footer.faq">FAQ</a></nav>
-      <p class="velora-footer-legal">Legal name: Velora Privé · Calle Falsa 123, Colonia Centro, Ciudad de México, CDMX, Mexico</p>
+      <p class="velora-footer-legal">Legal name: Velora Privé</p>
     </div>
   </section>
 </footer>
