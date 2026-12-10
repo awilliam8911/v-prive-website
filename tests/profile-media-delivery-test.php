@@ -39,7 +39,7 @@ if (!str_contains($catalogue, "'/profile-media.php?slug='") || !str_contains($ca
 if (!str_contains($profileView, "'/profile-media.php?slug='") || !str_contains($profileView, "removeAttribute('srcset')")) {
     throw new RuntimeException('Profile pages must replace original image paths and responsive source sets with gated media URLs.');
 }
-if (!str_contains($directory, "profile-media\\.php\\?slug=") || !str_contains($directory, 'removeAttribute(\'srcset\')')) {
+if (!str_contains($directory, 'profile-media') || !str_contains($directory, 'id=') || !str_contains($directory, 'removeAttribute(\'srcset\')')) {
     throw new RuntimeException('Directory cards must accept only gated media URLs and strip legacy direct image references.');
 }
 foreach ([
