@@ -23,6 +23,8 @@ AddType font/woff2 .woff2
 
   # Keep the XML sitemap URL canonical; serve the PHP-generated document internally.
   RewriteRule ^sitemap\.xml$ sitemap.php [L]
+  # Apply environment-aware noindex policy from the PHP robots endpoint.
+  RewriteRule ^robots\.txt$ robots.php [L]
 
   # Never route administrative, private, source or tooling paths through the CMS resolver.
   # Keep these denials before the generic CMS fallback, including for nonexistent children.
