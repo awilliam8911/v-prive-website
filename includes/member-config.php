@@ -1,9 +1,12 @@
 <?php
-// Production secrets and private paths should be supplied by the hosting environment,
-// never committed to Git. The placeholder keeps first-admin setup disabled by default.
-$setupKey = getenv('VELORA_SETUP_KEY');
-$privateDir = getenv('VELORA_PRIVATE_DIR');
+declare(strict_types=1);
+
+require_once __DIR__ . '/environment.php';
+
+$setupKey = velora_env_value('VELORA_SETUP_KEY');
+$privateDir = velora_env_value('VELORA_PRIVATE_DIR');
+
 return [
-  'setup_key' => is_string($setupKey) && $setupKey !== '' ? $setupKey : 'REPLACE-WITH-A-NEW-SECRET-KEY',
-  'private_dir' => is_string($privateDir) ? trim($privateDir) : '', // Absolute path outside the public document root.
+    'setup_key' => $setupKey ?? 'REPLACE-WITH-A-NEW-SECRET-KEY',
+    'private_dir' => $privateDir ?? '', // Blank uses velora-private/member-data inside the protected project folder.
 ];
