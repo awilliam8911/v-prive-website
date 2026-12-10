@@ -286,6 +286,15 @@ foreach ($dom->getElementsByTagName('img') as $image) {
     if ($candidates) $image->setAttribute('srcset', implode(', ', $candidates));
 }
 
+// A static directory template must never leak an original profile photo URL.
+foreach ($dom->getElementsByTagName('img') as $imageNode) {
+    if (!$imageNode instanceof DOMElement) continue;
+    $imageSource = (string)$imageNode->getAttribute('src');
+    if (preg_match('~^/(?:assets/uploads/2025/01|assets/uploads/2026|uploads/profile-media|uploads/media)/~', $imageSource)) {
+        $imageNode->removeAttribute('src');
+        $imageNode->removeAttribute('srcset');
+    }
+}
 $oldTitle = $dom->getElementsByTagName('title')->item(0)?->textContent ?? ($directoryLabel . ' | Velora Privé');
 $description = $mode === 'models'
     ? 'Explore the Velora Privé directory. Only profiles approved for public directory display appear here.'
