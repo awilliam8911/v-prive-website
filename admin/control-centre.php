@@ -19,7 +19,7 @@ $widgetCatalog=[
  'draft_pages'=>['content.read','Draft pages',"SELECT COUNT(*) FROM content_pages WHERE template_key IN ('cms','static-seo') AND status='draft'",'/admin/page-management.php'],
  'editorial_reviews'=>['publishing.review','Editorial reviews awaiting decision',"SELECT COUNT(*) FROM editorial_review_requests WHERE status='in_review'",'/admin/editorial-review.php'],
  'announcement_reviews'=>['publishing.review','Announcements awaiting review',"SELECT COUNT(*) FROM announcement_review_requests WHERE status='in_review'",'/admin/announcement-review.php'],
- 'static_translation_reviews'=>['translations.review','Static page translations awaiting review',"SELECT COUNT(*) FROM static_page_translations WHERE translation_status='review'",'/admin/static-page-localizations.php'],
+ 'static_translation_reviews'=>['translations.review','Static page translations awaiting review',"SELECT COUNT(*) FROM static_page_translations t JOIN static_page_sources s ON s.id=t.static_page_id WHERE s.route_path<>'models' AND s.route_path NOT LIKE 'language/%' AND t.translation_status='review'",'/admin/static-page-localizations.php'],
  'privacy_requests'=>['privacy.manage','Open privacy requests',"SELECT COUNT(*) FROM privacy_requests WHERE status NOT IN ('completed','rejected','closed')",'/admin/platform.php?tab=privacy'],
  'security_events'=>['security.monitor','Open security events',"SELECT COUNT(*) FROM security_events WHERE status IN ('open','investigating')",'/admin/platform.php?tab=security'],
  'media_scans'=>['safeguarding.manage','Private media awaiting scan',"SELECT COUNT(*) FROM private_media_assets WHERE scan_status='pending'",'/admin/private-media.php'],
