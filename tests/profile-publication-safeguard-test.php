@@ -26,6 +26,8 @@ foreach([
  [$safeguarding,"\$recordMeta['record_type']==='withdrawal'",'verified withdrawal triggers emergency takedown'],
  [$sitemap,"record_type='withdrawal'",'verified withdrawal blocks sitemap'],
  [$gallery,"record_type='withdrawal'",'verified withdrawal blocks member gallery access'],
+ [$gallery,'s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP()','member gallery consent review expiry gate'],
+ [$gallery,'sm.scan_status=\'clean\'','member gallery consent evidence clean scan gate'],
  [$safeguarding,"access_status='revoked'",'withdrawal revokes member gallery grants'],
  [$safeguarding,'safeguarding.emergency_takedown','withdrawal emergency takedown audit'],
  [$safeguarding,'scripts/reconcile-safeguarding.php','expiry reconciliation worker is documented'],
