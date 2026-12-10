@@ -238,3 +238,25 @@ jobs:
 
       - name: Validate JSON data and protected site content
         run: python scripts/validate_project.py
+      - name: Package verified main-branch source ZIP
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.php-version == '8.5'
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/velora-prive-deployment-$GITHUB_SHA.zip"
+          git archive --format=zip --prefix=velora-prive/ --output="$archive" "$GITHUB_SHA"
+          unzip -Z1 "$archive" > "$RUNNER_TEMP/velora-archive-files.txt"
+          grep -qx 'velora-prive/velora-private/.env.example' "$RUNNER_TEMP/velora-archive-files.txt"
+          grep -qx 'velora-prive/velora-private/.htaccess' "$RUNNER_TEMP/velora-archive-files.txt"
+          if grep -Eq '(^|/)\.env$|^velora-prive/velora-private/(database|admin-setup|backup-remote|malware-scan|private-storage|seo-crawler)\.php$' "$RUNNER_TEMP/velora-archive-files.txt"; then
+            echo "Refusing to publish an archive containing populated private configuration."
+            exit 1
+          fi
+      - name: Upload verified cPanel source ZIP
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.php-version == '8.5'
+        uses: actions/upload-artifact@v4
+        with:
+          name: velora-prive-deployment-${{ github.sha }}
+          path: ${{ runner.temp }}/velora-prive-deployment-${{ github.sha }}.zip
+          if-no-files-found: error
+          retention-days: 14
