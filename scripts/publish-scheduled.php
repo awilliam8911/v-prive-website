@@ -28,7 +28,8 @@ foreach($q->fetchAll() as $job){
    }elseif($action==='publish'){throw new RuntimeException('Scheduled article publication without a version-bound editorial approval is blocked.');}
    else $pdo->prepare("UPDATE blog_posts SET status='archived' WHERE id=:id")->execute(['id'=>$entityId]);
   }elseif($entity==='announcement'){
-   $pdo->prepare("UPDATE site_announcements SET status=:status WHERE id=:id")->execute(['status'=>$action==='publish'?'published':'archived','id'=>$entityId]);
+   if($action==='publish')throw new RuntimeException('Scheduled announcement publication without a version-bound editorial approval is blocked.');
+   $pdo->prepare("UPDATE site_announcements SET status='archived' WHERE id=:id")->execute(['id'=>$entityId]);
   }elseif($entity==='page'){
    $pdo->prepare('UPDATE content_pages SET status=:status WHERE id=:id')->execute(['status'=>$action==='publish'?'published':'draft','id'=>$entityId]);
   }
