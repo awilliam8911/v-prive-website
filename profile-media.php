@@ -70,8 +70,6 @@ try {
     $query->execute(['slug' => $slug, 'media' => $mediaId]);
     $record = $query->fetch(PDO::FETCH_ASSOC);
     if (!is_array($record)) velora_profile_media_not_found();
-
-    if (!is_array($record)) velora_profile_media_not_found();
 } catch (Throwable $e) {
     error_log('Protected profile media lookup failed: ' . $e->getMessage());
     http_response_code(503);
