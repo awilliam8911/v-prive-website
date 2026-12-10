@@ -511,6 +511,35 @@
         }
       }
 
+      const homepageList = document.querySelector('#models ul.wp-block-post-template');
+      if (homepageList) {
+        const original = [...homepageList.querySelectorAll(':scope > li')];
+        const cardBySlug = new Map();
+        original.forEach((card) => {
+          const link = [...card.querySelectorAll('a[href]')].find((item) => routeSlug(item.getAttribute('href')));
+          const slug = link ? routeSlug(link.getAttribute('href')) : '';
+          if (slug) cardBySlug.set(slug, card);
+        });
+        const template = original[0] ? original[0].cloneNode(true) : createDirectoryCard();
+        const selectedProfiles = profiles.filter((profile) => profile.homepage_featured);
+        const cards = [];
+        selectedProfiles.forEach((profile) => {
+          let card = cardBySlug.get(profile.slug);
+          if (card) card = card.cloneNode(true);
+          else if (template) {
+            card = template.cloneNode(true);
+            card.className = 'wp-block-post model type-model status-publish hentry';
+            card.querySelectorAll('.is-acf-field,.wp-block-mfb-meta-field-block').forEach((node) => node.remove());
+          }
+          if (card) cards.push(updateCard(card, profile, true));
+        });
+        homepageList.replaceChildren(...cards);
+        homepageList.hidden = cards.length === 0;
+        homepageList.dataset.sqlManaged = 'true';
+        const homeSection = homepageList.closest('#models');
+        if (homeSection) homeSection.hidden = cards.length === 0;
+      }
+
       const isDirectory = window.location.pathname.replace(/\/+$/, '/') === '/models/';
       if (isDirectory) {
         const list = document.querySelector('.wp-block-query ul.wp-block-post-template');
@@ -559,8 +588,12 @@
     .catch(() => {
       const section = document.querySelector('.vip-models-section');
       if (section) section.hidden = true;
-      const list = document.querySelector('.wp-block-query ul.wp-block-post-template');
-      if (list) list.hidden = true;
+      const homeSection = document.querySelector('#models');
+      if (homeSection) homeSection.hidden = true;
+      if (window.location.pathname.replace(/\\/+$/, '/') === '/models/') {
+        const directoryList = document.querySelector('.wp-block-query ul.wp-block-post-template');
+        if (directoryList) directoryList.hidden = true;
+      }
     });
 })();
 
