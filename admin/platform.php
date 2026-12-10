@@ -145,6 +145,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     if(!velora_admin_can('publishing.manage'))throw new RuntimeException('Not permitted.');
     $status=(string)($_POST['status']??'');$starts=trim((string)($_POST['starts_at']??''));$ends=trim((string)($_POST['ends_at']??''));
     if(!is_int($id)||$id<1||!in_array($status,['draft','scheduled','published','archived'],true))throw new RuntimeException('Invalid announcement status.');
+    if(in_array($status,['scheduled','published'],true))throw new RuntimeException('Direct announcement publication is disabled. Submit the revision for independent review in Editorial Studio.');
     $startDt=platform_parse_utc_input($starts);$endDt=platform_parse_utc_input($ends);
     if($startDt&&$endDt&&$endDt<=$startDt)throw new RuntimeException('The announcement end time must be later than the start time.');
     if($status==='scheduled'){if(!$startDt)throw new RuntimeException('Choose a start time for a scheduled announcement.');$status='published';}if($status==='published'&&$startDt&&$startDt>new DateTimeImmutable('now'))$status='published';
@@ -153,7 +154,8 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
    }elseif($action==='blog_status'){
     if(!velora_admin_can('publishing.manage'))throw new RuntimeException('Not permitted.');
     $status=(string)($_POST['status']??'');if(!is_int($id)||$id<1||!in_array($status,['draft','published','archived','deleted'],true))throw new RuntimeException('Invalid blog status.');
-    if($status==='published'){$q=$pdo->prepare('SELECT COUNT(*) FROM blog_translations WHERE post_id=:id');$q->execute(['id'=>$id]);if((int)$q->fetchColumn()<1)throw new RuntimeException('Add a reviewed translation before publishing.');}
+    if($status==='published')throw new RuntimeException('Direct journal publication is disabled. Use the version-bound Editorial Review and Release queue.');
+    
     $pdo->prepare('UPDATE blog_posts SET status=:status,published_at=IF(:published=1,COALESCE(published_at,NOW()),published_at) WHERE id=:id')->execute(['status'=>$status,'published'=>$status==='published'?1:0,'id'=>$id]);velora_admin_audit((int)$actor['id'],'blog.status_changed','blog_post',(string)$id,'success',['status'=>$status]);header('Location:/admin/platform.php?tab=publishing&saved=1',true,303);exit;
    }elseif($action==='testimonial_decision'){
     if(!velora_admin_can('publishing.manage'))throw new RuntimeException('Not permitted.');
