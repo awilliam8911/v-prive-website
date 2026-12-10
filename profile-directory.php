@@ -22,6 +22,13 @@ if ($mode === 'models') {
     http_response_code(404);
     exit('Not found.');
 }
+$requestPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
+$allowedPaths = [$routePath];
+if ($locale !== '' && preg_match('/^[a-z]{2}(?:-[a-z]{2})?$/', $locale)) $allowedPaths[] = '/' . $locale . $routePath;
+if (!in_array($requestPath, $allowedPaths, true)) {
+    http_response_code(404);
+    exit('Not found.');
+}
 if (!is_file($templatePath) || !is_readable($templatePath)) {
     http_response_code(404);
     exit('Not found.');
@@ -271,4 +278,5 @@ header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: private, no-store, max-age=0');
 if ($catalogueError) header('X-Robots-Tag: noindex, nofollow');
+elseif (!$profiles) header('X-Robots-Tag: noindex, follow');
 echo '<!DOCTYPE html>' . $dom->saveHTML($dom->documentElement);
