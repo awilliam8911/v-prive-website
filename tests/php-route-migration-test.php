@@ -80,7 +80,7 @@ foreach ([
     'RewriteRule ^404\\.html$ - [L]',
     'RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.(?:htm|html)(?:[\\s?]|$) [NC]',
     'RewriteRule ^(.*/)?index\\.(?:htm|html)$ /$1 [R=301,L,NE]',
-]) {
+] as $needle) {
     if (!str_contains($rules, $needle)) throw new RuntimeException('PHP route canonicalization rule is missing: ' . $needle . '.');
 }
 
