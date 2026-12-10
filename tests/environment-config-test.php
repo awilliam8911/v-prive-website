@@ -2,6 +2,9 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/database.php';
+require_once dirname(__DIR__) . '/includes/private-config.php';
+require_once dirname(__DIR__) . '/includes/backup.php';
+require_once dirname(__DIR__) . '/includes/malware-scanner.php';
 
 $root = dirname(__DIR__);
 $privateRules = file_get_contents($root . '/velora-private/.htaccess');
@@ -70,9 +73,24 @@ $environmentKeys = [
     'VELORA_DB_PASSWORD',
     'VELORA_DB_PORT',
     'VELORA_BAD_BOOL',
+    'VELORA_PRIVATE_MEDIA_PATH',
+    'VELORA_BACKUP_PATH',
+    'VELORA_MAX_UPLOAD_BYTES',
+    'VELORA_BACKUP_REMOTE_ENABLED',
+    'VELORA_MALWARE_SCAN_ENABLED',
+    'VELORA_SEO_CRAWLER_ENABLED',
+    'VELORA_ADMIN_SETUP_KEY',
+    'VELORA_BACKUP_ENCRYPTION_KEY_BASE64',
 ];
 $originalEnvironment = [];
 foreach ($environmentKeys as $key) $originalEnvironment[$key] = getenv($key);
+$mediaPath = sys_get_temp_dir() . '/velora-private-media-env-' . bin2hex(random_bytes(5));
+$backupPath = sys_get_temp_dir() . '/velora-backups-env-' . bin2hex(random_bytes(5));
+if (!mkdir($mediaPath, 0700) || !mkdir($backupPath, 0700)) {
+    throw new RuntimeException('Unable to create temporary private storage directories.');
+}
+$testBackupKey = extension_loaded('sodium') ? random_bytes(SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES) : null;
+$setupSecret = 'test-only-one-time-setup-secret-32-chars';
 
 try {
     chmod($privateDir, 0700);
@@ -82,7 +100,15 @@ try {
         . "VELORA_DB_NAME=velora_env_test\n"
         . "VELORA_DB_USER=velora_env_user\n"
         . "VELORA_DB_PASSWORD=not-a-real-password\n"
-        . "VELORA_DB_PORT=3307\n";
+        . "VELORA_DB_PORT=3307\n"
+        . "VELORA_PRIVATE_MEDIA_PATH=" . $mediaPath . "\n"
+        . "VELORA_BACKUP_PATH=" . $backupPath . "\n"
+        . "VELORA_MAX_UPLOAD_BYTES=2097152\n"
+        . "VELORA_BACKUP_REMOTE_ENABLED=false\n"
+        . "VELORA_MALWARE_SCAN_ENABLED=false\n"
+        . "VELORA_SEO_CRAWLER_ENABLED=false\n"
+        . "VELORA_ADMIN_SETUP_KEY=" . $setupSecret . "\n"
+        . ($testBackupKey !== null ? "VELORA_BACKUP_ENCRYPTION_KEY_BASE64=" . base64_encode($testBackupKey) . "\n" : "");
     if (file_put_contents($envPath, $dotenv) === false) {
         throw new RuntimeException('Unable to create temporary dotenv test file.');
     }
@@ -112,6 +138,32 @@ try {
         || ($db['port'] ?? null) !== 3307) {
         throw new RuntimeException('Database settings were not loaded from the project-local environment file.');
     }
+    $storage = velora_private_storage_config();
+    if (($storage['private_media_path'] ?? null) !== $mediaPath
+        || ($storage['backup_path'] ?? null) !== $backupPath
+        || ($storage['max_upload_bytes'] ?? null) !== 2097152) {
+        throw new RuntimeException('Private storage settings were not loaded from the project-local environment file.');
+    }
+    $media = velora_private_media_config();
+    if (($media['path'] ?? null) !== realpath($mediaPath) || ($media['max'] ?? null) !== 2097152) {
+        throw new RuntimeException('Private media runtime did not use centralized environment storage settings.');
+    }
+    if (velora_backup_directory() !== realpath($backupPath)) {
+        throw new RuntimeException('Backup runtime did not use centralized environment storage settings.');
+    }
+    if (velora_backup_remote_config() !== null || velora_clamav_config() !== null || velora_env_bool('VELORA_SEO_CRAWLER_ENABLED', true) !== false) {
+        throw new RuntimeException('Disabled optional integrations must remain disabled by default.');
+    }
+    if (velora_env_value('VELORA_ADMIN_SETUP_KEY') !== $setupSecret) {
+        throw new RuntimeException('One-time Super Admin setup secret was not loaded from the private environment.');
+    }
+    if ($testBackupKey !== null && !hash_equals($testBackupKey, velora_backup_encryption_key())) {
+        throw new RuntimeException('Backup encryption did not use the configured base64 environment key.');
+    }
+    $mail = require dirname(__DIR__) . '/includes/contact-config.php';
+    if (($mail['recipient'] ?? null) !== 'support@velorapriveag.com' || ($mail['sender'] ?? null) !== 'no-reply@velorapriveag.com') {
+        throw new RuntimeException('Enquiry mail routing did not use centralized environment defaults.');
+    }
     echo "PASS: protected dotenv loading, host overrides, booleans and database settings.\n";
 } finally {
     @unlink($envPath);
@@ -120,6 +172,8 @@ try {
         else putenv($key . '=' . $value);
     }
     @chmod($privateDir, $originalDirMode);
+    @rmdir($mediaPath);
+    @rmdir($backupPath);
 }
 
 echo "Environment parser regression tests passed.\n";
