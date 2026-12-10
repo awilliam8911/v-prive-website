@@ -16,3 +16,7 @@ Membership applications store applicant name/email, requested plan key and payme
 
 ## Third-party services and legal review
 The optional tawk.to widget is disabled until configured and loads only after visitor action. The language selector currently uses an external Google Translate proxy rather than a complete first-party reviewed translation catalog. The actual legal operator, jurisdiction, retention schedule, email provider, translation proxy and any enabled chat provider must be verified and described accurately in the published privacy notice. Professional legal review is required for jurisdiction-specific statements.
+
+## Automated retention policies
+
+Migration 034 adds owner-configurable retention policies for anonymous analytics events, hashed administrator login-attempt records, completed/dead webhook delivery payloads, and processed scheduling jobs. Policies are disabled by default and can be configured at /admin/retention.php. The CLI worker scripts/cleanup-retention.php accepts only a fixed table/column allowlist, validates a 1–3650 day window, and deletes in batches of at most 1,000 rows (100 batches per dataset per run). Privacy requests, audit logs, security events, safeguarding evidence, member records, enquiries, bookings and backup manifests are explicitly excluded. The business owner must choose periods consistent with applicable law, contractual duties and operational needs before enabling any policy.
