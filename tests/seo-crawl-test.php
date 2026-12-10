@@ -10,6 +10,8 @@ $robots=$read('robots.txt');if(!str_contains($robots,'Sitemap: https://www.velor
 $htaccess=$read('.htaccess');if(!str_contains($htaccess,'RewriteRule ^robots\\.txt$ /robots.php [L]'))throw new RuntimeException('Robots must be served through the environment-aware policy.');
 if(!str_contains($htaccess,'RewriteRule ^sitemap\\.xml$ /sitemap.php [R=301,L]'))throw new RuntimeException('Legacy static sitemap URL must redirect to the dynamic sitemap endpoint.');
 $sitemap=$read('sitemap.php');foreach(['velora_app_url()','html_entity_decode','rawurldecode($path)'] as $needle)if(!str_contains($sitemap,$needle))throw new RuntimeException('Sitemap canonical origin configuration missing '.$needle);
+$profileView=$read('profile-view.php');foreach(['og:title','og:description','og:url','og:image','noindex,follow','index,follow','is_directory_visible,is_featured'] as $needle)if(!str_contains($profileView,$needle))throw new RuntimeException('Server-rendered profile SEO metadata missing '.$needle);
+$serviceView=$read('service-view.php');foreach(['rel','canonical','og:title','og:description','og:url','index,follow'] as $needle)if(!str_contains($serviceView,$needle))throw new RuntimeException('Server-rendered service SEO metadata missing '.$needle);
 $dashboard=$read('admin/index.php');if(!str_contains($dashboard,'seo-crawl.php'))throw new RuntimeException('SEO crawl report is not linked from the dashboard.');
 $admin=$read('admin/seo-crawl.php');foreach(["velora_admin_require('seo.manage')",'seo_crawl_runs','seo_crawl_issues','scripts/seo-crawl.php'] as $needle)if(!str_contains($admin,$needle))throw new RuntimeException('SEO crawl admin report missing '.$needle);
 echo "Internal SEO crawler, SSRF/TLS restrictions, crawl report and admin diagnostics passed.",PHP_EOL;
