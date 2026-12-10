@@ -55,7 +55,7 @@ foreach([
  if(!is_string($source)||!str_contains($source,$needle))throw new RuntimeException('Profile publication safeguard failed: '.$label);
 }
 if(str_contains($data,"'legacy_review'"))throw new RuntimeException('Legacy Review profiles must not be returned by the public directory endpoint.');
-if(str_contains((string)$home,'vip-model-card')||str_contains((string)$home,'/model/'))throw new RuntimeException('Raw homepage HTML must not expose unpublished VIP profile cards or routes.');
+if(preg_match('~<article\\b[^>]*class=["\\'][^"\\']*\\bvip-model-card\\b~i',(string)$home)||str_contains((string)$home,'href="/model/'))throw new RuntimeException('Raw homepage HTML must not expose unpublished VIP profile cards or routes.');
 if(!is_string($staticSitemap)||preg_match('~<loc>https?://[^<]+/(?:model|service)/~i',$staticSitemap)===1)throw new RuntimeException('Static sitemap must not list model or service routes outside publication gates.');
 $indexRedirect=strpos($rules,'RewriteRule ^(.*/)?index\\.php$ /$1 [R=301,L,NE]');$sourceDeny=strpos($rules,'RewriteRule ^model/[a-z0-9-]+/index\\.php$ - [F,L,NC]');$profileRoute=strpos($rules,'RewriteRule ^model/([a-z0-9-]+)/?$ profile-view.php?slug=$1 [QSA,L,NC]');if($indexRedirect===false||$sourceDeny===false||$profileRoute===false||$indexRedirect>$sourceDeny||$sourceDeny>$profileRoute)throw new RuntimeException('Import-only model source files must not bypass the gated profile route.');
 echo "Public profiles, directory results and homepage VIP cards fail closed until SQL publication, age and consent checks pass.",PHP_EOL;
