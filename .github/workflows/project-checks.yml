@@ -239,7 +239,7 @@ jobs:
       - name: Validate JSON data and protected site content
         run: python scripts/validate_project.py
       - name: Package verified main-branch source ZIP
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.php-version == '8.5'
+        if: success() && matrix.php-version == '8.5'
         shell: bash
         run: |
           set -euo pipefail
