@@ -21,8 +21,8 @@ if (strpos($master, rtrim($schema)) === false || strpos($master, rtrim($seed)) =
 
 $migrations = glob($root . '/database/migrations/*.sql') ?: [];
 sort($migrations, SORT_STRING);
-if (count($migrations) !== 35) {
-    throw new RuntimeException('Expected exactly 35 numbered source migrations; found ' . count($migrations) . '.');
+if (count($migrations) !== 36) {
+    throw new RuntimeException('Expected exactly 36 numbered source migrations; found ' . count($migrations) . '.');
 }
 
 $previousChecksumPosition = -1;
