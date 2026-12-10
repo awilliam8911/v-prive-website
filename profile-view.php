@@ -14,7 +14,7 @@ function velora_profile_404(): never {
 }
 try {
     $pdo = velora_db();
-    $query = $pdo->prepare('SELECT id,slug,display_name,biography,age_statement,availability,profile_status,consent_confirmed,is_directory_visible,is_featured FROM profiles WHERE slug=:slug LIMIT 1');
+    $query = $pdo->prepare('SELECT id,slug,display_name,biography,age_statement,availability,profile_status,consent_confirmed,is_directory_visible,is_featured,is_homepage_featured FROM profiles WHERE slug=:slug LIMIT 1');
     $query->execute(['slug'=>$slug]);
     $profile = $query->fetch(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {
@@ -121,7 +121,7 @@ $setMeta = static function(string $attribute,string $key,string $value) use ($do
     }
     $target->setAttribute('content',$value);
 };
-$isDiscoverable = !empty($profile['is_directory_visible']) || !empty($profile['is_featured']);
+$isDiscoverable = !empty($profile['is_directory_visible']) || !empty($profile['is_featured']) || !empty($profile['is_homepage_featured']);
 $setMeta('name','description',$description);
 $setMeta('name','robots',$isDiscoverable ? 'index,follow' : 'noindex,follow');
 $setMeta('property','og:title',$name . ' – Velora Privé');
