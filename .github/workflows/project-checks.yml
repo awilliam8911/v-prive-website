@@ -221,6 +221,8 @@ jobs:
         run: php tests/safeguarding-expiry-worker-test.php
       - name: Run SEO crawl diagnostics regression tests
         run: php tests/seo-crawl-test.php
+      - name: Run server-rendered public SEO regression tests
+        run: php tests/server-rendered-seo-test.php
       - name: Run mandatory administrator MFA policy regression tests
         run: php tests/mandatory-mfa-policy-test.php
       - name: Run dual approval workflow regression tests
