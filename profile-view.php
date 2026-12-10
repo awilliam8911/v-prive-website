@@ -4,7 +4,7 @@ require __DIR__ . '/includes/database.php';
 $slug = strtolower(trim((string)($_GET['slug'] ?? '')));
 if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) { http_response_code(404); exit('Not found'); }
 $root = __DIR__;
-$staticFile = $root . '/model/' . $slug . '/index.html';
+$staticFile = $root . '/model/' . $slug . '/index.php';
 function velora_profile_404(): never {
     http_response_code(404);
     header('Content-Type: text/html; charset=utf-8');
