@@ -63,6 +63,8 @@ jobs:
 
       - name: Run member-storage regression tests
         run: php tests/member-storage-test.php
+      - name: Run encrypted member-data backup regression tests
+        run: php tests/file-backup-member-data-test.php
       - name: Run SQL member account regression tests
         run: php tests/member-sql-test.php
 
