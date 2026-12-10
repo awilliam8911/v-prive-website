@@ -1,7 +1,6 @@
-# Static PHP/HTML template for Apache on cPanel shared hosting.
-# Keep index.html first for the public homepage; allow PHP index files in
-# application subdirectories such as /admin/.
-DirectoryIndex index.html index.php
+# Unified PHP public routes for Apache on cPanel shared hosting.
+# Keep legacy HTML snapshots and upload-directory placeholders as non-route files.
+DirectoryIndex index.php index.html
 Options -Indexes
 ErrorDocument 404 /404.html
 
@@ -18,10 +17,13 @@ AddType font/woff2 .woff2
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Canonicalize direct requests for directory entry scripts to clean URLs.
+  RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.php(?:[\\s?]|$) [NC]
+  RewriteRule ^(.*/)?index\\.php$ /$1 [R=301,L,NE]
   # Never route administrative/private/system paths through the public locale resolver.
   RewriteRule ^[a-z]{2}(?:-[a-z]{2})?/(?:admin|velora-private|database|tests|scripts|docs|includes|config|assets|api|\.well-known)(?:/|$) - [F,L,NC]
   # Locale-prefixed public routes map to the existing route while preserving the browser URL.
-  RewriteRule ^([a-z]{2}(?:-[a-z]{2})?)/?$ index.html?lang=$1 [QSA,L,NC]
+  RewriteRule ^([a-z]{2}(?:-[a-z]{2})?)/?$ index.php?lang=$1 [QSA,L,NC]
   RewriteRule ^([a-z]{2}(?:-[a-z]{2})?)/(.+)$ localized-route.php?lang=$1&slug=$2 [QSA,L,NC]
   RewriteRule ^velora-private(?:/|$) - [F,L,NC]
   RewriteRule ^sitemap\.xml$ sitemap.php [L]
