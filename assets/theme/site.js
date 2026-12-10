@@ -709,4 +709,4 @@
 
 
 // Load the first-party localization, homepage builder, managed navigation and announcement runtime.
-(() => { window.veloraPlatformReady = Promise.resolve(window.veloraStaticPageReady).then(() => new Promise((resolve) => { const script = document.createElement('script'); script.src = '/assets/theme/platform-runtime.js?v=20261210-business-identity'; script.defer = true; script.onload = () => resolve(true); script.onerror = () => resolve(false); document.head.append(script); })); })();
+(() => { window.veloraPlatformReady = Promise.resolve(window.veloraStaticPageReady).then(() => new Promise((resolve) => { const script = document.createElement('script'); script.src = '/assets/theme/platform-runtime.js?v=20261210-profile-catalogue'; script.defer = true; script.onload = () => resolve(true); script.onerror = () => resolve(false); document.head.append(script); })); })();
