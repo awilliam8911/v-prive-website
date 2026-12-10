@@ -6,6 +6,11 @@ if($secret!=='GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ')throw new RuntimeException('RFC 
 if(velora_mfa_base32_decode($secret)!=='12345678901234567890')throw new RuntimeException('Base32 decoding failed.');
 if(velora_mfa_code($secret,59)!=='287082')throw new RuntimeException('RFC 6238 six-digit TOTP vector failed.');
 if(!velora_mfa_verify_totp($secret,'287082',59)||velora_mfa_verify_totp($secret,'000000',59)||velora_mfa_matching_counter($secret,'287082',59)!==1)throw new RuntimeException('TOTP verification window/counter failed.');
+$mfaKey=random_bytes(32);putenv('VELORA_MFA_KEY_BASE64='.base64_encode($mfaKey));
+if(!hash_equals($mfaKey,velora_mfa_key()))throw new RuntimeException('MFA encryption key must be loadable from the private environment.');
+putenv('VELORA_MFA_KEY_BASE64=not-valid-base64');
+try{velora_mfa_key();throw new RuntimeException('Invalid environment MFA key was accepted.');}catch(RuntimeException $e){if($e->getMessage()==='Invalid environment MFA key was accepted.')throw $e;}
+putenv('VELORA_MFA_KEY_BASE64');
 $codes=velora_mfa_recovery_codes();if(count($codes)!==10||count(array_unique($codes))!==10)throw new RuntimeException('Recovery codes must be unique.');
 foreach($codes as $code)if(!preg_match('/^[A-F0-9]{12}$/',$code))throw new RuntimeException('Recovery code format invalid.');
 $auth=file_get_contents(dirname(__DIR__).'/includes/admin-auth.php');$challenge=file_get_contents(dirname(__DIR__).'/admin/mfa-challenge.php');$page=file_get_contents(dirname(__DIR__).'/admin/mfa.php');
