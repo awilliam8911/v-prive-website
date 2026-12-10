@@ -22,7 +22,7 @@
    if(wrap.childNodes.length)article.append(wrap);
   });
   main.replaceChildren(article);
-  doc.addEventListener('input',event=>{const target=event.target.closest('[data-edit-field]');if(!target||!window.opener||window.opener.closed)return;window.opener.postMessage({type:'velora-cms-page-preview-edit',pageId:id,field:target.dataset.editField,value:target.textContent},location.origin);});
+  doc.addEventListener('input',event=>{const target=event.target.closest('[data-edit-field]');if(!target)return;const payload={type:'velora-cms-page-preview-edit',pageId:id,field:target.dataset.editField,value:target.textContent};try{if('BroadcastChannel' in window){const channel=new BroadcastChannel('velora-cms-page-preview-'+id);channel.postMessage(payload);channel.close();}}catch(_){}if(window.opener&&!window.opener.closed)window.opener.postMessage(payload,location.origin);});
  };
  frame.addEventListener('load',async()=>{try{const response=await fetch('/admin/page-preview-data.php?id='+encodeURIComponent(id),{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Page preview data unavailable ('+response.status+').');const payload=await response.json();if(payload.preview!==true||!payload.page)throw new Error('Page preview response is invalid.');const doc=frame.contentDocument;if(!doc)throw new Error('Public site preview could not be accessed.');render(doc,payload);status.textContent='Rendered the saved CMS page in the real public site shell. Draft content is not public.';}catch(error){status.textContent=error.message||'Page preview could not be loaded.';}});
 })();
