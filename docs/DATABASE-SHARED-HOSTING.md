@@ -13,10 +13,10 @@
 2. Create a database and a dedicated database user.
 3. Grant that user **ALL PRIVILEGES** on this database only.
 4. Open phpMyAdmin, select the newly created database, then use **Import**.
-5. Import `database/schema.sql`, followed by `database/seed.sql`.
-6. Confirm the tables and baseline roles, permissions, languages and five payment preferences are present.
+5. Import **only** `database/database.sql`. This is the complete fresh-install bundle: baseline schema, seed data, migrations 001–035 and their exact SHA-256 records in `schema_migrations`.
+6. Confirm the expected tables, baseline roles, permissions, languages, payment preferences and all 35 recorded migration versions are present. The installer intentionally does not create or drop a database; it uses the database you selected in phpMyAdmin.
 
-Do not import into the live database before taking a full backup. Use a separate staging database first.
+Do not import into the live database before taking a full backup. Use a separate staging database first. Never import this fresh-install bundle over an existing database.
 
 ## Configure credentials in the project-local private directory
 
@@ -32,12 +32,12 @@ An external file referenced by `VELORA_DB_CONFIG` remains an optional hosting-op
 
 ## Migrations
 
-The phpMyAdmin installation path is supported without shell access. Import `database/schema.sql`, then `database/seed.sql`. The versioned migrations live in `database/migrations/`; the initial migration is a complete `CREATE TABLE IF NOT EXISTS` baseline matching `schema.sql`, and later numbered migrations add incremental changes.
+**Fresh installation:** use `database/database.sql` once on a newly created, empty database. It includes the complete baseline schema, seed data and all 35 migrations (001–035) in dependency order. It registers each original migration's exact SHA-256 checksum in `schema_migrations`, so the Super Admin migration manager recognises the fresh database as fully migrated. Do not import the standalone schema, seed or migration files again after importing the bundle.
 
-After the baseline import, apply **every numbered migration from `002_membership_requested_plan.sql` through `020_admin_totp_replay_protection.sql`, in numeric order**. This includes the member-account, profile/service/page imports, themes, platform operations, homepage/navigation builder, privacy intake and audit, private-gallery grants, site chrome, translation workflow, privacy export audit, blog revisions/publication safety and TOTP replay protection. Use the SQL tab in phpMyAdmin to import each migration file individually; this path does not require Terminal or SSH. Do not expose the CLI migration runner over HTTP. Before each migration batch, export a database backup and inspect `schema_migrations` so already-applied versions are not repeated. Never edit an applied migration or rerun migration 006 blindly: on an existing installation, inspect its columns and import tables first, because its `ALTER TABLE` operations are not safe to repeat on a partially migrated database. If the migration state is partial or unclear, stop and reconcile it on a restored staging copy.
+**Existing installation upgrade:** never import `database/database.sql` into an existing database. Keep using the individual immutable files in `database/migrations/`, applying only pending versions in numeric order after a verified backup and review of `schema_migrations`. The current release contains migrations 001–035. Migration 001 is the baseline already represented by `schema.sql`; do not reapply it to a live database. Migration 006 contains non-idempotent `ALTER TABLE` statements: inspect the target columns and tables before any manual recovery, and never retry it blindly after a partial failure. Use the authenticated Super Admin migration manager where supported; otherwise import one reviewed migration at a time through phpMyAdmin. DDL can implicitly commit, so a multi-statement migration is not guaranteed to roll back as a unit. Do not expose the CLI migration runner over HTTP. If migration state is partial or unclear, stop and reconcile it on a restored staging copy.
 
 Never edit an already-applied migration. Add a new numbered migration and verify it on a restored staging database before production use.
- 
+
 ## First Super Admin and administration login
 
 The approved standard path is the project-local protected directory:
