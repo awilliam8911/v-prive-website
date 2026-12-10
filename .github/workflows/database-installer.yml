@@ -1,0 +1,59 @@
+name: Database installer integration
+
+on:
+  push:
+    branches:
+      - main
+      - "audit/**"
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mysql-import:
+    name: MySQL 8.0 — fresh database import
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Check MySQL client
+        run: mysql --version
+      - name: Create an empty test database
+        run: mysql --host=127.0.0.1 --port=3306 --user=root --password=root --execute="CREATE DATABASE velora_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      - name: Import the complete fresh-install database
+        run: mysql --default-character-set=utf8mb4 --host=127.0.0.1 --port=3306 --user=root --password=root velora_test < database/database.sql
+      - name: Verify migration registry and schema integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          versions="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM schema_migrations")"
+          test "$versions" = "35"
+          bad_checksums="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM schema_migrations WHERE checksum NOT REGEXP '^[0-9a-f]{64}$'")"
+          test "$bad_checksums" = "0"
+          foreign_keys="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema='velora_test' AND constraint_type='FOREIGN KEY'")"
+          test "$foreign_keys" -gt "0"
+          for table in blog_category_translations blog_tag_translations blog_post_revisions; do
+            width="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='velora_test' AND table_name='$table' AND column_name='language_id' AND column_type='smallint unsigned'")"
+            test "$width" = "1"
+          done
+          placeholder="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM site_chrome_revisions WHERE snapshot LIKE '%Calle Falsa 123%'")"
+          test "$placeholder" = "0"
+          public_address="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT IF(JSON_UNQUOTE(JSON_EXTRACT(published_json,'$.footer.address'))='',1,0) FROM site_chrome_config WHERE id=1")"
+          test "$public_address" = "1"
