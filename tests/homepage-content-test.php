@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 $root=dirname(__DIR__);
-$html=file_get_contents($root.'/index.html');
+$html=file_get_contents($root.'/index.php');
 if($html===false)throw new RuntimeException('Homepage is missing.');
 $expected=['Angel','Anna','Chloe','Ella','Emily','Emma','Jenny','Lizzy','Monica','Nicole','Nina','Tina'];
 preg_match_all('/<article class="vip-model-card">([\\s\\S]*?)<\\/article>/i',$html,$matches);
@@ -21,7 +21,7 @@ foreach($matches[1] as $card){
 sort($seen);$sorted=$expected;sort($sorted);
 if($seen!==$sorted)throw new RuntimeException('Homepage VIP section must contain exactly the approved twelve names.');
 foreach($expected as $name){
- $slug=strtolower($name);$path=$root.'/model/'.$slug.'/index.html';
+ $slug=strtolower($name);$path=$root.'/model/'.$slug.'/index.php';
  $page=is_file($path)?file_get_contents($path):false;
  if(!is_string($page)||!preg_match('~<h1[^>]*class="[^"]*wp-block-post-title[^"]*"[^>]*>\\s*'.$name.'\\s*</h1>~i',$page))throw new RuntimeException('Model page heading does not match route: '.$slug);
  if(!str_contains($page,'<link rel="canonical" href="/model/'.$slug.'/">'))throw new RuntimeException('Model page canonical URL does not match route: '.$slug);
