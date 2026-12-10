@@ -22,6 +22,22 @@ foreach ($expectedCounts as $folder => $expected) {
     }
 }
 
+$publicEntries = [];
+$publicIterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+foreach ($publicIterator as $entry) {
+    if (!$entry->isFile() || strtolower($entry->getFilename()) !== 'index.php') continue;
+    $relative = str_replace(DIRECTORY_SEPARATOR, '/', substr($entry->getPathname(), strlen($root) + 1));
+    if ($relative === 'admin/index.php') continue;
+    $publicEntries[] = $relative;
+    $source = file_get_contents($entry->getPathname());
+    if (!is_string($source) || preg_match('/<\\\\?(?:php|=)/i', $source)) {
+        throw new RuntimeException('A public PHP route contains executable PHP rather than the preserved page markup: ' . $relative . '.');
+    }
+}
+if (count($publicEntries) !== 88) {
+    throw new RuntimeException('Expected 88 converted public page entry files, found ' . count($publicEntries) . '.');
+}
+
 $required = [
     'index.php',
     'booking/index.php',
@@ -61,6 +77,7 @@ foreach ([
     'DirectoryIndex index.php index.html',
     'RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.php(?:[\\s?]|$) [NC]',
     'RewriteRule ^(.*/)?index\\.php$ /$1 [R=301,L,NE]',
+    'RewriteRule ^404\\.html$ - [L]',
     'RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.(?:htm|html)(?:[\\s?]|$) [NC]',
     'RewriteRule ^(.*/)?index\\.(?:htm|html)$ /$1 [R=301,L,NE]',
 ]) {
