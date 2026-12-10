@@ -86,8 +86,10 @@ function velora_env_load(): array
 
     $path = $privateDir . DIRECTORY_SEPARATOR . '.env';
     if (!file_exists($path) && !is_link($path)) {
-        $loaded = [];
-        return $loaded;
+        // Do not memoize an absent optional file. This supports first-run setup
+        // and deterministic tests that create the private file later in-process.
+        // Once a real file is parsed, the resulting values remain cached.
+        return [];
     }
     if (is_link($path) || !is_file($path) || !is_readable($path)) {
         throw new RuntimeException('The project-local environment file is missing, linked or unreadable.');
