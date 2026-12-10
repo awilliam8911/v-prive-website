@@ -1,0 +1,58 @@
+<?php
+declare(strict_types=1);
+$root = dirname(__DIR__);
+$read = static function (string $path) use ($root): string {
+    $content = file_get_contents($root . '/' . $path);
+    if ($content === false) throw new RuntimeException('Missing ' . $path);
+    return $content;
+};
+$catalogue = $read('includes/public-profile-catalogue.php');
+$api = $read('profiles-data.php');
+$renderer = $read('profile-directory.php');
+$rules = $read('.htaccess');
+$localized = $read('localized-route.php');
+foreach ([
+    "p.profile_status='published'",
+    'p.consent_confirmed=1',
+    "p.availability<>'not_listed'",
+    "record_type='withdrawal'",
+    "s.record_type IN ('identity_check','age_check','written_consent','image_release')",
+    "sm.scan_status='clean'",
+    'p.biography',
+    "profile_attributes WHERE is_excluded=0",
+    "return ['managed' => $managed, 'profiles' => array_values($profiles)]"
+] as $needle) {
+    if (!str_contains($catalogue, $needle)) throw new RuntimeException('Shared public catalogue safeguard missing: ' . $needle);
+}
+foreach (['includes/public-profile-catalogue.php', 'velora_public_profile_catalogue', 'unset($profile[\'biography\'])', 'directory_unavailable'] as $needle) {
+    if (!str_contains($api, $needle)) throw new RuntimeException('Public profile JSON contract missing: ' . $needle);
+}
+foreach ([
+    'includes/public-profile-catalogue.php',
+    'velora_public_profile_catalogue',
+    "empty($catalogue['managed'])",
+    "empty($profile['directory_visible'])",
+    "str_starts_with($image, '/assets/uploads/')",
+    "str_starts_with($image, '/uploads/media/')",
+    "while ($profileList->firstChild) $profileList->removeChild($profileList->firstChild)",
+    'velora_seo_route_overrides',
+    "Cache-Control: private, no-store, max-age=0",
+    "noindex,nofollow"
+] as $needle) {
+    if (!str_contains($renderer, $needle)) throw new RuntimeException('Fail-closed directory renderer missing: ' . $needle);
+}
+$modelsRule = strpos($rules, 'RewriteRule ^models/?$ profile-directory.php?mode=models');
+$languageRule = strpos($rules, 'RewriteRule ^language/([a-z0-9-]+)/?$ profile-directory.php?mode=language');
+$localeRule = strpos($rules, 'RewriteRule ^([a-z]{2}(?:-[a-z]{2})?)/(.+)$ localized-route.php');
+$cmsRule = strpos($rules, 'RewriteRule ^([a-z0-9][a-z0-9/-]*)/?$ page-route.php');
+if ($modelsRule === false || $languageRule === false || $localeRule === false || $cmsRule === false
+    || $modelsRule > $localeRule || $languageRule > $localeRule || $modelsRule > $cmsRule || $languageRule > $cmsRule) {
+    throw new RuntimeException('Models and language directories must route through the gated renderer before CMS fallback.');
+}
+if (!str_contains($localized, "preg_match('/^language\\/([a-z0-9-]+)$/i'") || !str_contains($localized, "require __DIR__.'/profile-directory.php'")) {
+    throw new RuntimeException('Locale-prefixed language taxonomy routes bypass the gated renderer.');
+}
+if (str_contains($renderer, 'readfile($templatePath)') || str_contains($renderer, 'include $templatePath') || str_contains($renderer, 'require $templatePath')) {
+    throw new RuntimeException('Directory renderer must transform static templates; it must never serve their original profile cards.');
+}
+echo "Public model and language directories use the same fail-closed SQL publication catalogue as the profile API.", PHP_EOL;
