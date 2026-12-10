@@ -59,7 +59,7 @@
         document.body.prepend(banner);
       }
       const main = document.querySelector('main') || document.querySelector('.wp-site-blocks');
-      const isHomeRoute = location.pathname === '/' || location.pathname === '/index.html';
+      const isHomeRoute = location.pathname === '/' || location.pathname === '/index.php';
       if (isHomeRoute) {
         const vipSection = document.querySelector('.vip-models-section[data-vip-gated="true"]');
         if (vipSection) {
@@ -228,7 +228,7 @@
           if (headerBar) {
             headerBar.classList.add('velora-header-bar');
             if (headerConfig.sticky) headerBar.classList.add('velora-header-bar--sticky');
-            if (headerConfig.transparent_home && (location.pathname === '/' || location.pathname === '/index.html')) headerBar.classList.add('velora-header-bar--transparent');
+            if (headerConfig.transparent_home && (location.pathname === '/' || location.pathname === '/index.php')) headerBar.classList.add('velora-header-bar--transparent');
           }
           if (headerConfig.tagline) {
             let tagline = header.querySelector('.velora-header-tagline');
