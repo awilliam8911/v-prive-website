@@ -42,6 +42,7 @@ The loader is a small non-executing PHP parser suitable for shared hosting. It r
 | Private storage | `VELORA_PRIVATE_MEDIA_PATH`, `VELORA_BACKUP_PATH`, `VELORA_MAX_UPLOAD_BYTES` | Private media and encrypted backup storage paths and upload limit. Paths must be absolute and outside the document root. |
 | Remote backup | `VELORA_BACKUP_REMOTE_ENABLED`, `VELORA_BACKUP_REMOTE_ENDPOINT`, `VELORA_BACKUP_REMOTE_REGION`, `VELORA_BACKUP_REMOTE_BUCKET`, `VELORA_BACKUP_REMOTE_ACCESS_KEY_ID`, `VELORA_BACKUP_REMOTE_SECRET_ACCESS_KEY`, `VELORA_BACKUP_REMOTE_SESSION_TOKEN`, `VELORA_BACKUP_REMOTE_PREFIX`, `VELORA_BACKUP_REMOTE_SERVER_SIDE_ENCRYPTION` | Optional S3-compatible encrypted off-site backup replication. Disabled by default. |
 | Backup encryption | `VELORA_BACKUP_ENCRYPTION_KEY_BASE64` | Optional base64-encoded libsodium secretstream key. If blank, the existing protected generated key file is used. |
+| Administrator MFA | `VELORA_MFA_KEY_BASE64` | Optional base64-encoded 32-byte key for encrypting TOTP seeds. When migrating an existing key file, use the exact existing bytes; changing the key strands current MFA seeds. |
 | Malware scanning | `VELORA_MALWARE_SCAN_ENABLED`, `VELORA_CLAMAV_TRANSPORT`, `VELORA_CLAMAV_SOCKET_PATH`, `VELORA_CLAMAV_HOST`, `VELORA_CLAMAV_PORT`, `VELORA_CLAMAV_TIMEOUT_SECONDS`, `VELORA_CLAMAV_MAX_FILE_BYTES` | Optional local ClamAV daemon settings. Disabled by default; enable only after the host confirms a local service/socket. TCP is restricted to loopback. |
 | SEO crawler | `VELORA_SEO_CRAWLER_ENABLED`, `VELORA_SEO_CRAWLER_BASE_URL`, `VELORA_SEO_CRAWLER_SITEMAP_PATH`, `VELORA_SEO_CRAWLER_MAX_PAGES`, `VELORA_SEO_CRAWLER_TIMEOUT_SECONDS`, `VELORA_SEO_CRAWLER_MAX_RESPONSE_BYTES` | Optional internal SEO diagnostics crawler. Disabled by default and restricted to a public HTTPS origin. |
 | Initial Super Admin | `VELORA_ADMIN_SETUP_KEY` | One-time 32+ character setup secret. Remove it immediately after the first Super Admin is created. |
@@ -60,6 +61,7 @@ An explicitly configured `VELORA_DB_CONFIG` or `VELORA_ADMIN_SETUP_KEY_FILE` abs
 - Backups are encrypted locally before remote upload. Remote server-side encryption is an additional layer, not a substitute.
 - If using `VELORA_BACKUP_ENCRYPTION_KEY_BASE64`, preserve an offline, recoverable copy of the exact key. Losing it makes encrypted backups unrecoverable.
 - If using the generated `velora-private/backup-encryption.key` file, preserve a protected offline copy and keep it out of GitHub and deployment ZIPs.
+- If moving an existing `velora-private/admin-mfa.key` into `.env`, base64-encode the exact existing 32 bytes. Do not replace it with a newly generated key while administrators have active TOTP enrollment; the previous key is required to decrypt their stored seeds.
 - Rotate credentials after suspected exposure and verify that old backups remain decryptable before retiring old keys.
 - Never print environment values in logs, admin screens, diagnostics or browser output.
 - Use separate staging and production credentials; keep production debug disabled.
