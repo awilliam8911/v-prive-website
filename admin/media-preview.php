@@ -11,7 +11,7 @@ if (!in_array($method, ['GET', 'HEAD'], true)) { http_response_code(405); header
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 if (!is_int($id) || $id < 1) { http_response_code(404); exit; }
 $pdo = velora_db();
-$stmt = $pdo->prepare("SELECT storage_name,media_status FROM media_assets WHERE id=:id AND visibility='public' LIMIT 1");
+$stmt = $pdo->prepare("SELECT storage_name,media_status FROM media_assets WHERE id=:id LIMIT 1");
 $stmt->execute(['id' => $id]);
 $record = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!is_array($record) || $record['media_status'] === 'deleted') { http_response_code(404); exit; }
