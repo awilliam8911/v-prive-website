@@ -88,7 +88,7 @@ if (!$catalogueError) {
     foreach (($catalogue['profiles'] ?? []) as $profile) {
         if (empty($profile['directory_visible']) || empty($profile['image'])) continue;
         $image = (string)$profile['image'];
-        if (!str_starts_with($image, '/assets/uploads/') && !str_starts_with($image, '/uploads/media/')) continue;
+        if (!preg_match('~^/profile-media\\.php\\?slug=[a-z0-9-]+&id=[0-9]+$~', $image)) continue;
         if ($mode === 'language') {
             $languages = $profile['attributes']['language'] ?? [];
             $matchesLanguage = false;
