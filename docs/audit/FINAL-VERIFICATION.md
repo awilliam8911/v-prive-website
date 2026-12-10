@@ -1,11 +1,12 @@
 # Final Verification — Velora Privé
 
 **Source status:** Code-completion tranche merged to `main`; latest main CI passed.  
-**Main commit:** `f958f1331d433c84155d5bbb0ac9a1857f66dac1`  
+**Code-completion merge commit:** `f958f1331d433c84155d5bbb0ac9a1857f66dac1`  
+**Latest verified main snapshot:** `6acc6cf58b3fbcf0dca4f918f88f327b6d36582a`  
 **Code-completion PR:** [#14](https://github.com/awilliam8911/v-prive-website/pull/14) — merged (squash).  
 **Earlier twelve-profile remediation:** PR #13 — merged.  
 **Open pull requests:** 0.  
-**Main CI:** [Run 48461454972](https://github.com/awilliam8911/v-prive-website/actions/runs/48461454972) — success on PHP 8.3, 8.4, 8.5 and 8.6.
+**Main CI:** [Run 48461667617](https://github.com/awilliam8911/v-prive-website/actions/runs/48461667617) — success on PHP 8.3, 8.4, 8.5 and 8.6.
 
 This is repository/source verification, not a production-readiness certificate or evidence that HostSailor staging has been deployed or accepted.
 
