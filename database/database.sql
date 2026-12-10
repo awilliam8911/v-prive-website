@@ -1148,3 +1148,416 @@ WHERE r.role_key='super_admin'
 AND p.permission_key IN ('platform.manage','booking.manage','safeguarding.manage','privacy.manage','security.monitor','analytics.read','publishing.manage','backup.manage');
 -- END 010_platform_operations
 INSERT INTO schema_migrations (version, checksum) VALUES ('010_platform_operations', 'b6a36610cbf08f6103d5857344c28a102d7aa67ae2954cd7397443de92737cad');
+
+
+-- BEGIN 011_homepage_navigation_builder
+-- Homepage builder blocks and page scheduling support.
+CREATE TABLE IF NOT EXISTS homepage_blocks (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ block_key VARCHAR(100) NOT NULL,
+ block_type ENUM('hero','intro','feature_grid','editorial','call_to_action','notice') NOT NULL,
+ status ENUM('draft','published','archived') NOT NULL DEFAULT 'draft',
+ sort_order INT NOT NULL DEFAULT 0,
+ content_data MEDIUMTEXT NOT NULL,
+ starts_at DATETIME NULL,
+ ends_at DATETIME NULL,
+ created_by BIGINT UNSIGNED NULL,
+ updated_by BIGINT UNSIGNED NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_homepage_block_key (block_key),
+ KEY idx_homepage_block_live (status,sort_order,starts_at,ends_at),
+ CONSTRAINT fk_home_block_creator FOREIGN KEY (created_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+ CONSTRAINT fk_home_block_editor FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS homepage_block_translations (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ block_id BIGINT UNSIGNED NOT NULL,
+ language_id SMALLINT UNSIGNED NOT NULL,
+ title VARCHAR(220) NULL,
+ eyebrow VARCHAR(120) NULL,
+ body MEDIUMTEXT NULL,
+ button_label VARCHAR(120) NULL,
+ button_url VARCHAR(500) NULL,
+ UNIQUE KEY uq_home_block_locale (block_id,language_id),
+ CONSTRAINT fk_home_block_translation FOREIGN KEY (block_id) REFERENCES homepage_blocks(id) ON DELETE CASCADE,
+ CONSTRAINT fk_home_block_language FOREIGN KEY (language_id) REFERENCES languages(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO permissions(permission_key,description) VALUES
+('site_structure.manage','Manage homepage blocks, navigation menus and footer links')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+INSERT IGNORE INTO role_permissions(role_id,permission_id)
+SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key='site_structure.manage'
+WHERE r.role_key='super_admin';
+
+INSERT IGNORE INTO navigation_menus(menu_key,name) VALUES('primary','Primary navigation'),('footer','Footer navigation');
+
+-- Add useful public links without replacing or reordering existing navigation.
+INSERT INTO navigation_items(menu_id,parent_id,label,url,sort_order,is_visible)
+SELECT m.id,NULL,'Journal','/journal/',800,1 FROM navigation_menus m
+WHERE m.menu_key='footer' AND NOT EXISTS (SELECT 1 FROM navigation_items i WHERE i.menu_id=m.id AND i.url='/journal/');
+
+INSERT INTO navigation_items(menu_id,parent_id,label,url,sort_order,is_visible)
+SELECT m.id,NULL,'Privacy & data request','/privacy-request.php',900,1 FROM navigation_menus m
+WHERE m.menu_key='footer' AND NOT EXISTS (SELECT 1 FROM navigation_items i WHERE i.menu_id=m.id AND i.url='/privacy-request.php');
+-- END 011_homepage_navigation_builder
+INSERT INTO schema_migrations (version, checksum) VALUES ('011_homepage_navigation_builder', '794eb55b196b704518047b67b1358fc506094e8a8b9e39c2f7bcbc28400812d1');
+
+
+-- BEGIN 012_privacy_intake_controls
+CREATE TABLE IF NOT EXISTS privacy_request_attempts (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ ip_hash CHAR(64) NOT NULL,
+ attempted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ KEY idx_privacy_attempt_ip_time (ip_hash,attempted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- END 012_privacy_intake_controls
+INSERT INTO schema_migrations (version, checksum) VALUES ('012_privacy_intake_controls', '41b753e0ad3b4d0132fc3174eb52549731b416646a3c33715049690bcd0451af');
+
+
+-- BEGIN 013_privacy_identity_audit
+ALTER TABLE privacy_requests
+ ADD COLUMN identity_check_notes MEDIUMTEXT NULL AFTER identity_check_status,
+ ADD COLUMN verified_by BIGINT UNSIGNED NULL AFTER assigned_admin_id,
+ ADD COLUMN verified_at DATETIME NULL AFTER verified_by,
+ ADD CONSTRAINT fk_privacy_request_verifier FOREIGN KEY (verified_by) REFERENCES admin_users(id) ON DELETE SET NULL;
+-- END 013_privacy_identity_audit
+INSERT INTO schema_migrations (version, checksum) VALUES ('013_privacy_identity_audit', '932ea275be25f0a3b090bfaca99a285bc5c9aa1817dc5a9c47ecdf529c41791a');
+
+
+-- BEGIN 014_member_private_gallery_access
+CREATE TABLE IF NOT EXISTS member_profile_access (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ member_account_id BIGINT UNSIGNED NOT NULL,
+ profile_id BIGINT UNSIGNED NOT NULL,
+ access_status ENUM('pending','active','suspended','revoked','expired') NOT NULL DEFAULT 'pending',
+ expires_at DATETIME NULL,
+ created_by BIGINT UNSIGNED NULL,
+ approved_by BIGINT UNSIGNED NULL,
+ approved_at DATETIME NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_member_profile_access (member_account_id,profile_id),
+ KEY idx_member_profile_access_state (member_account_id,access_status,expires_at),
+ CONSTRAINT fk_member_profile_member FOREIGN KEY (member_account_id) REFERENCES member_accounts(id) ON DELETE CASCADE,
+ CONSTRAINT fk_member_profile_profile FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_member_profile_creator FOREIGN KEY (created_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+ CONSTRAINT fk_member_profile_approver FOREIGN KEY (approved_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS member_private_media_access_logs (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ member_account_id BIGINT UNSIGNED NOT NULL,
+ private_media_id BIGINT UNSIGNED NOT NULL,
+ gallery_item_id BIGINT UNSIGNED NOT NULL,
+ action_key ENUM('view','download','deny') NOT NULL,
+ ip_hash CHAR(64) NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ KEY idx_member_private_access (member_account_id,created_at),
+ CONSTRAINT fk_member_private_log_member FOREIGN KEY (member_account_id) REFERENCES member_accounts(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_member_private_log_asset FOREIGN KEY (private_media_id) REFERENCES private_media_assets(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_member_private_log_item FOREIGN KEY (gallery_item_id) REFERENCES private_gallery_items(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO permissions(permission_key,description) VALUES
+('member_gallery.manage','Assign member access to profile-specific private galleries')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+INSERT IGNORE INTO role_permissions(role_id,permission_id)
+SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key='member_gallery.manage'
+WHERE r.role_key='super_admin';
+-- END 014_member_private_gallery_access
+INSERT INTO schema_migrations (version, checksum) VALUES ('014_member_private_gallery_access', '342fdc9d8660123b0588d65ea123d3ed644b5521f16b164a6ec7a3f31c09754e');
+
+
+-- BEGIN 015_site_chrome_management
+-- Versioned, structured header/footer configuration. Published settings are separated from drafts.
+CREATE TABLE IF NOT EXISTS site_chrome_config (
+ id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+ draft_json MEDIUMTEXT NOT NULL,
+ published_json MEDIUMTEXT NOT NULL,
+ revision_no INT UNSIGNED NOT NULL DEFAULT 1,
+ published_revision_no INT UNSIGNED NOT NULL DEFAULT 1,
+ updated_by BIGINT UNSIGNED NULL,
+ published_by BIGINT UNSIGNED NULL,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ published_at DATETIME NULL,
+ CONSTRAINT fk_site_chrome_editor FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+ CONSTRAINT fk_site_chrome_publisher FOREIGN KEY (published_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS site_chrome_revisions (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ revision_no INT UNSIGNED NOT NULL,
+ snapshot MEDIUMTEXT NOT NULL,
+ change_type ENUM('draft_saved','published','restored') NOT NULL,
+ changed_by BIGINT UNSIGNED NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_site_chrome_revision (revision_no),
+ CONSTRAINT fk_site_chrome_revision_actor FOREIGN KEY (changed_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO site_chrome_config(id,draft_json,published_json,revision_no)
+VALUES(1,
+'{"header":{"logo_url":"/assets/brand/velora-prive-horizontal.png","brand_alt":"Velora Privé","tagline":"","cta_label":"Make an Enquiry","cta_url":"/contact/","sticky":true,"transparent_home":true,"show_search":false,"show_language_selector":false,"show_member_login":true,"show_announcement":true},"footer":{"brand_description":"","tagline":"","copyright_name":"Velora Privé","address":"Calle Falsa 123, Colonia Centro, Ciudad de México, CDMX, Mexico","show_address":true,"contact_email":"","telephone":"","whatsapp_url":"","instagram_url":"","facebook_url":"","linkedin_url":"","show_newsletter":false,"show_payment_methods":true}}',
+'{"header":{"logo_url":"/assets/brand/velora-prive-horizontal.png","brand_alt":"Velora Privé","tagline":"","cta_label":"Make an Enquiry","cta_url":"/contact/","sticky":true,"transparent_home":true,"show_search":false,"show_language_selector":false,"show_member_login":true,"show_announcement":true},"footer":{"brand_description":"","tagline":"","copyright_name":"Velora Privé","address":"Calle Falsa 123, Colonia Centro, Ciudad de México, CDMX, Mexico","show_address":true,"contact_email":"","telephone":"","whatsapp_url":"","instagram_url":"","facebook_url":"","linkedin_url":"","show_newsletter":false,"show_payment_methods":true}}',1);
+
+INSERT INTO permissions(permission_key,description) VALUES
+('site_chrome.manage','Manage structured public header and footer configuration, preview, publish and restore revisions')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+INSERT IGNORE INTO role_permissions(role_id,permission_id)
+SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key='site_chrome.manage'
+WHERE r.role_key='super_admin';
+
+-- Add the verified routes already present in this repository. Existing menu records are retained.
+INSERT INTO navigation_items(menu_id,parent_id,label,url,sort_order,is_visible)
+SELECT m.id,NULL,x.label,x.url,x.sort_order,1 FROM navigation_menus m
+JOIN (
+ SELECT 'Models' label,'/models/' url,10 sort_order UNION ALL
+ SELECT 'Services','/services/',20 UNION ALL
+ SELECT 'Locations','/locations/',30 UNION ALL
+ SELECT 'About','/#about',40 UNION ALL
+ SELECT 'FAQ','/faq/',50 UNION ALL
+ SELECT 'Membership','/membership/',60 UNION ALL
+ SELECT 'Member Login','/login/',70 UNION ALL
+ SELECT 'Journal','/journal/',80 UNION ALL
+ SELECT 'Contact','/contact/',90
+) x ON m.menu_key='primary'
+WHERE NOT EXISTS(SELECT 1 FROM navigation_items i WHERE i.menu_id=m.id AND i.url=x.url);
+
+INSERT INTO navigation_items(menu_id,parent_id,label,url,sort_order,is_visible)
+SELECT m.id,NULL,x.label,x.url,x.sort_order,1 FROM navigation_menus m
+JOIN (
+ SELECT 'About Velora Privé' label,'/#about' url,10 sort_order UNION ALL
+ SELECT 'Our Services','/services/',20 UNION ALL
+ SELECT 'Destinations','/locations/',30 UNION ALL
+ SELECT 'Profiles','/models/',40 UNION ALL
+ SELECT 'Membership','/membership/',50 UNION ALL
+ SELECT 'Frequently Asked Questions','/faq/',60 UNION ALL
+ SELECT 'Make an Enquiry','/contact/',70 UNION ALL
+ SELECT 'Journal','/journal/',80 UNION ALL
+ SELECT 'Privacy Policy','/privacy-policy/',90 UNION ALL
+ SELECT 'Booking Policies','/booking-policies/',100 UNION ALL
+ SELECT 'Privacy & Data Request','/privacy-request.php',110 UNION ALL
+ SELECT 'Sitemap','/sitemap.php',120
+) x ON m.menu_key='footer'
+WHERE NOT EXISTS(SELECT 1 FROM navigation_items i WHERE i.menu_id=m.id AND i.url=x.url);
+
+INSERT IGNORE INTO site_chrome_revisions(revision_no,snapshot,change_type)
+SELECT 1,published_json,'published' FROM site_chrome_config WHERE id=1;
+-- END 015_site_chrome_management
+INSERT INTO schema_migrations (version, checksum) VALUES ('015_site_chrome_management', '4cc9cdc8d1dbd6d321165ded2e639dc6213950dbca9690a966d7c4d6dafd5270');
+
+
+-- BEGIN 016_translation_workflow
+-- Reviewed translation publishing lifecycle. Existing translations stay public for backward compatibility.
+ALTER TABLE translations
+ ADD COLUMN translation_status ENUM('draft','review','approved','published') NOT NULL DEFAULT 'draft' AFTER translation_text,
+ ADD COLUMN version_no INT UNSIGNED NOT NULL DEFAULT 1 AFTER translation_status,
+ ADD COLUMN reviewed_by BIGINT UNSIGNED NULL AFTER updated_by,
+ ADD COLUMN reviewed_at DATETIME NULL AFTER reviewed_by,
+ ADD KEY idx_translation_status_locale (language_id,translation_status),
+ ADD CONSTRAINT fk_translation_reviewer FOREIGN KEY (reviewed_by) REFERENCES admin_users(id) ON DELETE SET NULL;
+
+UPDATE translations SET translation_status='published',reviewed_at=COALESCE(updated_at,UTC_TIMESTAMP())
+WHERE translation_text IS NOT NULL AND translation_text<>'';
+
+INSERT INTO permissions(permission_key,description) VALUES
+('translations.review','Review and approve translation submissions'),
+('translations.publish','Publish approved translations to public pages')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+INSERT IGNORE INTO role_permissions(role_id,permission_id)
+SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key IN ('translations.review','translations.publish')
+WHERE r.role_key='super_admin';
+-- END 016_translation_workflow
+INSERT INTO schema_migrations (version, checksum) VALUES ('016_translation_workflow', 'c9600e4166dd4ba80aeac461f031e604ae9ece7801fae95e9dc7581e136d8031');
+
+
+-- BEGIN 017_privacy_export_audit
+CREATE TABLE IF NOT EXISTS privacy_request_exports (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ request_id BIGINT UNSIGNED NOT NULL,
+ checksum_sha256 CHAR(64) NOT NULL,
+ record_counts_json TEXT NOT NULL,
+ generated_by BIGINT UNSIGNED NULL,
+ generated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ KEY idx_privacy_export_request (request_id,generated_at),
+ CONSTRAINT fk_privacy_export_request FOREIGN KEY (request_id) REFERENCES privacy_requests(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_privacy_export_actor FOREIGN KEY (generated_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO permissions(permission_key,description) VALUES
+('privacy.export','Generate verified-identity personal data exports for access and portability requests')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+INSERT IGNORE INTO role_permissions(role_id,permission_id)
+SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key='privacy.export'
+WHERE r.role_key='super_admin';
+-- END 017_privacy_export_audit
+INSERT INTO schema_migrations (version, checksum) VALUES ('017_privacy_export_audit', '519224bc61c6dcef0d7c883ff406da3d98f9c903f4304cf41a7df2fc3e33c9e0');
+
+
+-- BEGIN 018_blog_taxonomy_revisions
+CREATE TABLE IF NOT EXISTS blog_categories (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ slug VARCHAR(120) NOT NULL,
+ status ENUM('draft','published','archived') NOT NULL DEFAULT 'draft',
+ sort_order INT NOT NULL DEFAULT 0,
+ created_by BIGINT UNSIGNED NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_blog_category_slug (slug),
+ CONSTRAINT fk_blog_category_actor FOREIGN KEY (created_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS blog_category_translations (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ category_id BIGINT UNSIGNED NOT NULL,
+ language_id BIGINT UNSIGNED NOT NULL,
+ name VARCHAR(160) NOT NULL,
+ description TEXT NULL,
+ UNIQUE KEY uq_blog_category_locale (category_id,language_id),
+ CONSTRAINT fk_blog_category_translation_category FOREIGN KEY (category_id) REFERENCES blog_categories(id) ON DELETE CASCADE,
+ CONSTRAINT fk_blog_category_translation_language FOREIGN KEY (language_id) REFERENCES languages(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS blog_tags (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ slug VARCHAR(120) NOT NULL,
+ status ENUM('active','archived') NOT NULL DEFAULT 'active',
+ created_by BIGINT UNSIGNED NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_blog_tag_slug (slug),
+ CONSTRAINT fk_blog_tag_actor FOREIGN KEY (created_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS blog_tag_translations (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ tag_id BIGINT UNSIGNED NOT NULL,
+ language_id BIGINT UNSIGNED NOT NULL,
+ name VARCHAR(120) NOT NULL,
+ UNIQUE KEY uq_blog_tag_locale (tag_id,language_id),
+ CONSTRAINT fk_blog_tag_translation_tag FOREIGN KEY (tag_id) REFERENCES blog_tags(id) ON DELETE CASCADE,
+ CONSTRAINT fk_blog_tag_translation_language FOREIGN KEY (language_id) REFERENCES languages(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS blog_post_categories (
+ post_id BIGINT UNSIGNED NOT NULL,
+ category_id BIGINT UNSIGNED NOT NULL,
+ PRIMARY KEY(post_id,category_id),
+ CONSTRAINT fk_blog_post_category_post FOREIGN KEY (post_id) REFERENCES blog_posts(id) ON DELETE CASCADE,
+ CONSTRAINT fk_blog_post_category_category FOREIGN KEY (category_id) REFERENCES blog_categories(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS blog_post_tags (
+ post_id BIGINT UNSIGNED NOT NULL,
+ tag_id BIGINT UNSIGNED NOT NULL,
+ PRIMARY KEY(post_id,tag_id),
+ CONSTRAINT fk_blog_post_tag_post FOREIGN KEY (post_id) REFERENCES blog_posts(id) ON DELETE CASCADE,
+ CONSTRAINT fk_blog_post_tag_tag FOREIGN KEY (tag_id) REFERENCES blog_tags(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS blog_post_revisions (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ post_id BIGINT UNSIGNED NOT NULL,
+ language_id BIGINT UNSIGNED NOT NULL,
+ revision_no INT UNSIGNED NOT NULL,
+ snapshot_json MEDIUMTEXT NOT NULL,
+ changed_by BIGINT UNSIGNED NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_blog_revision (post_id,language_id,revision_no),
+ KEY idx_blog_revision_post (post_id,language_id,created_at),
+ CONSTRAINT fk_blog_revision_post FOREIGN KEY (post_id) REFERENCES blog_posts(id) ON DELETE CASCADE,
+ CONSTRAINT fk_blog_revision_language FOREIGN KEY (language_id) REFERENCES languages(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_blog_revision_actor FOREIGN KEY (changed_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO permissions(permission_key,description) VALUES
+('blog.taxonomy.manage','Manage blog categories, tags and editorial taxonomy')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+INSERT IGNORE INTO role_permissions(role_id,permission_id)
+SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key='blog.taxonomy.manage'
+WHERE r.role_key='super_admin';
+-- END 018_blog_taxonomy_revisions
+INSERT INTO schema_migrations (version, checksum) VALUES ('018_blog_taxonomy_revisions', '944a0e16278e6c7b8b277bd15378e5780ce335fb03cdda5e694abec73bf9ffe2');
+
+
+-- BEGIN 019_blog_draft_publication_safety
+-- Preserve published journal content while editors prepare drafts or scheduled revisions.
+ALTER TABLE blog_post_revisions
+ ADD COLUMN revision_status ENUM('draft','scheduled','published') NOT NULL DEFAULT 'published' AFTER snapshot_json,
+ ADD KEY idx_blog_revision_state (post_id,language_id,revision_status,revision_no);
+
+ALTER TABLE scheduled_content
+ ADD COLUMN payload_json MEDIUMTEXT NULL AFTER scheduled_at;
+-- END 019_blog_draft_publication_safety
+INSERT INTO schema_migrations (version, checksum) VALUES ('019_blog_draft_publication_safety', '9743d82889663ce31dd21f8090efa1f089937a627bce2e58625e454bae010330');
+
+
+-- BEGIN 020_admin_totp_replay_protection
+-- Prevent reuse of a valid TOTP value within its 30-second time step.
+ALTER TABLE admin_mfa_methods
+ ADD COLUMN last_totp_counter BIGINT UNSIGNED NULL AFTER confirmed_at;
+-- END 020_admin_totp_replay_protection
+INSERT INTO schema_migrations (version, checksum) VALUES ('020_admin_totp_replay_protection', 'd9f04e35941af3ef98da93b6ee45fd1d0ca50ff3121b184305a87e957b6d942d');
+
+
+-- BEGIN 021_webhook_delivery_outbox
+-- Provider-neutral signed webhook delivery outbox.
+-- Secrets are encrypted by the application and the encryption key stays outside the document root.
+CREATE TABLE IF NOT EXISTS webhook_endpoints (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  endpoint_name VARCHAR(120) NOT NULL,
+  endpoint_url VARCHAR(2048) NOT NULL,
+  secret_ciphertext MEDIUMTEXT NOT NULL,
+  event_filter_json MEDIUMTEXT NULL,
+  is_enabled TINYINT(1) NOT NULL DEFAULT 0,
+  created_by BIGINT UNSIGNED NULL,
+  updated_by BIGINT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_webhook_enabled (is_enabled, id),
+  CONSTRAINT fk_webhook_endpoint_creator FOREIGN KEY (created_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+  CONSTRAINT fk_webhook_endpoint_editor FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS webhook_deliveries (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  event_id CHAR(36) NOT NULL,
+  endpoint_id BIGINT UNSIGNED NOT NULL,
+  event_key VARCHAR(120) NOT NULL,
+  payload_json MEDIUMTEXT NOT NULL,
+  delivery_status ENUM('pending','processing','retry','delivered','dead') NOT NULL DEFAULT 'pending',
+  attempt_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  next_attempt_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_http_status SMALLINT UNSIGNED NULL,
+  last_error VARCHAR(500) NULL,
+  delivered_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_webhook_event_endpoint (event_id, endpoint_id),
+  KEY idx_webhook_due (delivery_status, next_attempt_at, id),
+  CONSTRAINT fk_webhook_delivery_endpoint FOREIGN KEY (endpoint_id) REFERENCES webhook_endpoints(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO permissions(permission_key,description)
+VALUES ('integrations.manage','Manage outbound webhook integrations')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+
+INSERT IGNORE INTO role_permissions(role_id,permission_id)
+SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key='integrations.manage'
+WHERE r.role_key='super_admin';
+-- END 021_webhook_delivery_outbox
+INSERT INTO schema_migrations (version, checksum) VALUES ('021_webhook_delivery_outbox', 'c1638d2e2f2bf7f33789c76cdc5f99f2377ba317a254f771ef3cd71fee5fb461');
+
+
+-- BEGIN 022_remote_backup_storage
+-- Track encrypted off-site backup replication without exposing provider credentials.
+ALTER TABLE backup_records
+ ADD COLUMN remote_status ENUM('not_configured','pending','uploaded','failed') NOT NULL DEFAULT 'not_configured' AFTER status,
+ ADD COLUMN remote_reference VARCHAR(1000) NULL AFTER remote_status,
+ ADD COLUMN remote_error VARCHAR(500) NULL AFTER remote_reference,
+ ADD COLUMN remote_uploaded_at DATETIME NULL AFTER remote_error,
+ ADD KEY idx_backup_remote_status (remote_status,created_at);
+-- END 022_remote_backup_storage
+INSERT INTO schema_migrations (version, checksum) VALUES ('022_remote_backup_storage', 'dd45b36f1847763a5a0003eaf998ac3d9da2e43ea98d57580aa0e5f735bae450');
