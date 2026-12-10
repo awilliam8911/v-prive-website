@@ -148,14 +148,26 @@ if isinstance(profiles, dict):
         if isinstance(metadata, dict) and private_price_fields.intersection(metadata):
             errors.append(f"model-search.json: private pricing fields found for {slug!r}")
 
-# Preserve the address explicitly approved by the site owner.
-approved_address = "Calle Falsa 123, Colonia Centro, Ciudad de México, CDMX, Mexico"
-for relative in ("index.html", "privacy-policy/index.html"):
+# Business identity is configured centrally by an authorized administrator.
+# Static HTML must never ship an invented/sample street address; only explicitly
+# public addresses are projected from site-structure-data.php at runtime.
+for relative in ("index.html", "privacy-policy/index.html", "contact/index.html"):
     try:
-        if approved_address not in (ROOT / relative).read_text(encoding="utf-8"):
-            errors.append(f"{relative}: approved published address is missing or changed")
+        content = (ROOT / relative).read_text(encoding="utf-8")
+        if "Calle Falsa 123" in content or "Grafton Street" in content:
+            errors.append(f"{relative}: an unverified sample business address/map remains embedded")
     except OSError as exc:
         errors.append(f"{relative}: unable to read file ({exc})")
+identity_admin = ROOT / "admin/business-identity.php"
+identity_endpoint = ROOT / "site-structure-data.php"
+if not identity_admin.is_file() or not identity_endpoint.is_file():
+    errors.append("business identity management page or public projection endpoint is missing")
+else:
+    if "imagewebp" not in identity_admin.read_text(encoding="utf-8"):
+        errors.append("business identity manager must validate and re-encode uploaded brand assets")
+    if "publicAddresses" not in identity_endpoint.read_text(encoding="utf-8"):
+        errors.append("public site identity must filter private addresses")
+
 
 
 # Guard Apache directives against accidental double-escaping. These rules protect
@@ -191,4 +203,4 @@ if errors:
 print("Project data validation passed.")
 print(f"Validated {len(list((ROOT / 'assets/data').glob('*.json')))} JSON data files.")
 print(f"Validated {len(countries)} location records and {len(profiles)} profile metadata records.")
-print("Confirmed all five payment methods and the approved published address remain present.")
+print("Confirmed all five payment methods and centrally managed, private-by-default business identity.")
