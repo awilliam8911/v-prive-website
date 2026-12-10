@@ -17,7 +17,7 @@
    section.dataset.layout=layouts.includes(data.layout)?data.layout:'standard';section.dataset.theme=themes.includes(data.theme)?data.theme:'light';section.dataset.alignment=['left','center','right'].includes(data.alignment)?data.alignment:'left';section.dataset.background=['none','surface','soft','brand','ink'].includes(data.background)?data.background:'none';section.dataset.imagePosition=['left','right','background'].includes(data.image_position)?data.image_position:'right';
    const inner=make(doc,'div','velora-homepage-block-inner');
    if(data.image_url&&safePath(data.image_url)){const image=make(doc,'img','velora-homepage-block-image');image.src=data.image_url;image.alt=String(data.image_alt||'');image.loading='lazy';inner.append(image);}
-   if(block.eyebrow)inner.append(editable(doc,'p','eyebrow',block.eyebrow,options.editable).classList.add('velora-homepage-block-eyebrow')||inner.lastChild);
+   if(block.eyebrow){const eyebrow=editable(doc,'p','eyebrow',block.eyebrow,options.editable);eyebrow.className='velora-homepage-block-eyebrow';inner.append(eyebrow);}
    inner.append(editable(doc,'h2','title',block.title,options.editable));
    if(block.body)inner.append(editable(doc,'p','body',block.body,options.editable));
    if(block.button_label&&safePath(block.button_url)){const a=make(doc,'a','velora-homepage-block-button',block.button_label);a.href=block.button_url;if(options.editable){a.contentEditable='true';a.dataset.editField='button_label';a.setAttribute('aria-label','Edit button label');a.addEventListener('click',event=>event.preventDefault());}inner.append(a);}
@@ -29,7 +29,7 @@
   return root;
  };
  window.VeloraHomepageBlocks={render};
- if(location.pathname==='/'&&!new URLSearchParams(location.search).has('velora_preview_page')){
+ if(location.pathname==='/'&&!new URLSearchParams(location.search).has('velora_preview_page')&&!new URLSearchParams(location.search).has('velora_preview')){
   fetch('/homepage-blocks-data.php',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}})
    .then(response=>response.ok?response.json():Promise.reject(new Error('Homepage content unavailable')))
    .then(payload=>render(document,payload.blocks||[],{editable:false}))
