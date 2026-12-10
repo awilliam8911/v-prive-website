@@ -183,6 +183,7 @@ try:
         r"RewriteRule ^(?:config|database|tests|scripts|docs|includes)/ - [F,L,NC]",
         r"RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.php(?:[\s?]|$) [NC]",
         r"RewriteRule ^(.*/)?index\.php$ /$1 [R=301,L,NE]",
+        r"RewriteRule ^404\.html$ - [L]",
         r"RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.(?:htm|html)(?:[\s?]|$) [NC]",
         r"RewriteRule ^(.*/)?index\.(?:htm|html)$ /$1 [R=301,L,NE]",
         r"RewriteCond %{THE_REQUEST} \s/+(.+)\.html(?:[\s?]|$) [NC]",
