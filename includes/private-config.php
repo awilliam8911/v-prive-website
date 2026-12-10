@@ -18,6 +18,8 @@ function velora_private_config_file(string $filename): array
         return $cache[$filename];
     }
 
+    velora_env_load();
+
     $configuredDirectory = dirname(__DIR__) . '/velora-private';
     $privateDirectory = realpath($configuredDirectory);
     if ($privateDirectory === false || !is_dir($privateDirectory) || is_link($configuredDirectory)) {
