@@ -3,7 +3,7 @@
 ## Admin workflow
 
 1. Open `/admin/control-centre.php`, then **Business Identity**.
-2. Upload the logo and optional favicon. JPEG, PNG and WebP are accepted; SVG and animated formats are intentionally rejected.
+2. Upload the logo and optional favicon. JPEG, PNG and WebP are accepted; SVG is intentionally rejected; animated WebP input is flattened to a still image when GD supports decoding it. GIF is not accepted.
 3. Enter the public trading name, optional registered legal name and accessible logo text.
 4. Enter registered-office, business and correspondence addresses separately. Add branch rows as needed.
 5. Keep each address private unless the owner has approved its public disclosure. Tick **Display this address publicly** only for approved addresses.
