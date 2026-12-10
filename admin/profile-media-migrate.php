@@ -79,7 +79,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $static->execute(['needle' => '%' . $sourceName . '%']);
                 $pageBody = $pdo->prepare('SELECT COUNT(*) FROM page_translations WHERE body LIKE :needle');
                 $pageBody->execute(['needle' => '%' . $sourceName . '%']);
-                $blogBody = $pdo->prepare('SELECT COUNT(*) FROM blog_translations WHERE body LIKE :needle']);
+                $blogBody = $pdo->prepare('SELECT COUNT(*) FROM blog_translations WHERE body LIKE :needle');
                 $blogBody->execute(['needle' => '%' . $sourceName . '%']);
                 $shared = (int)$blog->fetchColumn() + (int)$service->fetchColumn()
                     + (int)$page->fetchColumn() + (int)$seo->fetchColumn()
