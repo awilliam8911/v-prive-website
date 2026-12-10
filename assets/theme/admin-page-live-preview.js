@@ -13,7 +13,7 @@
    if(!Number(section.is_visible))return;let data={};try{data=JSON.parse(section.content_data||'{}');}catch(_){return;}if(!data||typeof data!=='object'||Array.isArray(data))return;
    const wrap=el(doc,'section','cms-content-section');wrap.dataset.sectionId=String(section.id);
    const type=section.section_type;
-   if((type==='heading'||type==='paragraph')&&typeof data.text==='string')wrap.append(editable(doc,type==='heading'?'h2':'p','',type==='heading'?'section:'+section.id+':text':'section:'+section.id+':text'));
+   if((type==='heading'||type==='paragraph')&&typeof data.text==='string')wrap.append(el(doc,type==='heading'?'h2':'p','',data.text));
    else if((type==='callout'||type==='quote')&&typeof data.text==='string'){const q=el(doc,type==='quote'?'blockquote':'aside','',data.text);wrap.append(q);}
    else if(type==='list'&&Array.isArray(data.items)){const ul=el(doc,'ul','');data.items.slice(0,30).forEach(item=>{if(typeof item==='string')ul.append(el(doc,'li','',item));});wrap.append(ul);}
    else if(type==='button'&&typeof data.text==='string'&&safePath(data.url)){const a=el(doc,'a','',data.text);a.href=data.url;wrap.append(a);}
