@@ -2,8 +2,7 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
-$masterPath = $root . '/database/database.sql';
-$master = file_get_contents($masterPath);
+$master = file_get_contents($root . '/database/database.sql');
 $schema = file_get_contents($root . '/database/schema.sql');
 $seed = file_get_contents($root . '/database/seed.sql');
 $initial = file_get_contents($root . '/database/migrations/001_initial_schema.sql');
@@ -26,7 +25,8 @@ if (count($migrations) !== 35) {
     throw new RuntimeException('Expected exactly 35 numbered source migrations; found ' . count($migrations) . '.');
 }
 
-$previousChecksumPosition = -1;\n$previousBodyPosition = -1;
+$previousChecksumPosition = -1;
+$previousBodyPosition = -1;
 foreach ($migrations as $index => $path) {
     $version = basename($path, '.sql');
     $source = file_get_contents($path);
@@ -65,16 +65,17 @@ foreach ($migrations as $index => $path) {
     if ($startPosition <= $previousBodyPosition) {
         throw new RuntimeException('Migration body order is inconsistent: ' . $version);
     }
+    $previousBodyPosition = $startPosition;
 }
 
 if (substr_count($master, rtrim($seed)) !== 1) {
     throw new RuntimeException('Seed SQL must be included exactly once.');
 }
-if (preg_match('/^\\s*(DROP\\s+(?:DATABASE|TABLE)|TRUNCATE\\s+TABLE)\\b/im', $master)) {
+if (preg_match('/^\s*(DROP\s+(?:DATABASE|TABLE)|TRUNCATE\s+TABLE)\b/im', $master)) {
     throw new RuntimeException('Fresh-install SQL must not drop or truncate existing application data.');
 }
 if (!str_contains($master, 'TARGET: a newly created, EMPTY database')) {
     throw new RuntimeException('The fresh-database-only safety warning is missing.');
 }
 
-echo "Consolidated database installer passed: schema + seed + all 35 source migrations, exact bodies and SHA-256 registrations.\\n";
+echo "Consolidated database installer passed: schema + seed + all 35 source migrations, exact bodies and SHA-256 registrations.\n";
