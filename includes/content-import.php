@@ -146,14 +146,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
             } else {
                 $result['profiles_existing']++;
             }
-            if (isset($synchronizeProfileSlugs[$slug])) {
-                // Refresh only the twelve requested records; consent, age, availability and publication state remain unchanged.
-                $syncProfile = $pdo->prepare('UPDATE profiles SET display_name=:name, biography=:bio, is_featured=1 WHERE id=:id');
-                $syncProfile->execute(['name'=>$name,'bio'=>$biography !== '' ? $biography : null,'id'=>$profileId]);
-                $pdo->prepare('DELETE FROM profile_media WHERE profile_id=:profile')->execute(['profile'=>$profileId]);
-                $pdo->prepare('DELETE FROM profile_source_media WHERE profile_id=:profile')->execute(['profile'=>$profileId]);
-                // Keep existing profile attributes intact; this targeted refresh is limited to the selected name, source snapshot and photo associations.
-            }
+            // Existing profile fields, VIP/directory flags, manual media ordering and exclusions remain Super Admin-owned.
             $relative = 'model/' . $slug . '/index.html';
             $snapshot = $pdo->prepare('INSERT INTO profile_source_pages(profile_id,source_path,source_sha256,source_html) VALUES(:id,:path,:hash,:html) ON DUPLICATE KEY UPDATE source_path=VALUES(source_path),source_sha256=VALUES(source_sha256),source_html=VALUES(source_html),updated_at=NOW()');
             $snapshot->execute(['id'=>$profileId,'path'=>$relative,'hash'=>hash('sha256',$html),'html'=>$html]);
@@ -188,7 +181,9 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
             if (is_array($cover)) $imageEntries[] = $cover;
             foreach ($imageNodes ?: [] as $imageNode) $imageEntries[] = ['src'=>(string)$imageNode->getAttribute('src'),'alt'=>(string)$imageNode->getAttribute('alt'),'base'=>dirname($file)];
             $seenPaths = [];
-            $order = 0;
+            $nextOrderQuery = $pdo->prepare('SELECT COALESCE(MAX(sort_order),-1)+1 FROM profile_media WHERE profile_id=:profile');
+            $nextOrderQuery->execute(['profile'=>$profileId]);
+            $order = max(0,(int)$nextOrderQuery->fetchColumn());
             foreach ($imageEntries as $imageEntry) {
                     $src = trim((string)$imageEntry['src']);
                     if ($src === '' || preg_match('/^(?:https?:|\/\/|data:)/i', $src)) { $result['skipped_images']++; continue; }
