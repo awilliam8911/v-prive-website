@@ -37,29 +37,25 @@ function velora_env_parse(string $contents): array
             throw new RuntimeException('Duplicate environment key on line ' . ($lineNumber + 1) . ': ' . $key . '.');
         }
 
-        if ($raw !== '' && ($raw[0] === '"' || $raw[0] === "'")) {
-            $quote = $raw[0];
-            $end = strrpos($raw, $quote);
-            if ($end === 0 || $end === false) {
-                throw new RuntimeException('Unclosed quoted environment value on line ' . ($lineNumber + 1) . '.');
+        if ($raw !== '' && $raw[0] === '"') {
+            if (!preg_match('/^"((?:\\\\.|[^"\\\\])*)"\\s*(?:#.*)?$/D', $raw, $quoted)) {
+                throw new RuntimeException('Invalid double-quoted environment value on line ' . ($lineNumber + 1) . '.');
             }
-            $trailing = trim(substr($raw, $end + 1));
-            if ($trailing !== '' && !str_starts_with($trailing, '#')) {
-                throw new RuntimeException('Unexpected characters after quoted environment value on line ' . ($lineNumber + 1) . '.');
+            $value = preg_replace_callback('/\\\\\\\\([\\\\\\\\nrt"])/', static function (array $match): string {
+                return match ($match[1]) {
+                    'n' => "\\n",
+                    'r' => "\\r",
+                    't' => "\\t",
+                    default => $match[1],
+                };
+            }, $quoted[1]) ?? $quoted[1];
+        } elseif ($raw !== '' && $raw[0] === "'") {
+            if (!preg_match("/^'([^']*)'\\s*(?:#.*)?$/D", $raw, $quoted)) {
+                throw new RuntimeException('Invalid single-quoted environment value on line ' . ($lineNumber + 1) . '.');
             }
-            $value = substr($raw, 1, $end - 1);
-            if ($quote === '"') {
-                $value = preg_replace_callback('/\\\\([\\\\nrt"])/', static function (array $match): string {
-                    return match ($match[1]) {
-                        'n' => "\n",
-                        'r' => "\r",
-                        't' => "\t",
-                        default => $match[1],
-                    };
-                }, $value) ?? $value;
-            }
+            $value = $quoted[1];
         } else {
-            $value = preg_replace('/\s+#.*$/', '', $raw) ?? $raw;
+            $value = preg_replace('/\\s+#.*$/', '', $raw) ?? $raw;
             $value = trim($value);
         }
 
