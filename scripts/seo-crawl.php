@@ -5,15 +5,18 @@ require_once dirname(__DIR__).'/includes/database.php';
 require_once dirname(__DIR__).'/includes/private-config.php';
 function velora_seo_config():?array{
  $useEnvironment=velora_env_value('VELORA_SEO_CRAWLER_ENABLED')!==null;
- $legacy=$useEnvironment?[]:velora_private_config_file('seo-crawler.php');
- $cfg=[
-  'enabled'=>velora_env_bool('VELORA_SEO_CRAWLER_ENABLED',(bool)($legacy['enabled']??false)),
-  'base_url'=>velora_env_value('VELORA_SEO_CRAWLER_BASE_URL',(string)($legacy['base_url']??''))??'',
-  'sitemap_path'=>velora_env_value('VELORA_SEO_CRAWLER_SITEMAP_PATH',(string)($legacy['sitemap_path']??'/sitemap.php'))??'/sitemap.php',
-  'max_pages'=>velora_env_int('VELORA_SEO_CRAWLER_MAX_PAGES',(int)($legacy['max_pages']??300),1,1000),
-  'timeout_seconds'=>velora_env_int('VELORA_SEO_CRAWLER_TIMEOUT_SECONDS',(int)($legacy['timeout_seconds']??20),5,60),
-  'max_response_bytes'=>velora_env_int('VELORA_SEO_CRAWLER_MAX_RESPONSE_BYTES',(int)($legacy['max_response_bytes']??5242880),262144,10485760),
- ];
+ if($useEnvironment){
+  $cfg=[
+   'enabled'=>velora_env_bool('VELORA_SEO_CRAWLER_ENABLED',false),
+   'base_url'=>velora_env_value('VELORA_SEO_CRAWLER_BASE_URL','')??'',
+   'sitemap_path'=>velora_env_value('VELORA_SEO_CRAWLER_SITEMAP_PATH','/sitemap.php')??'/sitemap.php',
+   'max_pages'=>velora_env_int('VELORA_SEO_CRAWLER_MAX_PAGES',300,1,1000),
+   'timeout_seconds'=>velora_env_int('VELORA_SEO_CRAWLER_TIMEOUT_SECONDS',20,5,60),
+   'max_response_bytes'=>velora_env_int('VELORA_SEO_CRAWLER_MAX_RESPONSE_BYTES',5242880,262144,10485760),
+  ];
+ }else{
+  $cfg=velora_private_config_file('seo-crawler.php');
+ }
  if(empty($cfg['enabled']))return null;
  $p=parse_url((string)($cfg['base_url']??''));if(!is_array($p)||strtolower((string)($p['scheme']??''))!=='https'||empty($p['host'])||isset($p['user'])||isset($p['pass'])||isset($p['query'])||isset($p['fragment'])||!empty($p['path']))throw new RuntimeException('Crawler base URL must be an HTTPS origin.');
  $host=strtolower(rtrim((string)$p['host'],'.'));if(filter_var($host,FILTER_VALIDATE_IP)!==false||$host==='localhost'||str_ends_with($host,'.local'))throw new RuntimeException('Crawler host must be a public DNS hostname.');
