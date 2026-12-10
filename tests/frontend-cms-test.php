@@ -6,13 +6,13 @@ $site=file_get_contents($root.'/assets/theme/site.js');
 $home=file_get_contents($root.'/index.html');
 $routes=['booking/index.html','models/index.html','faq/index.html','services/index.html','contact/index.html','membership/index.html'];
 if($endpoint===false||$site===false||$home===false)throw new RuntimeException('Public CMS integration files are missing.');
-foreach(["p.template_key='cms'","p.status='published'","td.language_id=:default","t.translation_status='published'",'localized_slug','page_section_translations','page_sections','is_visible=1' ,'cms_safe_path','jpe?g|png|webp','Cache-Control: private, no-store'] as $needle){
+foreach(["p.template_key='cms'","p.status='published'","td.language_id=:default","t.translation_status='published'",'localized_slug','page_section_translations','page_sections','is_visible=1' ,'cms_safe_path','jpe?g|png|webp','callout','two_column','cards','Cache-Control: private, no-store'] as $needle){
  if(!str_contains($endpoint,$needle))throw new RuntimeException('Public CMS endpoint safeguard missing: '.$needle);
 }
 $pos=strpos($site,"fetch('/page-data.php'");
 $rendererEnd=$pos===false?false:strpos($site,"})();",$pos);
 $renderer=$pos===false||$rendererEnd===false?'':substr($site,$pos,$rendererEnd-$pos);
-foreach(['document.createElement','textContent','replaceChildren','cms-page','routeQuery','page.alternates','page.seo_description'] as $needle){
+foreach(['document.createElement','textContent','replaceChildren','cms-page','routeQuery','page.alternates','page.seo_description','cms-card-grid','cms-two-column','cms-callout'] as $needle){
  if(!str_contains($renderer,$needle))throw new RuntimeException('Public CMS renderer missing safe rendering behavior: '.$needle);
 }
 if(str_contains($renderer,'innerHTML'))throw new RuntimeException('Public CMS renderer must not use innerHTML.');
