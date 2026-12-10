@@ -10,10 +10,15 @@ $staticPage=file_get_contents($root.'/static-page-data.php');
 $importer=file_get_contents($root.'/includes/content-import.php');
 $privateDirectory=file_get_contents($root.'/velora-private/model-directory-source.example.html');
 $vipManifest=json_decode((string)file_get_contents($root.'/velora-private/vip-featured.example.json'),true);
+$homepageManifest=json_decode((string)file_get_contents($root.'/velora-private/homepage-featured.example.json'),true);
+$profileAdmin=file_get_contents($root.'/admin/profiles.php');
+$sitemap=file_get_contents($root.'/sitemap.php');
+$profileView=file_get_contents($root.'/profile-view.php');
 $privateHtaccess=file_get_contents($root.'/velora-private/.htaccess');
-if(!is_string($home)||!is_string($directory)||!is_string($site)||!is_string($runtime)||!is_string($profiles)||!is_string($staticPage)||!is_string($importer)||!is_string($privateDirectory)||!is_array($vipManifest)||!is_string($privateHtaccess))throw new RuntimeException('Homepage and protected profile catalogue sources are required.');
-if(preg_match('~<article\b[^>]*class="[^"]*\bvip-model-card\b~i',$home)||preg_match('~href="/model/[a-z0-9-]+~i',$home))throw new RuntimeException('Homepage source must not disclose static VIP names, routes or profile photographs.');
+if(!is_string($home)||!is_string($directory)||!is_string($site)||!is_string($runtime)||!is_string($profiles)||!is_string($staticPage)||!is_string($importer)||!is_string($privateDirectory)||!is_array($vipManifest)||!is_array($homepageManifest)||!is_string($profileAdmin)||!is_string($sitemap)||!is_string($profileView)||!is_string($privateHtaccess))throw new RuntimeException('Homepage and protected profile catalogue sources are required.');
+if(preg_match('~<article\b[^>]*class="[^"]*\bvip-model-card\b~i',$home)||preg_match('~<li\b[^>]*class="[^"]*\btype-model\b~i',$home)||preg_match('~href="(?:https?://[^/]+)?/?model/[a-z0-9-]+/~i',$home))throw new RuntimeException('Homepage source must not disclose static VIP or homepage model cards, routes or photographs.');
 if(!str_contains($home,'data-vip-gated="true"')||!str_contains($home,'class="vip-models-grid"')||!preg_match('~<section[^>]*vip-models-section[^>]*hidden~i',$home))throw new RuntimeException('VIP section must remain hidden and empty until approved profiles load.');
+if(!str_contains($home,'data-homepage-featured-gated="true"')||!str_contains($home,'id="models"'))throw new RuntimeException('Homepage model selection must remain empty and hidden until approved profiles load.');
 if(preg_match('~<li[^>]*class="[^"]*\bwp-block-post[^"]*"~i',$directory)||preg_match('~href="/model/[a-z0-9-]+~i',$directory))throw new RuntimeException('Public directory source must not disclose static profile cards or photographs.');
 if(!str_contains($directory,'data-directory-gated="true"')||!str_contains($directory,'hidden'))throw new RuntimeException('Directory list must remain hidden until approved profiles load.');
 if(is_file($root.'/assets/data/model-search.json'))throw new RuntimeException('The ungated public model metadata JSON must be removed.');
@@ -30,12 +35,26 @@ foreach($vipManifest as $entry){
  if(str_contains($home,$image)||str_contains($directory,$image))throw new RuntimeException('Selected VIP photograph must not be embedded in public static HTML: '.$slug);
  $vipSlugs[$slug]=true;
 }
+if(count($homepageManifest)!==12)throw new RuntimeException('The protected homepage selection manifest must preserve exactly twelve selected profiles.');
+$homepageSlugs=[];
+foreach($homepageManifest as $entry){
+ if(!is_array($entry))throw new RuntimeException('Homepage manifest entries must be objects.');
+ $slug=(string)($entry['slug']??'');$name=(string)($entry['alt']??'');$image=(string)($entry['image']??'');
+ if(!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$slug)||$name===''||isset($homepageSlugs[$slug]))throw new RuntimeException('Homepage manifest contains an invalid or duplicate profile.');
+ if(!str_starts_with($image,'/assets/uploads/'))throw new RuntimeException('Homepage manifest image must use an approved upload path.');
+ $filename=basename((string)parse_url($image,PHP_URL_PATH));
+ if(!is_file($root.'/assets/uploads/'.$filename)||stripos($filename,$name.'-')!==0)throw new RuntimeException('Homepage manifest photograph does not match the selected profile: '.$slug);
+ if(str_contains($home,$image)||str_contains($directory,$image))throw new RuntimeException('Homepage profile photograph must not be embedded in public static HTML: '.$slug);
+ if(!is_file($root.'/model/'.$slug.'/index.php'))throw new RuntimeException('Homepage featured profile source is missing: '.$slug);
+ $homepageSlugs[$slug]=true;
+}
 if(substr_count($privateDirectory,'<li')!==24||substr_count($privateDirectory,'/model/')<24)throw new RuntimeException('The protected directory source must preserve all 24 curated directory records.');
 if(!str_contains($privateHtaccess,'Require all denied'))throw new RuntimeException('Protected profile source manifests must be denied over HTTP.');
-foreach(["fetch('/profiles-data.php'","const createVipCard","const createDirectoryCard","profiles.filter((profile) => profile.featured)","profile.directory_visible","section.hidden = cards.length === 0","list.hidden = cards.length === 0"] as $needle)if(!str_contains($site,$needle))throw new RuntimeException('Approved profile rendering behavior is missing: '.$needle);
+foreach(["fetch('/profiles-data.php'","const createVipCard","const createDirectoryCard","profiles.filter((profile) => profile.featured)","profile.directory_visible","section.hidden = cards.length === 0","list.hidden = cards.length === 0","profile.homepage_featured","homepageList.hidden = cards.length === 0"] as $needle)if(!str_contains($site,$needle))throw new RuntimeException('Approved profile rendering behavior is missing: '.$needle);
 if(str_contains($runtime,'vipSection')||str_contains($runtime,'vipCards'))throw new RuntimeException('Duplicate homepage VIP renderer must not reintroduce static profile cards.');
 if(!str_contains($staticPage,'vip-model-card')||!str_contains($staticPage,'wp-block-post'))throw new RuntimeException('Public static-page endpoint must strip legacy database snapshots containing static profile cards.');
-if(!str_contains($importer,'velora-private/model-directory-source.example.html')||!str_contains($importer,'velora-private/vip-featured.example.json'))throw new RuntimeException('Content importer must preserve the directory and VIP catalogues from protected manifests.');
-if(!str_contains($profiles,"WHERE p.profile_status='published'")||!str_contains($profiles,'p.consent_confirmed=1')||!str_contains($profiles,'p.is_directory_visible=1 OR p.is_featured=1')||!str_contains($profiles,"record_type='withdrawal'")||!str_contains($profiles,"'availability'=>"))throw new RuntimeException('Public profile API must retain publication, consent, list-visibility, availability and withdrawal gates.');
+if(!str_contains($importer,'velora-private/model-directory-source.example.html')||!str_contains($importer,'velora-private/vip-featured.example.json')||!str_contains($importer,'velora-private/homepage-featured.example.json')||!str_contains($importer,'is_homepage_featured'))throw new RuntimeException('Content importer must preserve the directory and VIP catalogues from protected manifests.');
+if(!str_contains($profiles,"WHERE p.profile_status='published'")||!str_contains($profiles,'p.consent_confirmed=1')||!str_contains($profiles,'p.is_directory_visible=1 OR p.is_featured=1 OR p.is_homepage_featured=1')||!str_contains($profiles,"record_type='withdrawal'")||!str_contains($profiles,"'availability'=>")||!str_contains($profiles,"'homepage_featured'=>"))throw new RuntimeException('Public profile API must retain publication, consent, list-visibility, availability and withdrawal gates.');
 if(str_contains($site,'model-search.json')||str_contains($site,'vip-model-card">Angel'))throw new RuntimeException('Frontend must not contain static profile catalogue data.');
+if(!str_contains($profileAdmin,'is_homepage_featured')||!str_contains($sitemap,'p.is_homepage_featured=1')||!str_contains($profileView,'is_homepage_featured'))throw new RuntimeException('Homepage feature visibility must be managed in Super Admin and respected by public routes and sitemap.');
 echo "VIP and directory source privacy, protected import manifests and approval-gated rendering checks passed.",PHP_EOL;
