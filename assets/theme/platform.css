@@ -56,3 +56,39 @@ body.velora-nav-open{overflow:hidden}
 .velora-consent-banner__copy{max-width:620px}.velora-consent-banner__copy strong{display:block;font-size:1rem}.velora-consent-banner__copy p{margin:.35rem 0 0;font-size:.9rem;line-height:1.45;color:#eee}
 .velora-consent-banner__actions{display:flex;gap:.6rem;flex-wrap:wrap}.velora-consent-banner__actions button,.velora-privacy-choices{border:1px solid #c7a66a;border-radius:6px;padding:.65rem .9rem;font:inherit;cursor:pointer}.velora-consent-banner__accept{background:#c7a66a;color:#171717}.velora-consent-banner__reject,.velora-privacy-choices{background:transparent;color:inherit}.velora-privacy-choices{margin:.5rem 0;font-size:.85rem}
 @media(max-width:700px){.velora-consent-banner{inset:auto .5rem .5rem;display:block}.velora-consent-banner__actions{margin-top:.8rem}.velora-consent-banner__actions button{flex:1}}
+
+
+/* Responsive, data-driven homepage section layouts. */
+.velora-homepage-block{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1.25rem,3vw,3rem);padding:clamp(2rem,5vw,5rem);margin:clamp(1rem,3vw,2.5rem) auto;max-width:1200px;border-radius:1rem;overflow:hidden}
+.velora-homepage-block__content{position:relative;z-index:1;max-width:70ch;margin-inline:auto;width:100%}
+.velora-homepage-block__body{line-height:1.8;max-width:var(--velora-home-body-width,70ch)}
+.velora-homepage-block--body_width-narrow{--velora-home-body-width:42ch}.velora-homepage-block--body_width-wide{--velora-home-body-width:90ch}
+.velora-homepage-block--alignment-center{text-align:center}.velora-homepage-block--alignment-right{text-align:right}
+.velora-homepage-block--layout-wide{max-width:none;border-radius:0}.velora-homepage-block--layout-banner{min-height:clamp(18rem,35vw,32rem);align-content:center}
+.velora-homepage-block--layout-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.velora-homepage-block--theme-dark,.velora-homepage-block--background-ink{background:#171717;color:#fff}
+.velora-homepage-block--theme-brand,.velora-homepage-block--background-brand{background:#27201f;color:#fff}
+.velora-homepage-block--theme-muted,.velora-homepage-block--background-soft{background:#f3f0ed;color:#262220}
+.velora-homepage-block--background-surface{background:#fff;color:#262220}
+.velora-homepage-block__media{margin:0;min-width:0}.velora-homepage-block__image,.velora-homepage-card img{display:block;width:100%;height:auto;max-height:34rem;object-fit:cover;border-radius:.75rem}
+.velora-homepage-block--hide-eyebrow .velora-homepage-eyebrow{display:none}
+.velora-homepage-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1.25rem;margin-top:2rem;text-align:left}
+.velora-homepage-card{min-width:0;padding:1.25rem;border:1px solid rgba(120,110,100,.2);border-radius:.8rem;background:rgba(255,255,255,.78);color:#262220}
+.velora-homepage-card h3{margin-top:1rem}.velora-homepage-card p{line-height:1.7}
+@media(max-width:760px){.velora-homepage-block{padding:1.5rem}.velora-homepage-block--layout-split{grid-template-columns:minmax(0,1fr)}.velora-homepage-block--layout-wide{margin-inline:0}}
+
+
+.velora-homepage-block--image_position-right .velora-homepage-block__media{order:2}
+.velora-homepage-block--image_position-background .velora-homepage-block__media{position:absolute;inset:0;z-index:0;opacity:.22;width:100%;height:100%;pointer-events:none}
+.velora-homepage-block--image_position-background .velora-homepage-block__image{width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0}
+
+
+/* Rich static-page CMS section layouts. */
+.cms-callout{padding:1.5rem 1.75rem;border-inline-start:4px solid var(--wp--preset--color--accent-2,#b39a78);background:rgba(179,154,120,.10);border-radius:.5rem}
+.cms-section--quote blockquote{margin:1rem 0;padding:1.5rem 2rem;border-inline-start:3px solid #b39a78;font-size:1.15em;line-height:1.8}
+.cms-section--quote cite{display:block;margin-top:1rem;font-size:.85em;font-style:normal;opacity:.8}
+.cms-two-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.25rem,4vw,3rem);line-height:1.8}
+.cms-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1.25rem}
+.cms-content-card{padding:1.5rem;border:1px solid rgba(120,110,100,.2);border-radius:.75rem;background:rgba(255,255,255,.8);color:#262220}
+.cms-content-card h3{margin-top:0}.cms-content-card p{line-height:1.7}.cms-content-card a{display:inline-block;margin-top:.75rem}
+@media(max-width:720px){.cms-two-column{grid-template-columns:1fr}}

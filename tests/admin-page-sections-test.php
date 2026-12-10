@@ -7,7 +7,7 @@ foreach([
  "velora_admin_can('content.update')",
  "velora_admin_can('content.archive')",
  "velora_admin_can('content.publish')",
- 'velora_admin_check_csrf','page_sections','content_data','content_revisions','heading','paragraph','list','button','image','is_visible','velora_admin_audit','jpe?g|png|webp'
+ 'velora_admin_check_csrf','page_sections','content_data','content_revisions','heading','paragraph','list','button','image','callout','quote','two_column','cards','cards_json','is_visible','velora_admin_audit','jpe?g|png|webp'
 ] as $needle){
  if(!str_contains($source,$needle))throw new RuntimeException('Page section safeguard missing: '.$needle);
 }

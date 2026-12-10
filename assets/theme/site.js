@@ -313,6 +313,14 @@
           img.loading = 'lazy';
           figure.append(img);
           wrapper.append(figure);
+        } else if (section.type === 'callout') {
+          const aside = document.createElement('aside'); aside.className = 'cms-callout'; const copy = document.createElement('p'); copy.textContent = section.text || ''; aside.append(copy); wrapper.append(aside);
+        } else if (section.type === 'quote') {
+          const quote = document.createElement('blockquote'); const copy = document.createElement('p'); copy.textContent = section.text || ''; quote.append(copy); if(section.attribution){const cite=document.createElement('cite');cite.textContent=section.attribution;quote.append(cite);} wrapper.append(quote);
+        } else if (section.type === 'two_column') {
+          const grid = document.createElement('div'); grid.className = 'cms-two-column'; const left=document.createElement('div');const right=document.createElement('div');left.textContent=section.left_text||'';right.textContent=section.right_text||'';grid.append(left,right);wrapper.append(grid);
+        } else if (section.type === 'cards' && Array.isArray(section.cards)) {
+          const grid=document.createElement('div');grid.className='cms-card-grid';section.cards.slice(0,8).forEach(item=>{if(!item||typeof item!=='object')return;const card=document.createElement('article');card.className='cms-content-card';const title=document.createElement('h3');title.textContent=item.title||'';card.append(title);if(item.body){const body=document.createElement('p');body.textContent=item.body;card.append(body);}if(item.url&&typeof item.url==='string'&&item.url.startsWith('/')&&!item.url.startsWith('//')){const link=document.createElement('a');link.href=item.url;link.textContent=item.button_label||'Learn more';card.append(link);}grid.append(card);});if(grid.childElementCount)wrapper.append(grid);
         }
         if (wrapper.childNodes.length) article.append(wrapper);
       });
