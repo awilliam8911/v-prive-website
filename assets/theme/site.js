@@ -365,6 +365,61 @@
       return match ? match[1].toLowerCase() : '';
     } catch (_) { return ''; }
   };
+  const createVipCard = () => {
+    const article = document.createElement('article');
+    article.className = 'vip-model-card';
+    const imageLink = document.createElement('a');
+    imageLink.className = 'vip-model-image';
+    imageLink.href = '/model/';
+    const image = document.createElement('img');
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.alt = '';
+    const badge = document.createElement('span');
+    badge.className = 'vip-model-badge';
+    badge.textContent = 'VIP';
+    imageLink.append(image, badge);
+    const details = document.createElement('div');
+    details.className = 'vip-model-details';
+    const heading = document.createElement('h3');
+    const intro = document.createElement('p');
+    intro.textContent = 'Private introductions · By request';
+    const link = document.createElement('a');
+    link.className = 'vip-model-link';
+    link.href = '/model/';
+    link.append(document.createTextNode('View Profile '));
+    const arrow = document.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '→';
+    link.append(arrow);
+    details.append(heading, intro, link);
+    article.append(imageLink, details);
+    return article;
+  };
+  const createDirectoryCard = () => {
+    const item = document.createElement('li');
+    item.className = 'wp-block-post model type-model status-publish hentry';
+    const figure = document.createElement('figure');
+    figure.className = 'wp-block-post-featured-image';
+    const imageLink = document.createElement('a');
+    imageLink.href = '/model/';
+    const image = document.createElement('img');
+    image.className = 'wp-post-image';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.alt = '';
+    imageLink.append(image);
+    figure.append(imageLink);
+    const heading = document.createElement('h2');
+    heading.className = 'wp-block-post-title';
+    const titleLink = document.createElement('a');
+    titleLink.href = '/model/';
+    heading.append(titleLink);
+    const specs = document.createElement('div');
+    specs.className = 'wp-block-group has-contrast-color has-text-color';
+    item.append(figure, heading, specs);
+    return item;
+  };
   const updateCard = (card, profile, directoryCard = false) => {
     card.querySelectorAll('a[href]').forEach((link) => { link.href = '/model/' + profile.slug + '/'; });
     const heading = card.querySelector('.vip-model-details h3, .wp-block-post-title a, h2 a, h2, h3');
@@ -417,6 +472,9 @@
         if (!specs.childElementCount) specs.remove();
       }
     }
+    const location = Array.isArray(profile.attributes?.location) ? profile.attributes.location[0] : '';
+    card.dataset.location = String(location || '').trim();
+    card.dataset.availability = String(profile.availability || '').trim();
     card.dataset.profileSlug = profile.slug;
     return card;
   };
@@ -430,7 +488,7 @@
       const vipGrid = document.querySelector('.vip-models-grid');
       if (vipGrid) {
         const original = [...vipGrid.querySelectorAll('.vip-model-card')];
-        const template = original[0] ? original[0].cloneNode(true) : null;
+        const template = original[0] ? original[0].cloneNode(true) : createVipCard();
         const cardBySlug = new Map();
         original.forEach((card) => {
           const link = [...card.querySelectorAll('a[href]')].find((item) => routeSlug(item.getAttribute('href')));
@@ -446,6 +504,11 @@
           if (card) cards.push(updateCard(card, profile));
         });
         vipGrid.replaceChildren(...cards);
+        const section = vipGrid.closest('.vip-models-section');
+        if (section) {
+          section.hidden = cards.length === 0;
+          if (cards.length) { section.removeAttribute('data-vip-gated'); section.style.removeProperty('visibility'); }
+        }
       }
 
       const isDirectory = window.location.pathname.replace(/\/+$/, '/') === '/models/';
@@ -459,7 +522,7 @@
             const slug = link ? routeSlug(link.getAttribute('href')) : '';
             if (slug) cardBySlug.set(slug, card);
           });
-          const template = original[0] ? original[0].cloneNode(true) : null;
+          const template = original[0] ? original[0].cloneNode(true) : createDirectoryCard();
           const directoryProfiles = profiles.filter((profile) => profile.directory_visible);
           const cards = [];
           directoryProfiles.forEach((profile) => {
@@ -473,6 +536,7 @@
             if (card) cards.push(updateCard(card, profile, true));
           });
           list.replaceChildren(...cards);
+          list.hidden = cards.length === 0;
           list.dataset.sqlManaged = 'true';
           window.dispatchEvent(new CustomEvent('velora:profiles-updated'));
         }
@@ -493,7 +557,10 @@
       }
     })
     .catch(() => {
-      // Keep original project HTML if the SQL directory is unavailable.
+      const section = document.querySelector('.vip-models-section');
+      if (section) section.hidden = true;
+      const list = document.querySelector('.wp-block-query ul.wp-block-post-template');
+      if (list) list.hidden = true;
     });
 })();
 
