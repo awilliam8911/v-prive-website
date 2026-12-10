@@ -59,7 +59,7 @@ if ($sourceHtml === '') {
 if (!class_exists(DOMDocument::class) || !class_exists(DOMXPath::class)) {
     http_response_code(503); exit('The PHP DOM extension is required to render managed profile pages.');
 }
-$mediaQuery = $pdo->prepare("SELECT m.storage_name,m.alt_text FROM profile_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.profile_id=:id AND m.visibility='public' AND m.media_status='active' ORDER BY pm.is_primary DESC,pm.sort_order ASC,m.id ASC");
+$mediaQuery = $pdo->prepare("SELECT m.id,m.storage_name,m.alt_text FROM profile_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.profile_id=:id AND m.visibility='public' AND m.media_status='active' ORDER BY pm.is_primary DESC,pm.sort_order ASC,m.id ASC");
 $mediaQuery->execute(['id'=>(int)$profile['id']]);
 $media = $mediaQuery->fetchAll(PDO::FETCH_ASSOC);
 $attributeQuery = $pdo->prepare('SELECT attribute_key,attribute_value,is_excluded FROM profile_attributes WHERE profile_id=:id ORDER BY sort_order,id');
@@ -135,8 +135,15 @@ foreach ($xpath->query('//a[contains(concat(" ",normalize-space(@class)," ")," p
 $validMedia = [];
 foreach ($media as $item) {
     $path = (string)$item['storage_name'];
-    if (!str_starts_with($path,'/assets/uploads/') && !str_starts_with($path,'/uploads/media/')) continue;
-    $validMedia[] = ['src'=>$path,'alt'=>(string)($item['alt_text'] ?? '')];
+    $allowedPath = str_starts_with($path,'/assets/uploads/2025/01/')
+        || str_starts_with($path,'/assets/uploads/2026/')
+        || str_starts_with($path,'/uploads/profile-media/')
+        || str_starts_with($path,'/uploads/media/');
+    if (!$allowedPath || (int)($item['id'] ?? 0) < 1) continue;
+    $validMedia[] = [
+        'src' => '/profile-media.php?slug=' . rawurlencode($slug) . '&id=' . (int)$item['id'],
+        'alt' => (string)($item['alt_text'] ?? ''),
+    ];
 }
 if(!$validMedia)velora_profile_404();
 if (!$hasOwnSource) {
