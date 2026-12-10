@@ -22,7 +22,7 @@
 
 ## Privacy and publication
 
-The public `/site-structure-data.php` response contains only explicitly public addresses. Registered-office and correspondence addresses are not returned unless the administrator deliberately marks them public. Map URLs must use HTTPS and are rendered as external links with `noopener noreferrer`. The same approved address list is shown in the shared footer and on the Contact page; the Contact page's former static Dublin map has been removed.
+The public `/site-structure-data.php` response contains only explicitly public addresses. Registered-office and correspondence addresses are not returned unless the administrator deliberately marks them public. Map URLs must use HTTPS and are rendered as external links with `noopener noreferrer`. The same approved address list is shown in the shared footer and on the Contact page. The Privacy Policy address line is populated from the same public address list and otherwise says it is not currently published; no sample address is embedded. The Contact page's former static Dublin map has been removed.
 
 Migration `035_business_identity_management.sql` clears the old sample address from the live draft, published configuration and prior restorable snapshots. Do not substitute a guessed address. The owner must enter verified business details before publishing them.
 
