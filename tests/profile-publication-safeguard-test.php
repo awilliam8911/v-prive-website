@@ -28,6 +28,7 @@ foreach([
  [$gallery,"record_type='withdrawal'",'verified withdrawal blocks member gallery access'],
  [$safeguarding,"access_status='revoked'",'withdrawal revokes member gallery grants'],
  [$safeguarding,'safeguarding.emergency_takedown','withdrawal emergency takedown audit'],
+ [$safeguarding,'scripts/reconcile-safeguarding.php','expiry reconciliation worker is documented'],
  [$safeguarding,"availability='not_listed'",'withdrawal unlists profile'],
  [$safeguarding,"status='withdrawn'",'withdrawal hides private gallery items'],
  [$data,"sm.scan_status='clean'",'public data clean scan gate'],
