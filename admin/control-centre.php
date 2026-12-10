@@ -7,6 +7,7 @@ $q=trim((string)($_GET['q']??''));if(strlen($q)>100)$q=substr($q,0,100);
 $results=[];$unavailable=[];
 if(strlen($q)>=2){$like='%'.$q.'%';$searches=[
  ['permission'=>'content.read','label'=>'Pages','sql'=>"SELECT p.id,p.slug AS route,t.title AS label,p.status AS state FROM content_pages p JOIN page_translations t ON t.page_id=p.id JOIN languages l ON l.id=t.language_id AND l.is_default=1 WHERE p.template_key IN ('cms','static-seo') AND CONCAT(p.slug,' ',t.title) LIKE :q ORDER BY p.updated_at DESC LIMIT 12",'url'=>fn($r)=>'/admin/pages.php?id='.(int)$r['id']],
+ ['permission'=>'content.read','label'=>'Imported static pages','sql'=>"SELECT id,route_path AS route,page_title AS label,status AS state FROM static_page_sources WHERE CONCAT(route_path,' ',page_title) LIKE :q ORDER BY updated_at DESC LIMIT 12",'url'=>fn($r)=>'/admin/static-pages.php?id='.(int)$r['id']],
  ['permission'=>'profiles.manage','label'=>'Profiles','sql'=>"SELECT id,slug AS route,display_name AS label,profile_status AS state FROM profiles WHERE CONCAT(slug,' ',display_name) LIKE :q ORDER BY updated_at DESC LIMIT 12",'url'=>fn($r)=>'/admin/profiles.php?id='.(int)$r['id']],
  ['permission'=>'services.manage','label'=>'Services','sql'=>"SELECT id,slug AS route,name AS label,status AS state FROM services WHERE CONCAT(slug,' ',name) LIKE :q ORDER BY updated_at DESC LIMIT 12",'url'=>fn($r)=>'/admin/services.php?id='.(int)$r['id']],
  ['permission'=>'faqs.manage','label'=>'FAQs','sql'=>"SELECT id,slug AS route,question AS label,status AS state FROM faqs WHERE CONCAT(slug,' ',question) LIKE :q ORDER BY id DESC LIMIT 12",'url'=>fn($r)=>'/admin/faqs.php?id='.(int)$r['id']],
@@ -16,6 +17,7 @@ if(strlen($q)>=2){$like='%'.$q.'%';$searches=[
 $widgetCatalog=[
  'draft_pages'=>['content.read','Draft pages',"SELECT COUNT(*) FROM content_pages WHERE template_key IN ('cms','static-seo') AND status='draft'",'/admin/page-management.php'],
  'editorial_reviews'=>['publishing.review','Editorial reviews awaiting decision',"SELECT COUNT(*) FROM editorial_review_requests WHERE status='in_review'",'/admin/editorial-review.php'],
+ 'static_translation_reviews'=>['translations.review','Static page translations awaiting review',"SELECT COUNT(*) FROM static_page_translations WHERE translation_status='review'",'/admin/static-page-localizations.php'],
  'privacy_requests'=>['privacy.manage','Open privacy requests',"SELECT COUNT(*) FROM privacy_requests WHERE status NOT IN ('completed','rejected','closed')",'/admin/platform.php?tab=privacy'],
  'security_events'=>['security.monitor','Open security events',"SELECT COUNT(*) FROM security_events WHERE status IN ('open','investigating')",'/admin/platform.php?tab=security'],
  'media_scans'=>['safeguarding.manage','Private media awaiting scan',"SELECT COUNT(*) FROM private_media_assets WHERE scan_status='pending'",'/admin/private-media.php'],
