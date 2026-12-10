@@ -14,6 +14,8 @@ $files = [
     'admin-setup.php',
     'admin-mfa.key',
     'backup-encryption.key',
+    'unsafe-config.php',
+    'linked-config.php',
 ];
 foreach ($files as $filename) {
     if (file_exists($privateDir . '/' . $filename) || is_link($privateDir . '/' . $filename)) {
@@ -46,6 +48,22 @@ try {
         || ($storage['backup_path'] ?? null) !== $backupPath
         || ($storage['max_upload_bytes'] ?? null) !== 1234567) {
         throw new RuntimeException('Legacy private storage fallback was not preserved.');
+    }
+    if (file_put_contents($privateDir . '/unsafe-config.php', "<?php return [];") === false) throw new RuntimeException('Unable to create unsafe permissions fixture.');
+    chmod($privateDir . '/unsafe-config.php', 0644);
+    try {
+        velora_private_config_file('unsafe-config.php');
+        throw new RuntimeException('World-readable private PHP configuration was accepted.');
+    } catch (RuntimeException $e) {
+        if ($e->getMessage() === 'World-readable private PHP configuration was accepted.') throw $e;
+    }
+    if (function_exists('symlink') && @symlink($privateDir . '/admin-setup.php', $privateDir . '/linked-config.php')) {
+        try {
+            velora_private_config_file('linked-config.php');
+            throw new RuntimeException('Symbolic-link private configuration was accepted.');
+        } catch (RuntimeException $e) {
+            if ($e->getMessage() === 'Symbolic-link private configuration was accepted.') throw $e;
+        }
     }
     $setup = velora_private_config_file('admin-setup.php');
     if (($setup['setup_key'] ?? null) !== $setupKey) throw new RuntimeException('Legacy Super Admin setup fallback was not preserved.');
