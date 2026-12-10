@@ -146,20 +146,6 @@ function velora_env_value(string $key, ?string $default = null): ?string
 /**
  * Read a bounded integer setting. Invalid or out-of-range values fail closed.
  */
-/** Check whether any key in a configuration group is explicitly supplied. */
-function velora_env_any(array $keys): bool
-{
-    foreach ($keys as $key) {
-        if (!is_string($key) || !preg_match('/^[A-Z][A-Z0-9_]*$/D', $key)) {
-            throw new InvalidArgumentException('Invalid environment key in configuration group.');
-        }
-        if (velora_env($key) !== null) {
-            return true;
-        }
-    }
-    return false;
-}
-
 function velora_env_int(string $key, int $default, int $minimum, int $maximum): int
 {
     if ($minimum > $maximum) {
