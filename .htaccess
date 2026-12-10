@@ -20,25 +20,34 @@ AddType font/woff2 .woff2
   # Canonicalize direct requests for directory entry scripts to clean URLs.
   RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.php(?:[\s?]|$) [NC]
   RewriteRule ^(.*/)?index\.php$ /$1 [R=301,L,NE]
+  # Keep the PHP-generated sitemap endpoint canonical for crawlers and robots.txt.
   RewriteRule ^sitemap\.xml$ /sitemap.php [R=301,L]
   RewriteRule ^robots\.txt$ /robots.php [L]
-  # Never route administrative/private/system paths through the public locale resolver.
+
+
+  # Never route administrative, private, source or tooling paths through the CMS resolver.
+  # Keep these denials before the generic CMS fallback, including for nonexistent children.
   RewriteRule ^[a-z]{2}(?:-[a-z]{2})?/(?:admin|velora-private|database|tests|scripts|docs|includes|config|assets|api|\.well-known)(?:/|$) - [F,L,NC]
+  RewriteRule ^velora-private(?:/|$) - [F,L,NC]
+  RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]
+  RewriteRule ^(?:config|database|tests|scripts|docs|includes)/ - [F,L,NC]
+
   # Locale-prefixed public routes map to the existing route while preserving the browser URL.
   RewriteRule ^([a-z]{2}(?:-[a-z]{2})?)/?$ index.php?lang=$1 [QSA,L,NC]
   RewriteRule ^([a-z]{2}(?:-[a-z]{2})?)/(.+)$ localized-route.php?lang=$1&slug=$2 [QSA,L,NC]
-  RewriteRule ^velora-private(?:/|$) - [F,L,NC]
-  RewriteRule ^sitemap\.xml$ sitemap.php [L]
   RewriteRule ^journal/?$ blog.php [QSA,L]
   RewriteRule ^journal/([a-z0-9-]+)/?$ blog-post.php?slug=$1 [QSA,L]
   RewriteRule ^model/([a-z0-9-]+)/?$ profile-view.php?slug=$1 [QSA,L,NC]
   RewriteRule ^service/([a-z0-9-]+)/?$ service-view.php?slug=$1 [QSA,L,NC]
+
+  # Existing application and asset directories must fall through to Apache's file/404 handling, not CMS slugs.
+  RewriteRule ^(?:admin|assets|uploads)(?:/|$) - [L]
+
   # CMS-managed pages may use new routes that do not have a physical HTML directory.
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^([a-z0-9][a-z0-9/-]*)/?$ page-route.php?slug=$1 [QSA,L,NC]
-  RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]
-  RewriteRule ^(?:config|database|tests|scripts|docs|includes)/ - [F,L,NC]
+
   # The custom 404 document and upload-directory placeholders intentionally remain static HTML.
   RewriteRule ^404\.html$ - [L]
   RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.(?:htm|html)(?:[\s?]|$) [NC]
@@ -55,7 +64,7 @@ AddType font/woff2 .woff2
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   # site.js is the shared runtime; force revalidation so CMS/theme updates reach older HTML cache-busters.
-  <FilesMatch "^(?:site\\.js|admin\\.css)$">
+  <FilesMatch "^(?:site\.js|admin\.css)$">
     Header always set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 </IfModule>

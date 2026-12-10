@@ -1,7 +1,7 @@
 # Velora Privé — Current application architecture
 
 **Architecture baseline:** 10 December 2026  
-**Source baseline:** main after PRs #22 and #23; subsequent bootstrap work is tracked separately.
+**Source baseline:** main after PR #24 (central PHP bootstrap), commit 713f6e9f77ff7fa5ec404f1fc84976f911c9221e.
 
 ## Deployment shape
 
