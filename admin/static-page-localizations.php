@@ -4,7 +4,7 @@ require dirname(__DIR__).'/includes/admin-auth.php';
 require_once dirname(__DIR__).'/includes/content-html.php';
 $actor=velora_admin_require('content.translate');$pdo=velora_db();
 function static_locales_h(string $v):string{return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
-$pages=$pdo->query("SELECT id,route_path,page_title,status FROM static_page_sources ORDER BY route_path")->fetchAll(PDO::FETCH_ASSOC);
+$pages=$pdo->query("SELECT id,route_path,page_title,status FROM static_page_sources WHERE route_path<>'models' AND route_path NOT LIKE 'language/%' ORDER BY route_path")->fetchAll(PDO::FETCH_ASSOC);
 $languages=$pdo->query('SELECT id,locale,language_name,is_default FROM languages WHERE is_enabled=1 ORDER BY is_default DESC,language_name')->fetchAll(PDO::FETCH_ASSOC);
 $defaultId=0;foreach($languages as $l)if((int)$l['is_default']===1)$defaultId=(int)$l['id'];
 $pageId=filter_input(INPUT_GET,'page_id',FILTER_VALIDATE_INT);$pageId=is_int($pageId)&&$pageId>0?$pageId:(int)($pages[0]['id']??0);
