@@ -79,6 +79,8 @@ jobs:
         run: php tests/project-local-private-config-test.php
       - name: Run environment configuration regression tests
         run: php tests/environment-config-test.php
+      - name: Run legacy private configuration fallback tests
+        run: php tests/private-config-fallback-test.php
 
       - name: Run services administration regression tests
         run: php tests/admin-services-test.php
