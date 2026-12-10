@@ -108,6 +108,8 @@ jobs:
         run: php tests/profile-publication-safeguard-test.php
       - name: Run fail-closed profile directory rendering regression tests
         run: php tests/profile-directory-rendering-test.php
+      - name: Run consent-gated profile media delivery regression tests
+        run: php tests/profile-media-delivery-test.php
       - name: Run profile detail attribute regression tests
         run: php tests/profile-details-test.php
       - name: Run FAQ and SEO import regression tests
