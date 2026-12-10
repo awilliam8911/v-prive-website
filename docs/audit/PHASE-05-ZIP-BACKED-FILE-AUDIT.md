@@ -75,6 +75,7 @@ The follow-up remediation in [PR #27](https://github.com/awilliam8911/v-prive-we
 - Adds service URLs from SQL only when services.status='published'.
 - Retains the existing strict SQL profile query, including publication, consent, adult-age, verified safeguarding, clean evidence and active public-photo checks.
 - Adds regression assertions so static model/service URLs cannot silently return to the sitemap.
+- Adds an explicit denial for direct requests to import-only model source index.php files after the clean-URL redirect rule, so a noncanonical request cannot bypass the gated profile renderer.
 
 The result is fail-closed behavior: if the database is unavailable, the sitemap can still serve ordinary static pages, but it does not leak model or service URLs from the static seed.
 
