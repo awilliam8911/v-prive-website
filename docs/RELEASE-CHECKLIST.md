@@ -94,7 +94,8 @@ Use this checklist against the exact reviewed commit deployed to **staging**. A 
 ## 9. Localization, SEO, accessibility and performance
 
 - [ ] Verify every public route title, description, canonical URL, robots policy and sitemap entry.
-- [ ] Verify /sitemap.xml serves valid XML at its canonical URL without redirecting visitors to the PHP implementation.
+- [ ] Verify /sitemap.php serves valid XML as the canonical sitemap endpoint and /sitemap.xml permanently redirects to it.
+- [ ] Verify /robots.txt is served by the environment-aware PHP policy: staging/development/test are noindex, while production serves the approved production robots policy.
 - [ ] Verify staging is noindex and production indexing is enabled only on the production origin.
 - [ ] Review translated copy with a human; translation catalog administration does not mean all pages are translated.
 - [ ] Verify reciprocal hreflang and translated navigation/footer for each enabled language and route before claiming full localization.
