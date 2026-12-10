@@ -26,12 +26,13 @@ After taking a database backup, apply new migrations in order:
 18. `027_mandatory_admin_mfa_policy.sql`
 19. `028_dual_approval_workflow.sql`
 20. `029_localized_page_routes.sql`
+21. `030_editorial_review_workflow.sql`
 
 Do not edit or rerun an already-recorded migration with a changed checksum. The migration runner checks each file's SHA-256. For a fresh installation, apply the full numbered sequence. For an existing installation, inspect `schema_migrations` in phpMyAdmin and apply only missing versions, in order. Never blindly rerun migration 006 or edit an applied migration; resolve partial installations from a backup and the recorded schema state first.
 
 ## New administration areas
 
-- `/admin/site-builder.php`: create and edit homepage sections, set display order and publication state, add/edit/reparent/reorder/hide/show/delete primary/footer links, and create nested menus with cycle/dependency safeguards.
+- `/admin/site-builder.php`: create and edit homepage sections, configure validated visual layout JSON (standard/wide/split/banner/card-grid layouts, alignment, theme, background, image and up to eight cards), set display order and publication state, add/edit/reparent/reorder/hide/show/delete primary/footer links, and create nested menus with cycle/dependency safeguards.
 - `/admin/site-chrome.php`: edit structured header/footer drafts, logo path and accessible brand name, enquiry CTA, sticky/transparent behavior, verified optional contact/social links, responsive draft preview; the exact published address is fixed and cannot be hidden or edited; publish separately, inspect revision history and restore a prior snapshot to draft. The exact current address and five payment methods are preserved. Search, language selector and newsletter remain disabled until their full backend workflows exist.
 - `/admin/calendar.php`: timezone-aware monthly booking calendar; `/admin/platform.php?tab=calendar`: schedule a held slot from a stored booking enquiry, assign an eligible published/consented profile and active administrator, check overlapping profile/administrator slots, record status events, private CRM notes and manual reminders.
 - `/admin/platform.php?tab=privacy`: process privacy requests, record identity-verification and decision/delivery notes, prevent completion/rejection before identity is verified, and require verified exports for access/portability completion. `/admin/privacy-export.php` streams a scoped JSON export only after identity verification and records SHA-256, record counts, actor and event history. Erasure completion remains blocked pending a separately reviewed erasure execution workflow.
@@ -248,3 +249,10 @@ All workers are safe to leave unscheduled while their feature remains disabled o
 
 
 Schedule scripts/reconcile-safeguarding.php daily through cPanel Cron Jobs to expire safeguarding records after their configured expiry/review dates and revoke expired member grants. It does not delete evidence files or profile content. A verified withdrawal record immediately unlists the profile and revokes member/gallery access; the worker provides a second reconciliation path.
+
+
+## Visual homepage layouts and editorial review (migration 030)
+
+Homepage sections retain the existing typed section model and now accept a bounded JSON presentation object in `content_data`. Supported settings are `layout` (standard, wide, split, banner or cards), `alignment`, `theme`, `background`, `body_width`, `image_url`, `image_alt`, `image_position`, `eyebrow_visible`, and up to eight card objects (title, body, image_url, image_alt, url and button_label). The Super Admin editor validates keys, choices, lengths and same-site paths. The public and authenticated preview endpoints return the same settings; the public renderer builds content with text nodes and safe same-site links. Existing blocks with empty `content_data` retain the standard layout. Preview on staging at desktop and mobile widths before publishing.
+
+Journal article publication now follows a version-bound review sequence: save draft revision → submit for review → independent reviewer approves or requests changes → publisher separately releases now or schedules. The review request stores the revision ID, revision number and SHA-256 digest. The decision and release handlers re-check the digest, and self-approval is blocked. A changed revision must be resubmitted. Scheduled release worker success marks the request published; a failed scheduled job returns the request to approved so the publisher can retry. The review queue is linked from the Super Admin dashboard. Migration 030 grants `publishing.review` to Super Admin; create a second authorized administrator with this permission to perform independent review. Do not treat this workflow as a substitute for staging acceptance or editorial/legal fact checking.
