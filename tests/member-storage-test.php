@@ -84,6 +84,12 @@ try {
         throw new RuntimeException('Default member data must stay inside the protected project-local private folder.');
     }
     if ((fileperms($resolvedMemberDir) & 0077) !== 0) throw new RuntimeException('Default member data directory must use 0700 permissions.');
+    $externalMemberDir = sys_get_temp_dir() . '/velora-member-env-' . bin2hex(random_bytes(5));
+    mkdir($externalMemberDir, 0700);
+    putenv('VELORA_PRIVATE_DIR=' . $externalMemberDir);
+    if (member_private_dir() !== realpath($externalMemberDir)) throw new RuntimeException('Explicit VELORA_PRIVATE_DIR path was not honored.');
+    putenv('VELORA_PRIVATE_DIR');
+    @rmdir($externalMemberDir);
 } finally {
     @unlink($legacyMemberData . '/members.json');
     @rmdir($legacyMemberData);
