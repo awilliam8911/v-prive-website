@@ -15,7 +15,7 @@ function locations_data_fallback(): array {
 
 function location_profile_is_public(string $slug): bool {
     return preg_match('/^[a-z0-9-]+$/', $slug) === 1
-        && is_file(__DIR__ . '/model/' . $slug . '/index.html');
+        && is_file(__DIR__ . '/model/' . $slug . '/index.php');
 }
 
 try {
