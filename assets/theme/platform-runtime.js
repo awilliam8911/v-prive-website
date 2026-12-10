@@ -34,7 +34,7 @@
   };
   const installPrivacyChoices = () => {
     if (document.querySelector('.velora-privacy-choices')) return;
-    const button = h('button', 'velora-privacy-choices', chromeI18n.privacy_choices || 'Privacy choices'); button.type = 'button';
+    const button = h('button', 'velora-privacy-choices', (window.veloraChromeI18n&&window.veloraChromeI18n.privacy_choices)||'Privacy choices'); button.type = 'button';
     button.addEventListener('click', () => { document.cookie = 'velora_analytics_consent=; Max-Age=0; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); showConsentBanner(); });
     (document.querySelector('footer') || document.body).append(button);
   };
@@ -136,6 +136,19 @@
       const footerConfig = chrome.footer || {};
       const chromeI18n = chrome.i18n || {};
       window.veloraChromeI18n = chromeI18n;
+      const privacyButton = document.querySelector('.velora-privacy-choices');
+      if (privacyButton) privacyButton.textContent = chromeI18n.privacy_choices || privacyButton.textContent;
+      const consent = document.querySelector('.velora-consent-banner');
+      if (consent) {
+        const consentHeading = consent.querySelector('#velora-consent-title');
+        const consentCopy = consent.querySelector('.velora-consent-banner__copy p');
+        const consentAccept = consent.querySelector('.velora-consent-banner__accept');
+        const consentReject = consent.querySelector('.velora-consent-banner__reject');
+        if (consentHeading) consentHeading.textContent = chromeI18n.consent_heading || consentHeading.textContent;
+        if (consentCopy) consentCopy.textContent = chromeI18n.consent_copy || consentCopy.textContent;
+        if (consentAccept) consentAccept.textContent = chromeI18n.consent_accept || consentAccept.textContent;
+        if (consentReject) consentReject.textContent = chromeI18n.consent_reject || consentReject.textContent;
+      }
       const menus = Array.isArray(data.menus) ? data.menus : [];
       const menuGroups = { primary: menus.filter((item) => item.menu_key === 'primary'), footer: menus.filter((item) => item.menu_key === 'footer') };
       const buildTree = (source, parentId, depth = 0, seen = new Set()) => {
