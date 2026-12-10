@@ -44,6 +44,8 @@ foreach ([
     "str_starts_with(\$image, '/uploads/media/')",
     "while (\$profileList->firstChild) \$profileList->removeChild(\$profileList->firstChild)",
     'velora_seo_route_overrides',
+    "foreach (['gender', 'eyes', 'hair', 'language', 'service'] as \$attributeKey)",
+    "\$attributeKey . '-' . \$token",
     "Cache-Control: private, no-store, max-age=0",
     "noindex,nofollow",
     "in_array(\$requestPath, \$allowedPaths, true)",
