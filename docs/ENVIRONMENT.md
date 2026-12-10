@@ -49,6 +49,8 @@ The loader is a small non-executing PHP parser suitable for shared hosting. It r
 
 Integer values are range-checked. Boolean values accept only `1/0`, `true/false`, `yes/no` or `on/off`. Invalid settings fail closed.
 
+The optional remote-backup, ClamAV and SEO-crawler `*_ENABLED` values are intentionally blank in the template. Blank means use the existing protected PHP fallback if present, otherwise remain disabled. Set a flag explicitly to `false` to disable that legacy integration, or to `true` and supply its complete environment settings to move it into `.env`. Private storage paths are also blank until you choose absolute paths; when both media and backup paths are supplied, `.env` becomes authoritative for storage. This avoids accidentally overriding a working legacy configuration with template placeholders.
+
 ## Compatibility and migration
 
 New installations should use the project-local `.env` as the single configuration source. Existing private PHP files such as `database.php`, `private-storage.php`, `backup-remote.php`, `malware-scan.php`, `seo-crawler.php` and `admin-setup.php` remain supported as backwards-compatible fallbacks during migration. The safe `*.example.php` templates remain in source control. Do not maintain conflicting values in both sources; after verifying the `.env` values on staging, remove obsolete populated PHP config files from the server.
