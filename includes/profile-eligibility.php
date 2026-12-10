@@ -11,6 +11,7 @@ function velora_profile_booking_eligible(PDO $pdo,int $profileId): bool {
    AND p.consent_confirmed=1
    AND p.age_statement IS NOT NULL AND TRIM(p.age_statement)<>''
    AND p.availability<>'not_listed'
+   AND NOT EXISTS(SELECT 1 FROM safeguarding_records w WHERE w.profile_id=p.id AND w.record_type='withdrawal' AND w.status='verified' AND w.verified_by IS NOT NULL AND w.verified_at IS NOT NULL)
    AND EXISTS(
     SELECT 1 FROM profile_attributes a
     WHERE a.profile_id=p.id AND a.attribute_key='age' AND a.is_excluded=0
