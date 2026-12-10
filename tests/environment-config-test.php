@@ -117,6 +117,16 @@ try {
         throw new RuntimeException('Unable to create temporary dotenv test file.');
     }
     chmod($envPath, 0600);
+    $legacyFixtures = [
+        'private-storage.php' => "<?php return ['private_media_path' => '/legacy/wrong-media', 'backup_path' => '/legacy/wrong-backups'];",
+        'backup-remote.php' => "<?php return ['enabled' => true, 'endpoint' => 'https://legacy.example.com', 'region' => 'eu-west-1', 'bucket' => 'legacy-bucket', 'access_key_id' => 'legacy-key', 'secret_access_key' => 'legacy-secret'];",
+        'malware-scan.php' => "<?php return ['enabled' => true, 'transport' => 'unix', 'socket_path' => '/run/clamav/clamd.ctl'];",
+    ];
+    foreach ($legacyFixtures as $filename => $source) {
+        $fixturePath = $privateDir . '/' . $filename;
+        if (file_put_contents($fixturePath, $source) === false) throw new RuntimeException('Unable to create legacy configuration test fixture.');
+        chmod($fixturePath, 0600);
+    }
 
     putenv('VELORA_ENV_TEST_VALUE=from-host');
     foreach (array_slice($environmentKeys, 1) as $key) putenv($key);
@@ -175,6 +185,7 @@ try {
     echo "PASS: protected dotenv loading, host overrides, booleans and database settings.\n";
 } finally {
     @unlink($envPath);
+    foreach (['private-storage.php','backup-remote.php','malware-scan.php'] as $filename) @unlink($privateDir . '/' . $filename);
     foreach ($originalEnvironment as $key => $value) {
         if ($value === false) putenv($key);
         else putenv($key . '=' . $value);
