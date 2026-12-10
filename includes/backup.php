@@ -86,18 +86,21 @@ function velora_backup_decrypt_file(string $path): string {
 /** Read S3-compatible backup credentials from .env, with a legacy private-file fallback. */
 function velora_backup_remote_config(): ?array {
  $useEnvironment=velora_env_value('VELORA_BACKUP_REMOTE_ENABLED')!==null;
- $legacy=$useEnvironment?[]:velora_private_config_file('backup-remote.php');
- $cfg=[
-  'enabled'=>velora_env_bool('VELORA_BACKUP_REMOTE_ENABLED',(bool)($legacy['enabled']??false)),
-  'endpoint'=>velora_env_value('VELORA_BACKUP_REMOTE_ENDPOINT',(string)($legacy['endpoint']??''))??'',
-  'region'=>velora_env_value('VELORA_BACKUP_REMOTE_REGION',(string)($legacy['region']??''))??'',
-  'bucket'=>velora_env_value('VELORA_BACKUP_REMOTE_BUCKET',(string)($legacy['bucket']??''))??'',
-  'access_key_id'=>velora_env_value('VELORA_BACKUP_REMOTE_ACCESS_KEY_ID',(string)($legacy['access_key_id']??''))??'',
-  'secret_access_key'=>velora_env_value('VELORA_BACKUP_REMOTE_SECRET_ACCESS_KEY',(string)($legacy['secret_access_key']??''))??'',
-  'session_token'=>velora_env_value('VELORA_BACKUP_REMOTE_SESSION_TOKEN',(string)($legacy['session_token']??''))??'',
-  'prefix'=>velora_env_value('VELORA_BACKUP_REMOTE_PREFIX',(string)($legacy['prefix']??'velora-backups'))??'velora-backups',
-  'server_side_encryption'=>velora_env_bool('VELORA_BACKUP_REMOTE_SERVER_SIDE_ENCRYPTION',(bool)($legacy['server_side_encryption']??true)),
- ];
+ if($useEnvironment){
+  $cfg=[
+   'enabled'=>velora_env_bool('VELORA_BACKUP_REMOTE_ENABLED',false),
+   'endpoint'=>velora_env_value('VELORA_BACKUP_REMOTE_ENDPOINT','')??'',
+   'region'=>velora_env_value('VELORA_BACKUP_REMOTE_REGION','')??'',
+   'bucket'=>velora_env_value('VELORA_BACKUP_REMOTE_BUCKET','')??'',
+   'access_key_id'=>velora_env_value('VELORA_BACKUP_REMOTE_ACCESS_KEY_ID','')??'',
+   'secret_access_key'=>velora_env_value('VELORA_BACKUP_REMOTE_SECRET_ACCESS_KEY','')??'',
+   'session_token'=>velora_env_value('VELORA_BACKUP_REMOTE_SESSION_TOKEN','')??'',
+   'prefix'=>velora_env_value('VELORA_BACKUP_REMOTE_PREFIX','velora-backups')??'velora-backups',
+   'server_side_encryption'=>velora_env_bool('VELORA_BACKUP_REMOTE_SERVER_SIDE_ENCRYPTION',true),
+  ];
+ }else{
+  $cfg=velora_private_config_file('backup-remote.php');
+ }
  if(empty($cfg['enabled']))return null;
  foreach(['endpoint','region','bucket','access_key_id','secret_access_key'] as $key)if(!isset($cfg[$key])||!is_string($cfg[$key])||trim($cfg[$key])==='')throw new RuntimeException('Remote backup configuration is incomplete: '.$key.'.');
  $parts=parse_url((string)$cfg['endpoint']);
