@@ -46,7 +46,7 @@ The loader is a small non-executing PHP parser suitable for shared hosting. It r
 | Malware scanning | `VELORA_MALWARE_SCAN_ENABLED`, `VELORA_CLAMAV_TRANSPORT`, `VELORA_CLAMAV_SOCKET_PATH`, `VELORA_CLAMAV_HOST`, `VELORA_CLAMAV_PORT`, `VELORA_CLAMAV_TIMEOUT_SECONDS`, `VELORA_CLAMAV_MAX_FILE_BYTES` | Optional local ClamAV daemon settings. Disabled by default; enable only after the host confirms a local service/socket. TCP is restricted to loopback. |
 | SEO crawler | `VELORA_SEO_CRAWLER_ENABLED`, `VELORA_SEO_CRAWLER_BASE_URL`, `VELORA_SEO_CRAWLER_SITEMAP_PATH`, `VELORA_SEO_CRAWLER_MAX_PAGES`, `VELORA_SEO_CRAWLER_TIMEOUT_SECONDS`, `VELORA_SEO_CRAWLER_MAX_RESPONSE_BYTES` | Optional internal SEO diagnostics crawler. Disabled by default and restricted to a public HTTPS origin. |
 | Initial Super Admin | `VELORA_ADMIN_SETUP_KEY` | One-time 32+ character setup secret. Remove it immediately after the first Super Admin is created. |
-| Member portal | `VELORA_SETUP_KEY`, `VELORA_PRIVATE_DIR` | One-time first-member-admin setup key and private member JSON store path. Blank path uses protected `velora-private/member-data/`; explicit paths must be absolute and private. |
+| Member portal | `VELORA_SETUP_KEY`, `VELORA_PRIVATE_DIR` | One-time first-member-admin setup key and private member JSON store path. Blank path uses protected `velora-private/member-data/`; explicit paths must be absolute and private. Member data is included in encrypted file backups. |
 
 Integer values are range-checked. Boolean values accept only `1/0`, `true/false`, `yes/no` or `on/off`. Invalid settings fail closed.
 
