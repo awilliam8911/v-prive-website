@@ -22,7 +22,10 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     $featuredImages = [];
     $directoryAttributes = [];
     $sourceHashes = [];
-    $directoryFile = $root . '/models/index.php';
+    $directoryCandidates = [$root . '/velora-private/model-directory-source.html', $root . '/velora-private/model-directory-source.example.html'];
+    $directoryFile = '';
+    foreach ($directoryCandidates as $candidate) if (is_file($candidate)) { $directoryFile = $candidate; break; }
+    if ($directoryFile === '') throw new RuntimeException('The protected model-directory source manifest is missing.');
     if (is_file($directoryFile)) {
         $directoryHtml = file_get_contents($directoryFile);
         if (is_string($directoryHtml)) {
@@ -61,30 +64,23 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
         }
     }
     $homepageFile = $root . '/index.php';
-    if (is_file($homepageFile)) {
-        $homepageHtml = file_get_contents($homepageFile);
-        if (is_string($homepageHtml)) {
-            $homepageDom = new DOMDocument('1.0', 'UTF-8');
-            $homepagePrevious = libxml_use_internal_errors(true);
-            if ($homepageDom->loadHTML('<?xml encoding="utf-8" ?>' . $homepageHtml, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR)) {
-                $homepageXpath = new DOMXPath($homepageDom);
-                foreach ($homepageXpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," vip-model-card ")]') ?: [] as $card) {
-                    foreach ($homepageXpath->query('.//a[@href]',$card) ?: [] as $featuredLink) {
-                        $path = parse_url((string)$featuredLink->getAttribute('href'), PHP_URL_PATH);
-                        if (!is_string($path) || !preg_match('~(?:^|/)model/([a-z0-9]+(?:-[a-z0-9]+)*)/?$~',$path,$match)) continue;
-                        $cardSlug = $match[1];
-                        $featuredSlugs[$cardSlug] = true;
-                        $image = $homepageXpath->query('.//img[@src]',$card)->item(0);
-                        if ($image && !isset($featuredImages[$cardSlug])) $featuredImages[$cardSlug] = ['src'=>(string)$image->getAttribute('src'),'alt'=>(string)$image->getAttribute('alt'),'base'=>$root];
-                        break;
-                    }
-                }
-            }
-            libxml_clear_errors();
-            libxml_use_internal_errors($homepagePrevious);
-        }
+    $vipManifestCandidates = [$root . '/velora-private/vip-featured.json', $root . '/velora-private/vip-featured.example.json'];
+    $vipManifestPath = '';
+    foreach ($vipManifestCandidates as $candidate) if (is_file($candidate)) { $vipManifestPath = $candidate; break; }
+    if ($vipManifestPath === '') throw new RuntimeException('The protected VIP selection manifest is missing.');
+    $vipManifest = json_decode((string)file_get_contents($vipManifestPath), true);
+    if (!is_array($vipManifest) || count($vipManifest) !== 12) throw new RuntimeException('The protected VIP selection manifest must contain exactly twelve entries.');
+    foreach ($vipManifest as $entry) {
+        if (!is_array($entry)) continue;
+        $cardSlug = strtolower(trim((string)($entry['slug'] ?? '')));
+        if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $cardSlug) || isset($featuredSlugs[$cardSlug])) continue;
+        $imagePath = trim((string)($entry['image'] ?? ''));
+        if (!str_starts_with($imagePath, '/assets/uploads/') && !str_starts_with($imagePath, '/uploads/media/')) throw new RuntimeException('The protected VIP manifest contains an unsafe image path.');
+        $featuredSlugs[$cardSlug] = true;
+        $featuredImages[$cardSlug] = ['src'=>$imagePath,'alt'=>trim((string)($entry['alt'] ?? $cardSlug)),'base'=>$root];
     }
-    foreach ([$directoryFile,$homepageFile] as $catalogFile) if (is_file($catalogFile)) $sourceHashes[] = basename(dirname($catalogFile)) . '/' . basename($catalogFile) . ':' . hash_file('sha256',$catalogFile);
+    if (count($featuredSlugs) !== 12) throw new RuntimeException('The protected VIP selection manifest must contain twelve unique valid profile slugs.');
+    foreach ([$directoryFile,$homepageFile,$vipManifestPath] as $catalogFile) if (is_file($catalogFile)) $sourceHashes[] = basename(dirname($catalogFile)) . '/' . basename($catalogFile) . ':' . hash_file('sha256',$catalogFile);
     $files = glob($root . '/model/*/index.php') ?: [];
     sort($files, SORT_STRING);
     if ($onlySlugs !== null) {
@@ -94,7 +90,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     if (count($files) > 200) throw new RuntimeException('The profile source count exceeds the safety limit.');
     $result = ['source_pages'=>count($files),'profiles_created'=>0,'profiles_existing'=>0,'source_snapshots_saved'=>0,'media_created'=>0,'media_linked'=>0,'attributes_created'=>0,'skipped_images'=>0,'errors'=>[]];
     // Owner-requested synchronization is deliberately limited to these twelve model routes.
-    $synchronizeProfileSlugs = array_fill_keys(['angel','anna','chloe','ella','emily','emma','jenny','lizzy','monica','nicole','nina','tina'], true);
+    $synchronizeProfileSlugs = array_fill_keys(array_keys($featuredSlugs), true);
     foreach ($files as $file) {
         $slug = basename(dirname($file));
         if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
