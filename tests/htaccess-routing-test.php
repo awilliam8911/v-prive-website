@@ -6,10 +6,10 @@ if (!is_string($rules)) {
     throw new RuntimeException('Root Apache routing rules could not be read.');
 }
 
-$sitemap = strpos($rules, 'RewriteRule ^sitemap\\.xml$ sitemap.php [L]');
-$legacySitemapRedirect = strpos($rules, 'RewriteRule ^sitemap\\.xml$ /sitemap.php [R=301,L]');
-$robots = strpos($rules, 'RewriteRule ^robots\\.txt$ robots.php [L]');
-if ($sitemap === false || $legacySitemapRedirect !== false || $robots === false) {
+$sitemap = strpos($rules, 'RewriteRule ^sitemap\\.xml$ /sitemap.php [R=301,L]');
+$duplicateSitemapRewrite = strpos($rules, 'RewriteRule ^sitemap\\.xml$ sitemap.php [L]');
+$robots = strpos($rules, 'RewriteRule ^robots\\.txt$ /robots.php [L]');
+if ($sitemap === false || $duplicateSitemapRewrite !== false || $robots === false) {
     throw new RuntimeException('The XML sitemap must be served internally without a redirect to the PHP implementation.');
 }
 
