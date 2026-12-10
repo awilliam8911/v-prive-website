@@ -14,7 +14,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     if(!velora_admin_can('publishing.review')||!velora_mfa_enabled((int)$actor['id']))throw new RuntimeException('An authenticator-enabled editorial reviewer is required.');
     $decision=(string)($_POST['decision']??'');$note=trim((string)($_POST['review_note']??''));
     if(!in_array($decision,['approved','changes_requested'],true)||strlen($note)>2000||($decision==='changes_requested'&&$note===''))throw new RuntimeException('Choose approval or request changes with a review note.');
-    $pdo->beginTransaction();$q=$pdo->prepare("SELECT id,submitted_by,status FROM announcement_review_requests WHERE id=:id FOR UPDATE");$q->execute(['id'=>$id]);$request=$q->fetch(PDO::FETCH_ASSOC);
+    $pdo->beginTransaction();$q=$pdo->prepare("SELECT id,submitted_by,status,snapshot_json,snapshot_sha256 FROM announcement_review_requests WHERE id=:id FOR UPDATE");$q->execute(['id'=>$id]);$request=$q->fetch(PDO::FETCH_ASSOC);
     if(!$request||$request['status']!=='in_review')throw new RuntimeException('This announcement revision is no longer awaiting review.');
     if((int)$request['submitted_by']===(int)$actor['id'])throw new RuntimeException('The announcement editor cannot review their own submission.');
     $reviewJson=(string)$request['snapshot_json'];if(!hash_equals((string)$request['snapshot_sha256'],hash('sha256',$reviewJson)))throw new RuntimeException('The submitted announcement snapshot failed its integrity check.');
