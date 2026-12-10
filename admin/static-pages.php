@@ -17,12 +17,14 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
             $query->execute(['id'=>$postedId]);$record=$query->fetch(PDO::FETCH_ASSOC);
             if(!$record)throw new RuntimeException('Page not found.');
             if($action==='restore'){
+                if($record['status']==='published'&&!velora_admin_can('content.publish'))throw new RuntimeException('Restoring a published page requires content publishing permission.');
                 $safe=velora_sanitize_public_html((string)$record['source_html']);
                 $stmt=$pdo->prepare('UPDATE static_page_sources SET page_title=source_title,main_html=:html,updated_by=:actor WHERE id=:id');
                 $stmt->execute(['html'=>$safe,'actor'=>(int)$actor['id'],'id'=>$postedId]);
                 velora_admin_audit((int)$actor['id'],'static_page.restored','static_page',(string)$postedId,'success',['route'=>$record['route_path']]);
                 $notice='Original imported page content restored.';
             }elseif($action==='clear'){
+                if($record['status']==='published'&&!velora_admin_can('content.publish'))throw new RuntimeException('Clearing a published page requires content publishing permission.');
                 $stmt=$pdo->prepare('UPDATE static_page_sources SET main_html=\'\',updated_by=:actor WHERE id=:id');
                 $stmt->execute(['actor'=>(int)$actor['id'],'id'=>$postedId]);
                 velora_admin_audit((int)$actor['id'],'static_page.cleared','static_page',(string)$postedId,'success',['route'=>$record['route_path']]);
