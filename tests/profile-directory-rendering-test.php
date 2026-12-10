@@ -49,7 +49,7 @@ if ($modelsRule === false || $languageRule === false || $localeRule === false ||
     || $modelsRule > $localeRule || $languageRule > $localeRule || $modelsRule > $cmsRule || $languageRule > $cmsRule) {
     throw new RuntimeException('Models and language directories must route through the gated renderer before CMS fallback.');
 }
-if (!str_contains($localized, "preg_match('/^language\\/([a-z0-9-]+)$/i'") || !str_contains($localized, "require __DIR__.'/profile-directory.php'")) {
+if (!str_contains($localized, "preg_match('/^language\\/([a-z0-9-]+)$/i'") || !str_contains($localized, "if($route==='models')") || !str_contains($localized, "require __DIR__.'/profile-directory.php'")) {
     throw new RuntimeException('Locale-prefixed language taxonomy routes bypass the gated renderer.');
 }
 if (str_contains($renderer, 'readfile($templatePath)') || str_contains($renderer, 'include $templatePath') || str_contains($renderer, 'require $templatePath')) {
