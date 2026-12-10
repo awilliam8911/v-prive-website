@@ -50,7 +50,7 @@ Nine groups of byte-identical files were found. These are not automatically dele
 2. config/database.example.php and velora-private/database.example.php.
 3. database/schema.sql and migration 001 initial schema.
 4. model/mila/index.php and model/enma/index.php.
-5. Three image-copy groups for Lizzy, Emma and Ella.
+5. Four image-copy groups across Lizzy (two), Emma and Ella.
 6. One Emily image pair.
 
 **Owner-review item — Enma/Mila:** model/enma/index.php is byte-identical to model/mila/index.php, its document title is “Mila”, and its canonical path is /model/mila/. The legacy importer enumerates all 35 folders by folder slug, so an import can create a separate legacy-review record with slug enma and display name Mila. It remains unpublished and consent-false by default. Do not delete the folder, rename the route, merge records or treat Enma as a separate public profile until the owner confirms whether it is a legacy alias or a distinct person.
