@@ -88,7 +88,7 @@ This evidence does not certify the HostSailor cPanel environment, browser/device
 
 ### Fixed in the accompanying routing/release hardening change
 
-1. Root .htaccess redirected /sitemap.xml to /sitemap.php with a permanent redirect. This was inconsistent with the canonical XML sitemap URL and with the later internal rewrite rule. The sitemap is now internally rewritten to sitemap.php.
+1. The /sitemap.php endpoint is intentionally canonical: robots.txt advertises it and the SEO crawler expects it. The earlier permanent redirect from /sitemap.xml is therefore preserved; the redundant unreachable internal rewrite was removed. The environment-aware /robots.txt rewrite is also preserved and regression-tested.
 2. The generic CMS page fallback appeared before denial rules for several protected source/tooling directories. Nonexistent child paths could be consumed by the generic route before those denials. The protected-directory rules now precede the fallback.
 3. A regression test was added to assert the sitemap behavior and protected-path rule ordering, and the test is included in Project checks.
 4. docs/RELEASE-CHECKLIST.md contained obsolete database steps referencing schema.sql, seed.sql and migrations 002–020, conflicting with the current consolidated database/database.sql fresh-install bundle and migrations 001–035. It has been replaced with a current staged acceptance checklist.
