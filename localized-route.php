@@ -5,11 +5,11 @@ $locale=(string)($_GET['lang']??'');$slug=trim(rawurldecode((string)($_GET['slug
 $firstSegment=strtolower((string)strtok($slug,'/'));if(in_array($firstSegment,['admin','velora-private','database','tests','scripts','docs','includes','config','assets','api','.well-known'],true)){http_response_code(404);require __DIR__.'/404.html';exit;}
 if(!preg_match('/^[a-z]{2}(?:-[a-z]{2})?$/i',$locale)||$slug===''||strlen($slug)>500||!preg_match('/^[a-z0-9][a-z0-9\/-]*$/i',$slug)||str_contains($slug,'..')||str_contains($slug,'//')){http_response_code(404);require __DIR__.'/404.html';exit;}
 function velora_localized_include(string $route):never{
- $route=trim($route,'/');if($route===''||$route==='index')$relative='index.html';else $relative=$route.'/index.html';
+ $route=trim($route,'/');if($route===''||$route==='index')$relative='index.php';else $relative=$route.'/index.php';
  $root=realpath(__DIR__);$file=realpath(__DIR__.'/'.$relative);
  if($root!==false&&$file!==false&&str_starts_with($file,$root.DIRECTORY_SEPARATOR)&&is_file($file)){require $file;exit;}
  if(isset($GLOBALS['pdo'])&&$GLOBALS['pdo'] instanceof PDO){
-  try{$q=$GLOBALS['pdo']->prepare("SELECT id FROM content_pages WHERE slug=:slug AND template_key='cms' AND status='published' LIMIT 1");$q->execute(['slug'=>$route]);if($q->fetchColumn()){require __DIR__.'/index.html';exit;}}catch(Throwable $e){error_log('Dynamic localized CMS route lookup failed.');}
+  try{$q=$GLOBALS['pdo']->prepare("SELECT id FROM content_pages WHERE slug=:slug AND template_key='cms' AND status='published' LIMIT 1");$q->execute(['slug'=>$route]);if($q->fetchColumn()){require __DIR__.'/index.php';exit;}}catch(Throwable $e){error_log('Dynamic localized CMS route lookup failed.');}
  }
  http_response_code(404);require __DIR__.'/404.html';exit;
 }
