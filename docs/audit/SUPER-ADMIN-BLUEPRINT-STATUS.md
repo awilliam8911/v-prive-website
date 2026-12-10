@@ -13,9 +13,9 @@ The codebase is **not yet production-accepted**. Some requested functionality is
 
 ## Implemented in source (subject to staging acceptance)
 
-- SQL schema, seed data, PDO configuration, checksum-verified migration runner and migrations 001–029.
+- SQL schema, seed data, PDO configuration, checksum-verified migration runner and migrations 001–030.
 - Super Admin setup/login, password hashing, CSRF, role/permission checks, session controls, password recovery, audit history, TOTP MFA with replay protection/recovery codes, central mandatory-MFA policy and restricted enrollment, plus two-person MFA-gated approvals for MFA policy and Super Admin role/status changes.
-- CRUD and moderation modules for profiles, individual profile media, services, enquiries, destinations/cities, memberships, FAQs, SEO metadata, translations, pages/sections, navigation, site chrome, editorial content, booking operations, privacy requests, security events, private media, analytics, themes, audit and system health.
+- Version-locked journal editorial review/release workflow and responsive visual homepage layout controls, plus CRUD and moderation modules for profiles, individual profile media, services, enquiries, destinations/cities, memberships, FAQs, SEO metadata, translations, pages/sections, navigation, site chrome, editorial content, booking operations, privacy requests, security events, private media, analytics, themes, audit and system health.
 - Public SQL-backed form persistence, directory/service/profile rendering paths, eligible static-page rendering, journal/announcement rendering, allowlisted public data endpoints, dynamic/localized sitemap additions, and a configurable internal SEO crawler for status/title/description/canonical/duplicate-title diagnostics.
 - Booking calendar, profile/admin conflict checks, status history, private notes, manual reminders, a consent-gated email reminder worker, service concurrency, staff/room/vehicle/equipment capacity, buffer/blackout rules and signed outbound booking webhooks.
 - Private media quarantine and outside-document-root storage, manual scan evidence, optional ClamAV daemon integration, profile-scoped safeguarding review, member-specific gallery grants, scheduled evidence/grant expiry and verified-withdrawal takedown across public/member/booking paths.
