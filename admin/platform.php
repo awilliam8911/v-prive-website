@@ -22,7 +22,7 @@ $statuses=['requested','availability_check','held','confirmed','in_progress','co
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
  if(!velora_admin_check_csrf($_POST['csrf_token']??null))$errors[]='Your session token expired. Reload and try again.';
  else{
-  $action=(string)($_POST['action']??'');$id=filter_var($_POST['id']??0,FILTER_VALIDATE_INT);
+  $action=(string)($_POST['action']??'');$id=filter_var($_POST['id']??0,FILTER_VALIDATE_INT);$bookingLockHeld=false;
   try{
    if($action==='schedule_booking'){
     if(!velora_admin_can('booking.manage'))throw new RuntimeException('You are not permitted to schedule bookings.');
