@@ -5,6 +5,6 @@ Options -Indexes
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
 </IfModule>
-<FilesMatch "(?i)\\.(php[0-9.]*|pht|phtml|phar|cgi|pl|py|sh|shtml|htaccess)$">
+<FilesMatch "(?i)\.(php[0-9.]*|pht|phtml|phar|cgi|pl|py|sh|shtml|htaccess)$">
   Require all denied
 </FilesMatch>
