@@ -154,8 +154,8 @@ jobs:
         run: php tests/page-management-centre-test.php
       - name: Run authenticated live homepage preview regression tests
         run: php tests/homepage-live-preview-test.php
-      - name: Run public homepage renderer regression tests
-        run: php tests/homepage-public-renderer-test.php
+      - name: Run shared homepage runtime WYSIWYG regression tests
+        run: php tests/homepage-runtime-wysiwyg-test.php
       - name: Run CMS page lifecycle regression tests
         run: php tests/page-lifecycle-test.php
       - name: Run authenticated CMS page preview regression tests
