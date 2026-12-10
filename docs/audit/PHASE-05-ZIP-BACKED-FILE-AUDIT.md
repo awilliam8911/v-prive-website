@@ -66,15 +66,19 @@ This is a repository-source audit. It does not inspect untracked cPanel files, p
 
 ## 5. Additional profile-card source exposure finding
 
-The homepage contained twelve VIP model cards and the /models/ page contained twenty-four directory cards in raw static HTML. JavaScript later replaced/removed cards using the publication-gated profiles-data.php endpoint, but the original names, route links and image URLs remained visible in page source and could be read without executing JavaScript. The same 24-record metadata JSON was also publicly served from assets/data/model-search.json.
+The homepage contained two separate raw-HTML model selections: twelve VIP cards and twelve additional “Our Models” cards. The /models/ page contained twenty-four directory cards. JavaScript later replaced/removed some cards using the publication-gated profiles-data.php endpoint, but the original names, route links and image URLs remained visible in page source. JavaScript later replaced/removed cards using the publication-gated profiles-data.php endpoint, but the original names, route links and image URLs remained visible in page source and could be read without executing JavaScript. The same 24-record metadata JSON was also publicly served from assets/data/model-search.json.
 
 The follow-up work in [PR #28](https://github.com/awilliam8911/v-prive-website/pull/28):
 
-- Removes static VIP cards and directory cards from public HTML; both grids begin empty and hidden.
+- Removes static VIP cards, the separate twelve-card homepage “Our Models” selection and the twenty-four directory cards from public HTML; all three grids begin empty and hidden.
 - Renders cards only from profiles-data.php after the existing publication, consent, age, safeguarding, clean-media and active-public-photo gates.
 - Removes the public model-search.json and moves its historical snapshot to the protected velora-private directory.
-- Preserves the 12 VIP selections and 24 curated directory source records in protected example manifests used by the content importer.
+- Preserves the 12 VIP selections, 12 homepage “Our Models” selections and 24 curated directory source records in protected example manifests used by the content importer.
+- Adds migration 036 and a separate Super Admin `is_homepage_featured` control so homepage selection is independent from VIP feature and directory visibility.
+- Seeds the three placement flags only when a profile record is first created; subsequent imports preserve Super Admin changes, manual gallery order, media links and exclusions.
+- Limits the public profile API to profiles explicitly selected for at least one public placement; direct but unlisted profile routes are `noindex` and are omitted from sitemap discovery.
 - Updates booking and profile-detail selectors to use the same gated API.
+- Adds server-rendered canonical, description, robots and Open Graph metadata to dynamic profile and service routes; profiles with no public placement are `noindex`.
 - Strips stale VIP/directory cards from existing SQL-backed static-page snapshots before public delivery.
 - Removes the duplicate VIP renderer from platform-runtime.js so site.js is the single card renderer.
 
