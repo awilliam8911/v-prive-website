@@ -1,0 +1,30 @@
+# Local editor/OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Environment files and private runtime configuration
+.env
+.env.*
+!.env.example
+/velora-private/.env
+/velora-private/.env.*
+!/velora-private/.env.example
+/velora-private/database.php
+/velora-private/admin-setup.php
+/velora-private/backup-remote.php
+/velora-private/private-storage.php
+/velora-private/malware-scan.php
+/velora-private/seo-crawler.php
+/velora-private/*.key
+
+# Runtime output and archives must never enter source control
+*.log
+*.sql.gz
+*.zip
+*.backup
+*.tmp
+/cache/
+/storage/
+/logs/
