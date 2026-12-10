@@ -15,7 +15,7 @@ try{
  $posts=$pdo->query("SELECT p.id,p.slug,p.updated_at FROM blog_posts p WHERE p.status='published' AND p.published_at IS NOT NULL AND p.published_at<=UTC_TIMESTAMP()")->fetchAll();
  foreach($posts as $post){
   $loc=$base.'/journal/'.rawurlencode((string)$post['slug']).'/';$alternates=[];
-  $q=$pdo->prepare('SELECT l.locale FROM blog_translations t JOIN languages l ON l.id=t.language_id WHERE t.post_id=:id AND l.is_enabled=1 AND t.title<>'' AND t.body<>''');$q->execute(['id'=>(int)$post['id']]);
+  $q=$pdo->prepare('SELECT l.locale FROM blog_translations t JOIN languages l ON l.id=t.language_id WHERE t.post_id=:id AND l.is_enabled=1 AND LENGTH(t.title)>0 AND LENGTH(t.body)>0');$q->execute(['id'=>(int)$post['id']]);
   foreach($q->fetchAll(PDO::FETCH_COLUMN) as $locale){$locale=(string)$locale;$alternates[$locale]=$locale===$defaultLocale?$loc:$base.'/'.$locale.'/journal/'.rawurlencode((string)$post['slug']).'/';}$alternates['x-default']=$loc;
   $urls[$loc]=['lastmod'=>(string)$post['updated_at'],'alternates'=>$alternates];foreach($alternates as $alternateLocale=>$alternateUrl)if($alternateUrl!==$loc)$urls[$alternateUrl]=['lastmod'=>(string)$post['updated_at'],'alternates'=>$alternates];
  }
