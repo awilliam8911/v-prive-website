@@ -1,62 +1,62 @@
 [
   {
     "slug": "greta",
-    "image": "assets/uploads/2025/01/Greta-Muller-14-225x300.webp",
+    "image": "/assets/uploads/2025/01/Greta-Muller-14-225x300.webp",
     "alt": "Greta"
   },
   {
     "slug": "jean",
-    "image": "assets/uploads/2025/01/Jean-Dupont-7-225x300.webp",
+    "image": "/assets/uploads/2025/01/Jean-Dupont-7-225x300.webp",
     "alt": "Jean"
   },
   {
     "slug": "emma",
-    "image": "assets/uploads/2025/01/Emma-Baker-7-225x300.webp",
+    "image": "/assets/uploads/2025/01/Emma-Baker-7-225x300.webp",
     "alt": "Emma"
   },
   {
     "slug": "ahmed",
-    "image": "assets/uploads/2025/01/Ahmed-Hassan-1-225x300.webp",
+    "image": "/assets/uploads/2025/01/Ahmed-Hassan-1-225x300.webp",
     "alt": "Ahmed"
   },
   {
     "slug": "efe",
-    "image": "assets/uploads/2025/01/Efe-Okan-9-225x300.webp",
+    "image": "/assets/uploads/2025/01/Efe-Okan-9-225x300.webp",
     "alt": "Efe"
   },
   {
     "slug": "lucy",
-    "image": "assets/uploads/2025/01/Lucy-Wang-8-225x300.webp",
+    "image": "/assets/uploads/2025/01/Lucy-Wang-8-225x300.webp",
     "alt": "Lucy"
   },
   {
     "slug": "liam",
-    "image": "assets/uploads/2025/01/Liam-OConnor-1-225x300.webp",
+    "image": "/assets/uploads/2025/01/Liam-OConnor-1-225x300.webp",
     "alt": "Liam"
   },
   {
     "slug": "priya",
-    "image": "assets/uploads/2025/01/Priya-Sharma-8-225x300.webp",
+    "image": "/assets/uploads/2025/01/Priya-Sharma-8-225x300.webp",
     "alt": "Priya"
   },
   {
     "slug": "leila",
-    "image": "assets/uploads/2025/01/Leila-Kassem-8-225x300.webp",
+    "image": "/assets/uploads/2025/01/Leila-Kassem-8-225x300.webp",
     "alt": "Leila"
   },
   {
     "slug": "jade",
-    "image": "assets/uploads/2025/01/Jade-Thompson-12-225x300.webp",
+    "image": "/assets/uploads/2025/01/Jade-Thompson-12-225x300.webp",
     "alt": "Jade"
   },
   {
     "slug": "ivan",
-    "image": "assets/uploads/2025/01/Ivan-Petrov-3-225x300.webp",
+    "image": "/assets/uploads/2025/01/Ivan-Petrov-3-225x300.webp",
     "alt": "Ivan"
   },
   {
     "slug": "emily",
-    "image": "assets/uploads/2025/01/Emily-Nguyen-7-225x300.webp",
+    "image": "/assets/uploads/2025/01/Emily-Nguyen-7-225x300.webp",
     "alt": "Emily"
   }
 ]
