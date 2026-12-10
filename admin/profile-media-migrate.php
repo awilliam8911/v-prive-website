@@ -79,12 +79,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $static->execute(['needle' => '%' . $sourceName . '%']);
                 $pageBody = $pdo->prepare('SELECT COUNT(*) FROM page_translations t JOIN content_pages p ON p.id=t.page_id WHERE p.status='published' AND t.body LIKE :needle');
                 $pageBody->execute(['needle' => '%' . $sourceName . '%']);
+                $sections = $pdo->prepare('SELECT COUNT(*) FROM page_sections s JOIN content_pages p ON p.id=s.page_id WHERE p.status='published' AND s.content_data LIKE :needle');
+                $sections->execute(['needle' => '%' . $sourceName . '%']);
                 $blogBody = $pdo->prepare('SELECT COUNT(*) FROM blog_translations t JOIN blog_posts p ON p.id=t.post_id WHERE p.status='published' AND t.body LIKE :needle');
                 $blogBody->execute(['needle' => '%' . $sourceName . '%']);
                 $hasOtherReferences = (int)$blog->fetchColumn() + (int)$service->fetchColumn()
                     + (int)$page->fetchColumn() + (int)$seo->fetchColumn()
                     + (int)$static->fetchColumn() + (int)$pageBody->fetchColumn()
-                    + (int)$blogBody->fetchColumn() > 0;
+                    + (int)$sections->fetchColumn() + (int)$blogBody->fetchColumn() > 0;
                 // Preserve a public original only when active public content still references it.
                 $shared = (string)$candidate['visibility'] === 'public'
                     && (string)$candidate['media_status'] === 'active'
