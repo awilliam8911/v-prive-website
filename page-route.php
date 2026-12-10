@@ -7,5 +7,5 @@ try{
  $q=velora_db()->prepare("SELECT id FROM content_pages WHERE slug=:slug AND template_key='cms' AND status='published' LIMIT 1");
  $q->execute(['slug'=>$slug]);
  if(!$q->fetchColumn()){http_response_code(404);require __DIR__.'/404.html';exit;}
- require __DIR__.'/index.html';
+ require __DIR__.'/index.php';
 }catch(Throwable $e){error_log('Dynamic CMS route resolution failed: '.$e->getMessage());http_response_code(503);echo 'Page temporarily unavailable.';}

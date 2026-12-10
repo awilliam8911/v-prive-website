@@ -14,8 +14,8 @@ foreach(['favicon_url','publicAddresses','velora-managed-footer__address','new U
 $migration=$read('database/migrations/035_business_identity_management.sql');
 foreach(['JSON_SET','JSON_ARRAY()','JSON_OBJECT()','site_chrome_config','site_chrome_revisions'] as $needle)if(!str_contains($migration,$needle))throw new RuntimeException('Legacy address cleanup migration missing '.$needle);
 if(str_contains($migration,'Calle Falsa 123'))throw new RuntimeException('Migration must not reintroduce the placeholder address.');
-$privacy=$read('privacy-policy/index.html');if(!str_contains($privacy,'data-velora-privacy-address')||str_contains($privacy,'Calle Falsa 123'))throw new RuntimeException('Privacy policy must use the managed public address, never a sample address.');
-$contact=$read('contact/index.html');if(!str_contains($contact,'data-velora-business-addresses')||str_contains($contact,'Grafton Street'))throw new RuntimeException('Contact page must use managed public addresses instead of a hard-coded map.');
+$privacy=$read('privacy-policy/index.php');if(!str_contains($privacy,'data-velora-privacy-address')||str_contains($privacy,'Calle Falsa 123'))throw new RuntimeException('Privacy policy must use the managed public address, never a sample address.');
+$contact=$read('contact/index.php');if(!str_contains($contact,'data-velora-business-addresses')||str_contains($contact,'Grafton Street'))throw new RuntimeException('Contact page must use managed public addresses instead of a hard-coded map.');
 $rules=$read('uploads/brand/.htaccess');
 foreach(['Options -Indexes','Require all denied','X-Content-Type-Options'] as $needle)if(!str_contains($rules,$needle))throw new RuntimeException('Brand upload directory hardening missing '.$needle);
 $chrome=$read('admin/site-chrome.php');

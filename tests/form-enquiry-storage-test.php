@@ -4,7 +4,7 @@ declare(strict_types=1);
 $root=dirname(__DIR__);
 $handler=file_get_contents($root.'/send-message.php');
 $endpoint=file_get_contents($root.'/services-data.php');
-$booking=file_get_contents($root.'/booking/index.html');
+$booking=file_get_contents($root.'/booking/index.php');
 $features=file_get_contents($root.'/assets/theme/velora-features.js');
 if($handler===false||$endpoint===false||$booking===false||$features===false)throw new RuntimeException('Form integration source files are missing.');
 foreach([
