@@ -48,13 +48,15 @@ The loader is a small non-executing PHP parser suitable for shared hosting. It r
 | Malware scanning | `VELORA_MALWARE_SCAN_ENABLED`, `VELORA_CLAMAV_TRANSPORT`, `VELORA_CLAMAV_SOCKET_PATH`, `VELORA_CLAMAV_HOST`, `VELORA_CLAMAV_PORT`, `VELORA_CLAMAV_TIMEOUT_SECONDS`, `VELORA_CLAMAV_MAX_FILE_BYTES` | Optional local ClamAV daemon settings. Disabled by default; enable only after the host confirms a local service/socket. TCP is restricted to loopback. |
 | SEO crawler | `VELORA_SEO_CRAWLER_ENABLED`, `VELORA_SEO_CRAWLER_BASE_URL`, `VELORA_SEO_CRAWLER_SITEMAP_PATH`, `VELORA_SEO_CRAWLER_MAX_PAGES`, `VELORA_SEO_CRAWLER_TIMEOUT_SECONDS`, `VELORA_SEO_CRAWLER_MAX_RESPONSE_BYTES` | Optional internal SEO diagnostics crawler. Disabled by default and restricted to a public HTTPS origin. |
 | Initial Super Admin | `VELORA_ADMIN_SETUP_KEY` | One-time 32+ character setup secret. Remove it immediately after the first Super Admin is created. |
-| Member portal | `VELORA_SETUP_KEY`, `VELORA_PRIVATE_DIR` | One-time first-member-admin setup key and private member JSON store path. Blank path uses protected `velora-private/member-data/`; explicit paths must be absolute and private. Member data is included in encrypted file backups. |
+| Member portal | `VELORA_SETUP_KEY`, `VELORA_PRIVATE_DIR` | One-time first-member-admin setup key and private member JSON store path. Blank path preserves an existing `includes/.private/` store if present; otherwise it uses protected `velora-private/member-data/`. Explicit paths must be absolute and private. Member data is included in encrypted file backups. |
 
 Integer values are range-checked. Boolean values accept only `1/0`, `true/false`, `yes/no` or `on/off`. Invalid settings fail closed.
 
 The optional remote-backup, ClamAV and SEO-crawler `*_ENABLED` values are intentionally blank in the template. Blank means use the existing protected PHP fallback if present, otherwise remain disabled. Set a flag explicitly to `false` to disable that legacy integration, or to `true` and supply its complete environment settings to move it into `.env`. Private storage paths are also blank until you choose absolute paths; when both media and backup paths are supplied, `.env` becomes authoritative for storage. This avoids accidentally overriding a working legacy configuration with template placeholders.
 
 ## Compatibility and migration
+
+Existing member account JSON in `includes/.private/` is not moved or discarded by this release. If that directory exists, the member runtime continues using it until an operator explicitly configures `VELORA_PRIVATE_DIR` to a new protected location and migrates the data. The directory is denied by the root Apache rules and ignored by Git. New installations use `velora-private/member-data/`.
 
 New installations should use the project-local `.env` as the single configuration source. Existing private PHP files such as `database.php`, `private-storage.php`, `backup-remote.php`, `malware-scan.php`, `seo-crawler.php` and `admin-setup.php` remain supported as backwards-compatible fallbacks during migration. The safe `*.example.php` templates remain in source control. Do not maintain conflicting values in both sources; after verifying the `.env` values on staging, remove obsolete populated PHP config files from the server.
 
