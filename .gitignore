@@ -8,6 +8,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+/includes/.private/
 /velora-private/.env
 /velora-private/.env.*
 !/velora-private/.env.example

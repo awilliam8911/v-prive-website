@@ -8,4 +8,4 @@ Disallow: /locations-admin.php
 Disallow: /private-gallery.php
 Disallow: /send-message.php
 
-Sitemap: https://www.velorapriveag.com/sitemap.xml
+Sitemap: https://www.velorapriveag.com/sitemap.php

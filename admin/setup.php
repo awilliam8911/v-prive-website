@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__) . '/includes/admin-auth.php';
+require_once dirname(__DIR__) . '/includes/private-config.php';
 
 if (empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] === 'off') {
     http_response_code(403);
@@ -14,54 +15,43 @@ if ($count > 0) {
     exit('Initial administrator setup is already closed.');
 }
 /**
- * Read the one-time setup secret from the process environment, the protected
- * project-local fallback, or an optional external hosting-operator config file.
+ * Read the one-time setup secret from the project-local .env, the protected
+ * legacy fallback, or an optional external hosting-operator config file.
  */
 function velora_admin_setup_key(): ?string {
-    $key = getenv('VELORA_ADMIN_SETUP_KEY');
+    $key = velora_env_value('VELORA_ADMIN_SETUP_KEY');
     if (is_string($key) && strlen($key) >= 32) return $key;
 
-    $configuredPath = getenv('VELORA_ADMIN_SETUP_KEY_FILE');
-    if (is_string($configuredPath) && trim($configuredPath) !== '') {
-        // Optional hosting-operator alternative: an absolute PHP file outside the web root.
+    $configuredPath = velora_env_value('VELORA_ADMIN_SETUP_KEY_FILE');
+    if ($configuredPath !== null) {
+        // Legacy hosting-operator override; new installations should use the project-local .env.
         if (!str_starts_with($configuredPath, DIRECTORY_SEPARATOR)) return null;
         $realConfig = realpath($configuredPath);
         $documentRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string)$_SERVER['DOCUMENT_ROOT']) : false;
         if ($realConfig === false || !is_file($realConfig) || !is_readable($realConfig)) return null;
         if ($documentRoot !== false && ($realConfig === $documentRoot || str_starts_with($realConfig, rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR))) return null;
-    } else {
-        // Backwards-compatible fallback for installations using the protected project-local directory.
-        $configPath = dirname(__DIR__) . '/velora-private/admin-setup.php';
-        $privateDir = realpath(dirname(__DIR__) . '/velora-private');
-        $realConfig = realpath($configPath);
-        if ($privateDir === false || !is_dir($privateDir) || $realConfig === false || !is_file($realConfig) || !is_readable($realConfig)) return null;
         if (DIRECTORY_SEPARATOR === '/') {
-            $directoryPermissions = fileperms($privateDir);
-            if ($directoryPermissions === false || ($directoryPermissions & 0077) !== 0) return null;
+            $permissions = fileperms($realConfig);
+            if ($permissions === false || ($permissions & 0077) !== 0) return null;
         }
-        if (!str_starts_with($realConfig, rtrim($privateDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) return null;
+        try {
+            $config = require $realConfig;
+        } catch (Throwable $e) {
+            error_log('Velora setup secret config could not be loaded.');
+            return null;
+        }
+    } else {
+        $config = velora_private_config_file('admin-setup.php');
     }
 
-    // On Unix-like shared hosting, reject files accessible to group/others.
-    if (DIRECTORY_SEPARATOR === '/') {
-        $permissions = fileperms($realConfig);
-        if ($permissions === false || ($permissions & 0077) !== 0) return null;
-    }
-
-    try {
-        $config = require $realConfig;
-    } catch (Throwable $e) {
-        error_log('Velora setup secret config could not be loaded.');
-        return null;
-    }
-    if (!is_array($config) || !isset($config['setup_key']) || !is_string($config['setup_key']) || strlen($config['setup_key']) < 32) return null;
+    if (!isset($config['setup_key']) || !is_string($config['setup_key']) || strlen($config['setup_key']) < 32) return null;
     return $config['setup_key'];
 }
 
 $setupKey = velora_admin_setup_key();
 if ($setupKey === null) {
     http_response_code(503);
-    exit('Initial setup is disabled. Configure the protected velora-private/admin-setup.php file (directory 0700, file 0600), or have the hosting operator set a private setup-key environment variable.');
+    exit('Initial setup is disabled. Configure VELORA_ADMIN_SETUP_KEY in the protected project-local velora-private/.env file, or use the protected legacy velora-private/admin-setup.php fallback.');
 }
 $error = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {

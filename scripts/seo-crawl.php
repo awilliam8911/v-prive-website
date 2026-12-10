@@ -2,11 +2,22 @@
 declare(strict_types=1);
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 require_once dirname(__DIR__).'/includes/database.php';
+require_once dirname(__DIR__).'/includes/private-config.php';
 function velora_seo_config():?array{
- $path=dirname(__DIR__).'/velora-private/seo-crawler.php';if(!is_file($path))return null;
- if(!is_readable($path))throw new RuntimeException('SEO crawler configuration is unreadable.');
- if(DIRECTORY_SEPARATOR==='/'&&((fileperms($path)&0077)!==0))throw new RuntimeException('SEO crawler configuration must use 0600 permissions.');
- $cfg=require $path;if(!is_array($cfg)||empty($cfg['enabled']))return null;
+ $useEnvironment=velora_env_value('VELORA_SEO_CRAWLER_ENABLED')!==null;
+ if($useEnvironment){
+  $cfg=[
+   'enabled'=>velora_env_bool('VELORA_SEO_CRAWLER_ENABLED',false),
+   'base_url'=>velora_env_value('VELORA_SEO_CRAWLER_BASE_URL','')??'',
+   'sitemap_path'=>velora_env_value('VELORA_SEO_CRAWLER_SITEMAP_PATH','/sitemap.php')??'/sitemap.php',
+   'max_pages'=>velora_env_int('VELORA_SEO_CRAWLER_MAX_PAGES',300,1,1000),
+   'timeout_seconds'=>velora_env_int('VELORA_SEO_CRAWLER_TIMEOUT_SECONDS',20,5,60),
+   'max_response_bytes'=>velora_env_int('VELORA_SEO_CRAWLER_MAX_RESPONSE_BYTES',5242880,262144,10485760),
+  ];
+ }else{
+  $cfg=velora_private_config_file('seo-crawler.php');
+ }
+ if(empty($cfg['enabled']))return null;
  $p=parse_url((string)($cfg['base_url']??''));if(!is_array($p)||strtolower((string)($p['scheme']??''))!=='https'||empty($p['host'])||isset($p['user'])||isset($p['pass'])||isset($p['query'])||isset($p['fragment'])||!empty($p['path']))throw new RuntimeException('Crawler base URL must be an HTTPS origin.');
  $host=strtolower(rtrim((string)$p['host'],'.'));if(filter_var($host,FILTER_VALIDATE_IP)!==false||$host==='localhost'||str_ends_with($host,'.local'))throw new RuntimeException('Crawler host must be a public DNS hostname.');
  $cfg['_scheme']='https';$cfg['_host']=$host;$cfg['_port']=(int)($p['port']??443);$cfg['_base']='https://'.$host.($cfg['_port']!==443?':'.$cfg['_port']:'').rtrim((string)($p['path']??''),'/');

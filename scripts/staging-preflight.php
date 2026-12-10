@@ -17,6 +17,7 @@ if ($root === false) {
     exit(1);
 }
 require $root . '/includes/database.php';
+require_once $root . '/includes/private-config.php';
 
 $failures = 0;
 $check = static function (string $label, bool $ok, string $detail = '') use (&$failures): void {
@@ -27,6 +28,7 @@ $check = static function (string $label, bool $ok, string $detail = '') use (&$f
 };
 $privateDir = $root . '/velora-private';
 $privateConfig = $privateDir . '/private-storage.php';
+$environmentFile = $privateDir . '/.env';
 
 $check('PHP version 8.1 or newer', PHP_VERSION_ID >= 80100, PHP_VERSION);
 foreach (['pdo_mysql', 'openssl', 'fileinfo', 'zlib'] as $extension) {
@@ -39,11 +41,16 @@ if (is_dir($privateDir) && DIRECTORY_SEPARATOR === '/') {
     $check('Private directory permissions are 0700', $mode !== false && ($mode & 0077) === 0,
         $mode === false ? 'unreadable permissions' : sprintf('%04o', $mode & 0777));
 }
-$check('Private media configuration exists', is_file($privateConfig) && is_readable($privateConfig));
+$check('Private environment file or legacy storage config exists', is_file($environmentFile) || is_file($privateConfig) || velora_env_value('VELORA_PRIVATE_MEDIA_PATH') !== null);
+if (is_file($environmentFile) && DIRECTORY_SEPARATOR === '/') {
+    $envMode = fileperms($environmentFile);
+    $check('Private environment file permissions are 0600', $envMode !== false && ($envMode & 0077) === 0,
+        $envMode === false ? 'unreadable permissions' : sprintf('%04o', $envMode & 0777));
+}
 
 try {
-    $config = is_file($privateConfig) ? require $privateConfig : null;
-    $check('Private media configuration returns an array', is_array($config));
+    $config = velora_private_storage_config();
+    $check('Private storage configuration resolves', is_array($config));
     if (is_array($config)) {
         $media = $config['private_media_path'] ?? '';
         $backup = $config['backup_path'] ?? '';
@@ -82,12 +89,19 @@ try {
     }
     $mfaCount = (int)$pdo->query("SELECT COUNT(*) FROM admin_mfa_methods WHERE method='totp' AND is_enabled=1")->fetchColumn();
     if ($mfaCount > 0) {
-        $keyPath = getenv('VELORA_MFA_KEY_FILE');
-        if (!is_string($keyPath) || $keyPath === '') $keyPath = $privateDir . '/admin-mfa.key';
-        $keyOk = is_file($keyPath) && !is_link($keyPath) && is_readable($keyPath);
-        if ($keyOk && DIRECTORY_SEPARATOR === '/') {
-            $keyMode = fileperms($keyPath);
-            $keyOk = $keyMode !== false && ($keyMode & 0077) === 0 && filesize($keyPath) === 32;
+        $environmentMfaKey = velora_env_value('VELORA_MFA_KEY_BASE64');
+        $keyOk = false;
+        if ($environmentMfaKey !== null) {
+            $decodedMfaKey = base64_decode($environmentMfaKey, true);
+            $keyOk = is_string($decodedMfaKey) && strlen($decodedMfaKey) === 32;
+        } else {
+            $keyPath = velora_env_value('VELORA_MFA_KEY_FILE');
+            if ($keyPath === null) $keyPath = $privateDir . '/admin-mfa.key';
+            $keyOk = is_file($keyPath) && !is_link($keyPath) && is_readable($keyPath);
+            if ($keyOk && DIRECTORY_SEPARATOR === '/') {
+                $keyMode = fileperms($keyPath);
+                $keyOk = $keyMode !== false && ($keyMode & 0077) === 0 && filesize($keyPath) === 32;
+            }
         }
         $check('Existing MFA encryption key is present and restricted', $keyOk,
             $keyOk ? 'enabled administrator accounts detected' : 'restore the original key; do not generate a replacement');

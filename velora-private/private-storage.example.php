@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
 /*
- * Copy to private-storage.php on the server. Never commit the real file.
- * Set this to an absolute directory OUTSIDE the website document root.
+ * Copy to private-storage.php inside the project-local velora-private/ folder.
+ * Never commit the real file. The media and backup data directories configured
+ * here must be absolute paths OUTSIDE the website document root.
  * Create the directory first and restrict it to the hosting account (0700).
  */
 return [

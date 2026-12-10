@@ -1,17 +1,16 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/database.php';
+require_once __DIR__.'/private-config.php';
 
 function velora_private_media_config(): array {
  static $config=null;if(is_array($config))return $config;
- $file=dirname(__DIR__).'/velora-private/private-storage.php';
- if(!is_file($file)||!is_readable($file))throw new RuntimeException('Private media storage is not configured.');
- $value=require $file;if(!is_array($value))throw new RuntimeException('Private media configuration is invalid.');
+ $value=velora_private_storage_config();
  $path=$value['private_media_path']??'';if(!is_string($path)||$path===''||$path[0]!==DIRECTORY_SEPARATOR)throw new RuntimeException('Private media path must be absolute.');
  $real=realpath($path);$doc=isset($_SERVER['DOCUMENT_ROOT'])?realpath((string)$_SERVER['DOCUMENT_ROOT']):false;
  if($real===false||!is_dir($real)||($doc!==false&&($real===$doc||strpos($real,rtrim($doc,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)===0)))throw new RuntimeException('Private media storage must exist outside the public document root.');
  if(DIRECTORY_SEPARATOR==='/'&&((fileperms($real)&0077)!==0))throw new RuntimeException('Private media storage permissions must be 0700.');
- $config=['path'=>$real,'max'=>max(1024,min(15728640,(int)($value['max_upload_bytes']??15728640)))];
+ $config=['path'=>$real,'max'=>(int)$value['max_upload_bytes']];
  return $config;
 }
 

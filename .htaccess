@@ -20,6 +20,8 @@ AddType font/woff2 .woff2
   # Canonicalize direct requests for directory entry scripts to clean URLs.
   RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.php(?:[\s?]|$) [NC]
   RewriteRule ^(.*/)?index\.php$ /$1 [R=301,L,NE]
+  RewriteRule ^sitemap\.xml$ /sitemap.php [R=301,L]
+  RewriteRule ^robots\.txt$ /robots.php [L]
   # Never route administrative/private/system paths through the public locale resolver.
   RewriteRule ^[a-z]{2}(?:-[a-z]{2})?/(?:admin|velora-private|database|tests|scripts|docs|includes|config|assets|api|\.well-known)(?:/|$) - [F,L,NC]
   # Locale-prefixed public routes map to the existing route while preserving the browser URL.

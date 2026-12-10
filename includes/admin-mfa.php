@@ -2,8 +2,14 @@
 declare(strict_types=1);
 require_once __DIR__.'/database.php';
 
-/** Load or create the host-local key used to encrypt TOTP seeds. Never commit this key. */
+/** Load the project-local environment key or the protected generated key used to encrypt TOTP seeds. Never commit this key. */
 function velora_mfa_key():string{
+ $encoded=velora_env_value('VELORA_MFA_KEY_BASE64');
+ if($encoded!==null){
+  $configuredKey=base64_decode($encoded,true);
+  if(!is_string($configuredKey)||strlen($configuredKey)!==32)throw new RuntimeException('VELORA_MFA_KEY_BASE64 must decode to exactly 32 bytes.');
+  return $configuredKey;
+ }
  $configured=getenv('VELORA_MFA_KEY_FILE');$path=is_string($configured)&&$configured!==''?$configured:dirname(__DIR__).'/velora-private/admin-mfa.key';
  $dir=dirname($path);if(!is_dir($dir)||is_link($dir))throw new RuntimeException('The private MFA key directory is unavailable.');
  $mode=fileperms($dir);if($mode===false||($mode&0077)!==0)throw new RuntimeException('The private MFA directory must have permissions 0700.');

@@ -63,6 +63,8 @@ jobs:
 
       - name: Run member-storage regression tests
         run: php tests/member-storage-test.php
+      - name: Run encrypted member-data backup regression tests
+        run: php tests/file-backup-member-data-test.php
       - name: Run SQL member account regression tests
         run: php tests/member-sql-test.php
 
@@ -79,6 +81,8 @@ jobs:
         run: php tests/project-local-private-config-test.php
       - name: Run environment configuration regression tests
         run: php tests/environment-config-test.php
+      - name: Run legacy private configuration fallback tests
+        run: php tests/private-config-fallback-test.php
 
       - name: Run services administration regression tests
         run: php tests/admin-services-test.php
