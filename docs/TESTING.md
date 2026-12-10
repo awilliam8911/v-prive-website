@@ -1,57 +1,44 @@
 # Velora Privé — Testing Guide
 
-## Automated CI
-GitHub Actions runs PHP 8.1, 8.4 and 8.5, checks JavaScript syntax, executes the PHP regression suite and validates project data. It checks PHP syntax, JavaScript syntax, the PHP regression tests and JSON/protected-content validation.
+## Automated verification in GitHub Actions
 
-Run the following from the repository root:
+The Project checks workflow runs on PHP 8.3, 8.4, 8.5 and 8.6. It lints PHP sources discovered by the workflow, checks JavaScript syntax, runs the PHP regression suite and validates protected project data. The suite includes dedicated coverage for the central bootstrap, project-local environment configuration, database setup, member storage and encrypted member-data backup, Super Admin access/MFA, profile publication safeguards, CMS and homepage editing, business identity, localization, privacy/retention, booking and operational workers.
+
+The Database installer integration workflow imports database/database.sql into a newly created empty MySQL 8.0 database and verifies the 35-entry migration registry, checksum format, foreign keys and selected schema/content invariants.
+
+CI results prove only the repository state and runner environment that were tested. They do not prove the HostSailor cPanel PHP handler, Apache/LiteSpeed configuration, actual database grants, browser behavior, mail delivery, cron execution, private filesystem permissions, accessibility, performance, penetration resistance or backup restoration.
+
+## Local commands (when a shell is available)
+
+Run from the repository root:
+
 ```sh
-find . -type f -name '*.php' -not -path './.git/*' -print0 | while IFS= read -r -d '' file; do php -l "$file" || exit 1; done
-find assets -type f -name '*.js' -print0 | while IFS= read -r -d '' file; do node --check "$file" || exit 1; done
-php tests/member-storage-test.php
-php tests/member-sql-test.php
-php tests/form-redirect-test.php
+while IFS= read -r -d '' file; do php -l "$file" || exit 1; done < <(find . -type f -name '*.php' -not -path './.git/*' -print0)
+while IFS= read -r -d '' file; do node --check "$file" || exit 1; done < <(find assets -type f -name '*.js' -print0)
+php tests/bootstrap-test.php
+php tests/environment-config-test.php
+php tests/project-local-private-config-test.php
 php tests/database-schema-test.php
-php tests/admin-services-test.php
-php tests/admin-enquiries-test.php
-php tests/admin-locations-test.php
-php tests/admin-cities-test.php
-php tests/admin-profiles-test.php
-php tests/admin-profile-locations-test.php
-php tests/admin-users-test.php
-php tests/admin-media-test.php
-php tests/admin-memberships-test.php
-php tests/admin-audit-health-test.php
-php tests/admin-sessions-test.php
-php tests/admin-seo-test.php
-php tests/admin-pages-test.php
-php tests/admin-page-sections-test.php
-php tests/admin-homepage-builder-test.php
-php tests/admin-dashboard-operations-test.php
-php tests/frontend-cms-test.php
-php tests/frontend-directory-test.php
-php tests/form-enquiry-storage-test.php
-php tests/admin-faqs-test.php
-php tests/admin-translations-test.php
-php tests/admin-password-reset-test.php
-php tests/admin-settings-test.php
-php tests/homepage-content-test.php
-php tests/public-runtime-test.php
-php tests/site-chrome-test.php
-php tests/blog-taxonomy-test.php
+php tests/database-installer-test.php
+php tests/htaccess-routing-test.php
 python scripts/validate_project.py
 ```
 
-The public runtime regression test also checks directory search/filter controls, result announcements, reduced-motion support, keyboard-accessible Super Admin module search and the shared UX asset loading. These repository tests include static regression assertions. The pricing guard scans public HTML, PHP, JavaScript and JSON source for numeric currency amounts and checks the private-payment caption on the principal public routes. They do not constitute a live MySQL integration test, browser end-to-end test, accessibility conformance audit, performance measurement, backup/restore proof, DNS verification or mail-delivery test.
+The full authoritative test command list is maintained in .github/workflows/project-checks.yml; use that workflow rather than relying on this abbreviated smoke-test list.
 
-## Required staging checks
-- Apply all SQL migrations, including 005_member_accounts.sql, and verify PDO MySQL connectivity.
-- If a legacy private members.json file exists, verify its one-time import into member_accounts, confirm the archived members.json.imported file remains private, compare account counts, and test member login/password change. Do not manually delete the source archive until a verified backup exists.
-- Test unauthenticated admin access, each permission boundary, CSRF rejection, role changes, last-Super-Admin protection and session revocation.
-- Submit contact, booking and membership requests using owner-approved test details; verify SQL rows, payment preference references, membership application data and email delivery separately.
-- Test the one-time country import, city CRUD, parent-country availability gate, profile-location associations, public SQL directory response, JSON fallback and consent/availability filtering.
-- Publish a test service and verify it appears in the booking service selector; archive it and verify it disappears.
-- Upload approved test images and verify size/type checks, re-encoding, alt text, archive behavior and script-execution denial.
-- Test mobile and desktop layouts, keyboard-only use, focus states, form errors, screen-reader announcements and reduced motion.
-- Restore a backup into a separate staging database and verify table counts and critical relationships.
+## cPanel staging verification (no Terminal/SSH required)
 
-Never use real customer data, real payments or unsolicited emails for QA.\nWebsite appearance coverage includes `tests/admin-themes-test.php`: Super Admin-only permission, allowlisted public theme response, current-theme default and both theme styles. Browser QA must still check all public templates, mobile navigation, profile pages, forms and contrast under each theme.\n
+- Create a separate staging database. For a fresh empty database only, import database/database.sql once through phpMyAdmin. Never import it over populated data.
+- For an existing database, back up first, inspect schema_migrations, and apply only pending migrations using the authenticated Super Admin migration manager. Inspect actual schema after any partial migration failure.
+- Verify project-local velora-private/.env permissions and direct HTTP denial before adding secrets.
+- Verify PDO MySQL connectivity, database grants, expected tables and current migration checksums.
+- Test admin login, password change, MFA, role boundaries, CSRF rejection, rate limiting, session revocation and audit history.
+- Test contact, booking and membership persistence using synthetic data. Verify email delivery separately; the current transport is PHP mail(), not authenticated SMTP.
+- Test the 35 profile routes, original 24 directory cards and twelve owner-selected VIP profiles without publishing profiles lacking required consent, age, image-rights and safeguarding evidence.
+- Test homepage/page draft preview, publishing, revisions, business identity visibility controls, logo/favicon uploads and rollback-to-draft behavior.
+- Test private media authorization, quarantine, scan evidence, upload validation, path traversal/symlink rejection and verified takedown.
+- Test localization, canonical URLs, /sitemap.xml, robots policy, translated route metadata and reciprocal hreflang coverage.
+- Test cPanel Cron Jobs, scheduled reminders/publishing/retention, backup creation, remote replication if enabled, and a full decrypt/restore rehearsal.
+- Test desktop/mobile layouts, keyboard-only use, focus behavior, screen-reader labels, contrast, reduced motion and Lighthouse/Core Web Vitals.
+
+Never use real customer data, real payments or unsolicited emails for QA. Keep staging isolated from production member records. See docs/RELEASE-CHECKLIST.md for the full release gate.
