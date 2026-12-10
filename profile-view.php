@@ -137,6 +137,7 @@ foreach ($media as $item) {
     if (!str_starts_with($path,'/assets/uploads/') && !str_starts_with($path,'/uploads/media/')) continue;
     $validMedia[] = ['src'=>$path,'alt'=>(string)($item['alt_text'] ?? '')];
 }
+if(!$validMedia)velora_profile_404();
 if (!$hasOwnSource) {
     $head = $dom->getElementsByTagName('head')->item(0);
     if ($head) {
