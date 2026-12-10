@@ -1,6 +1,8 @@
-# Velora Privé — Current Super Admin and platform implementation status
+# Velora Privé — Historical Super Admin and platform implementation status
 
-**Audit date:** 10 December 2026  
+> **Historical snapshot notice:** This status register was written against the PR #14 / 29-migration baseline. Later merged work (including PRs #15–#24) changes the implementation and repository inventory described below. Do not use the old “remaining gaps” or hosting checklist as the current release register. See [docs/ARCHITECTURE.md](../ARCHITECTURE.md) and [Phase 03 unified architecture audit](PHASE-03-UNIFIED-ARCHITECTURE.md) for the current source baseline and remaining acceptance boundaries.
+
+**Historical audit date:** 10 December 2026  
 **Merged main:** f958f1331d433c84155d5bbb0ac9a1857f66dac1 (PR #14 merged; CI run 48461454972 passed)  
 **Starting point:** main@8ff696c711ba21e07a744cc21b1ee982d28bf9e9  
 **Scope:** Source-level repository audit and remediation. This is not a HostSailor deployment certificate, penetration test, legal opinion or live-data verification.
