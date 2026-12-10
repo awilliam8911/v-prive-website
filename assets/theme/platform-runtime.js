@@ -60,32 +60,6 @@
       }
       const main = document.querySelector('main') || document.querySelector('.wp-site-blocks');
       const isHomeRoute = location.pathname === '/' || location.pathname === '/index.php';
-      if (isHomeRoute) {
-        const vipSection = document.querySelector('.vip-models-section[data-vip-gated="true"]');
-        if (vipSection) {
-          const vipCards = Array.from(vipSection.querySelectorAll('.vip-model-card'));
-          fetch('/profiles-data.php', { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' })
-            .then((response) => response.ok ? response.json() : Promise.reject(new Error('VIP directory unavailable')))
-            .then((directory) => {
-              const approved = new Map((Array.isArray(directory.profiles) ? directory.profiles : [])
-                .filter((profile) => profile && profile.featured && typeof profile.slug === 'string' && safePath(profile.image))
-                .map((profile) => [profile.slug, profile]));
-              vipCards.forEach((card) => {
-                const link = card.querySelector('a[href*="/model/"]');
-                const match = link && link.getAttribute('href').match(/^\/model\/([a-z0-9-]+)\/?$/);
-                const profile = match ? approved.get(match[1]) : null;
-                if (!profile) { card.remove(); return; }
-                const image = card.querySelector('img');
-                if (image) { image.src = profile.image; image.alt = String(profile.alt || profile.name || 'Profile photograph'); }
-                const heading = card.querySelector('h3');
-                if (heading) heading.textContent = String(profile.name || heading.textContent);
-              });
-              if (vipSection.querySelector('.vip-model-card')) { vipSection.removeAttribute('data-vip-gated'); vipSection.removeAttribute('style'); }
-              else vipSection.hidden = true;
-            })
-            .catch(() => { vipSection.hidden = true; });
-        }
-      }
       if (isHomeRoute && main && Array.isArray(data.blocks) && data.blocks.length && !document.querySelector('[data-velora-home-builder]')) {
         const wrapper = h('div', 'velora-homepage-builder');
         wrapper.setAttribute('data-velora-home-builder', 'true');
