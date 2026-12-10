@@ -43,10 +43,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $errors[] = 'Protected profile media storage could not be prepared.';
                 break;
             }
+            if (!function_exists('imagecreatefromstring') || !function_exists('imagejpeg') || !function_exists('imagepng') || !function_exists('imagewebp')) {
+                $errors[] = 'PHP GD with WebP support is required to sanitize legacy profile photographs. No files were changed.';
+                break;
+            }
+            $image = @imagecreatefromstring((string)file_get_contents($source));
+            if (!$image) {
+                $errors[] = 'Media #' . (int)$candidate['id'] . ' could not be decoded safely.';
+                continue;
+            }
             $newName = bin2hex(random_bytes(20)) . '.' . $extensions[$mime];
             $target = $targetDir . '/' . $newName;
-            if (!copy($source, $target)) {
-                $errors[] = 'Media #' . (int)$candidate['id'] . ' could not be copied into protected storage.';
+            $saved = $mime === 'image/jpeg' ? imagejpeg($image, $target, 88)
+                : ($mime === 'image/png' ? imagepng($image, $target, 6) : imagewebp($image, $target, 85));
+            imagedestroy($image);
+            if (!$saved) {
+                $errors[] = 'Media #' . (int)$candidate['id'] . ' could not be re-encoded into protected storage.';
                 continue;
             }
             @chmod($target, 0644);
