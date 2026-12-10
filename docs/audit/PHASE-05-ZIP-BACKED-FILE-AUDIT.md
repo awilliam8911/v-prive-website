@@ -21,7 +21,7 @@ The downloaded GitHub Actions artifact was a valid wrapper ZIP containing the ex
 | JSON parsing | 4/4 files parsed |
 | XML parsing | 1/1 file parsed |
 | Image decoding | 408/408 image files verified; no corrupt files or invalid dimensions |
-| SQL migration sequence | 35/35 numbered migrations present, 001–035 |
+| SQL migration sequence at audited archive baseline | 35/35 numbered migrations present, 001–035; follow-up PR #28 adds migration 036 |
 | Static PHP include references | 194 references checked; no missing application includes |
 | Known-secret scan | No private-key PEM, AWS access key, GitHub token or live Stripe secret patterns found |
 | Tracked private files | No populated .env or .key file present in the source archive |
