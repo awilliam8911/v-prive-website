@@ -15,8 +15,8 @@ if ($count > 0) {
     exit('Initial administrator setup is already closed.');
 }
 /**
- * Read the one-time setup secret from the process environment, the protected
- * project-local fallback, or an optional external hosting-operator config file.
+ * Read the one-time setup secret from the project-local .env, the protected
+ * legacy fallback, or an optional external hosting-operator config file.
  */
 function velora_admin_setup_key(): ?string {
     $key = velora_env_value('VELORA_ADMIN_SETUP_KEY');
