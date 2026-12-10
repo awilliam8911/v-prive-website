@@ -64,6 +64,9 @@ $originalPrivateMode = fileperms($privateRoot) & 0777;
 $originalPrivateDir = getenv('VELORA_PRIVATE_DIR');
 $originalSetupKey = getenv('VELORA_SETUP_KEY');
 putenv('VELORA_PRIVATE_DIR');
+putenv('VELORA_SETUP_KEY=member-setup-env-test-secret-32-characters');
+$memberConfig = require dirname(__DIR__) . '/includes/member-config.php';
+if (($memberConfig['setup_key'] ?? null) !== 'member-setup-env-test-secret-32-characters') throw new RuntimeException('Member setup key must be loaded from the private environment.');
 putenv('VELORA_SETUP_KEY');
 try {
     chmod($privateRoot, 0700);
