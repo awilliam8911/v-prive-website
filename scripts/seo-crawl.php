@@ -4,8 +4,8 @@ if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 require_once dirname(__DIR__).'/includes/database.php';
 require_once dirname(__DIR__).'/includes/private-config.php';
 function velora_seo_config():?array{
- $crawlerKeys=['VELORA_SEO_CRAWLER_ENABLED','VELORA_SEO_CRAWLER_BASE_URL','VELORA_SEO_CRAWLER_SITEMAP_PATH','VELORA_SEO_CRAWLER_MAX_PAGES','VELORA_SEO_CRAWLER_TIMEOUT_SECONDS','VELORA_SEO_CRAWLER_MAX_RESPONSE_BYTES'];
- $legacy=velora_env_any($crawlerKeys)?[]:velora_private_config_file('seo-crawler.php');
+ $useEnvironment=velora_env_value('VELORA_SEO_CRAWLER_ENABLED')!==null;
+ $legacy=$useEnvironment?[]:velora_private_config_file('seo-crawler.php');
  $cfg=[
   'enabled'=>velora_env_bool('VELORA_SEO_CRAWLER_ENABLED',(bool)($legacy['enabled']??false)),
   'base_url'=>velora_env_value('VELORA_SEO_CRAWLER_BASE_URL',(string)($legacy['base_url']??''))??'',
