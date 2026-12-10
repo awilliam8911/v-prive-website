@@ -32,4 +32,6 @@ if(preg_match('/DELETE\\s+FROM\\s+profiles/i',$profiles))throw new RuntimeExcept
 if(str_contains($importer,"DELETE FROM profile_attributes WHERE profile_id=:profile AND source_key='legacy_import'"))throw new RuntimeException('The twelve-profile targeted refresh must preserve existing profile attributes.');
 if(!str_contains($importer,"'not_listed','legacy_review',:featured,:directory_visible,0"))throw new RuntimeException('Legacy import must not invent availability or consent.');
 if(str_contains($importer,'vip-model-card'))throw new RuntimeException('Profile importer must not depend on public homepage card markup for VIP selection.');
+if(str_contains($importer,'DELETE FROM profile_media')||str_contains($importer,'DELETE FROM profile_source_media')||preg_match('/UPDATE profiles SET[^;]*(?:is_featured|is_directory_visible|display_name|biography)/s',$importer))throw new RuntimeException('Legacy refresh must preserve Super Admin profile fields and manual media associations.');
+if(!str_contains($importer,'COALESCE(MAX(sort_order),-1)+1'))throw new RuntimeException('New source media must append without overwriting existing gallery order.');
 echo "Profile import, route rendering, directory sync, soft-delete and photo management checks passed.",PHP_EOL;
