@@ -489,7 +489,7 @@ function velora_content_import_services(PDO $pdo,string $root,int $actorId): arr
 
 function velora_content_import_static_pages(PDO $pdo,string $root,int $actorId): array {
     require_once __DIR__.'/content-html.php';
-    $excluded=['admin','assets','database','docs','includes','model','service','scripts','tests','uploads','velora-private','.github','models','services','faq','booking','contact','login','register','member','password-reset','locations','api','.well-known'];
+    $excluded=['admin','assets','database','docs','includes','model','service','scripts','tests','uploads','velora-private','.github','models','language','services','faq','booking','contact','login','register','member','password-reset','locations','api','.well-known'];
     $iterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root,FilesystemIterator::SKIP_DOTS));
     $files=[];
     foreach($iterator as $entry){
