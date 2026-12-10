@@ -23,4 +23,4 @@ if ($private === false || $private > $fallback) {
     throw new RuntimeException('The private configuration directory must be denied before the generic CMS route fallback.');
 }
 
-echo "Apache routing and protected-path ordering tests passed.\\n";
+echo "Apache routing and protected-path ordering tests passed.\n";
