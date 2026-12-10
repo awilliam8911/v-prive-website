@@ -259,13 +259,23 @@
 
 
 (() => {
-  fetch('/page-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+  const localeMatch = location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)(?=\/|$)/i);
+  const pageLocale = new URLSearchParams(location.search).get('lang') || (localeMatch ? localeMatch[1] : '') || (document.cookie.match(/(?:^|; )velora_locale=([^;]+)/)?.[1] ? decodeURIComponent(document.cookie.match(/(?:^|; )velora_locale=([^;]+)/)[1]) : '') || document.documentElement.lang || 'en';
+  const routeQuery = '?route=' + encodeURIComponent(location.pathname) + '&lang=' + encodeURIComponent(pageLocale);
+  fetch('/page-data.php' + routeQuery, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
     .then(response => response.ok ? response.json() : Promise.reject(new Error('CMS page unavailable')))
     .then(data => {
       const page = data && data.page;
       const main = document.querySelector('main');
       if (!page || !main || main.dataset.cmsRendered === 'true') return;
-      if (!document.documentElement.dataset.seoManaged && page.title) document.title = page.title;
+      if (!document.documentElement.dataset.seoManaged && page.title) document.title = page.seo_title || page.title;
+      if (!document.documentElement.dataset.seoManaged) {
+        const setMeta = (name, value, property = false) => { if (!value) return; const selector = property ? 'meta[property="' + name + '"]' : 'meta[name="' + name + '"]'; let node = document.head.querySelector(selector); if (!node) { node = document.createElement('meta'); node.setAttribute(property ? 'property' : 'name', name); document.head.append(node); } node.setAttribute('content', value); };
+        setMeta('description', page.seo_description || ''); setMeta('robots', page.robots || 'index,follow'); setMeta('og:title', page.og_title || page.seo_title || page.title, true); setMeta('og:description', page.og_description || page.seo_description || '', true); if (page.og_image) setMeta('og:image', page.og_image, true); if (page.canonical_url) setMeta('og:url', new URL(page.canonical_url, location.origin).href, true);
+        document.head.querySelectorAll('link[data-cms-hreflang="true"]').forEach((node) => node.remove());
+        if (page.alternates && typeof page.alternates === 'object') Object.entries(page.alternates).forEach(([locale, path]) => { if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//')) return; const link=document.createElement('link');link.rel='alternate';link.hreflang=locale;link.href=new URL(path,location.origin).href;link.dataset.cmsHreflang='true';document.head.append(link); });
+        if (page.canonical_url) { let canonical = document.head.querySelector('link[rel="canonical"]'); if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.append(canonical); } canonical.href = page.canonical_url; }
+      }
       const article = document.createElement('article');
       article.className = 'cms-page';
       const heading = document.createElement('h1');
@@ -322,7 +332,10 @@
     window.veloraStaticPageReady = Promise.resolve(false);
     return;
   }
-  window.veloraStaticPageReady = fetch('/static-page-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+  const staticLocaleMatch = location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)(?=\/|$)/i);
+  const staticPageLocale = new URLSearchParams(location.search).get('lang') || (staticLocaleMatch ? staticLocaleMatch[1] : '') || (document.cookie.match(/(?:^|; )velora_locale=([^;]+)/)?.[1] ? decodeURIComponent(document.cookie.match(/(?:^|; )velora_locale=([^;]+)/)[1]) : '') || document.documentElement.lang || 'en';
+  const staticRouteQuery = '?route=' + encodeURIComponent(location.pathname) + '&lang=' + encodeURIComponent(staticPageLocale);
+  window.veloraStaticPageReady = fetch('/static-page-data.php' + staticRouteQuery, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
     .then((response) => response.ok ? response.json() : null)
     .then((payload) => {
       if (!payload || payload.managed !== true || typeof payload.html !== 'string') return false;

@@ -21,9 +21,10 @@ try {
     error_log('Velora profile lookup failed: ' . $e->getMessage());
     http_response_code(503); header('Retry-After: 60'); exit('Profile temporarily unavailable.');
 }
-// Static source files are import material only. A missing SQL record or a Legacy Review
-// record must never bypass the publication, age and consent gates.
-if (!$profile
+// Static source files are import material only. A missing SQL record, Legacy Review
+// record or verified consent withdrawal must never bypass the publication gates.
+$withdrawalQuery=$pdo->prepare("SELECT 1 FROM safeguarding_records WHERE profile_id=:id AND record_type='withdrawal' AND status='verified' AND verified_by IS NOT NULL AND verified_at IS NOT NULL LIMIT 1");$withdrawalQuery->execute(['id'=>(int)($profile['id']??0)]);$consentWithdrawn=(bool)$withdrawalQuery->fetchColumn();
+if (!$profile || $consentWithdrawn
     || $profile['profile_status'] !== 'published'
     || empty($profile['consent_confirmed'])
     || trim((string)$profile['age_statement']) === ''
@@ -136,6 +137,7 @@ foreach ($media as $item) {
     if (!str_starts_with($path,'/assets/uploads/') && !str_starts_with($path,'/uploads/media/')) continue;
     $validMedia[] = ['src'=>$path,'alt'=>(string)($item['alt_text'] ?? '')];
 }
+if(!$validMedia)velora_profile_404();
 if (!$hasOwnSource) {
     $head = $dom->getElementsByTagName('head')->item(0);
     if ($head) {

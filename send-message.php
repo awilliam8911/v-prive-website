@@ -80,6 +80,9 @@ try{
   $membership->execute(['plan'=>$planId,'requested_plan'=>$plan,'name'=>$name,'email'=>$email,'payment'=>$paymentId]);
  }
  $pdo->commit();$databaseStored=true;
+ if(($_COOKIE['velora_analytics_consent']??'')==='accepted'){
+  try{$eventKey=['booking'=>'booking_request_submitted','membership'=>'membership_application_submitted','contact'=>'contact_form_submitted','comment'=>'comment_submitted'][$type]??null;if($eventKey){$route=parse_url($ret,PHP_URL_PATH)?:$defaults[$type];$locale=(string)($_COOKIE['velora_locale']??'en');if(!preg_match('/^[a-zA-Z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/',$locale))$locale='en';$q=$pdo->prepare('SELECT 1 FROM languages WHERE locale=:locale AND is_enabled=1');$q->execute(['locale'=>$locale]);if(!$q->fetchColumn())$locale='en';$pdo->prepare('INSERT INTO analytics_events(event_key,route_key,locale) VALUES(:event,:route,:locale)')->execute(['event'=>$eventKey,'route'=>$route,'locale'=>$locale]);$pdo->prepare('INSERT INTO analytics_daily(metric_date,metric_key,dimension_key,metric_value) VALUES(UTC_DATE(),:event,:route,1) ON DUPLICATE KEY UPDATE metric_value=metric_value+1')->execute(['event'=>$eventKey,'route'=>$route]);}}catch(Throwable $analyticsError){error_log('Anonymous form analytics event could not be recorded.');}
+ }
 }catch(Throwable $e){if($pdo instanceof PDO&&$pdo->inTransaction())$pdo->rollBack();error_log('Velora enquiry persistence failed for form type '.$type.'.');form_done('unavailable',$ret);}
 $config=[];try{$config=require __DIR__.'/includes/contact-config.php';}catch(Throwable $e){error_log('Velora contact configuration unavailable.');}
 $to=filter_var((string)($config['recipient']??''),FILTER_VALIDATE_EMAIL);$from=filter_var((string)($config['sender']??''),FILTER_VALIDATE_EMAIL);

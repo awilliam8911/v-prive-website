@@ -1,39 +1,43 @@
-# Phase 02 — Architecture and Code Quality Review
+# Phase 02 — Current Architecture and Code Quality Review
 
-## Current system
-The application remains a lightweight static HTML + vanilla JavaScript/CSS + PHP system. The remediation branch adds PDO MySQL/MariaDB for admin, enquiry and selected catalogue workflows without replacing the static public site or the legacy filesystem-backed member system.
+**Current code candidate:** `feature/code-completion-program` (PR #14)  
+**Last updated:** 10 December 2026
 
-## Data paths
-- Public pages and most page content: static HTML.
-- Public metadata and fallback data: JSON under `assets/data/`.
-- Contact/booking/membership/comment requests: PHP `send-message.php` -> SQL transaction -> optional email notification.
-- Admin identities, roles, sessions, audit: SQL.
-- Admin modules: SQL CRUD for services, enquiries, countries, profile records, public media, membership plans/applications and admin users/roles.
-- Locations endpoint: SQL published countries, then JSON fallback.
-- Booking service selector: SQL published services, then static fallback options.
-- Legacy members/private gallery: protected filesystem JSON and private files.
+## Architecture
 
-## Code quality improvements
-- Added PDO bootstrap with native prepared statements.
-- Added reusable admin authentication, CSRF, permission and audit helpers.
-- Added transactional country import and membership plan benefit persistence.
-- Added output escaping and bounded query results in admin screens.
-- Added public media signature/MIME validation, bounded file size/dimensions/pixels, re-encoding and script-execution restrictions.
-- Removed duplicate frontend model filter logic and duplicate booking feature script include.
-- Added regression tests and PHP 8.4/8.5 CI.
+- Public website: static HTML, vanilla JavaScript and CSS; no frontend build step is required.
+- Application backend: PHP 8.3–8.6 CI matrix, Apache/LiteSpeed-compatible routing and PHP endpoints.
+- Database: MySQL/MariaDB through PDO with numbered, checksum-verified SQL migrations (001–029).
+- Administration: SQL identities, RBAC, session revocation, audit logs, password reset, TOTP MFA, central MFA policy and a two-person approval queue for selected sensitive operations.
+- Content: static source pages plus SQL-managed services, profiles, homepage sections, site chrome, CMS pages, translations, journal taxonomy/revisions and scheduled publication.
+- Public profile delivery: SQL publication gates with current consent, adult-age, active public photo and safeguarding evidence; verified withdrawal blocks public/member/booking paths.
+- Booking: SQL CRM/calendar, concurrency and multi-resource capacity, buffer/blackout rules, reminder worker and signed outbound webhook outbox.
+- Private media: outside-document-root storage, random keys, checksums, quarantine, manual or optional ClamAV scan, per-member grants and non-destructive withdrawal/expiry takedown.
+- Backups: database/file archives encrypted using libsodium secretstream, optional S3-compatible SigV4 remote replication and bounded retry worker.
+- SEO: dynamic sitemap, metadata hydration and a configurable internal CLI crawler. Search Console OAuth/API integration is not configured.
+- Integrations: provider-neutral outbound webhooks; provider-specific messaging and inbound webhook adapters require owner-selected providers and credentials.
 
-## Architectural boundaries
-- No React/Vue/Next/Laravel/Node build or paid service introduced.
-- The SQL admin profile records are not yet the source of truth for existing public profile HTML pages.
-- Service admin publishing affects the booking selector, but not all static service-detail content.
-- Country records are SQL-backed after import, but city/profile-location relationships remain unpopulated.
-- Translation catalogs, page content, SEO metadata, settings and legal pages remain primarily static.
-- Legacy member accounts are not migrated into admin SQL identities.
+## Repository-wide validation
 
-## Outstanding architecture work
-- Define a safe, reviewed importer for approved existing profile/service/page content without changing slugs or media references.
-- Complete city and profile-location relationships using verified owner-supplied data.
-- Implement public rendering for approved SQL-managed content or document the exact static export workflow.
-- Implement translation catalog and language persistence architecture with reviewed translations.
-- Complete endpoint-level integration tests, database backup/restore and concurrency tests.
-- Verify PHP/Apache/LiteSpeed hosting behavior on staging.
+The code-completion candidate inventory contains 888 tracked paths at the current audit snapshot, including 171 PHP files, 14 JavaScript files, 92 HTML files, 53 PHP regression tests and 29 SQL migrations. CI syntax-checks all PHP and JavaScript files, executes the regression suite across PHP 8.3, 8.4, 8.5 and 8.6, and runs the project data/content validator. The validator parses all repository JSON data, checks required payment methods and address preservation, and scans public-renderable HTML/PHP/JS/JSON sources for prohibited public pricing and unsafe exposure of membership prices.
+
+## Important data boundaries
+
+- Public profile and VIP output is not equivalent to profile import. The targeted importer does not invent consent, age, identity, image release or availability evidence.
+- Public pricing remains private. The five payment methods remain preferences only; no payment processor or card-data collection is claimed.
+- Legacy member accounts and some legacy private-gallery files remain separate from the newer SQL-backed admin identity and private-media workflows.
+- Owner/legal decisions remain required for retention periods, privacy erasure, legal operator details, consent language and third-party disclosures.
+- Real integration credentials and encryption keys are host-private; they must not be stored in Git or included in public release archives.
+
+## Remaining engineering and acceptance work
+
+- Complete reviewed translation coverage across all static routes and all navigation/footer strings.
+- Richer block-specific homepage and page CMS layouts, page duplication/lifecycle and full editorial author/reviewer workflow.
+- Provider-specific WhatsApp/SMS delivery, inbound webhook verification and external-channel history.
+- Gallery share links and reviewed migration of legacy shared-gallery files to profile-specific SQL grants.
+- Approved privacy erasure and retention execution, with a data map, legal policy, dual approval and audit evidence.
+- Advanced analytics attribution/cohorts/scheduled reports and Google Search Console integration.
+- Strict CSP design, broader anomaly detection and independent penetration/ASVS assessment.
+- HostSailor verification of database CRUD/transactions, mail, Cron Jobs, extensions, storage permissions, Apache/LiteSpeed rules, browser/mobile/accessibility/performance and backup restoration.
+
+These are explicit remaining items, not claimed as complete by repository CI. A successful merge does not deploy to staging or production.

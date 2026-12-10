@@ -7,17 +7,33 @@ $safeguarding=file_get_contents($root.'/admin/private-media.php');
 $data=file_get_contents($root.'/profiles-data.php');
 $home=file_get_contents($root.'/index.html');
 $runtime=file_get_contents($root.'/assets/theme/platform-runtime.js');
+$sitemap=file_get_contents($root.'/sitemap.php');
+$gallery=file_get_contents($root.'/includes/member-gallery.php');
 foreach([
  [$view,"\$profile['profile_status'] !== 'published'",'published-only profile route'],
  [$view,"empty(\$profile['consent_confirmed'])",'consent gate'],
  [$view,"trim((string)\$profile['age_statement']) === ''",'age evidence gate'],
  [$view,"\$profile['availability'] === 'not_listed'",'availability gate'],
  [$view,'if (!$profile','missing profile denial'],
+ [$view,'if(!$validMedia)velora_profile_404();','profile route requires an active public photo'],
+ [$data,'public_pm.profile_id=p.id','directory and VIP data require an active public photo'],
  [$view,"\$verifiedAgeValues = \$profileAttributes['age'] ?? [];",'route requires age evidence'],
  [$view,"s.record_type IN ('identity_check','age_check','written_consent','image_release')",'route requires four evidence types'],
+ [$view,"record_type='withdrawal'",'verified withdrawal blocks public profile route'],
+ [$data,"record_type='withdrawal'",'verified withdrawal blocks public directory and VIP data'],
+ [$home,'data-vip-gated="true"','homepage VIP initial hidden state'],
  [$view,'s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL','route requires verified reviewer evidence'],
  [$admin,'Publishing requires clean, verified identity, age, written-consent and public image-release evidence','admin evidence gate'],
  [$safeguarding,'public profile','public consent scope guidance'],
+ [$safeguarding,"\$recordMeta['record_type']==='withdrawal'",'verified withdrawal triggers emergency takedown'],
+ [$sitemap,"record_type='withdrawal'",'verified withdrawal blocks sitemap'],
+ [$gallery,"record_type='withdrawal'",'verified withdrawal blocks member gallery access'],
+ [$gallery,'s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP()','member gallery consent review expiry gate'],
+ [$gallery,'sm.scan_status=\'clean\'','member gallery consent evidence clean scan gate'],
+ [$safeguarding,"access_status='revoked'",'withdrawal revokes member gallery grants'],
+ [$safeguarding,'safeguarding.emergency_takedown','withdrawal emergency takedown audit'],
+ [$safeguarding,"availability='not_listed'",'withdrawal unlists profile'],
+ [$safeguarding,"status='withdrawn'",'withdrawal hides private gallery items'],
  [$data,"sm.scan_status='clean'",'public data clean scan gate'],
  [$data,"LOWER(s.issuer_or_scope) LIKE '%public profile%'",'public consent scope gate'],
  [$data,'s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL','directory requires verified reviewer evidence'],

@@ -49,3 +49,10 @@ body.velora-nav-open{overflow:hidden}
 
 /* Public VIP cards remain hidden until SQL publication and consent checks pass. */
 .vip-models-section[data-vip-gated="true"] .vip-model-card{display:none!important}
+
+
+/* Privacy-first analytics consent */
+.velora-consent-banner{position:fixed;z-index:10000;inset:auto 1rem 1rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;max-width:900px;margin-inline:auto;padding:1.1rem 1.25rem;background:#171717;color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:0 12px 36px rgba(0,0,0,.28);border-radius:12px}
+.velora-consent-banner__copy{max-width:620px}.velora-consent-banner__copy strong{display:block;font-size:1rem}.velora-consent-banner__copy p{margin:.35rem 0 0;font-size:.9rem;line-height:1.45;color:#eee}
+.velora-consent-banner__actions{display:flex;gap:.6rem;flex-wrap:wrap}.velora-consent-banner__actions button,.velora-privacy-choices{border:1px solid #c7a66a;border-radius:6px;padding:.65rem .9rem;font:inherit;cursor:pointer}.velora-consent-banner__accept{background:#c7a66a;color:#171717}.velora-consent-banner__reject,.velora-privacy-choices{background:transparent;color:inherit}.velora-privacy-choices{margin:.5rem 0;font-size:.85rem}
+@media(max-width:700px){.velora-consent-banner{inset:auto .5rem .5rem;display:block}.velora-consent-banner__actions{margin-top:.8rem}.velora-consent-banner__actions button{flex:1}}

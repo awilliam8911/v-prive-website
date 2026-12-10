@@ -5,9 +5,11 @@ header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store, max-age=0');
 try{
     require_once __DIR__.'/includes/database.php';
+    require_once __DIR__.'/includes/i18n.php';
     require_once __DIR__.'/includes/content-html.php';
-    $path=parse_url((string)($_SERVER['REQUEST_URI']??'/'),PHP_URL_PATH);
-    $route=is_string($path)?trim($path,'/'):'';
+    $path=parse_url((string)($_GET['route']??'/'),PHP_URL_PATH);
+    $route=is_string($path)?trim(rawurldecode($path),'/'):'';
+    $locale=velora_i18n_locale();if($route!==''&&str_starts_with(strtolower($route),strtolower($locale).'/'))$route=substr($route,strlen($locale)+1);elseif(strcasecmp($route,$locale)===0)$route='';
     if($route==='')$route='index';
     if($route==='index.html')$route='index';
     if(strlen($route)>500||str_contains($route,'..')||!preg_match('/^[a-z0-9][a-z0-9\\/-]*$/',$route)){

@@ -16,6 +16,8 @@ try {
               AND p.age_statement IS NOT NULL
               AND TRIM(p.age_statement)<>''
               AND p.availability<>'not_listed'
+              AND EXISTS(SELECT 1 FROM profile_media public_pm JOIN media_assets public_m ON public_m.id=public_pm.media_id AND public_m.visibility='public' AND public_m.media_status='active' WHERE public_pm.profile_id=p.id AND (public_m.storage_name LIKE '/assets/uploads/%' OR public_m.storage_name LIKE '/uploads/media/%'))
+              AND NOT EXISTS(SELECT 1 FROM safeguarding_records w WHERE w.profile_id=p.id AND w.record_type='withdrawal' AND w.status='verified' AND w.verified_by IS NOT NULL AND w.verified_at IS NOT NULL)
               AND (SELECT COUNT(DISTINCT s.record_type)
                    FROM safeguarding_records s
                    JOIN private_media_assets sm ON sm.id=s.private_media_id AND sm.scan_status='clean'

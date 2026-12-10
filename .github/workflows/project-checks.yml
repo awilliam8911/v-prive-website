@@ -160,6 +160,28 @@ jobs:
         run: php tests/blog-taxonomy-test.php
       - name: Run public localization and runtime regression tests
         run: php tests/public-runtime-test.php
+      - name: Run signed webhook outbox regression tests
+        run: php tests/webhook-outbox-test.php
+      - name: Run encrypted remote backup regression tests
+        run: php tests/remote-backup-test.php
+      - name: Run private media malware scanner regression tests
+        run: php tests/malware-scanner-test.php
+      - name: Run booking capacity and resources regression tests
+        run: php tests/booking-capacity-test.php
+      - name: Run booking profile safeguarding eligibility regression tests
+        run: php tests/booking-profile-eligibility-test.php
+      - name: Run safeguarding expiry and takedown regression tests
+        run: php tests/safeguarding-expiry-worker-test.php
+      - name: Run SEO crawl diagnostics regression tests
+        run: php tests/seo-crawl-test.php
+      - name: Run mandatory administrator MFA policy regression tests
+        run: php tests/mandatory-mfa-policy-test.php
+      - name: Run dual approval workflow regression tests
+        run: php tests/admin-approvals-test.php
+      - name: Run privacy-first analytics funnel regression tests
+        run: php tests/analytics-consent-test.php
+      - name: Run localized routes regression tests
+        run: php tests/localized-routes-test.php
       - name: Run managed header/footer and navigation regression tests
         run: php tests/site-chrome-test.php
 

@@ -67,6 +67,11 @@ function velora_admin_audit(?int $adminId, string $action, string $entityType, ?
     ]);
 }
 
+function velora_admin_mfa_required(): bool {
+    try { $value=velora_db()->query('SELECT require_mfa FROM admin_security_policy WHERE id=1 LIMIT 1')->fetchColumn(); if($value===false)throw new RuntimeException('Central administrator MFA policy row is missing.'); return (int)$value===1; }
+    catch(Throwable $e){ error_log('Administrator MFA policy unavailable; enforcing enrollment: '.$e->getMessage()); return true; }
+}
+
 function velora_admin_login(string $email, string $password): bool {
     $pdo = velora_db();
     if (!velora_admin_rate_allowed($email)) return false;
@@ -93,6 +98,11 @@ function velora_admin_login(string $email, string $password): bool {
         $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
         velora_admin_audit((int)$user['id'], 'auth.mfa_challenge_required', 'admin_user', (string)$user['id'], 'success');
         return true;
+    }
+    if (velora_admin_mfa_required()) {
+        velora_admin_session_start(); session_regenerate_id(true); unset($_SESSION['admin_user_id']);
+        $_SESSION['admin_mfa_enrollment_pending_user_id']=(int)$user['id']; $_SESSION['admin_mfa_enrollment_pending_at']=time(); $_SESSION['admin_mfa_enrollment_attempts']=0; $_SESSION['admin_csrf']=bin2hex(random_bytes(32));
+        velora_admin_audit((int)$user['id'],'auth.mfa_enrollment_required','admin_user',(string)$user['id'],'success'); return true;
     }
     velora_admin_session_start();
     session_regenerate_id(true);
@@ -132,6 +142,10 @@ function velora_admin_current(): ?array {
         $_SESSION = [];
         session_regenerate_id(true);
         return null;
+    }
+    if(velora_admin_mfa_required()&&!velora_mfa_enabled($id)){
+        $pdo->prepare('UPDATE admin_sessions SET revoked_at=NOW() WHERE id=:id')->execute(['id'=>(int)$user['session_row']]);
+        $_SESSION=[];session_regenerate_id(true);$_SESSION['admin_mfa_enrollment_pending_user_id']=$id;$_SESSION['admin_mfa_enrollment_pending_at']=time();$_SESSION['admin_mfa_enrollment_attempts']=0;$_SESSION['admin_csrf']=bin2hex(random_bytes(32));return null;
     }
     $pdo->prepare('UPDATE admin_sessions SET last_seen_at=NOW(), expires_at=DATE_ADD(NOW(), INTERVAL 30 MINUTE) WHERE id=:id')->execute(['id' => (int)$user['session_row']]);
     unset($user['session_row']);

@@ -6,6 +6,7 @@ if (empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] === 'off') {
 }
 require dirname(__DIR__) . '/includes/admin-auth.php';
 if (velora_admin_current()) { header('Location: /admin/', true, 303); exit; }
+velora_admin_session_start();if(!empty($_SESSION['admin_mfa_enrollment_pending_user_id'])){header('Location:/admin/mfa-enroll.php',true,303);exit;}
 $error = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $email = strtolower(trim((string)($_POST['email'] ?? '')));
@@ -16,7 +17,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         try {
             if (velora_admin_login($email, $password)) {
                 velora_admin_session_start();
-                $destination = !empty($_SESSION['admin_mfa_pending_user_id']) ? '/admin/mfa-challenge.php' : '/admin/';
+                $destination = !empty($_SESSION['admin_mfa_pending_user_id']) ? '/admin/mfa-challenge.php' : (!empty($_SESSION['admin_mfa_enrollment_pending_user_id']) ? '/admin/mfa-enroll.php' : '/admin/');
                 header('Location: ' . $destination, true, 303);
                 exit;
             }

@@ -1,6 +1,6 @@
 # Velora Privé — Platform operations implementation and deployment notes
 
-This document describes the operations and Super Admin implementation on the `audit/full-implementation-remediation` release candidate, based on the twelve-model update. It is not a statement that production deployment or HostSailor acceptance has happened.
+This document describes the code-completion release candidate on `feature/code-completion-program`, based on the merged twelve-model remediation and follow-on implementation. It is not a statement that production deployment or HostSailor acceptance has happened.
 
 ## Database updates
 
@@ -17,8 +17,17 @@ After taking a database backup, apply new migrations in order:
 9. `018_blog_taxonomy_revisions.sql`
 10. `019_blog_draft_publication_safety.sql`
 11. `020_admin_totp_replay_protection.sql`
+12. `021_webhook_delivery_outbox.sql`
+13. `022_remote_backup_storage.sql`
+14. `023_remote_backup_retry_schedule.sql`
+15. `024_private_media_scan_audit.sql`
+16. `025_booking_capacity_resources.sql`
+17. `026_seo_crawl_diagnostics.sql`
+18. `027_mandatory_admin_mfa_policy.sql`
+19. `028_dual_approval_workflow.sql`
+20. `029_localized_page_routes.sql`
 
-Do not edit or rerun an already-recorded migration with a changed checksum. The existing migration runner will reject checksum drift. Migrations 010–012 and 014 are additive; migration 013 adds identity-verification audit columns to the privacy-request table.
+Do not edit or rerun an already-recorded migration with a changed checksum. The migration runner checks each file's SHA-256. For a fresh installation, apply the full numbered sequence. For an existing installation, inspect `schema_migrations` in phpMyAdmin and apply only missing versions, in order. Never blindly rerun migration 006 or edit an applied migration; resolve partial installations from a backup and the recorded schema state first.
 
 ## New administration areas
 
@@ -46,7 +55,7 @@ All new administration areas use server-side permissions and CSRF protection. Th
 6. Keep `private-storage.php` at `0600`. Never upload the real configuration into GitHub.
 7. Test direct web requests to both the private directory and private file path; they must not be web-accessible.
 
-Uploads are quarantined as `pending`. This build does not contain an on-host antivirus engine. A designated reviewer must complete an independent malware scan and explicitly record its result before a file becomes downloadable. This manual process is a compensating control, not automated malware scanning.
+Uploads are quarantined as `pending`. An optional CLI worker integrates with a host-provided ClamAV daemon through a Unix socket or loopback TCP only (`scripts/scan-private-media.php`). Copy `velora-private/malware-scan.example.php` to `malware-scan.php`, configure the socket/loopback port, and schedule the worker through cPanel Cron Jobs only if HostSailor supplies ClamAV. Scanner errors are recorded as unavailable and never treated as clean. If ClamAV is unavailable, the manual independent-scan evidence workflow remains required.
 
 ## Database backup and restore
 
@@ -80,7 +89,7 @@ File restore is a CLI-only merge operation and preserves server-only private con
 php /home/CPANEL_USER/staging.velorapriveag.com/scripts/restore-files.php --backup-id=FILE_BACKUP_RECORD_ID --confirm=RESTORE-FILES
 ```
 
-File restore validates the archive checksum and rejects path traversal and symbolic links. It creates a pre-restore file snapshot and merges archived files into the installation; it does not delete files created after the archive. Review restored code, permissions, `.htaccess` and private-media access before reopening traffic. Encryption at rest, off-site replication, retention scheduling and automated restore rehearsal remain outstanding acceptance work.
+File restore validates the archive checksum and rejects path traversal and symbolic links. It creates a pre-restore file snapshot and merges archived files into the installation; it does not delete files created after the archive. Database and file archives are encrypted at rest with libsodium secretstream. Optional S3-compatible off-site replication uses AWS Signature Version 4, HTTPS with pinned public DNS, client-side encryption and bounded retry scheduling. Configure `velora-private/backup-remote.example.php` as `backup-remote.php` with provider credentials stored only in the private directory, then schedule `scripts/sync-remote-backups.php`. Back up `backup-encryption.key` separately and verify remote retention/lifecycle in the provider console. Review restored code, permissions, `.htaccess` and private-media access before reopening traffic; provider-side restore rehearsal remains an owner/host acceptance task.
 
 ## Scheduled publishing
 
@@ -98,15 +107,15 @@ This branch materially advances the requested platform, but the following are st
 
 - Homepage builder now supports typed section records, creation/editing, drag-and-drop ordering, keyboard-accessible move controls, UTC start/end publication windows, revision snapshots and comparison of the two latest saved revisions. The public endpoint evaluates publication windows in UTC. Locale-dependent public configuration, announcement and translation responses are no-store and vary by Cookie to prevent cross-visitor language cache contamination; announcement schedules are stored/evaluated in UTC. An authenticated, non-cacheable preview endpoint now renders draft and published homepage sections on the actual homepage for authorized Super Admins; the public endpoint remains published-only. Still incomplete: richer block-specific content/rendering, per-locale section editing/review and scheduled section notifications. The original homepage remains intact unless an administrator publishes eligible blocks.
 - Header/footer management has draft/publish separation, revision snapshots, rollback-to-draft and a responsive identity/contact preview. Primary/footer menu items support add/edit/reparent/reorder/hide/show and safe leaf deletion; the public header renders an accessible responsive menu and footer. Remaining gaps include separate mobile/desktop menu configurations, a full visual preview of every public route, per-locale chrome content and multiple custom menu locations.
-- Booking operations provide timezone-aware month/week/day calendar views, slot creation, overlap checks, assignment, conflict-checked rescheduling/reassignment, status events, private notes and a per-booking activity/communication/reminder history. A CLI email reminder worker rechecks current booking confirmation, consent and start time before delivery; it requires a tested cPanel cron job and host mail transport. Broader outbound communication channels and conflict rules across all service/resource availability constraints remain incomplete.
-- Private gallery assets can be explicitly released to individually authorized member accounts, but only after a clean manual scan, confirmed profile consent and a current verified safeguarding record whose scope explicitly names the private/member gallery. Gallery sharing links, malware scanner integration, document expiry automation and automated emergency takedown are not complete. The legacy file-based gallery remains compatible and is still available to signed-in members; audit and migrate those legacy files to profile-specific SQL grants before relying on the new per-member authorization model.
-- Translation keys now have draft/review/approved/published states, revision snapshots and Super Admin-only publishing permission. Public translation lookups return published entries only; the language selector remains disabled until the header setting is explicitly enabled after route coverage is reviewed. The runtime supports `data-i18n` keys, translated homepage/announcement/blog content and default-language fallback. Existing static site copy is not yet fully tagged/translated; complete translated route coverage, localized navigation and full localized SEO remain incomplete.
+- Booking operations provide timezone-aware month/week/day calendar views, slot creation, overlap checks, assignment, conflict-checked rescheduling/reassignment, status events, private notes and a per-booking activity/communication/reminder history. A CLI email reminder worker rechecks current booking confirmation, consent and start time before delivery; it requires a tested cPanel cron job and host mail transport. Service-level concurrency, buffer windows, assignable staff/room/vehicle/equipment resources and global/resource blackout windows are now enforced in the booking calendar transaction and serialized calendar lock. Signed outbound webhooks can deliver booking schedule, reschedule and status events through a cPanel Cron worker. Provider-specific WhatsApp/SMS, inbound provider webhooks and integrated external-channel history still require provider selection and credentials.
+- Private gallery assets can be explicitly released to individually authorized member accounts, but only after a clean manual or configured ClamAV scan, confirmed profile consent and a current verified safeguarding record whose scope explicitly names the private/member gallery. Optional ClamAV scanning is implemented when HostSailor supplies a daemon; scan failures remain unavailable and require retry/manual review. The daily safeguarding worker expires evidence and member grants using recorded expiry/review dates. Verifying a withdrawal record triggers a non-destructive emergency takedown across public profile, directory/VIP, sitemap, booking assignment and member gallery paths. Gallery share links and a reviewed migration of legacy file-based gallery content to profile-specific SQL grants remain incomplete.
+- Translation keys now have draft/review/approved/published states, revision snapshots and Super Admin-only publishing permission. Public translation lookups return published entries only; the language selector remains disabled until the header setting is explicitly enabled after route coverage is reviewed. The runtime supports `data-i18n` keys, translated homepage/announcement/blog content and default-language fallback. Localized CMS page routes and section translations now have per-language slugs, workflow states and published sitemap alternates. Existing static site copy is not fully tagged/translated; complete translated route coverage, localized navigation/footer and reciprocal hreflang coverage across every dynamic route remain incomplete.
 - Journal articles and announcements have a multilingual editor and CLI scheduler. Category/tag taxonomy supports localized create/edit/archive, journal revisions are stored as draft/scheduled/published snapshots, draft edits do not replace public content, rollback creates a new draft, and scheduled publication applies the saved snapshot transactionally. Visual revision diffs, media-led editorial layouts, full author/reviewer approval stages and scheduled notification delivery remain incomplete.
 - Testimonials are consent-gated for approval; consent-document capture, public withdrawal intake and proof retention policy need a complete legal workflow.
 - Privacy request intake and administrative status/identity review exist; the identity check is a staff-recorded verification method/reference, not an integrated identity-verification provider. Automated erasure execution, legal deadline automation, policy versioning and retention schedules remain outstanding. Access/portability export generation and audit are implemented; the administrator must securely deliver the file to the verified requester outside the admin session.
 - Optional administrator TOTP MFA now has encrypted seed storage, a password-then-code challenge, replay-resistant single-use TOTP counters, single-use recovery codes, recovery rotation and self-service disable. Enabling MFA requires current-password reauthentication; recovery-code use is audited. Its encryption key is generated host-locally under the restricted `velora-private/` directory (or a private `VELORA_MFA_KEY_FILE` path); the directory must be 0700 and the key file 0600. Because private configuration is deliberately excluded from project/file archives, back up `velora-private/admin-mfa.key` separately to encrypted offline storage and restore that exact key before restoring a database backup. Never commit or include the key in a public release ZIP. Losing it blocks enabled MFA accounts and requires the verified account-recovery process. MFA is not yet centrally required for every administrator. Broader anomaly detection, malware scanning, incident playbooks and independent penetration testing remain outstanding.
-- Analytics currently counts first-party page views and basic operational events; full funnels, attribution, cohorting, consent-aware analytics controls, scheduled report delivery and file exports beyond CSV are incomplete.
-- Backup/restore now covers database records and project/private-media files through CLI runners. Encryption at rest, off-site storage, retention policy and automated restore rehearsal are still required.
+- Analytics is opt-in and privacy-minimised, with allowlisted first-party events, booking/membership/contact form funnels and conversion ratios, route counts and CSV export. Attribution, retention cohorts, scheduled report delivery and richer configurable analytics dashboards remain incomplete.
+- Backup/restore covers database records and project/private-media files through CLI runners, with libsodium secretstream encryption at rest and optional S3-compatible SigV4 off-site replication plus bounded retries. Owner-configured remote bucket credentials/lifecycle, retention policy and witnessed restore rehearsal remain required.
 - All new routes require staging verification on HostSailor PHP/MySQL, including permissions, SQL migrations, file permissions, upload limits, cron availability, email delivery and mobile/accessibility behavior.
 
 ## Release safety
@@ -125,3 +134,117 @@ php /home/CPANEL_USER/staging.velorapriveag.com/scripts/send-booking-reminders.p
 ```
 
 Run it every minute. The worker is protected by a database advisory lock and processes at most 25 due messages per run. Confirm the configured sender and reply-to mailboxes in `includes/contact-config.php`, SPF/DKIM alignment and delivery to a controlled test mailbox before enabling customer reminders. The worker does not send reminders for held, cancelled or otherwise unconfirmed bookings.
+
+
+## Signed webhook integrations (migration 021)
+
+The provider-neutral webhook outbox supports event delivery to owner-configured HTTPS receivers without committing provider credentials to source control.
+
+1. Apply `021_webhook_delivery_outbox.sql` after migrations 001–020.
+2. Confirm PHP `sodium` and `curl` extensions are available.
+3. Open `/admin/integrations.php` as a Super Admin with `integrations.manage`.
+4. Add a public HTTPS receiver, a random signing secret of at least 32 characters and event keys such as `booking.scheduled`, `booking.rescheduled` and `booking.status_changed`. New endpoints are disabled until explicitly enabled.
+5. Back up `velora-private/webhook-encryption.key` separately to encrypted offline storage. Restoring the database without the matching key makes existing endpoint secrets unreadable; do not regenerate the key to recover old secrets.
+6. Configure the cPanel Cron Jobs UI to run `scripts/dispatch-webhooks.php` after HostSailor confirms the PHP CLI path.
+
+Requests are signed as `sha256=<HMAC-SHA256>` over the exact JSON body and include delivery/event identifiers. The worker verifies TLS, refuses non-public destinations, pins the resolved public IPv4 address, disables redirects, limits request duration and applies bounded exponential retries. Payloads contain booking references and schedule/status metadata only; customer contact details, private notes, private locations and pricing are excluded. Delivery attempts are retained for operational review. Configure the receiver to verify signatures and deduplicate by delivery ID.
+
+This is a generic outbound webhook transport, not a WhatsApp/SMS provider integration. It does not invent delivery success: a delivery is marked successful only after a 2xx response. Specific provider APIs, credentials, legal review and inbound webhook verification remain separate integration work.
+
+
+## Encrypted backup archives
+
+Database and project/private-media backup archives are now encrypted at rest with libsodium secretstream in bounded-memory chunks before checksums are recorded. The host-local key is `velora-private/backup-encryption.key` (directory 0700, key 0600) and is deliberately excluded from all project/file archives. Back up this key separately to encrypted offline storage and restore the exact same key before restoring any encrypted archive. Without it, encrypted backups are unrecoverable. Existing legacy unencrypted archives remain readable for migration, but all newly created archives are encrypted. Confirm the PHP sodium extension before enabling scheduled backups.
+
+
+## S3-compatible encrypted off-site backups (migration 022)
+
+Migration `022_remote_backup_storage.sql` adds remote replication status to the backup inventory. New database and file archives are client-side encrypted locally first, then can be uploaded to an owner-selected S3-compatible object store.
+
+1. Copy `velora-private/backup-remote.example.php` to `velora-private/backup-remote.php` using cPanel File Manager. Keep the directory at 0700 and the real config at 0600.
+2. Choose the provider and enter its HTTPS endpoint, region, bucket, access key ID and secret access key. Do not commit the real file. The example is disabled by default.
+3. The uploader uses AWS Signature Version 4, verifies TLS, pins the destination to a public IPv4 address, disables redirects and uploads the already client-encrypted archive. Optional provider-side AES256 encryption is requested by default.
+4. Check remote replication state in Super Admin → Platform operations → Backup history. A failed remote upload does not invalidate the local encrypted backup; it is recorded as failed and logged for retry/review. The retry worker is `scripts/sync-remote-backups.php`; schedule it in cPanel Cron Jobs (for example every 15 minutes) after confirming the PHP CLI path. Retries use exponential backoff and stop after eight attempts; inspect and correct the provider/configuration issue before manually creating a new backup.
+
+The owner must configure bucket access policy, versioning, lifecycle/retention rules, region, data residency and restore credentials with the selected provider. No provider account or credentials are fabricated. Remote deletion and automatic lifecycle enforcement are provider-policy responsibilities; local backup retention remains separately governed. A successful upload is recorded only after the object store returns a 2xx response.
+
+
+## Automated private-media malware scanning (migration 024)
+
+An optional ClamAV daemon adapter is included for private evidence and gallery uploads. It uses ClamAV's INSTREAM protocol over a local Unix socket or loopback-only TCP; it does not invoke shell commands or contact a public scanner host.
+
+1. Ask HostSailor whether a local ClamAV `clamd` daemon is available and obtain its Unix socket path or loopback port.
+2. Copy `velora-private/malware-scan.example.php` to `velora-private/malware-scan.php` and set `enabled=true` plus the confirmed local connection details. Keep the directory at 0700 and the config at 0600.
+3. Schedule `scripts/scan-private-media.php` in cPanel Cron Jobs using the PHP CLI path confirmed by HostSailor.
+4. Review scan outcomes and errors under Super Admin → Private gallery & safeguarding. Only an explicit ClamAV `OK` marks a file clean; `FOUND` marks it rejected; timeouts/daemon errors mark it unavailable. Unavailable files remain inaccessible until requeued or independently scanned and reviewed.
+5. If HostSailor does not offer clamd, leave automated scanning disabled and continue the existing independent malware-scan evidence workflow. Do not mark files clean without an actual scan.
+
+Every automated/manual scan outcome is recorded in `private_media_scan_runs`. The worker checks the stored SHA-256 before scanning and is CLI-only. Scanner signatures must be updated by the hosting operator through their supported ClamAV service.
+
+
+## Booking service capacity and multi-resource scheduling (migration 025)
+
+Migration 025 adds owner-configured service concurrency limits, named resource pools (staff, rooms, vehicles, equipment or other), per-resource capacity/buffer windows, and global/resource-specific blackout windows. The Super Admin manages these at `/admin/booking-resources.php`. No sample resources, capacities or availability are seeded.
+
+When a booking is scheduled or rescheduled, the CRM now checks the selected service limit, resource capacity and buffer, blackout windows, and the existing profile/administrator overlap rules inside the booking-calendar lock. Assignments are saved transactionally with the booking. Existing bookings remain unassigned until an administrator selects actual resources; no resource availability is inferred. Resource and service rules are only enforced after migration 025 is applied.
+
+
+## Internal SEO crawl diagnostics (migration 026)
+
+Migration 026 stores crawl runs, page metadata and issue reports. The crawler is disabled by default. Copy `velora-private/seo-crawler.example.php` to `velora-private/seo-crawler.php`, set the staging HTTPS origin, then schedule `scripts/seo-crawl.php` using cPanel Cron Jobs. It reads the sitemap, maps sitemap paths onto the configured origin (so staging can be crawled even when the published sitemap uses the live hostname), checks same-origin links and redirects, and reports HTTP errors, missing titles/descriptions/canonicals, off-origin canonicals and duplicate titles. It pins requests to public DNS, verifies TLS, refuses off-origin redirects, uses a page/response cap and is CLI-only.
+
+Open `/admin/seo-crawl.php` to review reports. This is an internal technical crawler, not Google Search Console integration; Search Console OAuth/API credentials and provider account setup remain separate.
+
+
+## Mandatory administrator MFA policy (migration 027)
+
+Migration 027 adds a central MFA enforcement policy, disabled by default to avoid unexpectedly locking out existing administrators. Before enabling it, each administrator should configure an authenticator and store single-use recovery codes. A Super Admin with MFA enabled can enable the policy at `/admin/security-policy.php`. Administrators without MFA are routed into a restricted, password-reauthenticated enrollment flow and cannot access the dashboard until they verify a TOTP code. Existing sessions without MFA are revoked when enforcement is observed. Mandatory MFA cannot be disabled from an individual account while the central policy is active.
+
+The MFA encryption key must remain in private storage with 0600 permissions and be backed up separately. The central policy defaults to off; the owner must enable it after confirming recovery readiness. If the policy table is unavailable, the authentication helper fails closed and requires enrollment.
+
+
+## Two-person approval for sensitive administrator changes (migration 028)
+
+Migration 028 adds an allow-listed approval queue. Requesters and approvers must both have authenticator MFA enabled, and the approver must be a different Super Admin. Requests expire after 48 hours. The workflow currently protects central MFA policy changes, Super Admin role promotion/demotion and Super Admin account status changes. Super Admin promotion cannot be approved until the target account has enrolled MFA. The approval page executes only the exact payload that was requested and records the requester, approver, result and audit events.
+
+Create a second administrator account with a non-Super Admin role and have that account enroll MFA. The first second-Super-Admin promotion may use a one-time bootstrap exception requiring both the requester and target to have MFA enabled, because a sole Super Admin cannot obtain a second approver before another Super Admin exists. After two active Super Admins exist, promotions/demotions and Super Admin status changes require a distinct approver through `/admin/approvals.php`. Other destructive workflows (privacy erasure, backup restore and data-retention execution) remain separately gated and are not represented as covered by this approval queue.
+
+
+## Privacy-first analytics and form funnels
+
+Analytics collection is disabled until a visitor selects **Allow analytics**. **Reject analytics** stores a rejection preference; the footer's **Privacy choices** control lets visitors change it. The event endpoint independently checks the consent cookie, so client-side UI alone is not the privacy boundary. Page views, contact clicks and form starts are aggregate events. Successful booking, membership and contact submissions are counted only after the database transaction commits and only when consent is accepted. Event rows contain event key, route and locale only; no session identifier, IP address, form values or customer message is stored. The Platform Operations → Analytics report shows 30-day booking and membership funnel counts/rates.
+
+The privacy notice has been updated to describe this behavior. Review the wording with the organization's privacy/legal adviser before production rollout; this implementation is not a legal compliance certification.
+
+
+## Localized CMS routes and site chrome (migration 029)
+
+Migration 029 adds localized page slugs, translation publication/review states and per-section translations. The Super Admin can edit translations at `/admin/page-localizations.php`. The default-language Pages editor remains the source of truth for the original route. Public locale prefixes (for example `/fr/booking/`) are resolved by Apache to `localized-route.php`; translated CMS slugs map safely to their default-language static route. Only published translations are returned, and missing translations fall back to the default language.
+
+Navigation labels and managed header/footer taglines/brand descriptions can be translated with catalog keys `nav.<menu-key>.<item-id>`, `chrome.header.tagline`, `chrome.footer.tagline`, `chrome.footer.brand_description` and `chrome.footer.address`. The native language selector writes locale-prefixed paths, internal links preserve the selected locale, and the dynamic sitemap emits published CMS/blog alternates. CMS data endpoints use no-store caching because their content is locale-specific. Translate and review actual copy before publishing; no machine-translated or invented language content is seeded.
+
+
+## Code-completion additions (migrations 021–029)
+
+- Outbound integrations: /admin/integrations.php manages encrypted, disabled-by-default HTTPS webhook endpoints. Booking events are queued without customer contact details, private notes, private location notes or prices. The cPanel Cron worker scripts/dispatch-webhooks.php uses HMAC-SHA256 signatures, public-IP DNS pinning, TLS verification, no redirects, idempotent delivery IDs and bounded retries. This is a provider-neutral outbound interface; it is not a WhatsApp/SMS provider connector or inbound webhook receiver.
+- Booking capacity: /admin/booking-resources.php manages service concurrency, resource capacity, buffer windows and blackout windows. Calendar create/reschedule operations perform capacity checks inside the existing booking transaction and serialized calendar lock.
+- Internal SEO diagnostics: /admin/seo-crawl.php displays the internal crawler reports. Configure velora-private/seo-crawler.example.php for the staging origin and schedule scripts/seo-crawl.php. It is CLI-only, bounded, HTTPS-only, pins DNS to a public address, refuses off-origin redirects and checks HTTP status, title, description, canonical and duplicate titles. It does not integrate Google Search Console.
+- Central administrator MFA: migration 027 adds a centrally controlled MFA requirement. It defaults off. A Super Admin with MFA enabled can submit a policy change at /admin/security-policy.php; migration 028 requires an independent MFA-enrolled Super Admin to approve it at /admin/approvals.php. The first second-Super-Admin bootstrap requires the target to enroll MFA before promotion.
+- Sensitive-operation approvals: the approval queue currently protects central MFA policy changes and Super Admin role/status changes. Requests expire after 48 hours, cannot be self-approved, and record the requester, approver, operation and result. It does not yet cover privacy erasure, backup restore or every destructive action.
+- Localized CMS routes: migration 029 adds locale-specific CMS page slugs and per-section translations with draft/review/approved/published states. Locale-prefixed routes are resolved by the Apache rewrite and localized-route.php; the sitemap emits published translations. Translation completeness across every static route and every navigation/footer string still requires editorial review.
+
+## cPanel Cron Jobs to configure only after staging acceptance
+
+Use the cPanel Cron Jobs interface (no Terminal required). Ask HostSailor for the PHP CLI binary path and use the absolute script paths. Do not create jobs for features that are not configured.
+
+- Every minute: scripts/publish-scheduled.php (if scheduled publishing is used).
+- Every 5 minutes: scripts/dispatch-webhooks.php (only after an endpoint is configured and explicitly enabled).
+- Every 15 minutes: scripts/scan-private-media.php (only when a ClamAV daemon is supplied and configured).
+- Daily or weekly: scripts/seo-crawl.php (only after the crawler config points to the staging origin and is enabled).
+- Daily: scripts/sync-remote-backups.php (only after encrypted remote storage credentials are configured).
+- Booking reminder worker: retain the existing configured reminder schedule and verify mail delivery before enabling.
+
+All workers are safe to leave unscheduled while their feature remains disabled or unconfigured. Confirm log handling, timeouts and execution frequency with the host.
+
+
+Schedule scripts/reconcile-safeguarding.php daily through cPanel Cron Jobs to expire safeguarding records after their configured expiry/review dates and revoke expired member grants. It does not delete evidence files or profile content. A verified withdrawal record immediately unlists the profile and revokes member/gallery access; the worker provides a second reconciliation path.
