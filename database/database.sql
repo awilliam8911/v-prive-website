@@ -1963,3 +1963,14 @@ SET snapshot=JSON_SET(snapshot,'$.footer.address','','$.footer.show_address',fal
 WHERE JSON_VALID(snapshot)=1;
 -- END 035_business_identity_management
 INSERT INTO schema_migrations (version, checksum) VALUES ('035_business_identity_management', '38b00bd270e9ab6ae62c8c3235a702add1d0836657d41a2519cd67fb2826cddb');
+
+-- BEGIN 036_homepage_featured_profiles
+-- 036_homepage_featured_profiles
+-- Keep the homepage editorial model selection distinct from VIP feature and directory visibility.
+ALTER TABLE profiles
+  ADD COLUMN is_homepage_featured TINYINT(1) NOT NULL DEFAULT 0 AFTER is_directory_visible;
+
+ALTER TABLE profiles
+  ADD KEY idx_profile_homepage_featured (profile_status, is_homepage_featured, sort_order);
+-- END 036_homepage_featured_profiles
+INSERT INTO schema_migrations (version, checksum) VALUES ('036_homepage_featured_profiles', '86b1eb3a5a224eb21df0567a30df18d103d26fa8b8c7b4741eb9908db8f5f640');
