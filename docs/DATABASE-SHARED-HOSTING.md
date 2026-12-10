@@ -57,7 +57,7 @@ Administrators sign in at `/admin/login.php`. Authentication uses PHP password h
 Existing source-of-truth content is currently split across static HTML/PHP pages, profile folders under `/model/`, and JSON files under `/assets/data/` (including the locations directory). This initial database foundation does not silently import these records or switch public pages to SQL. The import must be idempotent and reviewed against source records before cutover:
 
 - Locations: `assets/data/locations.json` (retain all ISO country records and their current status; do not mark coverage available without owner verification).
-- Search catalogue: `assets/data/model-search.json`.
+- Historical blank profile metadata snapshot: `velora-private/model-search.example.json` (protected, not served publicly). The live directory and booking selectors use `profiles-data.php`, which applies the profile publication and safeguarding gates.
 - Profile pages/media: `model/*/` directories and their existing assets.
 - Services, FAQ, legal and editorial pages: existing HTML pages.
 
