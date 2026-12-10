@@ -12,9 +12,9 @@ $privateDirectory=file_get_contents($root.'/velora-private/model-directory-sourc
 $vipManifest=json_decode((string)file_get_contents($root.'/velora-private/vip-featured.example.json'),true);
 $privateHtaccess=file_get_contents($root.'/velora-private/.htaccess');
 if(!is_string($home)||!is_string($directory)||!is_string($site)||!is_string($runtime)||!is_string($profiles)||!is_string($staticPage)||!is_string($importer)||!is_string($privateDirectory)||!is_array($vipManifest)||!is_string($privateHtaccess))throw new RuntimeException('Homepage and protected profile catalogue sources are required.');
-if(preg_match('~<article\\b[^>]*class=["\\'][^"\\']*\\bvip-model-card\\b~i',$home)||preg_match('~href=["\\']/model/[a-z0-9-]+~i',$home))throw new RuntimeException('Homepage source must not disclose static VIP names, routes or profile photographs.');
+if(preg_match('~<article\b[^>]*class="[^"]*\bvip-model-card\b~i',$home)||preg_match('~href="/model/[a-z0-9-]+~i',$home))throw new RuntimeException('Homepage source must not disclose static VIP names, routes or profile photographs.');
 if(!str_contains($home,'data-vip-gated="true"')||!str_contains($home,'class="vip-models-grid"')||!preg_match('~<section[^>]*vip-models-section[^>]*hidden~i',$home))throw new RuntimeException('VIP section must remain hidden and empty until approved profiles load.');
-if(preg_match('~<li[^>]*class=["\\'][^"\\']*wp-block-post[^"\\']*["\\']~i',$directory)||preg_match('~href=["\\']/model/[a-z0-9-]+~i',$directory))throw new RuntimeException('Public directory source must not disclose static profile cards or photographs.');
+if(preg_match('~<li[^>]*class="[^"]*\bwp-block-post[^"]*"~i',$directory)||preg_match('~href="/model/[a-z0-9-]+~i',$directory))throw new RuntimeException('Public directory source must not disclose static profile cards or photographs.');
 if(!str_contains($directory,'data-directory-gated="true"')||!str_contains($directory,'hidden'))throw new RuntimeException('Directory list must remain hidden until approved profiles load.');
 if(is_file($root.'/assets/data/model-search.json'))throw new RuntimeException('The ungated public model metadata JSON must be removed.');
 if(count($vipManifest)!==12)throw new RuntimeException('The protected VIP manifest must preserve exactly twelve selected profiles.');
