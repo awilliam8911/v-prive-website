@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/includes/database.php';
+require_once __DIR__ . '/includes/seo-meta.php';
 $slug = strtolower(trim((string)($_GET['slug'] ?? '')));
 if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) { http_response_code(404); exit('Not found'); }
 $root = __DIR__;
@@ -264,6 +265,21 @@ if ($validMedia && $hasOwnSource) {
         }
     }
 }
+$profileDescription = velora_seo_plain_text((string)$profile['biography'], 320);
+if ($profileDescription === '') $profileDescription = 'View the approved profile and gallery for ' . $name . ' at Velora Privé.';
+$profileCanonical = velora_app_url() . '/model/' . rawurlencode($slug) . '/';
+$profileImage = isset($validMedia[0]['src']) ? velora_app_url() . (string)$validMedia[0]['src'] : '';
+$profileSeo = [
+    'title' => $name . ' | Velora Privé',
+    'description' => $profileDescription,
+    'canonical_url' => $profileCanonical,
+    'robots' => 'index,follow',
+    'og_type' => 'profile',
+    'og_image' => $profileImage,
+];
+$profileSeo = array_merge($profileSeo, velora_seo_route_overrides($pdo, 'model/' . $slug));
+velora_seo_apply_document($dom, $profileSeo);
+
 header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store, max-age=0');
