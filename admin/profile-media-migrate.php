@@ -67,19 +67,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $storagePath = '/uploads/profile-media/' . $newName;
             $pdo->beginTransaction();
             try {
-                $blog = $pdo->prepare('SELECT COUNT(*) FROM blog_posts WHERE featured_media_id=:id');
+                $blog = $pdo->prepare('SELECT COUNT(*) FROM blog_posts WHERE featured_media_id=:id AND status='published'');
                 $blog->execute(['id' => $id]);
-                $service = $pdo->prepare('SELECT COUNT(*) FROM services WHERE image_path=:path');
+                $service = $pdo->prepare('SELECT COUNT(*) FROM services WHERE image_path=:path AND status='published'');
                 $service->execute(['path' => $sourceName]);
-                $page = $pdo->prepare('SELECT COUNT(*) FROM page_translations WHERE og_image=:path');
+                $page = $pdo->prepare('SELECT COUNT(*) FROM page_translations t JOIN content_pages p ON p.id=t.page_id WHERE p.status='published' AND t.og_image=:path');
                 $page->execute(['path' => $sourceName]);
                 $seo = $pdo->prepare('SELECT COUNT(*) FROM seo_metadata WHERE og_image=:path');
                 $seo->execute(['path' => $sourceName]);
-                $static = $pdo->prepare('SELECT COUNT(*) FROM static_page_sources WHERE source_html LIKE :needle OR main_html LIKE :needle');
+                $static = $pdo->prepare('SELECT COUNT(*) FROM static_page_sources WHERE status='published' AND (source_html LIKE :needle OR main_html LIKE :needle)');
                 $static->execute(['needle' => '%' . $sourceName . '%']);
-                $pageBody = $pdo->prepare('SELECT COUNT(*) FROM page_translations WHERE body LIKE :needle');
+                $pageBody = $pdo->prepare('SELECT COUNT(*) FROM page_translations t JOIN content_pages p ON p.id=t.page_id WHERE p.status='published' AND t.body LIKE :needle');
                 $pageBody->execute(['needle' => '%' . $sourceName . '%']);
-                $blogBody = $pdo->prepare('SELECT COUNT(*) FROM blog_translations WHERE body LIKE :needle');
+                $blogBody = $pdo->prepare('SELECT COUNT(*) FROM blog_translations t JOIN blog_posts p ON p.id=t.post_id WHERE p.status='published' AND t.body LIKE :needle');
                 $blogBody->execute(['needle' => '%' . $sourceName . '%']);
                 $hasOtherReferences = (int)$blog->fetchColumn() + (int)$service->fetchColumn()
                     + (int)$page->fetchColumn() + (int)$seo->fetchColumn()
