@@ -119,7 +119,7 @@ $finfo = new finfo(FILEINFO_MIME_TYPE);
 $mime = $finfo->file($file);
 if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) velora_profile_media_not_found();
 $imageInfo = @getimagesize($file);
-if (!is_array($imageInfo) || ($imageInfo['mime'] ?? '') !== $mime || (int)$imageInfo[0] > 12000 || (int)$imageInfo[1] > 12000 || ((int)$imageInfo[0] * (int)$imageInfo[1]) > 40000000 || (int)filesize($file) > 25 * 1024 * 1024) velora_profile_media_not_found();
+if (!is_array($imageInfo) || ($imageInfo['mime'] ?? '') !== $mime || (int)$imageInfo[0] > 6000 || (int)$imageInfo[1] > 6000 || ((int)$imageInfo[0] * (int)$imageInfo[1]) > 20000000 || (int)filesize($file) > 25 * 1024 * 1024) velora_profile_media_not_found();
 
 header('Content-Type: ' . $mime);
 header('Content-Length: ' . (string)filesize($file));
