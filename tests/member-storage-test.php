@@ -59,7 +59,8 @@ if ($pruned !== [$validKey => [$now - 899]]) {
 
 $privateRoot = dirname(__DIR__) . '/velora-private';
 $memberData = $privateRoot . '/member-data';
-if (file_exists($memberData) || is_link($memberData)) throw new RuntimeException('Unexpected member-data directory exists before isolated storage test.');
+$legacyMemberData = dirname(__DIR__) . '/includes/.private';
+if (file_exists($memberData) || is_link($memberData) || file_exists($legacyMemberData) || is_link($legacyMemberData)) throw new RuntimeException('Unexpected private member data directory exists before isolated storage test.');
 $originalPrivateMode = fileperms($privateRoot) & 0777;
 $originalPrivateDir = getenv('VELORA_PRIVATE_DIR');
 $originalSetupKey = getenv('VELORA_SETUP_KEY');
@@ -70,6 +71,13 @@ if (($memberConfig['setup_key'] ?? null) !== 'member-setup-env-test-secret-32-ch
 putenv('VELORA_SETUP_KEY');
 try {
     chmod($privateRoot, 0700);
+    mkdir($legacyMemberData, 0700);
+    file_put_contents($legacyMemberData . '/members.json', '{}');
+    chmod($legacyMemberData . '/members.json', 0600);
+    $legacyResolved = member_private_dir();
+    if (realpath($legacyMemberData) !== $legacyResolved) throw new RuntimeException('Existing includes/.private member records must remain in place until explicitly migrated.');
+    @unlink($legacyMemberData . '/members.json');
+    @rmdir($legacyMemberData);
     $resolvedMemberDir = member_private_dir();
     $resolvedPrivateRoot = realpath($privateRoot);
     if ($resolvedPrivateRoot === false || !str_starts_with($resolvedMemberDir, rtrim($resolvedPrivateRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) {
@@ -77,6 +85,8 @@ try {
     }
     if ((fileperms($resolvedMemberDir) & 0077) !== 0) throw new RuntimeException('Default member data directory must use 0700 permissions.');
 } finally {
+    @unlink($legacyMemberData . '/members.json');
+    @rmdir($legacyMemberData);
     @rmdir($memberData);
     if ($originalPrivateDir === false) putenv('VELORA_PRIVATE_DIR'); else putenv('VELORA_PRIVATE_DIR=' . $originalPrivateDir);
     if ($originalSetupKey === false) putenv('VELORA_SETUP_KEY'); else putenv('VELORA_SETUP_KEY=' . $originalSetupKey);
