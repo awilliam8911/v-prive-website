@@ -1561,3 +1561,404 @@ ALTER TABLE backup_records
  ADD KEY idx_backup_remote_status (remote_status,created_at);
 -- END 022_remote_backup_storage
 INSERT INTO schema_migrations (version, checksum) VALUES ('022_remote_backup_storage', 'dd45b36f1847763a5a0003eaf998ac3d9da2e43ea98d57580aa0e5f735bae450');
+
+
+-- BEGIN 023_remote_backup_retry_schedule
+-- Bounded retry scheduling for failed off-site backup replication.
+ALTER TABLE backup_records
+ ADD COLUMN remote_attempt_count SMALLINT UNSIGNED NOT NULL DEFAULT 0 AFTER remote_uploaded_at,
+ ADD COLUMN remote_next_attempt_at DATETIME NULL AFTER remote_attempt_count;
+-- END 023_remote_backup_retry_schedule
+INSERT INTO schema_migrations (version, checksum) VALUES ('023_remote_backup_retry_schedule', '59acaab98b48a8ff65d43c9ef69574a7addf4576cb20a5faeba0f5a6145da769');
+
+
+-- BEGIN 024_private_media_scan_audit
+-- Auditable automated malware scan outcomes for private evidence and gallery files.
+CREATE TABLE IF NOT EXISTS private_media_scan_runs (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  private_media_id BIGINT UNSIGNED NOT NULL,
+  scanner_name VARCHAR(80) NOT NULL,
+  outcome ENUM('clean','infected','error') NOT NULL,
+  signature_name VARCHAR(255) NULL,
+  details VARCHAR(500) NULL,
+  created_by BIGINT UNSIGNED NULL,
+  started_at DATETIME NOT NULL,
+  finished_at DATETIME NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_private_scan_asset (private_media_id,created_at),
+  KEY idx_private_scan_outcome (outcome,created_at),
+  CONSTRAINT fk_private_scan_asset FOREIGN KEY (private_media_id) REFERENCES private_media_assets(id) ON DELETE CASCADE,
+  CONSTRAINT fk_private_scan_admin FOREIGN KEY (created_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- END 024_private_media_scan_audit
+INSERT INTO schema_migrations (version, checksum) VALUES ('024_private_media_scan_audit', 'a0ff080390c82f93f9cd6c8cf42f4ec5b94097642e23645c25b796c7927831e4');
+
+
+-- BEGIN 025_booking_capacity_resources
+-- Configurable service capacity, shared resources and blackout windows.
+CREATE TABLE IF NOT EXISTS booking_resources (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  resource_name VARCHAR(120) NOT NULL,
+  resource_type ENUM('staff','room','vehicle','equipment','other') NOT NULL DEFAULT 'other',
+  capacity SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  buffer_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  notes_private VARCHAR(2000) NULL,
+  created_by BIGINT UNSIGNED NULL,
+  updated_by BIGINT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_booking_resource_active (is_active,resource_type),
+  CONSTRAINT fk_booking_resource_creator FOREIGN KEY (created_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+  CONSTRAINT fk_booking_resource_editor FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS booking_resource_assignments (
+  booking_id BIGINT UNSIGNED NOT NULL,
+  resource_id BIGINT UNSIGNED NOT NULL,
+  units SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (booking_id,resource_id),
+  KEY idx_booking_resource_assignment (resource_id,booking_id),
+  CONSTRAINT fk_booking_resource_assignment_booking FOREIGN KEY (booking_id) REFERENCES booking_operations(id) ON DELETE CASCADE,
+  CONSTRAINT fk_booking_resource_assignment_resource FOREIGN KEY (resource_id) REFERENCES booking_resources(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS booking_service_capacity (
+  service_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+  max_concurrent SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  buffer_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  updated_by BIGINT UNSIGNED NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_booking_capacity_service FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE,
+  CONSTRAINT fk_booking_capacity_editor FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS booking_blackout_windows (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  resource_id BIGINT UNSIGNED NULL,
+  starts_at DATETIME NOT NULL,
+  ends_at DATETIME NOT NULL,
+  reason VARCHAR(500) NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_booking_blackout (is_active,starts_at,ends_at),
+  CONSTRAINT fk_booking_blackout_resource FOREIGN KEY (resource_id) REFERENCES booking_resources(id) ON DELETE SET NULL,
+  CONSTRAINT fk_booking_blackout_creator FOREIGN KEY (created_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO permissions(permission_key,description)
+VALUES ('booking.resources.manage','Manage booking resources, service capacity and blackout windows')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+
+INSERT IGNORE INTO role_permissions(role_id,permission_id)
+SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key='booking.resources.manage'
+WHERE r.role_key='super_admin';
+-- END 025_booking_capacity_resources
+INSERT INTO schema_migrations (version, checksum) VALUES ('025_booking_capacity_resources', '2dc818b6e7be1d15a568a00860b7e89537f0de08284d9a678b364ac513af1922');
+
+
+-- BEGIN 026_seo_crawl_diagnostics
+-- Internal SEO crawl diagnostics and historical reports.
+CREATE TABLE IF NOT EXISTS seo_crawl_runs (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  base_url VARCHAR(500) NOT NULL,
+  run_status ENUM('running','completed','failed') NOT NULL DEFAULT 'running',
+  pages_checked INT UNSIGNED NOT NULL DEFAULT 0,
+  issues_found INT UNSIGNED NOT NULL DEFAULT 0,
+  started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  finished_at DATETIME NULL,
+  error_summary VARCHAR(500) NULL,
+  KEY idx_seo_crawl_started (started_at,run_status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS seo_crawl_pages (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  run_id BIGINT UNSIGNED NOT NULL,
+  page_url VARCHAR(1000) NOT NULL,
+  final_url VARCHAR(1000) NULL,
+  http_status SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  title VARCHAR(500) NULL,
+  meta_description VARCHAR(1000) NULL,
+  canonical_url VARCHAR(1000) NULL,
+  checked_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_seo_crawl_page_run (run_id,id),
+  CONSTRAINT fk_seo_crawl_page_run FOREIGN KEY (run_id) REFERENCES seo_crawl_runs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS seo_crawl_issues (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  run_id BIGINT UNSIGNED NOT NULL,
+  page_url VARCHAR(1000) NOT NULL,
+  issue_key VARCHAR(80) NOT NULL,
+  severity ENUM('info','warning','error') NOT NULL DEFAULT 'warning',
+  detail VARCHAR(1000) NOT NULL,
+  target_url VARCHAR(1000) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_seo_crawl_issue_run (run_id,severity,id),
+  CONSTRAINT fk_seo_crawl_issue_run FOREIGN KEY (run_id) REFERENCES seo_crawl_runs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- END 026_seo_crawl_diagnostics
+INSERT INTO schema_migrations (version, checksum) VALUES ('026_seo_crawl_diagnostics', 'f7f20488df954cf8f74793c27a6a5af83e21a1359498b171a88a35a9a9153d74');
+
+
+-- BEGIN 027_mandatory_admin_mfa_policy
+-- Central administrator MFA policy. Disabled by default to allow staged owner-controlled rollout.
+CREATE TABLE IF NOT EXISTS admin_security_policy (
+  id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+  require_mfa TINYINT(1) NOT NULL DEFAULT 0,
+  updated_by BIGINT UNSIGNED NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_admin_security_policy_editor FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO admin_security_policy(id,require_mfa) VALUES(1,0);
+
+INSERT INTO permissions(permission_key,description)
+VALUES ('security.policy.manage','Manage central administrator security policies')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+
+INSERT IGNORE INTO role_permissions(role_id,permission_id)
+SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key='security.policy.manage'
+WHERE r.role_key='super_admin';
+-- END 027_mandatory_admin_mfa_policy
+INSERT INTO schema_migrations (version, checksum) VALUES ('027_mandatory_admin_mfa_policy', 'fc571a7cdbe7e55119b8c57e71bbfb245bcab4e1e16eb51515a224323db9ac15');
+
+
+-- BEGIN 028_dual_approval_workflow
+-- Two-person approval for high-impact administrator and security-policy changes.
+CREATE TABLE IF NOT EXISTS admin_approval_requests (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  action_key VARCHAR(80) NOT NULL,
+  target_type VARCHAR(80) NOT NULL,
+  target_id VARCHAR(120) NOT NULL,
+  payload_json MEDIUMTEXT NOT NULL,
+  payload_sha256 CHAR(64) NOT NULL,
+  requested_by BIGINT UNSIGNED NOT NULL,
+  approved_by BIGINT UNSIGNED NULL,
+  status ENUM('pending','executed','rejected','expired','failed') NOT NULL DEFAULT 'pending',
+  request_note VARCHAR(500) NULL,
+  result_message VARCHAR(500) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NOT NULL,
+  approved_at DATETIME NULL,
+  executed_at DATETIME NULL,
+  KEY idx_admin_approval_queue (status,expires_at,id),
+  KEY idx_admin_approval_requester (requested_by,created_at),
+  CONSTRAINT fk_admin_approval_requester FOREIGN KEY (requested_by) REFERENCES admin_users(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_admin_approval_approver FOREIGN KEY (approved_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO permissions(permission_key,description)
+VALUES ('security.approvals.manage','Review and execute two-person approvals for sensitive administrator operations')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+
+INSERT IGNORE INTO role_permissions(role_id,permission_id)
+SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key='security.approvals.manage'
+WHERE r.role_key='super_admin';
+-- END 028_dual_approval_workflow
+INSERT INTO schema_migrations (version, checksum) VALUES ('028_dual_approval_workflow', 'ba397601ce2be0c0b9adb48111b6932c0f7e5bdc4e6addac68fed3fb825e06da');
+
+
+-- BEGIN 029_localized_page_routes
+-- Localized CMS routes, reviewed page translations and per-section translations.
+ALTER TABLE page_translations
+ ADD COLUMN localized_slug VARCHAR(180) NULL AFTER language_id,
+ ADD COLUMN translation_status ENUM('draft','review','approved','published') NOT NULL DEFAULT 'draft' AFTER og_image,
+ ADD COLUMN version_no INT UNSIGNED NOT NULL DEFAULT 1 AFTER translation_status,
+ ADD COLUMN updated_by BIGINT UNSIGNED NULL AFTER version_no,
+ ADD COLUMN reviewed_by BIGINT UNSIGNED NULL AFTER updated_by,
+ ADD COLUMN reviewed_at DATETIME NULL AFTER reviewed_by,
+ ADD COLUMN updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER reviewed_at,
+ ADD UNIQUE KEY uq_page_translation_slug (language_id,localized_slug),
+ ADD KEY idx_page_translation_status (language_id,translation_status),
+ ADD CONSTRAINT fk_page_translation_editor FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+ ADD CONSTRAINT fk_page_translation_reviewer FOREIGN KEY (reviewed_by) REFERENCES admin_users(id) ON DELETE SET NULL;
+
+UPDATE page_translations t
+JOIN content_pages p ON p.id=t.page_id
+JOIN languages l ON l.id=t.language_id
+SET t.localized_slug=p.slug,t.translation_status='published',t.reviewed_at=UTC_TIMESTAMP()
+WHERE l.is_default=1;
+
+CREATE TABLE IF NOT EXISTS page_section_translations (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  section_id BIGINT UNSIGNED NOT NULL,
+  language_id SMALLINT UNSIGNED NOT NULL,
+  content_data MEDIUMTEXT NOT NULL,
+  translation_status ENUM('draft','review','approved','published') NOT NULL DEFAULT 'draft',
+  version_no INT UNSIGNED NOT NULL DEFAULT 1,
+  updated_by BIGINT UNSIGNED NULL,
+  reviewed_by BIGINT UNSIGNED NULL,
+  reviewed_at DATETIME NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_page_section_translation (section_id,language_id),
+  KEY idx_section_translation_status (language_id,translation_status),
+  CONSTRAINT fk_section_translation_section FOREIGN KEY (section_id) REFERENCES page_sections(id) ON DELETE CASCADE,
+  CONSTRAINT fk_section_translation_language FOREIGN KEY (language_id) REFERENCES languages(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_section_translation_editor FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+  CONSTRAINT fk_section_translation_reviewer FOREIGN KEY (reviewed_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO permissions(permission_key,description)
+VALUES ('content.translate','Create and edit localized CMS page and section content')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+INSERT IGNORE INTO role_permissions(role_id,permission_id)
+SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key='content.translate'
+WHERE r.role_key='super_admin';
+-- END 029_localized_page_routes
+INSERT INTO schema_migrations (version, checksum) VALUES ('029_localized_page_routes', '6069c9e746ca0386119462ada807b4a6f8cc479f9a2875b41e167a170958cf83');
+
+
+-- BEGIN 030_editorial_review_workflow
+-- Version-bound editorial review and approval for journal revisions.
+CREATE TABLE IF NOT EXISTS editorial_review_requests (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ post_id BIGINT UNSIGNED NOT NULL,
+ language_id SMALLINT UNSIGNED NOT NULL,
+ revision_id BIGINT UNSIGNED NOT NULL,
+ revision_no INT UNSIGNED NOT NULL,
+ revision_sha256 CHAR(64) NOT NULL,
+ status ENUM('in_review','changes_requested','approved','scheduled','published','withdrawn') NOT NULL DEFAULT 'in_review',
+ submitted_by BIGINT UNSIGNED NOT NULL,
+ reviewer_id BIGINT UNSIGNED NULL,
+ decision_by BIGINT UNSIGNED NULL,
+ decision_note VARCHAR(2000) NULL,
+ submitted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ decided_at DATETIME NULL,
+ published_at DATETIME NULL,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ KEY idx_editorial_review_queue (status,submitted_at,id),
+ KEY idx_editorial_review_post (post_id,language_id,revision_no),
+ CONSTRAINT fk_editorial_review_post FOREIGN KEY (post_id) REFERENCES blog_posts(id) ON DELETE CASCADE,
+ CONSTRAINT fk_editorial_review_language FOREIGN KEY (language_id) REFERENCES languages(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_editorial_review_revision FOREIGN KEY (revision_id) REFERENCES blog_post_revisions(id) ON DELETE CASCADE,
+ CONSTRAINT fk_editorial_review_submitter FOREIGN KEY (submitted_by) REFERENCES admin_users(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_editorial_review_reviewer FOREIGN KEY (reviewer_id) REFERENCES admin_users(id) ON DELETE SET NULL,
+ CONSTRAINT fk_editorial_review_decider FOREIGN KEY (decision_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO permissions(permission_key,description)
+VALUES ('publishing.review','Review and approve or return version-locked editorial revisions')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+
+INSERT IGNORE INTO role_permissions(role_id,permission_id)
+SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key='publishing.review'
+WHERE r.role_key='super_admin';
+-- END 030_editorial_review_workflow
+INSERT INTO schema_migrations (version, checksum) VALUES ('030_editorial_review_workflow', '3e7d5f8a3e575a4250a989be4e9905eaca170193b372d6a142e0727fbfa5f971');
+
+
+-- BEGIN 031_admin_dashboard_preferences
+-- Per-administrator visibility and ordering for operational dashboard widgets.
+CREATE TABLE IF NOT EXISTS admin_dashboard_preferences (
+ admin_user_id BIGINT UNSIGNED NOT NULL,
+ widget_key VARCHAR(80) NOT NULL,
+ is_enabled TINYINT(1) NOT NULL DEFAULT 1,
+ sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY (admin_user_id,widget_key),
+ KEY idx_admin_dashboard_widget_order (admin_user_id,sort_order,widget_key),
+ CONSTRAINT fk_admin_dashboard_preference_user FOREIGN KEY (admin_user_id) REFERENCES admin_users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- END 031_admin_dashboard_preferences
+INSERT INTO schema_migrations (version, checksum) VALUES ('031_admin_dashboard_preferences', '7415c3a4b880e93425fdcfe5b97e0781dc9b76443b59768c043a6011b25e9f51');
+
+
+-- BEGIN 032_static_page_translations
+-- Localized static-page content with separate editor, reviewer and publisher identities.
+CREATE TABLE IF NOT EXISTS static_page_translations (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ static_page_id BIGINT UNSIGNED NOT NULL,
+ language_id SMALLINT UNSIGNED NOT NULL,
+ page_title VARCHAR(220) NOT NULL,
+ main_html MEDIUMTEXT NOT NULL,
+ translation_status ENUM('draft','review','approved','published') NOT NULL DEFAULT 'draft',
+ version_no INT UNSIGNED NOT NULL DEFAULT 1,
+ updated_by BIGINT UNSIGNED NULL,
+ reviewed_by BIGINT UNSIGNED NULL,
+ review_note VARCHAR(2000) NULL,
+ reviewed_at DATETIME NULL,
+ published_by BIGINT UNSIGNED NULL,
+ published_at DATETIME NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_static_page_translation (static_page_id,language_id),
+ KEY idx_static_page_translation_status (language_id,translation_status),
+ CONSTRAINT fk_static_translation_page FOREIGN KEY (static_page_id) REFERENCES static_page_sources(id) ON DELETE CASCADE,
+ CONSTRAINT fk_static_translation_language FOREIGN KEY (language_id) REFERENCES languages(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_static_translation_editor FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+ CONSTRAINT fk_static_translation_reviewer FOREIGN KEY (reviewed_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+ CONSTRAINT fk_static_translation_publisher FOREIGN KEY (published_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- END 032_static_page_translations
+INSERT INTO schema_migrations (version, checksum) VALUES ('032_static_page_translations', 'f83e6ef696b338c2327e9d4720ca278cae756d323a468ac80df84d6eafb2c508');
+
+
+-- BEGIN 033_announcement_review_workflow
+-- Version-bound announcement approval and independent release.
+CREATE TABLE IF NOT EXISTS announcement_review_requests (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ announcement_id BIGINT UNSIGNED NOT NULL,
+ language_id SMALLINT UNSIGNED NOT NULL,
+ snapshot_json MEDIUMTEXT NOT NULL,
+ snapshot_sha256 CHAR(64) NOT NULL,
+ status ENUM('in_review','changes_requested','approved','published','withdrawn') NOT NULL DEFAULT 'in_review',
+ submitted_by BIGINT UNSIGNED NOT NULL,
+ reviewer_id BIGINT UNSIGNED NULL,
+ publisher_id BIGINT UNSIGNED NULL,
+ review_note VARCHAR(2000) NULL,
+ submitted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ reviewed_at DATETIME NULL,
+ published_at DATETIME NULL,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ KEY idx_announcement_review_queue (status,submitted_at,id),
+ KEY idx_announcement_review_version (announcement_id,language_id,snapshot_sha256),
+ CONSTRAINT fk_announcement_review_announcement FOREIGN KEY (announcement_id) REFERENCES site_announcements(id) ON DELETE CASCADE,
+ CONSTRAINT fk_announcement_review_language FOREIGN KEY (language_id) REFERENCES languages(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_announcement_review_submitter FOREIGN KEY (submitted_by) REFERENCES admin_users(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_announcement_review_reviewer FOREIGN KEY (reviewer_id) REFERENCES admin_users(id) ON DELETE SET NULL,
+ CONSTRAINT fk_announcement_review_publisher FOREIGN KEY (publisher_id) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- END 033_announcement_review_workflow
+INSERT INTO schema_migrations (version, checksum) VALUES ('033_announcement_review_workflow', '816092db2daa8b521e7ab8044815c00af39b34f343ef5669522577a59709b5c9');
+
+
+-- BEGIN 034_data_retention_policies
+-- Owner-configurable retention policies. Sensitive case records and immutable audit history are deliberately excluded.
+CREATE TABLE IF NOT EXISTS data_retention_policies (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ dataset_key VARCHAR(80) NOT NULL,
+ description VARCHAR(255) NOT NULL,
+ retention_days SMALLINT UNSIGNED NOT NULL,
+ is_enabled TINYINT(1) NOT NULL DEFAULT 0,
+ updated_by BIGINT UNSIGNED NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_retention_dataset (dataset_key),
+ CONSTRAINT fk_retention_admin FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO data_retention_policies(dataset_key,description,retention_days,is_enabled) VALUES
+ ('analytics_events','Anonymous analytics event rows (route, event key and rotating session hash)',180,0),
+ ('admin_login_attempts','Hashed administrator login-attempt throttle records',30,0),
+ ('webhook_deliveries','Completed or dead-letter outbound webhook payload and delivery logs',90,0),
+ ('scheduled_content','Processed, failed or cancelled scheduling job metadata',180,0)
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+-- END 034_data_retention_policies
+INSERT INTO schema_migrations (version, checksum) VALUES ('034_data_retention_policies', '17d3ffedd3c31ff7a0e64115849e4043786c55e652e46a5b2714dddefb8cba2d');
+
+
+-- BEGIN 035_business_identity_management
+-- Establish structured, private-by-default business identity data.
+-- Remove the historic placeholder address from every restorable snapshot so it cannot be republished.
+UPDATE site_chrome_config
+SET draft_json=JSON_SET(draft_json,'$.footer.address','','$.footer.show_address',false,'$.footer.addresses',JSON_ARRAY(),'$.identity',JSON_OBJECT('business_name','','legal_name','','logo_alt','Velora Prive','favicon_url','','addresses',JSON_OBJECT())),
+    published_json=JSON_SET(published_json,'$.footer.address','','$.footer.show_address',false,'$.footer.addresses',JSON_ARRAY(),'$.identity',JSON_OBJECT('business_name','','legal_name','','logo_alt','Velora Prive','favicon_url','','addresses',JSON_OBJECT()))
+WHERE id=1;
+UPDATE site_chrome_revisions
+SET snapshot=JSON_SET(snapshot,'$.footer.address','','$.footer.show_address',false,'$.footer.addresses',JSON_ARRAY(),'$.identity',JSON_OBJECT('business_name','','legal_name','','logo_alt','Velora Prive','favicon_url','','addresses',JSON_OBJECT()))
+WHERE JSON_VALID(snapshot)=1;
+-- END 035_business_identity_management
+INSERT INTO schema_migrations (version, checksum) VALUES ('035_business_identity_management', '38b00bd270e9ab6ae62c8c3235a702add1d0836657d41a2519cd67fb2826cddb');
