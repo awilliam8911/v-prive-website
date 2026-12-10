@@ -1,6 +1,6 @@
 # Velora Privé — Platform operations implementation and deployment notes
 
-This document describes the code-completion release candidate on `feature/code-completion-program`, based on the merged twelve-model remediation and follow-on implementation. It is not a statement that production deployment or HostSailor acceptance has happened.
+This document describes the merged code-completion implementation on `main` at `f958f1331d433c84155d5bbb0ac9a1857f66dac1`, based on the twelve-model remediation and follow-on implementation. It is not a statement that production deployment or HostSailor acceptance has happened.
 
 ## Database updates
 
