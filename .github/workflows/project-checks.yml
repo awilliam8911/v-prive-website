@@ -154,6 +154,8 @@ jobs:
         run: php tests/homepage-live-preview-test.php
       - name: Run CMS page lifecycle regression tests
         run: php tests/page-lifecycle-test.php
+      - name: Run authenticated CMS page preview regression tests
+        run: php tests/page-live-preview-test.php
       - name: Run Super Admin control centre regression tests
         run: php tests/control-centre-test.php
       - name: Run editorial review and release lifecycle regression tests
