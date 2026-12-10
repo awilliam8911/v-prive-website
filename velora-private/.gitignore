@@ -1,3 +1,7 @@
 # Never commit live secrets from this directory.
 *.php
 !*.example.php
+.env
+.env.*
+!.env.example
+*.key
