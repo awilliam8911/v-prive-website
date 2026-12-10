@@ -43,7 +43,7 @@ foreach($homepageManifest as $entry){
  if(!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$slug)||$name===''||isset($homepageSlugs[$slug]))throw new RuntimeException('Homepage manifest contains an invalid or duplicate profile.');
  if(!str_starts_with($image,'/assets/uploads/'))throw new RuntimeException('Homepage manifest image must use an approved upload path.');
  $filename=basename((string)parse_url($image,PHP_URL_PATH));
- if(!is_file($root.'/assets/uploads/'.$filename)||stripos($filename,$name.'-')!==0)throw new RuntimeException('Homepage manifest photograph does not match the selected profile: '.$slug);
+ if(!is_file($root.'/'.ltrim((string)parse_url($image,PHP_URL_PATH),'/'))||stripos($filename,$name.'-')!==0)throw new RuntimeException('Homepage manifest photograph does not match the selected profile: '.$slug);
  if(str_contains($home,$image)||str_contains($directory,$image))throw new RuntimeException('Homepage profile photograph must not be embedded in public static HTML: '.$slug);
  if(!is_file($root.'/model/'.$slug.'/index.php'))throw new RuntimeException('Homepage featured profile source is missing: '.$slug);
  $homepageSlugs[$slug]=true;
