@@ -43,23 +43,55 @@ if (file_exists($envPath) || is_link($envPath)) {
     throw new RuntimeException('Refusing to overwrite an existing local .env during tests.');
 }
 $originalDirMode = fileperms($privateDir) & 0777;
-$originalEnv = getenv('VELORA_ENV_TEST_VALUE');
+$environmentKeys = [
+    'VELORA_ENV_TEST_VALUE',
+    'VELORA_DB_CONFIG',
+    'VELORA_DB_HOST',
+    'VELORA_DB_NAME',
+    'VELORA_DB_USER',
+    'VELORA_DB_PASSWORD',
+    'VELORA_DB_PORT',
+];
+$originalEnvironment = [];
+foreach ($environmentKeys as $key) $originalEnvironment[$key] = getenv($key);
+
 try {
     chmod($privateDir, 0700);
-    if (file_put_contents($envPath, "VELORA_ENV_TEST_VALUE=from-file\n") === false) {
+    $dotenv = "VELORA_ENV_TEST_VALUE=from-file\n"
+        . "VELORA_APP_DEBUG=false\n"
+        . "VELORA_DB_HOST=127.0.0.1\n"
+        . "VELORA_DB_NAME=velora_env_test\n"
+        . "VELORA_DB_USER=velora_env_user\n"
+        . "VELORA_DB_PASSWORD=not-a-real-password\n"
+        . "VELORA_DB_PORT=3307\n";
+    if (file_put_contents($envPath, $dotenv) === false) {
         throw new RuntimeException('Unable to create temporary dotenv test file.');
     }
     chmod($envPath, 0600);
-    putenv('VELORA_ENV_TEST_VALUE');
+
+    putenv('VELORA_ENV_TEST_VALUE=from-host');
+    foreach (array_slice($environmentKeys, 1) as $key) putenv($key);
     $loaded = velora_env_load();
-    if (($loaded['VELORA_ENV_TEST_VALUE'] ?? null) !== 'from-file' || getenv('VELORA_ENV_TEST_VALUE') !== 'from-file') {
-        throw new RuntimeException('Private dotenv file was not loaded.');
+    if (($loaded['VELORA_ENV_TEST_VALUE'] ?? null) !== 'from-file' || velora_env('VELORA_ENV_TEST_VALUE') !== 'from-host') {
+        throw new RuntimeException('Host environment variables did not override private file values.');
     }
-    echo "PASS: private dotenv file loads from the project-local protected directory.\n";
+    if (velora_env_bool('VELORA_APP_DEBUG', true) !== false) {
+        throw new RuntimeException('Strict boolean environment parsing failed.');
+    }
+    $db = velora_db_config();
+    if (($db['host'] ?? null) !== '127.0.0.1'
+        || ($db['database'] ?? null) !== 'velora_env_test'
+        || ($db['username'] ?? null) !== 'velora_env_user'
+        || ($db['port'] ?? null) !== 3307) {
+        throw new RuntimeException('Database settings were not loaded from the project-local environment file.');
+    }
+    echo "PASS: protected dotenv loading, host overrides, booleans and database settings.\n";
 } finally {
     @unlink($envPath);
-    if ($originalEnv === false) putenv('VELORA_ENV_TEST_VALUE');
-    else putenv('VELORA_ENV_TEST_VALUE=' . $originalEnv);
+    foreach ($originalEnvironment as $key => $value) {
+        if ($value === false) putenv($key);
+        else putenv($key . '=' . $value);
+    }
     @chmod($privateDir, $originalDirMode);
 }
 
