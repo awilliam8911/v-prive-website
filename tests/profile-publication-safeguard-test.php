@@ -6,7 +6,7 @@ $admin=file_get_contents($root.'/admin/profiles.php');
 $safeguarding=file_get_contents($root.'/admin/private-media.php');
 $data=file_get_contents($root.'/profiles-data.php');
 $home=file_get_contents($root.'/index.php');
-$runtime=file_get_contents($root.'/assets/theme/platform-runtime.js');
+$runtime=file_get_contents($root.'/assets/theme/site.js');
 $sitemap=file_get_contents($root.'/sitemap.php');
 $staticSitemap=file_get_contents($root.'/sitemap.xml');
 $rules=file_get_contents($root.'/.htaccess');
@@ -50,11 +50,12 @@ foreach([
  [$home,'data-vip-gated="true"','homepage VIP initial hidden state'],
  [$runtime,"fetch('/profiles-data.php'",'VIP eligibility endpoint'],
  [$runtime,'profile.featured','featured-only VIP eligibility'],
- [$runtime,'vipSection.hidden = true','fail-closed VIP rendering']
+ [$runtime,'section.hidden = cards.length === 0','fail-closed VIP rendering']
 ] as [$source,$needle,$label]){
  if(!is_string($source)||!str_contains($source,$needle))throw new RuntimeException('Profile publication safeguard failed: '.$label);
 }
 if(str_contains($data,"'legacy_review'"))throw new RuntimeException('Legacy Review profiles must not be returned by the public directory endpoint.');
+if(str_contains((string)$home,'vip-model-card')||str_contains((string)$home,'/model/'))throw new RuntimeException('Raw homepage HTML must not expose unpublished VIP profile cards or routes.');
 if(!is_string($staticSitemap)||preg_match('~<loc>https?://[^<]+/(?:model|service)/~i',$staticSitemap)===1)throw new RuntimeException('Static sitemap must not list model or service routes outside publication gates.');
 $indexRedirect=strpos($rules,'RewriteRule ^(.*/)?index\\.php$ /$1 [R=301,L,NE]');$sourceDeny=strpos($rules,'RewriteRule ^model/[a-z0-9-]+/index\\.php$ - [F,L,NC]');$profileRoute=strpos($rules,'RewriteRule ^model/([a-z0-9-]+)/?$ profile-view.php?slug=$1 [QSA,L,NC]');if($indexRedirect===false||$sourceDeny===false||$profileRoute===false||$indexRedirect>$sourceDeny||$sourceDeny>$profileRoute)throw new RuntimeException('Import-only model source files must not bypass the gated profile route.');
 echo "Public profiles, directory results and homepage VIP cards fail closed until SQL publication, age and consent checks pass.",PHP_EOL;
