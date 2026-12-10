@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /*
  * Copy to velora-private/backup-remote.php on the server only.
- * Keep this file outside the document root with 0600 permissions.
+ * Keep this file inside the project-local velora-private/ folder with 0600 permissions.
+ * The folder must be 0700 and protected by its deny-all .htaccess rule.
  * Choose an S3-compatible provider and supply credentials from that provider.
  * Never commit real credentials to GitHub.
  */
