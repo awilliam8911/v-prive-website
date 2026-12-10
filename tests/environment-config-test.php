@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/includes/environment.php';
+require_once dirname(__DIR__) . '/includes/database.php';
 
 $parsed = velora_env_parse("\xEF\xBB\xBF# comment\nAPP_ENV=staging\nexport QUOTED=\"hello world\" # note\nSINGLE='literal # value'\nESCAPED=\"line\\nnext\"\nEMPTY=\n");
 $expected = [
