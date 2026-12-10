@@ -10,6 +10,10 @@ Logo and favicon uploads accept JPEG, PNG and WebP only (SVG is intentionally re
 
 Migration 035 removes the sample Mexican address from current and restorable header/footer snapshots. Until the owner supplies verified legal and operating details, no address is published. Private registered-office and correspondence addresses are filtered out of the public JSON endpoint; only explicitly public addresses are rendered in the shared footer and Contact page. The Contact page no longer uses a hard-coded Dublin map.
 
+## Application architecture
+
+The shared request and worker configuration entry point is `includes/bootstrap.php`; `includes/database.php` provides a lazy shared PDO connection. See `docs/ARCHITECTURE.md` for the current route, data, security and hosting boundaries.
+
 ## Deploy to cPanel
 
 1. In cPanel Domains, confirm the domain document root. Upload the contents of this folder, including hidden files such as .htaccess, into that document root.
@@ -28,7 +32,7 @@ Migration 035 removes the sample Mexican address from current and restorable hea
 - Model pages link to the booking form with the profile preselected. The models directory supports the fields already in the project (language, gender, service), search, and sorting.
 - Optional location, availability, and profile badges appear when those fields have verified values in assets/data/model-search.json. All booking and membership prices are private and must never be published as numeric amounts. Public profile metadata must not contain price, rate, fee or currency fields.
 - Optional direct messaging links are controlled by assets/data/contact-channels.json. Enter the business WhatsApp number in international digits and/or a Telegram username only when those channels are active.
-- Public forms use server-side validation, a session-bound CSRF token, a honeypot, a short hashed-IP submission throttle and SQL persistence. If SQL storage fails, the form reports an unavailable state rather than silently treating an untracked request as received. Configure includes/contact-config.php for email notifications.
+- Public forms use server-side validation, a session-bound CSRF token, a honeypot, a short hashed-IP submission throttle and SQL persistence. If SQL storage fails, the form reports an unavailable state rather than silently treating an untracked request as received. Set `VELORA_MAIL_RECIPIENT` and `VELORA_MAIL_SENDER` in `velora-private/.env` for email notifications; `includes/contact-config.php` reads these centralized values.
 
 
 ## SQL administration
