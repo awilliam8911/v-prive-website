@@ -23,6 +23,7 @@ if ($mode === 'models') {
     exit('Not found.');
 }
 $requestPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
+if ($requestPath !== '/') $requestPath = rtrim($requestPath, '/') . '/';
 $allowedPaths = [$routePath];
 if ($locale !== '' && preg_match('/^[a-z]{2}(?:-[a-z]{2})?$/', $locale)) $allowedPaths[] = '/' . $locale . $routePath;
 if (!in_array($requestPath, $allowedPaths, true)) {
