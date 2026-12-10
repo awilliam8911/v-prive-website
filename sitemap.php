@@ -12,10 +12,10 @@ if(is_string($static)&&preg_match_all('~<loc>\s*(https?://[^<]+)\s*</loc>~i',$st
 try{
  $pdo=velora_db();
  $languageRows=$pdo->query('SELECT id,locale,is_default FROM languages WHERE is_enabled=1 ORDER BY is_default DESC')->fetchAll();$defaultLocale='en';foreach($languageRows as $language)if((int)$language['is_default']===1)$defaultLocale=(string)$language['locale'];
- $posts=$pdo->query("SELECT p.id,p.slug,p.updated_at FROM blog_posts p WHERE p.status='published' AND p.published_at IS NOT NULL AND p.published_at<=NOW()")->fetchAll();
+ $posts=$pdo->query("SELECT p.id,p.slug,p.updated_at FROM blog_posts p WHERE p.status='published' AND p.published_at IS NOT NULL AND p.published_at<=UTC_TIMESTAMP()")->fetchAll();
  foreach($posts as $post){
   $loc=$base.'/journal/'.rawurlencode((string)$post['slug']).'/';$alternates=[];
-  $q=$pdo->prepare('SELECT l.locale FROM blog_translations t JOIN languages l ON l.id=t.language_id WHERE t.post_id=:id AND l.is_enabled=1');$q->execute(['id'=>(int)$post['id']]);
+  $q=$pdo->prepare('SELECT l.locale FROM blog_translations t JOIN languages l ON l.id=t.language_id WHERE t.post_id=:id AND l.is_enabled=1 AND t.title<>'' AND t.body<>''');$q->execute(['id'=>(int)$post['id']]);
   foreach($q->fetchAll(PDO::FETCH_COLUMN) as $locale){$locale=(string)$locale;$alternates[$locale]=$locale===$defaultLocale?$loc:$base.'/'.$locale.'/journal/'.rawurlencode((string)$post['slug']).'/';}$alternates['x-default']=$loc;
   $urls[$loc]=['lastmod'=>(string)$post['updated_at'],'alternates'=>$alternates];foreach($alternates as $alternateLocale=>$alternateUrl)if($alternateUrl!==$loc)$urls[$alternateUrl]=['lastmod'=>(string)$post['updated_at'],'alternates'=>$alternates];
  }
