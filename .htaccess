@@ -37,6 +37,8 @@ AddType font/woff2 .woff2
   RewriteRule ^([a-z0-9][a-z0-9/-]*)/?$ page-route.php?slug=$1 [QSA,L,NC]
   RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]
   RewriteRule ^(?:config|database|tests|scripts|docs|includes)/ - [F,L,NC]
+  # The custom 404 document and upload-directory placeholders intentionally remain static HTML.
+  RewriteRule ^404\.html$ - [L]
   RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.(?:htm|html)(?:[\s?]|$) [NC]
   RewriteRule ^(.*/)?index\.(?:htm|html)$ /$1 [R=301,L,NE]
   RewriteCond %{THE_REQUEST} \s/+(.+)\.html(?:[\s?]|$) [NC]
