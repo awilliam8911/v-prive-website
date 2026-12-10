@@ -12,6 +12,7 @@ $expected = [
     'EMPTY' => '',
 ];
 if ($parsed !== $expected) {
+    fwrite(STDERR, 'Actual: ' . var_export($parsed, true) . PHP_EOL . 'Expected: ' . var_export($expected, true) . PHP_EOL);
     throw new RuntimeException('Environment parser did not preserve supported dotenv values.');
 }
 
