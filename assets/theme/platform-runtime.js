@@ -89,8 +89,18 @@
       if (isHomeRoute && main && Array.isArray(data.blocks) && data.blocks.length && !document.querySelector('[data-velora-home-builder]')) {
         const wrapper = h('div', 'velora-homepage-builder');
         wrapper.setAttribute('data-velora-home-builder', 'true');
+        const makeEditable = (node, field) => {
+          if (adminPreview) {
+            node.contentEditable = 'true';
+            node.dataset.editField = field;
+            node.setAttribute('aria-label', 'Edit ' + field.replaceAll('_', ' '));
+            node.title = 'Click to edit ' + field.replaceAll('_', ' ');
+          }
+          return node;
+        };
         data.blocks.forEach((block) => {
           const section = h('section', 'velora-homepage-block velora-homepage-block--' + String(block.block_type || 'intro'));
+          section.dataset.blockId = String(block.id || '');
           if (adminPreview) {
             section.classList.add('velora-homepage-block--preview');
             section.append(h('span', 'velora-homepage-preview-status', String(block.status || 'published').toUpperCase() + ' PREVIEW'));
@@ -101,16 +111,25 @@
           Object.entries(options).forEach(([key, values]) => { if (values.includes(settings[key])) section.classList.add('velora-homepage-block--' + key + '-' + settings[key]); });
           if (settings.eyebrow_visible === false) section.classList.add('velora-homepage-block--hide-eyebrow');
           const content = h('div', 'velora-homepage-block__content');
-          if (block.eyebrow) content.append(h('p', 'velora-homepage-eyebrow', block.eyebrow));
-          if (block.title) content.append(h('h2', '', block.title));
-          if (block.body) content.append(h('p', 'velora-homepage-block__body', block.body));
-          if (block.button_label && safePath(block.button_url)) { const link = h('a', 'velora-homepage-button', block.button_label); link.href = block.button_url; content.append(link); }
+          if (block.eyebrow) content.append(makeEditable(h('p', 'velora-homepage-eyebrow', block.eyebrow), 'eyebrow'));
+          if (block.title) content.append(makeEditable(h('h2', '', block.title), 'title'));
+          if (block.body) content.append(makeEditable(h('p', 'velora-homepage-block__body', block.body), 'body'));
+          if (block.button_label && safePath(block.button_url)) { const link = makeEditable(h('a', 'velora-homepage-button', block.button_label), 'button_label'); link.href = block.button_url; if (adminPreview) link.addEventListener('click', (event) => event.preventDefault()); content.append(link); }
           if (settings.image_url && safePath(settings.image_url) && settings.image_alt) { const image = h('img', 'velora-homepage-block__image'); image.src = settings.image_url; image.alt = String(settings.image_alt); image.loading = 'lazy'; image.decoding = 'async'; const figure = h('figure', 'velora-homepage-block__media'); figure.append(image); section.append(figure); }
-          if (Array.isArray(settings.cards)) { const cards = h('div', 'velora-homepage-cards'); settings.cards.slice(0,8).forEach((item) => { if (!item || typeof item !== 'object') return; const card = h('article','velora-homepage-card'); if(item.image_url && safePath(item.image_url) && item.image_alt){const image=h('img','','');image.src=item.image_url;image.alt=String(item.image_alt);image.loading='lazy';card.append(image);} if(item.title)card.append(h('h3','',item.title));if(item.body)card.append(h('p','',item.body));if(item.button_label&&safePath(item.url)){const link=h('a','velora-homepage-button',item.button_label);link.href=item.url;card.append(link);}cards.append(card); }); if(cards.childElementCount)content.append(cards); }
+          if (Array.isArray(settings.cards)) { const cards = h('div', 'velora-homepage-cards'); settings.cards.slice(0,8).forEach((item) => { if (!item || typeof item !== 'object') return; const card = h('article','velora-homepage-card'); if(item.image_url && safePath(item.image_url) && item.image_alt){const image=h('img','','');image.src=item.image_url;image.alt=String(item.image_alt);image.loading='lazy';card.append(image);} if(item.title)card.append(makeEditable(h('h3','',item.title),'card_title_'+cards.childElementCount));if(item.body)card.append(makeEditable(h('p','',item.body),'card_body_'+cards.childElementCount));if(item.button_label&&safePath(item.url)){const link=h('a','velora-homepage-button',item.button_label);link.href=item.url;card.append(link);}cards.append(card); }); if(cards.childElementCount)content.append(cards); }
           section.append(content);
           wrapper.append(section);
         });
         main.prepend(wrapper);
+        if (adminPreview) {
+          wrapper.addEventListener('input', (event) => {
+            const target = event.target.closest && event.target.closest('[data-edit-field]');
+            const section = target && target.closest('[data-block-id]');
+            if (!target || !section || window.parent === window) return;
+            window.parent.postMessage({ type: 'velora-homepage-preview-edit', blockId: section.dataset.blockId, field: target.dataset.editField, value: target.textContent }, location.origin);
+          });
+          window.dispatchEvent(new CustomEvent('velora-homepage-preview-ready', { detail: { count: data.blocks.length } }));
+        }
       }
       const chrome = data.chrome && typeof data.chrome === 'object' ? data.chrome : {};
       const headerConfig = chrome.header || {};
