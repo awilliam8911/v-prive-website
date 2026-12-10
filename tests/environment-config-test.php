@@ -3,6 +3,24 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/database.php';
 
+$root = dirname(__DIR__);
+$privateRules = file_get_contents($root . '/velora-private/.htaccess');
+$rootRules = file_get_contents($root . '/.htaccess');
+$rootIgnore = file_get_contents($root . '/.gitignore');
+$privateIgnore = file_get_contents($root . '/velora-private/.gitignore');
+if (!is_string($privateRules) || !preg_match('/Require\\s+all\\s+denied/i', $privateRules)) {
+    throw new RuntimeException('Private directory HTTP access denial is missing.');
+}
+if (!is_string($rootRules) || !str_contains($rootRules, '(^|/)\\.(?!well-known')) {
+    throw new RuntimeException('Root Apache rules do not deny dotfile requests.');
+}
+if (!is_string($rootIgnore) || !str_contains($rootIgnore, '/velora-private/.env') || !str_contains($rootIgnore, '.env')) {
+    throw new RuntimeException('Root Git ignore rules do not protect environment secrets.');
+}
+if (!is_string($privateIgnore) || !str_contains($privateIgnore, '.env') || !str_contains($privateIgnore, '!.env.example')) {
+    throw new RuntimeException('Private Git ignore rules do not protect .env while retaining its example.');
+}
+
 $parsed = velora_env_parse("\xEF\xBB\xBF# comment\nAPP_ENV=staging\nexport QUOTED=\"hello world\" # note\nSINGLE='literal # value'\nESCAPED=\"line\\nnext\"\nEMPTY=\n");
 $expected = [
     'APP_ENV' => 'staging',
@@ -78,6 +96,14 @@ try {
     if (velora_env_bool('VELORA_APP_DEBUG', true) !== false) {
         throw new RuntimeException('Strict boolean environment parsing failed.');
     }
+    putenv('VELORA_BAD_BOOL=maybe');
+    try {
+        velora_env_bool('VELORA_BAD_BOOL');
+        throw new RuntimeException('Invalid boolean environment values were accepted.');
+    } catch (RuntimeException $e) {
+        if ($e->getMessage() === 'Invalid boolean environment values were accepted.') throw $e;
+    }
+    putenv('VELORA_BAD_BOOL');
     $db = velora_db_config();
     if (($db['host'] ?? null) !== '127.0.0.1'
         || ($db['database'] ?? null) !== 'velora_env_test'
