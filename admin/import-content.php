@@ -31,7 +31,7 @@ if (is_string($faqRaw) && class_exists(DOMDocument::class)) {
 }
 $serviceSourceCount=count(glob($root.'/service/*/index.php')?:[]);
 $staticPageSourceCount=0;
-$staticExcluded=['admin','assets','database','docs','includes','model','service','scripts','tests','uploads','velora-private','.github','models','services','faq','booking','contact','login','register','member','password-reset','locations','api','.well-known'];
+$staticExcluded=['admin','assets','database','docs','includes','model','service','scripts','tests','uploads','velora-private','.github','models','language','services','faq','booking','contact','login','register','member','password-reset','locations','api','.well-known'];
 $staticIterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root,FilesystemIterator::SKIP_DOTS));
 foreach($staticIterator as $entry) if($entry->isFile()&&strtolower($entry->getFilename())==='index.php') { $relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($entry->getPathname(),strlen($root)+1));$parts=explode('/',$relative);if(!in_array($parts[0],$staticExcluded,true))$staticPageSourceCount++; }
 $seoSourceCount=0;

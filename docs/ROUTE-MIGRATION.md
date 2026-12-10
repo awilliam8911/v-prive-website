@@ -35,6 +35,8 @@ The content importers now read the PHP route files. They deliberately preserve l
 
 The profile runtime continues to enforce SQL publication, consent, age and safeguarding checks. A PHP source file is import material; it is not a bypass around publication controls. The service runtime continues to respect SQL publication status.
 
+The legacy `/models/` directory and all 26 `/language/{slug}/` taxonomy routes are now served by `profile-directory.php`, which uses the same shared publication-gated SQL catalogue as `profiles-data.php`. The original `models/index.php` and `language/*/index.php` files remain design templates only: the renderer replaces every profile card from approved SQL records before sending HTML, and returns an empty noindex 503 response if the catalogue cannot be trusted. Direct renderer requests are denied, localized `/xx/models/` and `/xx/language/{slug}/` aliases use the same renderer, and the browser static-page hydrator/importer is prevented from restoring legacy static cards. The static page editor and page control centre exclude these taxonomy routes; manage them through profile publication and language attributes instead.
+
 ## Deployment notes
 
 Upload the release as a complete project snapshot, preserving the existing project-local `velora-private/` configuration and approved media. The PHP-first directory index means the new entry files take precedence even if a previous deployment's old `index.html` files remain on disk; the legacy extension redirects remain enabled. Verify the staging site before considering any manual cleanup of old files.

@@ -29,7 +29,7 @@ jobs:
         php-version: ["8.3", "8.4", "8.5", "8.6"]
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -38,12 +38,12 @@ jobs:
           coverage: none
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.x"
 
@@ -106,6 +106,8 @@ jobs:
         run: php tests/profile-content-import-test.php
       - name: Run profile publication and consent safeguard regression tests
         run: php tests/profile-publication-safeguard-test.php
+      - name: Run fail-closed profile directory rendering regression tests
+        run: php tests/profile-directory-rendering-test.php
       - name: Run profile detail attribute regression tests
         run: php tests/profile-details-test.php
       - name: Run FAQ and SEO import regression tests
@@ -256,7 +258,7 @@ jobs:
           fi
       - name: Upload verified cPanel source ZIP
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.php-version == '8.5'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: velora-prive-deployment-${{ github.sha }}
           path: ${{ runner.temp }}/velora-prive-deployment-${{ github.sha }}.zip

@@ -20,6 +20,9 @@ AddType font/woff2 .woff2
   # Canonicalize direct requests for directory entry scripts to clean URLs.
   RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.php(?:[\s?]|$) [NC]
   RewriteRule ^(.*/)?index\.php$ /$1 [R=301,L,NE]
+  # Source directory templates contain legacy profile cards; never expose them as standalone files.
+  RewriteRule ^models/index\.php(?:/.*)?$ - [F,L,NC]
+  RewriteRule ^language/[a-z0-9-]+/index\.php(?:/.*)?$ - [F,L,NC]
   # Profile source snapshots are import-only; never serve them directly if canonicalization is bypassed.
   RewriteRule ^model/[a-z0-9-]+/index\.php$ - [F,L,NC]
   # Keep the PHP-generated sitemap endpoint canonical for crawlers and robots.txt.
@@ -33,6 +36,10 @@ AddType font/woff2 .woff2
   RewriteRule ^velora-private(?:/|$) - [F,L,NC]
   RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]
   RewriteRule ^(?:config|database|tests|scripts|docs|includes)/ - [F,L,NC]
+
+  # Legacy profile directory pages are templates only; serve their SQL-gated HTML renderer.
+  RewriteRule ^models/?$ profile-directory.php?mode=models [QSA,L,NC]
+  RewriteRule ^language/([a-z0-9-]+)/?$ profile-directory.php?mode=language&slug=$1 [QSA,L,NC]
 
   # Locale-prefixed public routes map to the existing route while preserving the browser URL.
   RewriteRule ^([a-z]{2}(?:-[a-z]{2})?)/?$ index.php?lang=$1 [QSA,L,NC]

@@ -5,7 +5,7 @@ $admin=file_get_contents($root.'/admin/profile-details.php');
 $schema=file_get_contents($root.'/database/migrations/006_profile_source_import.sql');
 $importer=file_get_contents($root.'/includes/content-import.php');
 $renderer=file_get_contents($root.'/profile-view.php');
-$directory=file_get_contents($root.'/profiles-data.php');
+$directory=file_get_contents($root.'/profiles-data.php')."\n".file_get_contents($root.'/includes/public-profile-catalogue.php');
 $site=file_get_contents($root.'/assets/theme/site.js');
 $filters=file_get_contents($root.'/assets/theme/velora-features.js');
 foreach([

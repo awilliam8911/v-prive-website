@@ -335,8 +335,9 @@
 // SQL-backed static page content loads before profile cards so the homepage remains consistent.
 (() => {
   const path = window.location.pathname.replace(/\/+$/, '/') || '/';
-  const blocked = ['/model/','/service/','/models/','/services/','/faq/','/booking/','/contact/','/login/','/register/','/member/','/locations/','/admin/'];
-  if (blocked.some((prefix) => path.startsWith(prefix))) {
+  const routeWithoutLocale = path.replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/)/i, '/') || '/';
+  const blocked = ['/model/','/service/','/models/','/language/','/services/','/faq/','/booking/','/contact/','/login/','/register/','/member/','/locations/','/admin/'];
+  if (blocked.some((prefix) => routeWithoutLocale.startsWith(prefix))) {
     window.veloraStaticPageReady = Promise.resolve(false);
     return;
   }
