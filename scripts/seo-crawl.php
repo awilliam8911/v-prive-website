@@ -36,9 +36,9 @@ function velora_seo_normalize(string $url,string $base):?string{
 function velora_seo_fetch(array $cfg,string $url):array{
  $host=$cfg['_host'];$ip=velora_seo_public_ip($host);$current=$url;$redirects=0;
  while(true){
-  $body='';$ch=curl_init($current);if($ch===false)throw new RuntimeException('SEO crawler HTTP client could not start.');
+  $body='';$location='';$ch=curl_init($current);if($ch===false)throw new RuntimeException('SEO crawler HTTP client could not start.');
   curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>false,CURLOPT_HEADER=>false,CURLOPT_HEADERFUNCTION=>static function($ch,string $line)use(&$location):int{if(stripos($line,'Location:')===0)$location=trim(substr($line,9));return strlen($line);},CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>$cfg['_timeout'],CURLOPT_FOLLOWLOCATION=>false,CURLOPT_MAXREDIRS=>0,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_RESOLVE=>[$host.':'.$cfg['_port'].':'.$ip],CURLOPT_WRITEFUNCTION=>static function($ch,string $chunk)use(&$body,$cfg):int{if(strlen($body)+strlen($chunk)>(int)$cfg['_max_bytes'])return 0;$body.=$chunk;return strlen($chunk);}]);
-  $ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$location='';$error=curl_error($ch);curl_close($ch);
+  $ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$error=curl_error($ch);curl_close($ch);
   if($ok===false)throw new RuntimeException('SEO crawler request failed or response exceeded the configured size cap: '.substr($error,0,300));
   if($status>=300&&$status<400){
    if($redirects++>=5)throw new RuntimeException('Redirect chain exceeded five hops.');
