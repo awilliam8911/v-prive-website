@@ -120,12 +120,19 @@ $templateCard = null;
 foreach ($profileList->childNodes as $child) {
     if ($child instanceof DOMElement && strtolower($child->tagName) === 'li') { $templateCard = $child; break; }
 }
-$makeCard = static function (array $profile) use ($dom, $xpath, $templateCard, $existingCards): DOMElement {
+$makeCard = static function (array $profile) use ($dom, $xpath, $templateCard, $existingCards, $slugify): DOMElement {
     $slug = (string)$profile['slug'];
     $card = isset($existingCards[$slug]) ? $existingCards[$slug]->cloneNode(true) : ($templateCard ? $templateCard->cloneNode(true) : $dom->createElement('li'));
     if (!$card instanceof DOMElement) $card = $dom->createElement('li');
 
-    $card->setAttribute('class', 'wp-block-post model type-model status-publish hentry has-post-thumbnail');
+    $classes = ['wp-block-post', 'model', 'type-model', 'status-publish', 'hentry', 'has-post-thumbnail'];
+    foreach (['gender', 'eyes', 'hair', 'language', 'service'] as $attributeKey) {
+        foreach (($profile['attributes'][$attributeKey] ?? []) as $attributeValue) {
+            $token = $slugify((string)$attributeValue);
+            if ($token !== '') $classes[] = $attributeKey . '-' . $token;
+        }
+    }
+    $card->setAttribute('class', implode(' ', array_values(array_unique($classes))));
     $card->setAttribute('data-profile-slug', $slug);
     foreach ($card->getElementsByTagName('a') as $link) $link->setAttribute('href', '/model/' . rawurlencode($slug) . '/');
 
