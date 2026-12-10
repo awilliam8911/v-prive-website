@@ -4,7 +4,7 @@ require_once __DIR__.'/includes/database.php';
 header('Content-Type: application/xml; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: public, max-age=900');
-$base='https://www.velorapriveag.com';
+$base=velora_app_url();
 function sitemap_xml(string $v):string{return htmlspecialchars($v,ENT_XML1|ENT_QUOTES,'UTF-8');}
 $urls=[];
 $static=@file_get_contents(__DIR__.'/sitemap.xml');
