@@ -51,11 +51,13 @@ foreach ([
 ] as $needle) {
     if (!str_contains($renderer, $needle)) throw new RuntimeException('Fail-closed directory renderer missing: ' . $needle);
 }
+$modelsTemplateDeny = strpos($rules, 'RewriteRule ^models/index\\.php(?:/.*)?$ - [F,L,NC]');
+$languageTemplateDeny = strpos($rules, 'RewriteRule ^language/[a-z0-9-]+/index\\.php(?:/.*)?$ - [F,L,NC]');
 $modelsRule = strpos($rules, 'RewriteRule ^models/?$ profile-directory.php?mode=models');
 $languageRule = strpos($rules, 'RewriteRule ^language/([a-z0-9-]+)/?$ profile-directory.php?mode=language');
 $localeRule = strpos($rules, 'RewriteRule ^([a-z]{2}(?:-[a-z]{2})?)/(.+)$ localized-route.php');
 $cmsRule = strpos($rules, 'RewriteRule ^([a-z0-9][a-z0-9/-]*)/?$ page-route.php');
-if ($modelsRule === false || $languageRule === false || $localeRule === false || $cmsRule === false
+if ($modelsTemplateDeny === false || $languageTemplateDeny === false || $modelsRule === false || $languageRule === false || $localeRule === false || $cmsRule === false
     || $modelsRule > $localeRule || $languageRule > $localeRule || $modelsRule > $cmsRule || $languageRule > $cmsRule) {
     throw new RuntimeException('Models and language directories must route through the gated renderer before CMS fallback.');
 }
