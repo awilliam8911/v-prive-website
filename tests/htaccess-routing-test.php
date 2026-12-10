@@ -10,7 +10,7 @@ $sitemap = strpos($rules, 'RewriteRule ^sitemap\\.xml$ /sitemap.php [R=301,L]');
 $duplicateSitemapRewrite = strpos($rules, 'RewriteRule ^sitemap\\.xml$ sitemap.php [L]');
 $robots = strpos($rules, 'RewriteRule ^robots\\.txt$ /robots.php [L]');
 if ($sitemap === false || $duplicateSitemapRewrite !== false || $robots === false) {
-    throw new RuntimeException('The XML sitemap must be served internally without a redirect to the PHP implementation.');
+    throw new RuntimeException('The sitemap alias and environment-aware robots endpoint must preserve their canonical routing behavior.');
 }
 
 $protected = strpos($rules, 'RewriteRule ^(?:config|database|tests|scripts|docs|includes)/ - [F,L,NC]');
