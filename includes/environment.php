@@ -134,6 +134,34 @@ function velora_env(string $key, ?string $default = null): ?string
 }
 
 /** Parse a strict boolean environment setting without PHP truthiness surprises. */
+/**
+ * Read a non-empty string value, falling back to a legacy private config value.
+ */
+function velora_env_value(string $key, ?string $default = null): ?string
+{
+    $value = velora_env($key);
+    return $value === null || trim($value) === '' ? $default : $value;
+}
+
+/**
+ * Read a bounded integer setting. Invalid or out-of-range values fail closed.
+ */
+function velora_env_int(string $key, int $default, int $minimum, int $maximum): int
+{
+    if ($minimum > $maximum) {
+        throw new InvalidArgumentException('Invalid environment integer bounds.');
+    }
+    $value = velora_env_value($key);
+    if ($value === null) {
+        return $default;
+    }
+    $parsed = filter_var($value, FILTER_VALIDATE_INT);
+    if ($parsed === false || $parsed < $minimum || $parsed > $maximum) {
+        throw new RuntimeException('Environment setting ' . $key . ' must be an integer between ' . $minimum . ' and ' . $maximum . '.');
+    }
+    return $parsed;
+}
+
 function velora_env_bool(string $key, bool $default = false): bool
 {
     $value = velora_env($key);
