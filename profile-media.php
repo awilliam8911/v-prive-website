@@ -128,5 +128,5 @@ header('Content-Disposition: inline; filename="profile-image.' . ($mime === 'ima
 header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store, max-age=0');
-header('Content-Security-Policy: default-src 'none'; sandbox');
+header("Content-Security-Policy: default-src 'none'; sandbox");
 if ($method === 'GET') readfile($file);
