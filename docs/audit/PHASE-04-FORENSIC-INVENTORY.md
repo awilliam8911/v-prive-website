@@ -1,0 +1,123 @@
+# Phase 04 — Repository forensic inventory and current acceptance findings
+
+**Audit date:** 10 December 2026  
+**Repository:** awilliam8911/v-prive-website  
+**Audited ref:** main at 713f6e9f77ff7fa5ec404f1fc84976f911c9221e  
+**Method:** GitHub recursive Git tree inventory, PR metadata review, workflow-run review, and targeted source inspection of routing, bootstrap/configuration, database installation, deployment and release documentation.
+
+## 1. Exact tracked-tree inventory
+
+The recursive Git tree for the audited commit was complete (GitHub returned truncated=false):
+
+- 955 tree entries in total.
+- 828 tracked file blobs.
+- 127 directory entries.
+
+| File type | Count |
+|---|---:|
+| PHP | 304 |
+| WebP | 358 |
+| JPEG/JPG | 44 |
+| SQL | 38 |
+| Markdown | 27 |
+| JavaScript | 18 |
+| CSS | 7 |
+| HTML | 5 |
+| PNG | 4 |
+| JSON | 4 |
+| YAML workflow files | 2 |
+| .gitignore | 2 |
+| .htaccess | 5 |
+| WOFF2 | 3 |
+| ICO | 2 |
+| WEBM | 1 |
+| TXT | 1 |
+| Python | 1 |
+| XML | 1 |
+| .example | 1 |
+| **Total** | **828** |
+
+The counts are from the committed Git tree. They do not include ignored server-only files, generated files, cPanel runtime files or populated private secrets.
+
+### Top-level file distribution
+
+| Top-level path | Files |
+|---|---:|
+| assets | 440 |
+| admin | 61 |
+| root-level files | 39 |
+| database | 38 |
+| model | 35 |
+| language | 26 |
+| includes | 25 |
+| tests | 79 |
+| docs | 28 |
+| scripts | 15 |
+| velora-private | 9 |
+| Other top-level route/content folders | 33 |
+
+The tree includes 35 model profile folders/routes. The route architecture document records 88 public PHP entry routes: 35 model, 26 language, 10 service and 17 other public routes. Five HTML files are retained intentionally.
+
+## 2. Pull-request disposition
+
+The repository returned 24 pull requests. Current state:
+
+- 20 merged.
+- 4 closed without merge: #1, #8, #11 and #12.
+- 0 open pull requests.
+- 0 open repository issues at the audit query.
+
+The four unmerged PRs are historical/superseded work. PR #1's remediation snapshot was reconciled through #2; #8 was superseded by #9; #11's staging preflight work was superseded by the later staging/readiness work in #13; #12's VIP catalogue changes were superseded by #13. They should not be merged or revived as-is.
+
+The prior PR register recorded 986 changed-file entries across PRs #1–#24. This is a count of per-PR changed-file records, not 986 unique repository paths; files may occur in multiple PRs.
+
+The latest merged PR is #24, which introduced includes/bootstrap.php and this architecture phase. The latest main commit at audit time is 713f6e9f77ff7fa5ec404f1fc84976f911c9221e.
+
+## 3. CI evidence at the audited main commit
+
+The following GitHub Actions runs for 713f6e9f77ff7fa5ec404f1fc84976f911c9221e completed successfully:
+
+- Project checks: run 48509660854.
+- Database installer integration: run 48509660798.
+
+The project workflow currently tests PHP 8.3, 8.4, 8.5 and 8.6, JavaScript syntax, PHP regression tests and project-data validation. The database workflow imports database/database.sql into an empty MySQL 8.0 database and validates the 35 migration records, checksum shape, foreign keys and selected schema invariants.
+
+This evidence does not certify the HostSailor cPanel environment, browser/device behavior, live mail delivery, cron jobs, actual private-directory permissions, backup restoration or independent penetration testing.
+
+## 4. Targeted source findings
+
+### Fixed in the accompanying routing/release hardening change
+
+1. Root .htaccess redirected /sitemap.xml to /sitemap.php with a permanent redirect. This was inconsistent with the canonical XML sitemap URL and with the later internal rewrite rule. The sitemap is now internally rewritten to sitemap.php.
+2. The generic CMS page fallback appeared before denial rules for several protected source/tooling directories. Nonexistent child paths could be consumed by the generic route before those denials. The protected-directory rules now precede the fallback.
+3. A regression test was added to assert the sitemap behavior and protected-path rule ordering, and the test is included in Project checks.
+4. docs/RELEASE-CHECKLIST.md contained obsolete database steps referencing schema.sql, seed.sql and migrations 002–020, conflicting with the current consolidated database/database.sql fresh-install bundle and migrations 001–035. It has been replaced with a current staged acceptance checklist.
+5. docs/TESTING.md described an obsolete PHP matrix and incomplete test coverage. It now reflects the current CI matrix and distinguishes CI from host acceptance.
+
+### Architecture and feature acceptance still requiring evidence or work
+
+- The CMS is not yet an unrestricted visual page builder. Rich block-specific layouts, comprehensive route previews, separate desktop/mobile navigation configuration, complete translated header/footer editing and broader editorial comparisons remain known gaps.
+- Translation catalogue and workflow code do not prove human-reviewed translation coverage or reciprocal hreflang on every dynamic route.
+- Authenticated SMTP is not implemented; current enquiry transport uses PHP mail().
+- S3-compatible replication is optional and disabled pending real provider settings and a restore rehearsal.
+- ClamAV is optional and depends on a reachable local daemon/socket.
+- Provider-specific WhatsApp/SMS delivery, inbound webhooks and Google Search Console require owner-selected accounts and credentials.
+- Legacy shared gallery migration to explicit profile/member grants remains an acceptance item.
+- Automatic legal erasure, independent penetration testing and full ASVS assessment remain open.
+- cPanel staging acceptance is still required for Apache/LiteSpeed rewrite behavior, PHP extensions, filesystem permissions, sessions, database grants, email, cron and browser/device behavior.
+
+## 5. Preservation and deployment constraints
+
+- Never import database/database.sql into a populated database. It is a fresh-install bundle only.
+- For an existing database, back up, inspect schema_migrations and apply only verified pending migrations.
+- Migration 006 is non-idempotent and must not be blindly rerun after partial failure.
+- Preserve the live velora-private/.env, MFA and backup-encryption keys, private media, member records and uploads.
+- Keep production untouched until staging acceptance and separate owner authorization.
+- Preserve the 35 model routes, the curated 24 directory cards and the twelve owner-selected VIP profiles as separate sets.
+- Keep all five payment methods and do not publish numeric prices.
+
+## 6. Scope limitation and next audit pass
+
+This report is a complete recursive **path inventory** and PR/workflow reconciliation, plus targeted source review. It is not a claim that every byte of all 828 files, every asset visually, every SQL migration against a real existing database, or every browser route has been individually inspected. GitHub's tree response supplies path, object type, blob SHA and size; it does not itself provide file contents.
+
+A true file-by-file implementation audit still requires reading every source blob and inspecting the actual deployment archive, then comparing it with the deployed cPanel files and database. Until that is done, do not label the repository fully code-complete or the site production-ready.
