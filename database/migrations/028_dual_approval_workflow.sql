@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS admin_approval_requests (
   target_type VARCHAR(80) NOT NULL,
   target_id VARCHAR(120) NOT NULL,
   payload_json MEDIUMTEXT NOT NULL,
+  payload_sha256 CHAR(64) NOT NULL,
   requested_by BIGINT UNSIGNED NOT NULL,
   approved_by BIGINT UNSIGNED NULL,
   status ENUM('pending','executed','rejected','expired','failed') NOT NULL DEFAULT 'pending',
