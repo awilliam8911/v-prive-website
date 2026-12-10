@@ -103,6 +103,8 @@ jobs:
         run: php tests/static-page-lifecycle-test.php
       - name: Run localized static page workflow tests
         run: php tests/static-page-localizations-test.php
+      - name: Run translated header and footer runtime tests
+        run: php tests/localized-chrome-test.php
       - name: Run profile location association regression tests
         run: php tests/admin-profile-locations-test.php
 
