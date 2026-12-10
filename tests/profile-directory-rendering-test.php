@@ -75,7 +75,7 @@ if (!str_contains($siteJs, 'routeWithoutLocale') || !str_contains($siteJs, "'/la
 if (!str_contains($staticAdmin, "route_path NOT LIKE 'language/%'") || !str_contains($staticAdmin, "route_path<>'models'")
     || !str_contains($pageManagement, "route_path NOT LIKE 'language/%'")
     || !str_contains($pageTranslations, "route_path NOT LIKE 'language/%'")
-    || !str_contains($controlCentre, "route_path NOT LIKE 'language/%'")) {
+    || !str_contains($controlCentre, "route_path NOT LIKE 'language/%'") || !str_contains($controlCentre, 'JOIN static_page_sources')) {
     throw new RuntimeException('Static page admin inventory and editors must exclude the gated model/language directories.');
 }
 if (!str_contains($importer, "'models','language','services'") || !str_contains($importAdmin, "'models','language','services'")) {
