@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/includes/database.php';
+require_once __DIR__ . '/includes/seo-meta.php';
 function velora_service_404(): never { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); echo 'Service not found.'; exit; }
 $slug=trim((string)($_GET['slug']??''));
 if(!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$slug))velora_service_404();
@@ -60,5 +61,22 @@ if(!empty($service['image_path'])){
     $image=$xpath->query('.//img',$main)->item(0);
     if($image){$image->setAttribute('src',(string)$service['image_path']);$image->setAttribute('alt',(string)$service['name']);}
 }
+$serviceDescription = velora_seo_plain_text((string)($service['description'] ?? ''), 320);
+if ($serviceDescription === '') $serviceDescription = 'Explore the published ' . (string)$service['name'] . ' service from Velora Privé.';
+$serviceCanonical = velora_app_url() . '/service/' . rawurlencode($slug) . '/';
+$serviceImage = trim((string)($service['image_path'] ?? ''));
+if ($serviceImage !== '' && str_starts_with($serviceImage, '/') && !str_starts_with($serviceImage, '//') && !str_contains($serviceImage, '..')) $serviceImage = velora_app_url() . $serviceImage;
+else $serviceImage = '';
+$serviceSeo = [
+    'title' => (string)$service['name'] . ' | Velora Privé',
+    'description' => $serviceDescription,
+    'canonical_url' => $serviceCanonical,
+    'robots' => 'index,follow',
+    'og_type' => 'website',
+    'og_image' => $serviceImage,
+];
+$serviceSeo = array_merge($serviceSeo, velora_seo_route_overrides($pdo, 'service/' . $slug));
+velora_seo_apply_document($dom, $serviceSeo);
+
 header('Content-Type: text/html; charset=utf-8');
 echo $dom->saveHTML();
