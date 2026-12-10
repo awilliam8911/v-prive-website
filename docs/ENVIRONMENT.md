@@ -30,6 +30,8 @@ Do not create a separate application or `velora-private` folder beside the proje
 6. Create the private media and backup directories at absolute paths outside `public_html`, owned by the cPanel account, with **0700** permissions. Do not place private uploads or backups in public folders.
 7. Never upload, commit, email or screenshot a populated `.env`. Deployment archives contain only `.env.example`.
 
+When `VELORA_APP_ENV` is `staging`, `development` or `test`, the dynamic `/robots.txt` policy returns `Disallow: /` and an `X-Robots-Tag: noindex, nofollow` header. Only `production` serves the production robots policy. The sitemap endpoint uses `VELORA_APP_URL` as its canonical origin.
+
 The loader is a small non-executing PHP parser suitable for shared hosting. It rejects malformed or duplicate keys, null bytes, symlinks and unsafe file permissions; it does not evaluate PHP, shell commands, variable interpolation or multiline values. Host-provided process environment values take precedence over `.env`.
 
 ## Supported environment variables
