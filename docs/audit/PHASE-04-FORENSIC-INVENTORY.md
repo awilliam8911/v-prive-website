@@ -67,7 +67,7 @@ The repository returned 24 pull requests. Current state:
 - 0 open pull requests.
 - 0 open repository issues at the audit query.
 
-The four unmerged PRs are historical/superseded work. PR #1's remediation snapshot was reconciled through #2; #8 was superseded by #9; #11's staging preflight work was superseded by the later staging/readiness work in #13; #12's VIP catalogue changes were superseded by #13. They should not be merged or revived as-is.
+The four unmerged PRs are historical/superseded work. PR #1's remediation snapshot was reconciled through #2; #8 was superseded by #9; #11's staging preflight work was superseded by the later staging/readiness work in #13; #12's VIP catalogue changes were superseded by #13. They should not be merged or revived as-is. After this inventory snapshot, follow-up remediation was opened as [PR #25](https://github.com/awilliam8911/v-prive-website/pull/25); its live CI and merge state supersede the zero-open-PR count recorded at the snapshot time.
 
 The prior PR register recorded 986 changed-file entries across PRs #1–#24. This is a count of per-PR changed-file records, not 986 unique repository paths; files may occur in multiple PRs.
 
