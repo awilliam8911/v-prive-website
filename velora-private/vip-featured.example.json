@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "angel",
+    "image": "/assets/uploads/2026/Angelphoto_2026-12-07_14-19-25.jpg",
+    "alt": "Angel"
+  },
+  {
+    "slug": "anna",
+    "image": "/assets/uploads/2026/Annaphoto_2026-12-07_14-19-19.jpg",
+    "alt": "Anna"
+  },
+  {
+    "slug": "chloe",
+    "image": "/assets/uploads/2026/Chloephoto_2026-12-07_14-19-39.jpg",
+    "alt": "Chloe"
+  },
+  {
+    "slug": "ella",
+    "image": "/assets/uploads/2026/Ellaphoto_2026-12-07_14-14-56.jpg",
+    "alt": "Ella"
+  },
+  {
+    "slug": "emily",
+    "image": "/assets/uploads/2026/Emilyphoto_2026-12-07_14-20-04.jpg",
+    "alt": "Emily"
+  },
+  {
+    "slug": "emma",
+    "image": "/assets/uploads/2026/Emmaphoto_2026-12-07_14-19-13.jpg",
+    "alt": "Emma"
+  },
+  {
+    "slug": "jenny",
+    "image": "/assets/uploads/2026/Jennyphoto_2026-12-07_14-20-18.jpg",
+    "alt": "Jenny"
+  },
+  {
+    "slug": "lizzy",
+    "image": "/assets/uploads/2026/Lizzyphoto_2026-12-07_14-20-11.jpg",
+    "alt": "Lizzy"
+  },
+  {
+    "slug": "monica",
+    "image": "/assets/uploads/2026/Monicaphoto_2026-12-07_14-19-36.jpg",
+    "alt": "Monica"
+  },
+  {
+    "slug": "nicole",
+    "image": "/assets/uploads/2026/Nicolephoto_2026-12-07_14-20-00.jpg",
+    "alt": "Nicole"
+  },
+  {
+    "slug": "nina",
+    "image": "/assets/uploads/2026/Ninaphoto_2026-12-07_14-19-07.jpg",
+    "alt": "Nina"
+  },
+  {
+    "slug": "tina",
+    "image": "/assets/uploads/2026/Tinaphoto_2026-12-07_14-19-48.jpg",
+    "alt": "Tina"
+  }
+]
