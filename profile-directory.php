@@ -60,8 +60,10 @@ if (!$profileList instanceof DOMElement) {
 
 $catalogue = ['managed' => false, 'profiles' => []];
 $catalogueError = false;
+$pdo = null;
 try {
-    $catalogue = velora_public_profile_catalogue(velora_db());
+    $pdo = velora_db();
+    $catalogue = velora_public_profile_catalogue($pdo);
     if (empty($catalogue['managed'])) $catalogueError = true;
 } catch (Throwable $e) {
     error_log('Fail-closed profile directory unavailable: ' . $e->getMessage());
@@ -258,7 +260,7 @@ $seo = [
     'robots' => $catalogueError ? 'noindex,nofollow' : (!$profiles ? 'noindex,follow' : 'index,follow'),
     'og_type' => 'website',
 ];
-$seo = array_merge($seo, velora_seo_route_overrides(velora_db(), $seoRoute));
+if ($pdo instanceof PDO) $seo = array_merge($seo, velora_seo_route_overrides($pdo, $seoRoute));
 velora_seo_apply_document($dom, $seo);
 
 if ($catalogueError) http_response_code(503);
