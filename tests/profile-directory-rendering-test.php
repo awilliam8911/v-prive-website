@@ -30,11 +30,11 @@ foreach (['includes/public-profile-catalogue.php', 'velora_public_profile_catalo
 foreach ([
     'includes/public-profile-catalogue.php',
     'velora_public_profile_catalogue',
-    "empty($catalogue['managed'])",
-    "empty($profile['directory_visible'])",
-    "str_starts_with($image, '/assets/uploads/')",
-    "str_starts_with($image, '/uploads/media/')",
-    "while ($profileList->firstChild) $profileList->removeChild($profileList->firstChild)",
+    "empty(\$catalogue['managed'])",
+    "empty(\$profile['directory_visible'])",
+    "str_starts_with(\$image, '/assets/uploads/')",
+    "str_starts_with(\$image, '/uploads/media/')",
+    "while (\$profileList->firstChild) \$profileList->removeChild(\$profileList->firstChild)",
     'velora_seo_route_overrides',
     "Cache-Control: private, no-store, max-age=0",
     "noindex,nofollow"
