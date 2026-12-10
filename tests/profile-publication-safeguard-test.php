@@ -15,6 +15,8 @@ foreach([
  [$view,"trim((string)\$profile['age_statement']) === ''",'age evidence gate'],
  [$view,"\$profile['availability'] === 'not_listed'",'availability gate'],
  [$view,'if (!$profile','missing profile denial'],
+ [$view,'if(!$validMedia)velora_profile_404();','profile route requires an active public photo'],
+ [$data,'public_pm.profile_id=p.id','directory and VIP data require an active public photo'],
  [$view,"\$verifiedAgeValues = \$profileAttributes['age'] ?? [];",'route requires age evidence'],
  [$view,"s.record_type IN ('identity_check','age_check','written_consent','image_release')",'route requires four evidence types'],
  [$view,"record_type='withdrawal'",'verified withdrawal blocks public profile route'],
