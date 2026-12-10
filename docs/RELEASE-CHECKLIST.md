@@ -48,11 +48,11 @@ Use this checklist against the exact reviewed commit deployed to **staging**. A 
 ## 5. Public routes, model catalogue and VIP preservation
 
 - [ ] Confirm all 35 existing model profile routes/folders remain available to the importer and route resolver.
-- [ ] Preserve the original 24 curated directory cards unless the owner approves a specific change.
+- [ ] Preserve all 24 curated directory source records in the protected manifest; public directory cards must be rendered only from approved profile API records.
 - [ ] Preserve the twelve owner-selected VIP homepage profiles: Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina.
 - [ ] Verify the separate twelve-card homepage “Our Models” selection, VIP selection and 24-card directory selection are independently controlled in Super Admin and rendered only from the publication-gated profile API.
-- [ ] Treat the twelve VIP cards, 24 directory cards and 35 profile routes as separate sets. Do not automatically publish every profile or add all profiles to curated lists.
-- [ ] Run only the targeted 12-profile VIP refresh when that is the intended operation; do not substitute a full catalogue refresh.
+- [ ] Treat the twelve VIP profiles, twelve homepage “Our Models” profiles, 24 directory profiles and 35 profile routes as four separate sets. Do not automatically publish every profile or add all profiles to curated lists.
+- [ ] Verify VIP, homepage and directory placement flags independently in Super Admin; use a targeted 12-profile VIP import only when intended and do not substitute a full catalogue refresh.
 - [ ] Compare imported profile counts, source snapshots, photo associations, route slugs and owner-edited exclusions before and after import.
 - [ ] A profile must not become public until its publication state, verified numeric age of at least 18, written publication consent, image-release scope, active approved public photo, safeguarding evidence and reviewed availability satisfy the current publication gates.
 - [ ] Verify withdrawal/takedown behavior and confirm removed owner content is not restored by a later importer run.
