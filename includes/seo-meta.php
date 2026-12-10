@@ -79,12 +79,14 @@ function velora_seo_upsert_meta(DOMDocument $dom, DOMElement $head, string $attr
 {
     if ($value === '') return;
     $node = null;
+    $duplicates = [];
     foreach ($head->getElementsByTagName('meta') as $candidate) {
         if (strcasecmp($candidate->getAttribute($attribute), $key) === 0) {
-            $node = $candidate;
-            break;
+            if (!$node) $node = $candidate;
+            else $duplicates[] = $candidate;
         }
     }
+    foreach ($duplicates as $duplicate) $duplicate->parentNode?->removeChild($duplicate);
     if (!$node) {
         $node = $dom->createElement('meta');
         $node->setAttribute($attribute, $key);
@@ -127,10 +129,15 @@ function velora_seo_apply_document(DOMDocument $dom, array $metadata): void
         && !empty($canonicalParts['host']) && !isset($canonicalParts['user']) && !isset($canonicalParts['pass'])
         && !isset($canonicalParts['query']) && !isset($canonicalParts['fragment'])) {
         $link = null;
+        $duplicateLinks = [];
         foreach ($head->getElementsByTagName('link') as $candidate) {
             $rels = preg_split('/\\s+/', strtolower(trim($candidate->getAttribute('rel')))) ?: [];
-            if (in_array('canonical', $rels, true)) { $link = $candidate; break; }
+            if (in_array('canonical', $rels, true)) {
+                if (!$link) $link = $candidate;
+                else $duplicateLinks[] = $candidate;
+            }
         }
+        foreach ($duplicateLinks as $duplicate) $duplicate->parentNode?->removeChild($duplicate);
         if (!$link) {
             $link = $dom->createElement('link');
             $link->setAttribute('rel', 'canonical');
