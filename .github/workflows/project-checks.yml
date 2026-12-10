@@ -20,7 +20,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
   database-install:
     name: MySQL 8.0 — complete fresh-install import
     runs-on: ubuntu-latest
@@ -266,6 +265,8 @@ jobs:
           test "$placeholder" = "0"
           public_address="$("${mysql_cmd[@]}" --execute="SELECT IF(JSON_UNQUOTE(JSON_EXTRACT(published_json,'$.footer.address'))='',1,0) FROM site_chrome_config WHERE id=1")"
           test "$public_address" = "1"
+
+  validate:
     name: PHP ${{ matrix.php-version }} — syntax, tests and project data
     runs-on: ubuntu-latest
     strategy:
