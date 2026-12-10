@@ -78,4 +78,4 @@ if (!str_contains($master, 'TARGET: a newly created, EMPTY database')) {
     throw new RuntimeException('The fresh-database-only safety warning is missing.');
 }
 
-echo "Consolidated database installer passed: schema + seed + all 35 source migrations, exact bodies and SHA-256 registrations.\n";
+echo "Consolidated database installer passed: schema + seed + all 36 source migrations, exact bodies and SHA-256 registrations.\n";
