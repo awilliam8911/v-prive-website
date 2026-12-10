@@ -15,6 +15,10 @@ $staticEndpoint = $read('static-page-data.php');
 $siteJs = $read('assets/theme/site.js');
 $importer = $read('includes/content-import.php');
 $importAdmin = $read('admin/import-content.php');
+$staticAdmin = $read('admin/static-pages.php');
+$pageManagement = $read('admin/page-management.php');
+$pageTranslations = $read('admin/static-page-localizations.php');
+$controlCentre = $read('admin/control-centre.php');
 foreach ([
     "p.profile_status='published'",
     'p.consent_confirmed=1',
@@ -63,6 +67,12 @@ if (!str_contains($staticEndpoint, "str_starts_with(\$route,'language/')") || !s
 }
 if (!str_contains($siteJs, 'routeWithoutLocale') || !str_contains($siteJs, "'/language/'") || !str_contains($siteJs, 'routeWithoutLocale.startsWith(prefix)')) {
     throw new RuntimeException('Browser static-page hydration must not overwrite gated language/model directories, including locale-prefixed routes.');
+}
+if (!str_contains($staticAdmin, "route_path NOT LIKE 'language/%'") || !str_contains($staticAdmin, "route_path<>'models'")
+    || !str_contains($pageManagement, "route_path NOT LIKE 'language/%'")
+    || !str_contains($pageTranslations, "route_path NOT LIKE 'language/%'")
+    || !str_contains($controlCentre, "route_path NOT LIKE 'language/%'")) {
+    throw new RuntimeException('Static page admin inventory and editors must exclude the gated model/language directories.');
 }
 if (!str_contains($importer, "'models','language','services'") || !str_contains($importAdmin, "'models','language','services'")) {
     throw new RuntimeException('Future static-page imports must exclude dynamic language directory routes.');
