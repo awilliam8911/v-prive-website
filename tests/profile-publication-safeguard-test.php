@@ -7,6 +7,8 @@ $safeguarding=file_get_contents($root.'/admin/private-media.php');
 $data=file_get_contents($root.'/profiles-data.php');
 $home=file_get_contents($root.'/index.html');
 $runtime=file_get_contents($root.'/assets/theme/platform-runtime.js');
+$sitemap=file_get_contents($root.'/sitemap.php');
+$gallery=file_get_contents($root.'/includes/member-gallery.php');
 foreach([
  [$view,"\$profile['profile_status'] !== 'published'",'published-only profile route'],
  [$view,"empty(\$profile['consent_confirmed'])",'consent gate'],
@@ -21,7 +23,9 @@ foreach([
  [$view,'s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL','route requires verified reviewer evidence'],
  [$admin,'Publishing requires clean, verified identity, age, written-consent and public image-release evidence','admin evidence gate'],
  [$safeguarding,'public profile','public consent scope guidance'],
- [$safeguarding,"$recordMeta['record_type']==='withdrawal'",'verified withdrawal triggers emergency takedown'],
+ [$safeguarding,"\$recordMeta['record_type']==='withdrawal'",'verified withdrawal triggers emergency takedown'],
+ [$sitemap,"record_type='withdrawal'",'verified withdrawal blocks sitemap'],
+ [$gallery,"record_type='withdrawal'",'verified withdrawal blocks member gallery access'],
  [$safeguarding,"access_status='revoked'",'withdrawal revokes member gallery grants'],
  [$safeguarding,"status='withdrawn'",'withdrawal hides private gallery items'],
  [$data,"sm.scan_status='clean'",'public data clean scan gate'],
