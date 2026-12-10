@@ -11,10 +11,35 @@ function member_session_start(): void {
 function member_private_dir(): string {
     $config = require __DIR__ . '/member-config.php';
     $configured = trim((string)($config['private_dir'] ?? ''));
-    if ($configured !== '' && !str_starts_with($configured, DIRECTORY_SEPARATOR)) throw new RuntimeException('private_dir must be an absolute path.');
-    $dir = $configured !== '' ? $configured : __DIR__ . '/.private';
-    if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) throw new RuntimeException('Private storage is unavailable.');
-    return $dir;
+    if ($configured !== '' && !str_starts_with($configured, DIRECTORY_SEPARATOR)) {
+        throw new RuntimeException('VELORA_PRIVATE_DIR must be an absolute path.');
+    }
+    $privateRoot = realpath(dirname(__DIR__) . '/velora-private');
+    if ($privateRoot === false || !is_dir($privateRoot) || is_link(dirname(__DIR__) . '/velora-private')) {
+        throw new RuntimeException('Project-local private storage is unavailable.');
+    }
+    $dir = $configured !== '' ? $configured : $privateRoot . DIRECTORY_SEPARATOR . 'member-data';
+    if (is_link($dir)) throw new RuntimeException('Member storage cannot be a symbolic link.');
+    if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
+        throw new RuntimeException('Private member storage is unavailable.');
+    }
+    $real = realpath($dir);
+    if ($real === false || !is_dir($real) || is_link($dir)) {
+        throw new RuntimeException('Private member storage path is invalid.');
+    }
+    $documentRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string)$_SERVER['DOCUMENT_ROOT']) : false;
+    $insideDocumentRoot = $documentRoot !== false && ($real === $documentRoot || str_starts_with($real, rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR));
+    $insidePrivateRoot = $real === $privateRoot || str_starts_with($real, rtrim($privateRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR);
+    if ($insideDocumentRoot && !$insidePrivateRoot) {
+        throw new RuntimeException('Member storage inside the project must remain under the protected velora-private directory.');
+    }
+    if (DIRECTORY_SEPARATOR === '/') {
+        $permissions = fileperms($real);
+        if ($permissions === false || ($permissions & 0077) !== 0) {
+            throw new RuntimeException('Private member storage must use 0700 permissions.');
+        }
+    }
+    return $real;
 }
 function member_users_path(): string { return member_private_dir() . '/members.json'; }
 function member_decode_users(string $raw): array {
