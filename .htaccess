@@ -29,6 +29,10 @@ AddType font/woff2 .woff2
   RewriteRule ^journal/([a-z0-9-]+)/?$ blog-post.php?slug=$1 [QSA,L]
   RewriteRule ^model/([a-z0-9-]+)/?$ profile-view.php?slug=$1 [QSA,L,NC]
   RewriteRule ^service/([a-z0-9-]+)/?$ service-view.php?slug=$1 [QSA,L,NC]
+  # CMS-managed pages may use new routes that do not have a physical HTML directory.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^([a-z0-9][a-z0-9/-]*)/?$ page-route.php?slug=$1 [QSA,L,NC]
   RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]
   RewriteRule ^(?:config|database|tests|scripts|docs|includes)/ - [F,L,NC]
   RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.(?:htm|html)(?:[\s?]|$) [NC]
