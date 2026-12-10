@@ -2,7 +2,7 @@
 declare(strict_types=1);
 $root=dirname(__DIR__);
 $read=static function(string $path)use($root):string{$value=file_get_contents($root.'/'.$path);if($value===false)throw new RuntimeException('Missing source: '.$path);return $value;};
-$migration=$read('database/migrations/006_profile_source_import.sql');
+$migration=$read('database/migrations/006_profile_source_import.sql');$homepageMigration=$read('database/migrations/036_homepage_featured_profiles.sql');
 $importer=$read('includes/content-import.php');
 $importPage=$read('admin/import-content.php');
 $details=$read('admin/profile-details.php');
@@ -15,8 +15,8 @@ $directory=$read('profiles-data.php');
 $rewrite=$read('.htaccess');
 $site=$read('assets/theme/site.js');
 $checks=[
- [$migration,'legacy_review'],[$migration,'is_directory_visible'],[$migration,'profile_source_pages'],[$migration,'content_import_runs'],[$migration,'profile_source_media'],[$migration,'profile_attributes'],
- [$importer,"glob(\$root . '/model/*/index.php')"],[$importer,"'source_path'=>'model/' . \$slug . '/index.html'"],[$importer,'source_html'],[$importer,"'not_listed','legacy_review',:featured,:directory_visible,0"],[$importer,'INSERT IGNORE INTO profile_media'],[$importer,'profile_source_media'],[$importer,'is_excluded'],[$importer,'$directorySlugs'],[$importer,'$directoryAttributes'],[$importer,'profile_attributes'],[$importer,'$directoryImages'],[$importer,'$featuredImages'],[$importer,'$featuredSlugs'],[$importer,'is_featured'],[$importer,"'base'=>\$root"],[$importer,'$candidatePath'],[$importer,'velora-private/model-directory-source.example.html'],[$importer,'velora-private/vip-featured.example.json'],[$importer,'$vipManifestPath'],
+ [$migration,'legacy_review'],[$migration,'is_directory_visible'],[$homepageMigration,'is_homepage_featured'],[$homepageMigration,'idx_profile_homepage_featured'],[$migration,'profile_source_pages'],[$migration,'content_import_runs'],[$migration,'profile_source_media'],[$migration,'profile_attributes'],
+ [$importer,"glob(\$root . '/model/*/index.php')"],[$importer,"'source_path'=>'model/' . \$slug . '/index.html'"],[$importer,'source_html'],[$importer,"'not_listed','legacy_review',:featured,:directory_visible,0"],[$importer,'INSERT IGNORE INTO profile_media'],[$importer,'profile_source_media'],[$importer,'is_excluded'],[$importer,'$directorySlugs'],[$importer,'$directoryAttributes'],[$importer,'profile_attributes'],[$importer,'$directoryImages'],[$importer,'$featuredImages'],[$importer,'$featuredSlugs'],[$importer,'is_featured'],[$importer,"'base'=>\$root"],[$importer,'$candidatePath'],[$importer,'velora-private/model-directory-source.example.html'],[$importer,'velora-private/vip-featured.example.json'],[$importer,'velora-private/homepage-featured.example.json'],[$importer,'$vipManifestPath'],[$importer,'$homepageManifestPath'],[$importer,'is_homepage_featured'],[$importer,':homepage_featured'],
  [$importPage,'velora_admin_require'],[$importPage,'velora_content_import_profile_sources'],[$importPage,'confirm_import'],
  [$profiles,'INSERT INTO profiles'],[$profiles,'UPDATE profiles SET'],[$profiles,'is_directory_visible'],[$profiles,'profile-media.php'],[$profiles,'profile-delete.php'],[$profiles,'profile-details.php'],
  [$details,'profile_attributes'],[$details,'is_excluded'],[$details,'is_owner_edited'],[$details,'velora_admin_check_csrf'],
