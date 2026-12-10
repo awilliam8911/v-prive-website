@@ -8,6 +8,7 @@ $data=file_get_contents($root.'/profiles-data.php');
 $home=file_get_contents($root.'/index.php');
 $runtime=file_get_contents($root.'/assets/theme/platform-runtime.js');
 $sitemap=file_get_contents($root.'/sitemap.php');
+$staticSitemap=file_get_contents($root.'/sitemap.xml');
 $gallery=file_get_contents($root.'/includes/member-gallery.php');
 foreach([
  [$view,"\$profile['profile_status'] !== 'published'",'published-only profile route'],
@@ -27,6 +28,8 @@ foreach([
  [$safeguarding,'public profile','public consent scope guidance'],
  [$safeguarding,"\$recordMeta['record_type']==='withdrawal'",'verified withdrawal triggers emergency takedown'],
  [$sitemap,"record_type='withdrawal'",'verified withdrawal blocks sitemap'],
+ [$sitemap,"preg_match('~^/(?:model|service)/~i'",'static sitemap seed excludes publication-gated model and service routes'],
+ [$sitemap,"SELECT slug,updated_at FROM services WHERE status='published'",'only published services enter dynamic sitemap'],
  [$gallery,"record_type='withdrawal'",'verified withdrawal blocks member gallery access'],
  [$gallery,'s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP()','member gallery consent review expiry gate'],
  [$gallery,'sm.scan_status=\'clean\'','member gallery consent evidence clean scan gate'],
@@ -51,4 +54,5 @@ foreach([
  if(!is_string($source)||!str_contains($source,$needle))throw new RuntimeException('Profile publication safeguard failed: '.$label);
 }
 if(str_contains($data,"'legacy_review'"))throw new RuntimeException('Legacy Review profiles must not be returned by the public directory endpoint.');
+if(!is_string($staticSitemap)||preg_match('~<loc>https?://[^<]+/(?:model|service)/~i',$staticSitemap)===1)throw new RuntimeException('Static sitemap must not list model or service routes outside publication gates.');
 echo "Public profiles, directory results and homepage VIP cards fail closed until SQL publication, age and consent checks pass.",PHP_EOL;
