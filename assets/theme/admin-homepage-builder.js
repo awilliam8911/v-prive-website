@@ -53,4 +53,18 @@
     if (field && !field.value) field.value = JSON.stringify(rows().map((row) => Number(row.dataset.blockId)));
     announce('Saving the new homepage section order…');
   });
+  window.addEventListener('message',(event)=>{
+    if(event.origin!==location.origin||!event.data||event.data.type!=='velora-homepage-preview-edit')return;
+    const id=String(event.data.blockId||'');const allowed=['title','eyebrow','body','button_label'];
+    if(!/^\\d+$/.test(id)||!allowed.includes(event.data.field)||typeof event.data.value!=='string')return;
+    const row=table.querySelector('[data-home-block-row][data-block-id="'+id+'"]');
+    const editor=row&&row.querySelector('form.admin-form');
+    const input=editor&&editor.querySelector('[name="'+event.data.field+'"]');
+    if(!input)return;
+    input.value=event.data.value;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    row.classList.add('admin-preview-edited');
+    announce('Preview edit received for section '+id+'. Save the highlighted section form to record a revision.');
+  });
+
 })();
