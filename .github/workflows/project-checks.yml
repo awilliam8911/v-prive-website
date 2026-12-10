@@ -146,6 +146,10 @@ jobs:
         run: php tests/admin-homepage-builder-test.php
       - name: Run homepage visual layout editor regression tests
         run: php tests/homepage-visual-layout-test.php
+      - name: Run visual homepage editor regression tests
+        run: php tests/homepage-visual-editor-ui-test.php
+      - name: Run page control centre regression tests
+        run: php tests/page-management-centre-test.php
       - name: Run editorial review and release lifecycle regression tests
         run: php tests/editorial-review-workflow-test.php
       - name: Run authenticated homepage preview security regression tests
