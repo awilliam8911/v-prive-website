@@ -6,6 +6,12 @@ The remediation snapshot is source code, not a hosting deployment. No production
 
 Deploy the reviewed `main` snapshot to **staging** first. Record the exact commit SHA uploaded and compare it with the approved GitHub commit before testing.
 
+## Verified source ZIP artifact
+
+After a successful push to main, the Project checks workflow packages the tracked source tree from that exact commit and publishes a short-lived GitHub Actions artifact named `velora-prive-deployment-<commit-sha>`. Download it from the successful Project checks run under the Actions **Artifacts** section. The artifact is retained for 14 days.
+
+The ZIP contains tracked application files and safe private-configuration templates only. It does not contain a populated .env, server-side database credentials, live member records, private gallery files, encryption keys or untracked cPanel uploads. It is a source deployment package, not a backup of the existing site and not authorization to deploy to production. Preserve the live private configuration and data during staging upload.
+
 ## Staging deployment
 
 1. Confirm the HostSailor staging document root and PHP handler in cPanel. Back up staging files, database and protected member data; verify restoration into a separate test location.
