@@ -22,7 +22,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     $featuredImages = [];
     $directoryAttributes = [];
     $sourceHashes = [];
-    $directoryFile = $root . '/models/index.html';
+    $directoryFile = $root . '/models/index.php';
     if (is_file($directoryFile)) {
         $directoryHtml = file_get_contents($directoryFile);
         if (is_string($directoryHtml)) {
@@ -60,7 +60,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
             libxml_use_internal_errors($directoryPrevious);
         }
     }
-    $homepageFile = $root . '/index.html';
+    $homepageFile = $root . '/index.php';
     if (is_file($homepageFile)) {
         $homepageHtml = file_get_contents($homepageFile);
         if (is_string($homepageHtml)) {
@@ -85,7 +85,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
         }
     }
     foreach ([$directoryFile,$homepageFile] as $catalogFile) if (is_file($catalogFile)) $sourceHashes[] = basename(dirname($catalogFile)) . '/' . basename($catalogFile) . ':' . hash_file('sha256',$catalogFile);
-    $files = glob($root . '/model/*/index.html') ?: [];
+    $files = glob($root . '/model/*/index.php') ?: [];
     sort($files, SORT_STRING);
     if ($onlySlugs !== null) {
         $allowedSlugs = array_fill_keys(array_values(array_filter($onlySlugs, static fn($value): bool => is_string($value) && preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $value))), true);
@@ -256,7 +256,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
 
 
 function velora_content_import_faqs(PDO $pdo,string $root,int $actorId): array {
-    $file=$root.'/faq/index.html';
+    $file=$root.'/faq/index.php';
     if (!is_file($file) || !class_exists(DOMDocument::class)) throw new RuntimeException('The FAQ source page or PHP DOM/XML extension is unavailable.');
     $raw=file_get_contents($file);
     if (!is_string($raw)) throw new RuntimeException('The FAQ source page could not be read.');
@@ -315,7 +315,7 @@ function velora_content_import_seo(PDO $pdo,string $root,int $actorId): array {
     $iterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root,FilesystemIterator::SKIP_DOTS));
     $files=[];
     foreach ($iterator as $entry) {
-        if (!$entry->isFile() || strtolower($entry->getFilename())!=='index.html') continue;
+        if (!$entry->isFile() || strtolower($entry->getFilename())!=='index.php') continue;
         $relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($entry->getPathname(),strlen($root)+1));
         $parts=explode('/',$relative);
         if (in_array($parts[0],['admin','assets','database','docs','includes','model','scripts','tests','uploads','velora-private','.github'],true)) continue;
@@ -342,7 +342,7 @@ function velora_content_import_seo(PDO $pdo,string $root,int $actorId): array {
             $raw=file_get_contents($file);
             if (!is_string($raw)) { $result['errors'][]='A public HTML route could not be read.'; continue; }
             $relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($file,strlen($root)+1));
-            $slug=$relative==='index.html'?'index':preg_replace('~/index\\.html$~','',$relative);
+            $slug=$relative==='index.php'?'index':preg_replace('~/index\\.php$~','',$relative);
             if (!is_string($slug) || $slug==='' || !preg_match('/^[a-z0-9][a-z0-9\\/-]*$/',$slug)) { $result['errors'][]='A public route has an invalid path.'; continue; }
             $exists->execute(['slug'=>$slug]);
             if ($exists->fetchColumn()) { $result['skipped']++; continue; }
@@ -396,7 +396,7 @@ function velora_content_import_seo(PDO $pdo,string $root,int $actorId): array {
 
 function velora_content_import_services(PDO $pdo,string $root,int $actorId): array {
     if (!class_exists(DOMDocument::class)) throw new RuntimeException('The PHP DOM/XML extension is required for service import.');
-    $directoryFile=$root.'/services/index.html';
+    $directoryFile=$root.'/services/index.php';
     $directoryDescriptions=[];
     $directoryOrder=0;
     if (is_file($directoryFile)) {
@@ -419,11 +419,11 @@ function velora_content_import_services(PDO $pdo,string $root,int $actorId): arr
             libxml_clear_errors();libxml_use_internal_errors($previous);
         }
     }
-    $files=glob($root.'/service/*/index.html')?:[];sort($files);
+    $files=glob($root.'/service/*/index.php')?:[];sort($files);
     if (!$files || count($files)>100) throw new RuntimeException('No valid existing service detail routes were found.');
     $sourceHashes=[];
     foreach($files as $file){$raw=file_get_contents($file);if(is_string($raw))$sourceHashes[]=str_replace(DIRECTORY_SEPARATOR,'/',substr($file,strlen($root)+1)).':'.hash('sha256',$raw);}
-    if(is_file($directoryFile))$sourceHashes[]='services/index.html:'.(hash_file('sha256',$directoryFile)?:'');
+    if(is_file($directoryFile))$sourceHashes[]='services/index.php:'.(hash_file('sha256',$directoryFile)?:'');
     $sourceHash=hash('sha256',implode("\\n",$sourceHashes));
     $previous=$pdo->prepare("SELECT source_sha256,result_data FROM content_import_runs WHERE import_key='legacy_services' ORDER BY id DESC LIMIT 1");
     $previous->execute();$previousRun=$previous->fetch(PDO::FETCH_ASSOC);
@@ -440,6 +440,8 @@ function velora_content_import_services(PDO $pdo,string $root,int $actorId): arr
         foreach($files as $index=>$file){
             $raw=file_get_contents($file);if(!is_string($raw))throw new RuntimeException('A service page could not be read.');
             $relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($file,strlen($root)+1));
+            // Preserve legacy .html source identifiers in SQL while reading the new PHP route file.
+            $sourceRelative=preg_replace('~/index\\.php$~','/index.html',$relative)??$relative;
             $slug=basename(dirname($file));
             if(!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$slug))throw new RuntimeException('A service route has an invalid slug.');
             $exists->execute(['slug'=>$slug]);$serviceId=(int)$exists->fetchColumn();
@@ -474,7 +476,7 @@ function velora_content_import_services(PDO $pdo,string $root,int $actorId): arr
                 $insert->execute(['slug'=>$slug,'name'=>$name,'description'=>$description,'image'=>$imagePath,'sort'=>$index*10]);
                 $serviceId=(int)$pdo->lastInsertId();$result['created']++;
             }else{$result['skipped']++;}
-            $snapshot->execute(['id'=>$serviceId,'path'=>$relative,'hash'=>hash('sha256',$raw),'html'=>$raw]);
+            $snapshot->execute(['id'=>$serviceId,'path'=>$sourceRelative,'hash'=>hash('sha256',$raw),'html'=>$raw]);
         }
         $pdo->commit();
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
@@ -491,7 +493,7 @@ function velora_content_import_static_pages(PDO $pdo,string $root,int $actorId):
     $iterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root,FilesystemIterator::SKIP_DOTS));
     $files=[];
     foreach($iterator as $entry){
-        if(!$entry->isFile()||strtolower($entry->getFilename())!=='index.html')continue;
+        if(!$entry->isFile()||strtolower($entry->getFilename())!=='index.php')continue;
         $relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($entry->getPathname(),strlen($root)+1));
         $parts=explode('/',$relative);
         if(in_array($parts[0],$excluded,true))continue;
@@ -518,7 +520,9 @@ function velora_content_import_static_pages(PDO $pdo,string $root,int $actorId):
             $raw=file_get_contents($file);
             if(!is_string($raw)){$result['errors'][]='A static page source could not be read.';continue;}
             $relative=str_replace(DIRECTORY_SEPARATOR,'/',substr($file,strlen($root)+1));
-            $route=$relative==='index.html'?'index':preg_replace('~/index\\.html$~','',$relative);
+            // Keep existing source_path values stable for already-imported HTML pages.
+            $sourceRelative=str_replace('index.php','index.html',$relative);
+            $route=$relative==='index.php'?'index':preg_replace('~/index\\.php$~','',$relative);
             if(!is_string($route)||$route===''||!preg_match('/^[a-z0-9][a-z0-9\\/-]*$/',$route)){$result['skipped_invalid']++;continue;}
             $dom=new DOMDocument('1.0','UTF-8');$previousLibxml=libxml_use_internal_errors(true);
             $loaded=$dom->loadHTML('<?xml encoding="utf-8" ?>'.$raw,LIBXML_NONET|LIBXML_NOWARNING|LIBXML_NOERROR);
@@ -533,8 +537,8 @@ function velora_content_import_static_pages(PDO $pdo,string $root,int $actorId):
             try{$safeHtml=velora_sanitize_public_html($sourceHtml);}catch(Throwable $e){$result['errors'][]='A static page could not be sanitized: '.$route.'.';continue;}
             if($safeHtml===''){$result['skipped_invalid']++;continue;}
             $hash=hash('sha256',$raw);$find->execute(['route'=>$route]);$id=(int)$find->fetchColumn();
-            if($id>0){$update->execute(['path'=>$relative,'source_title'=>$sourceTitle,'hash'=>$hash,'source_html'=>$sourceHtml,'id'=>$id]);$result['source_snapshots_updated']++;}
-            else{$insert->execute(['route'=>$route,'path'=>$relative,'source_title'=>$sourceTitle,'page_title'=>$sourceTitle,'hash'=>$hash,'source_html'=>$sourceHtml,'main_html'=>$safeHtml,'created_by'=>$actorId>0?$actorId:null,'updated_by'=>$actorId>0?$actorId:null]);$result['created']++;}
+            if($id>0){$update->execute(['path'=>$sourceRelative,'source_title'=>$sourceTitle,'hash'=>$hash,'source_html'=>$sourceHtml,'id'=>$id]);$result['source_snapshots_updated']++;}
+            else{$insert->execute(['route'=>$route,'path'=>$sourceRelative,'source_title'=>$sourceTitle,'page_title'=>$sourceTitle,'hash'=>$hash,'source_html'=>$sourceHtml,'main_html'=>$safeHtml,'created_by'=>$actorId>0?$actorId:null,'updated_by'=>$actorId>0?$actorId:null]);$result['created']++;}
         }
         $pdo->commit();
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
