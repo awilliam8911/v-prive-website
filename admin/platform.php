@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require dirname(__DIR__).'/includes/admin-auth.php';
 require_once dirname(__DIR__).'/includes/booking-capacity.php';
+require_once dirname(__DIR__).'/includes/profile-eligibility.php';
 require_once dirname(__DIR__).'/includes/webhook-outbox.php';
 $actor=velora_admin_require('platform.manage');
 $pdo=velora_db();
@@ -37,10 +38,10 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     if($startUtc<=new DateTimeImmutable('now',new DateTimeZone('UTC')))throw new RuntimeException('Bookings must be scheduled for a future time.');
     $q=$pdo->prepare("SELECT id,service_id FROM enquiries WHERE id=:id AND enquiry_type='booking' LIMIT 1");$q->execute(['id'=>$enquiryId]);$enquiry=$q->fetch();if(!$enquiry)throw new RuntimeException('Only an existing booking enquiry can be scheduled.');$serviceId=$enquiry['service_id']!==null?(int)$enquiry['service_id']:null;
     $profileId=is_int($profileId)&&$profileId>0?$profileId:null;$assignee=is_int($assignee)&&$assignee>0?$assignee:null;
-    if($profileId){$q=$pdo->prepare("SELECT id FROM profiles WHERE id=:id AND profile_status='published' AND consent_confirmed=1 LIMIT 1");$q->execute(['id'=>$profileId]);if(!$q->fetchColumn())throw new RuntimeException('The selected profile is not currently eligible for assignment.');}
+    if($profileId&&!velora_profile_booking_eligible($pdo,$profileId))throw new RuntimeException('The selected profile does not meet the current publication, adult-age, consent, photo and safeguarding requirements.');
     if($assignee){$q=$pdo->prepare("SELECT id FROM admin_users WHERE id=:id AND status='active' LIMIT 1");$q->execute(['id'=>$assignee]);if(!$q->fetchColumn())throw new RuntimeException('The selected administrator is not active.');}
     $pdo->beginTransaction();
-    $lock=(int)$pdo->query("SELECT GET_LOCK('velora_booking_calendar',5)")->fetchColumn();if($lock!==1)throw new RuntimeException('The booking calendar is busy. Please retry the scheduling operation.');
+    $lock=(int)$pdo->query("SELECT GET_LOCK('velora_booking_calendar',5)")->fetchColumn();if($lock!==1)throw new RuntimeException('The booking calendar is busy. Please retry the scheduling operation.');$bookingLockHeld=true;
     $q=$pdo->prepare("SELECT id FROM booking_operations WHERE enquiry_id=:enquiry LIMIT 1 FOR UPDATE");$q->execute(['enquiry'=>$enquiryId]);$existing=(int)($q->fetchColumn()?:0);
     velora_booking_capacity_assert($pdo,$startUtc,$endUtc,$serviceId,$resourceIds,$existing);
     $conflictSql="SELECT id FROM booking_operations WHERE status NOT IN ('cancelled','completed','no_show') AND starts_at < :ends AND ends_at > :starts AND (:id=0 OR id<>:id) AND ((:profile_check IS NOT NULL AND profile_id=:profile_match) OR (:assignee_check IS NOT NULL AND assigned_admin_id=:assignee_match)) LIMIT 1";
@@ -58,7 +59,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     velora_admin_audit((int)$actor['id'],$event,'booking',(string)$bookingId,'success',['enquiry_id'=>$enquiryId]);
     $publicBooking=$pdo->prepare('SELECT internal_reference,starts_at,ends_at,timezone_name,status FROM booking_operations WHERE id=:id');$publicBooking->execute(['id'=>$bookingId]);$bookingPayload=$publicBooking->fetch();
     if($bookingPayload)velora_webhook_queue($pdo,$event,['booking_reference'=>$bookingPayload['internal_reference'],'starts_at_utc'=>$bookingPayload['starts_at'],'ends_at_utc'=>$bookingPayload['ends_at'],'timezone'=>$bookingPayload['timezone_name'],'status'=>$bookingPayload['status']]);
-    $pdo->commit();$pdo->query("SELECT RELEASE_LOCK('velora_booking_calendar')");
+    $pdo->commit();$pdo->query("SELECT RELEASE_LOCK('velora_booking_calendar')");$bookingLockHeld=false;
     header('Location:/admin/platform.php?tab=calendar&saved=1',true,303);exit;
    }elseif($action==='booking_note'){
     if(!velora_admin_can('booking.manage'))throw new RuntimeException('Not permitted.');
@@ -85,7 +86,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     if(!$startDt||!$endDt||$endDt<=$startDt)throw new RuntimeException('Enter a valid start and end time.');
     if($startDt->setTimezone(new DateTimeZone('UTC'))<=new DateTimeImmutable('now',new DateTimeZone('UTC')))throw new RuntimeException('Rescheduled bookings must remain in the future.');
     $profileId=is_int($profileId)&&$profileId>0?$profileId:null;$assignee=is_int($assignee)&&$assignee>0?$assignee:null;
-    if($profileId){$q=$pdo->prepare("SELECT id FROM profiles WHERE id=:id AND profile_status='published' AND consent_confirmed=1 LIMIT 1");$q->execute(['id'=>$profileId]);if(!$q->fetchColumn())throw new RuntimeException('The selected profile is not eligible for assignment.');}
+    if($profileId&&!velora_profile_booking_eligible($pdo,$profileId))throw new RuntimeException('The selected profile does not meet the current publication, adult-age, consent, photo and safeguarding requirements.');
     if($assignee){$q=$pdo->prepare("SELECT id FROM admin_users WHERE id=:id AND status='active' LIMIT 1");$q->execute(['id'=>$assignee]);if(!$q->fetchColumn())throw new RuntimeException('The selected administrator is not active.');}
     $lockHeld=false;
     try{
@@ -173,7 +174,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     velora_admin_audit((int)$actor['id'],'blog.draft_created','blog_post',(string)$postId,'success');$pdo->commit();
     header('Location:/admin/platform.php?tab=publishing&saved=1',true,303);exit;
    }else throw new RuntimeException('Unsupported action.');
-  }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();if(str_contains($e->getMessage(),'GET_LOCK')){}$errors[]=$e instanceof RuntimeException?$e->getMessage():'The operation could not be completed. Check the audit log and server error log.';if(!($e instanceof RuntimeException))error_log('Velora platform operation failed: '.$e->getMessage());}
+  }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();if($bookingLockHeld){try{$pdo->query("SELECT RELEASE_LOCK('velora_booking_calendar')");}catch(Throwable $releaseError){error_log('Booking calendar lock release failed: '.$releaseError->getMessage());}}$errors[]=$e instanceof RuntimeException?$e->getMessage():'The operation could not be completed. Check the audit log and server error log.';if(!($e instanceof RuntimeException))error_log('Velora platform operation failed: '.$e->getMessage());}
  }
 }
 if(isset($_GET['saved']))$notice='Your change has been saved.';
