@@ -162,6 +162,52 @@ function velora_env_int(string $key, int $default, int $minimum, int $maximum): 
     return $parsed;
 }
 
+/** Return a validated deployment environment label. */
+function velora_app_environment(): string
+{
+    $environment = strtolower((string)(velora_env_value('VELORA_APP_ENV', 'production') ?? 'production'));
+    if (!in_array($environment, ['production', 'staging', 'development', 'test'], true)) {
+        throw new RuntimeException('VELORA_APP_ENV must be production, staging, development or test.');
+    }
+    return $environment;
+}
+
+/** Return the configured canonical HTTPS origin without a trailing slash. */
+function velora_app_url(): string
+{
+    $value = velora_env_value('VELORA_APP_URL', 'https://www.velorapriveag.com') ?? 'https://www.velorapriveag.com';
+    $parts = parse_url($value);
+    if (!is_array($parts)
+        || strtolower((string)($parts['scheme'] ?? '')) !== 'https'
+        || empty($parts['host'])
+        || isset($parts['user'])
+        || isset($parts['pass'])
+        || isset($parts['query'])
+        || isset($parts['fragment'])
+        || (isset($parts['path']) && !in_array($parts['path'], ['', '/'], true))) {
+        throw new RuntimeException('VELORA_APP_URL must be an HTTPS origin without credentials, path, query or fragment.');
+    }
+    $host = strtolower(rtrim((string)$parts['host'], '.'));
+    if ($host === '' || filter_var($host, FILTER_VALIDATE_IP) !== false || $host === 'localhost' || str_ends_with($host, '.local')) {
+        throw new RuntimeException('VELORA_APP_URL must use a public DNS hostname.');
+    }
+    $port = isset($parts['port']) ? (int)$parts['port'] : 443;
+    if ($port < 1 || $port > 65535) {
+        throw new RuntimeException('VELORA_APP_URL contains an invalid port.');
+    }
+    return 'https://' . $host . ($port !== 443 ? ':' . $port : '');
+}
+
+/** Central typed application settings for request and worker bootstraps. */
+function velora_app_config(): array
+{
+    return [
+        'environment' => velora_app_environment(),
+        'debug' => velora_env_bool('VELORA_APP_DEBUG', false),
+        'url' => velora_app_url(),
+    ];
+}
+
 function velora_env_bool(string $key, bool $default = false): bool
 {
     $value = velora_env($key);
