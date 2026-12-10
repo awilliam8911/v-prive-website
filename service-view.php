@@ -31,9 +31,34 @@ if(!$loaded){http_response_code(500);exit('Service content could not be rendered
 $xpath=new DOMXPath($dom);
 $titleNode=$dom->getElementsByTagName('title')->item(0);
 if($titleNode)$titleNode->textContent=(string)$service['name'].' | Velora Privé';
-$description=(string)($service['description']??'');
-$descriptionNode=$xpath->query("//meta[translate(@name,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='description']")->item(0);
-if($descriptionNode&&$description!=='')$descriptionNode->setAttribute('content',$description);
+$description=trim(preg_replace('/\\s+/u',' ',strip_tags((string)($service['description']??'')))??'');
+if(preg_match('/(?:₦|[$€£]|(?:NGN|USD|EUR|GBP)\\s*\\d)/iu',$description))$description='';
+if($description!=='')$description=function_exists('mb_substr')?mb_substr($description,0,160,'UTF-8'):substr($description,0,160);
+$head=$dom->getElementsByTagName('head')->item(0);
+$canonicalUrl='https://www.velorapriveag.com/service/'.rawurlencode($slug).'/';
+if($head){
+    $canonicalNode=null;
+    foreach($head->getElementsByTagName('link') as $linkNode)if(strtolower(trim($linkNode->getAttribute('rel')))==='canonical'){$canonicalNode=$linkNode;break;}
+    if(!$canonicalNode){$canonicalNode=$dom->createElement('link');$canonicalNode->setAttribute('rel','canonical');$head->appendChild($canonicalNode);}
+    $canonicalNode->setAttribute('href',$canonicalUrl);
+    $setMeta=static function(string $attribute,string $key,string $value)use($dom,$head):void{
+        if(!$head||$value==='')return;
+        $target=null;$matches=[];
+        foreach($head->getElementsByTagName('meta') as $metaNode)if(strcasecmp($metaNode->getAttribute($attribute),$key)===0)$matches[]=$metaNode;
+        foreach($matches as $index=>$metaNode){if($index===0)$target=$metaNode;else $metaNode->parentNode?->removeChild($metaNode);}
+        if(!$target){$target=$dom->createElement('meta');$target->setAttribute($attribute,$key);$head->appendChild($target);}
+        $target->setAttribute('content',$value);
+    };
+    if($description==='')$description='Service information and private enquiry details for '.(string)$service['name'].' at Velora Privé.';
+    $setMeta('name','description',$description);
+    $setMeta('name','robots','index,follow');
+    $setMeta('property','og:title',(string)$service['name'].' | Velora Privé');
+    $setMeta('property','og:description',$description);
+    $setMeta('property','og:url',$canonicalUrl);
+    $setMeta('property','og:type','website');
+    $setMeta('property','og:site_name','Velora Privé');
+    if(!empty($service['image_path'])){$ogImage=(string)$service['image_path'];if((string)parse_url($ogImage,PHP_URL_HOST)==='')$ogImage='https://www.velorapriveag.com/'.ltrim($ogImage,'/');$setMeta('property','og:image',$ogImage);}
+}
 $main=$xpath->query('//main')->item(0);
 if(!$main){
     $body=$dom->getElementsByTagName('body')->item(0);
