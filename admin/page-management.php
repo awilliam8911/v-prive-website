@@ -9,7 +9,7 @@ if(strlen($q)>120)$q=substr($q,0,120);
 if(!in_array($status,['all','draft','published','archived'],true))$status='all';
 $cms=$pdo->query("SELECT p.id,p.slug,p.status,p.template_key,t.title,p.updated_at,(SELECT COUNT(*) FROM page_sections s WHERE s.page_id=p.id AND s.is_visible=1) section_count FROM content_pages p JOIN page_translations t ON t.page_id=p.id JOIN languages l ON l.id=t.language_id WHERE p.template_key IN ('cms','static-seo') AND l.is_default=1 ORDER BY p.updated_at DESC LIMIT 300")->fetchAll(PDO::FETCH_ASSOC);
 $static=[];
-try{$static=$pdo->query('SELECT id,route_path,page_title,status,updated_at FROM static_page_sources ORDER BY route_path LIMIT 500')->fetchAll(PDO::FETCH_ASSOC);}catch(Throwable $e){error_log('Page control centre static-page inventory unavailable: '.$e->getMessage());}
+try{$static=$pdo->query('SELECT id,route_path,page_title,status,updated_at FROM static_page_sources WHERE route_path<>'models' AND route_path NOT LIKE 'language/%' ORDER BY route_path LIMIT 500')->fetchAll(PDO::FETCH_ASSOC);}catch(Throwable $e){error_log('Page control centre static-page inventory unavailable: '.$e->getMessage());}
 $items=[];
 foreach($cms as $row){$items[]=['kind'=>'CMS','id'=>(int)$row['id'],'route'=>(string)$row['slug'],'title'=>(string)$row['title'],'status'=>(string)$row['status'],'updated'=>(string)$row['updated_at'],'sections'=>(int)$row['section_count']];}
 foreach($static as $row){$items[]=['kind'=>'Static HTML','id'=>(int)$row['id'],'route'=>(string)$row['route_path'],'title'=>(string)$row['page_title'],'status'=>(string)$row['status'],'updated'=>(string)$row['updated_at'],'sections'=>null];}
