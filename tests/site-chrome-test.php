@@ -3,7 +3,7 @@ declare(strict_types=1);
 $root=dirname(__DIR__);
 $read=static function(string $path)use($root):string{$v=file_get_contents($root.'/'.$path);if($v===false)throw new RuntimeException('Missing '.$path);return $v;};
 $migration=$read('database/migrations/015_site_chrome_management.sql');
-foreach(['site_chrome_config','site_chrome_revisions','site_chrome.manage','Make an Enquiry','/journal/','/journal/','/models/','/services/','/locations/','/privacy-policy/'] as $needle)if(!str_contains($migration,$needle))throw new RuntimeException('Missing site chrome schema/default '.$needle);
+foreach(['site_chrome_config','site_chrome_revisions','site_chrome.manage','Make an Enquiry','/journal/','/models/','/services/','/locations/','/privacy-policy/'] as $needle)if(!str_contains($migration,$needle))throw new RuntimeException('Missing site chrome schema/default '.$needle);
 $admin=$read('admin/site-chrome.php');
 foreach(['save_draft','publish','restore','published_json','draft_json','published_revision_no','site_chrome_revisions','velora_admin_check_csrf','site_chrome.published','Newsletter collection remains disabled'] as $needle)if(!str_contains($admin,$needle))throw new RuntimeException('Missing header/footer governance '.$needle);
 if(!str_contains($admin,'/admin/business-identity.php')||!str_contains($admin,'$draft[\'identity\']'))throw new RuntimeException('Header/footer editor must preserve centralized business identity settings.');
