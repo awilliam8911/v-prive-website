@@ -295,6 +295,11 @@ foreach ($dom->getElementsByTagName('img') as $imageNode) {
         $imageNode->removeAttribute('srcset');
     }
 }
+foreach ($xpath->query('//img[@srcset]') ?: [] as $responsiveImage) {
+    if (preg_match('~(?:assets/uploads/2025/01|assets/uploads/2026|uploads/profile-media|uploads/media)/~', (string)$responsiveImage->getAttribute('srcset'))) {
+        $responsiveImage->removeAttribute('srcset');
+    }
+}
 $oldTitle = $dom->getElementsByTagName('title')->item(0)?->textContent ?? ($directoryLabel . ' | Velora Privé');
 $description = $mode === 'models'
     ? 'Explore the Velora Privé directory. Only profiles approved for public directory display appear here.'
