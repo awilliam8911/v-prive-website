@@ -215,7 +215,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                     $alt = trim((string)$imageEntry['alt']);
                     // Reuse the media record even after its physical file has been moved
                     // into the protected profile-media folder by the Super Admin migration.
-                    $lookup = $pdo->prepare('SELECT m.id,m.media_status FROM profile_source_media source JOIN media_assets m ON m.id=source.media_id WHERE source.source_path=:storage ORDER BY source.id LIMIT 1');
+                    $lookup = $pdo->prepare('SELECT m.id,m.media_status FROM profile_source_media source JOIN media_assets m ON m.id=source.media_id WHERE source.source_path=:storage ORDER BY source.profile_id,source.sort_order LIMIT 1');
                     $lookup->execute(['storage'=>$storage]);
                     $media = $lookup->fetch(PDO::FETCH_ASSOC);
                     if (!$media) {
