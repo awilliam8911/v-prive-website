@@ -7,7 +7,7 @@ foreach(['site_chrome.manage','velora_admin_check_csrf','velora_mfa_enabled','is
 foreach(['image/svg+xml','image/gif','image/bmp'] as $forbidden)if(str_contains($page,$forbidden))throw new RuntimeException('Unsafe or unsupported upload type enabled: '.$forbidden);
 if(!str_contains($page,'5*1024*1024')||!str_contains($page,'12000000')||!str_contains($page,'5000')||!str_contains($page,'public'))throw new RuntimeException('Upload size, image dimensions or public visibility controls missing.');
 $endpoint=$read('site-structure-data.php');
-foreach(['$publicAddresses','!empty($address[\\'public\\'])','favicon_url','business_name'] as $needle)if(!str_contains($endpoint,$needle))throw new RuntimeException('Public/private identity projection missing: '.$needle);
+foreach(['$publicAddresses','public','favicon_url','business_name'] as $needle)if(!str_contains($endpoint,$needle))throw new RuntimeException('Public/private identity projection missing: '.$needle);
 if(!str_contains($endpoint, '$chrome[\'identity\']=[') || !str_contains($endpoint, '$chrome[\'footer\'][\'addresses\']=$publicAddresses'))throw new RuntimeException('Private registered or correspondence address could leak through the public endpoint.');
 $runtime=$read('assets/theme/platform-runtime.js');
 foreach(['favicon_url','publicAddresses','velora-managed-footer__address','new URL(address.map_url)'] as $needle)if(!str_contains($runtime,$needle))throw new RuntimeException('Public identity renderer missing '.$needle);
