@@ -1410,10 +1410,11 @@ CREATE TABLE IF NOT EXISTS blog_categories (
  CONSTRAINT fk_blog_category_actor FOREIGN KEY (created_by) REFERENCES admin_users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- languages.id is SMALLINT UNSIGNED; every child FK must use the identical integer width and sign.
 CREATE TABLE IF NOT EXISTS blog_category_translations (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
  category_id BIGINT UNSIGNED NOT NULL,
- language_id BIGINT UNSIGNED NOT NULL,
+ language_id SMALLINT UNSIGNED NOT NULL,
  name VARCHAR(160) NOT NULL,
  description TEXT NULL,
  UNIQUE KEY uq_blog_category_locale (category_id,language_id),
@@ -1434,7 +1435,7 @@ CREATE TABLE IF NOT EXISTS blog_tags (
 CREATE TABLE IF NOT EXISTS blog_tag_translations (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
  tag_id BIGINT UNSIGNED NOT NULL,
- language_id BIGINT UNSIGNED NOT NULL,
+ language_id SMALLINT UNSIGNED NOT NULL,
  name VARCHAR(120) NOT NULL,
  UNIQUE KEY uq_blog_tag_locale (tag_id,language_id),
  CONSTRAINT fk_blog_tag_translation_tag FOREIGN KEY (tag_id) REFERENCES blog_tags(id) ON DELETE CASCADE,
@@ -1460,7 +1461,7 @@ CREATE TABLE IF NOT EXISTS blog_post_tags (
 CREATE TABLE IF NOT EXISTS blog_post_revisions (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
  post_id BIGINT UNSIGNED NOT NULL,
- language_id BIGINT UNSIGNED NOT NULL,
+ language_id SMALLINT UNSIGNED NOT NULL,
  revision_no INT UNSIGNED NOT NULL,
  snapshot_json MEDIUMTEXT NOT NULL,
  changed_by BIGINT UNSIGNED NULL,
@@ -1479,7 +1480,7 @@ INSERT IGNORE INTO role_permissions(role_id,permission_id)
 SELECT r.id,p.id FROM roles r JOIN permissions p ON p.permission_key='blog.taxonomy.manage'
 WHERE r.role_key='super_admin';
 -- END 018_blog_taxonomy_revisions
-INSERT INTO schema_migrations (version, checksum) VALUES ('018_blog_taxonomy_revisions', '944a0e16278e6c7b8b277bd15378e5780ce335fb03cdda5e694abec73bf9ffe2');
+INSERT INTO schema_migrations (version, checksum) VALUES ('018_blog_taxonomy_revisions', 'a4725ccd591ed29384d76a5550b96b8e25d1bdba7d58d628ae6cf7d7602d7bf2');
 
 
 -- BEGIN 019_blog_draft_publication_safety
