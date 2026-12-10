@@ -90,7 +90,7 @@ foreach ([
     "'source_path'=>'model/' . \$slug . '/index.html'",
     "\$sourceRelative=preg_replace('~/index\\.php$~','/index.html',\$relative)??\$relative;",
     "\$sourceRelative=str_replace('index.php','index.html',\$relative);",
-]) {
+] as $needle) {
     if (!str_contains($importer, $needle)) throw new RuntimeException('Content importer lost PHP source or legacy source identity support: ' . $needle . '.');
 }
 
