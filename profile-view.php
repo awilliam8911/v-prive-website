@@ -231,6 +231,8 @@ if ($validMedia && $hasOwnSource) {
     $mainImage = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," gallery-main ")]//img')->item(0);
     if ($mainImage) {
         $mainImage->setAttribute('src',$validMedia[0]['src']);
+        $mainImage->removeAttribute('srcset');
+        $mainImage->removeAttribute('sizes');
         $mainImage->setAttribute('alt',$validMedia[0]['alt']);
         $mainImage->setAttribute('data-index','0');
     }
@@ -244,6 +246,8 @@ if ($validMedia && $hasOwnSource) {
                 continue;
             }
             $image->setAttribute('src',$validMedia[$mediaIndex]['src']);
+            $image->removeAttribute('srcset');
+            $image->removeAttribute('sizes');
             $image->setAttribute('alt',$validMedia[$mediaIndex]['alt']);
             $image->setAttribute('data-index',(string)$mediaIndex);
         }
@@ -261,6 +265,8 @@ if ($validMedia && $hasOwnSource) {
         foreach ($existingImages ?: [] as $index=>$image) {
             if (!isset($validMedia[$index])) { $image->parentNode?->removeChild($image); continue; }
             $image->setAttribute('src',$validMedia[$index]['src']);
+            $image->removeAttribute('srcset');
+            $image->removeAttribute('sizes');
             $image->setAttribute('alt',$validMedia[$index]['alt']);
         }
         for ($index=$existingCount; $index<count($validMedia); $index++) {
