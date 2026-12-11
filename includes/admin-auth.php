@@ -8,7 +8,7 @@ function velora_admin_session_start(): void {
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
     session_name('VELORA_ADMIN_SESSID');
-    $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    $secure = velora_request_is_https();
     session_set_cookie_params([
         'lifetime' => 0, 'path' => '/admin/', 'secure' => $secure,
         'httponly' => true, 'samesite' => 'Strict',
