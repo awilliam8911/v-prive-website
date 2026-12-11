@@ -76,7 +76,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                         $path = parse_url((string)$featuredLink->getAttribute('href'), PHP_URL_PATH);
                         if (!is_string($path) || !preg_match('~(?:^|/)model/([a-z0-9]+(?:-[a-z0-9]+)*)/?$~',$path,$match)) continue;
                         $cardSlug = $match[1];
-                        $vipSlugs[$cardSlug] = count($vipSlugs) + 1;
+                        if (!isset($vipSlugs[$cardSlug])) $vipSlugs[$cardSlug] = count($vipSlugs) + 1;
                         $image = $homepageXpath->query('.//img[@src]',$card)->item(0);
                         if ($image && !isset($vipImages[$cardSlug])) $vipImages[$cardSlug] = ['src'=>(string)$image->getAttribute('src'),'alt'=>(string)$image->getAttribute('alt'),'base'=>$root];
                         break;
@@ -267,7 +267,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     // Auto-publish only imported legacy profiles that already satisfy every public adult, consent, image and safeguarding gate.
     // Legacy source HTML alone never supplies or implies any of this evidence.
     $autoPublish = $pdo->prepare("UPDATE profiles p
-        JOIN profile_source_pages source ON source.profile_id=p.id
+        JOIN profile_source_pages legacy_source ON legacy_source.profile_id=p.id
         SET p.profile_status='published',p.is_directory_visible=1,p.published_at=COALESCE(p.published_at,UTC_TIMESTAMP())
         WHERE p.profile_status='legacy_review'
           AND p.consent_confirmed=1
