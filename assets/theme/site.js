@@ -467,7 +467,7 @@
   const profileCataloguePromise = window.veloraProfilesPromise || (window.veloraProfilesPromise = Promise.resolve(window.veloraStaticPageReady).then(() => fetch('/profiles-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })).then((response) => response.ok ? response.json() : Promise.reject(new Error('Profile directory unavailable'))));
   profileCataloguePromise.then((payload) => {
       if (payload.managed !== true || !Array.isArray(payload.profiles)) return;
-      const safeProfileImage = (profile) => profile && typeof profile.image === 'string' && /^\\/profile-media\\.php\\?slug=[a-z0-9-]+&id=[1-9][0-9]*$/.test(profile.image) && profile.image.startsWith('/profile-media.php?slug=' + encodeURIComponent(profile.slug) + '&id=');
+      const safeProfileImage = (profile) => profile && typeof profile.image === 'string' && /^\/profile-media\.php\?slug=[a-z0-9-]+&id=[1-9][0-9]*$/.test(profile.image) && profile.image.startsWith('/profile-media.php?slug=' + encodeURIComponent(profile.slug) + '&id=');
       const profiles = payload.profiles.filter((profile) => profile && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(profile.slug || '') && profile.name && safeProfileImage(profile));
       const bySlug = new Map(profiles.map((profile) => [profile.slug, profile]));
 
