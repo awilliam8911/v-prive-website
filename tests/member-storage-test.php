@@ -82,6 +82,11 @@ $bounded = member_prune_login_attempts($bounded, $now);
 if (count($bounded) !== 5000 || !isset($bounded[hash('sha256', 'bucket-0')])) {
     throw new RuntimeException('Member login rate-limit state must be bounded and retain the most recent active buckets.');
 }
+$boundedDecision = member_login_rate_limit_decision($bounded, '203.0.113.99', 'new-member@example.com', $now);
+$newKeys = member_login_rate_limit_keys('203.0.113.99', 'new-member@example.com');
+if (count($boundedDecision['attempts']) !== 5000 || !isset($boundedDecision['attempts'][$newKeys['ip']], $boundedDecision['attempts'][$newKeys['account']])) {
+    throw new RuntimeException('Recording a new IP/account pair must not exceed the global active-bucket cap.');
+}
 
 $privateRoot = dirname(__DIR__) . '/velora-private';
 $memberData = $privateRoot . '/member-data';
