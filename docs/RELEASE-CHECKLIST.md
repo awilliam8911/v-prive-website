@@ -51,6 +51,7 @@ Use this checklist against the exact reviewed commit deployed to **staging**. A 
 - [ ] Confirm all 35 existing model profile routes/folders remain available to the importer and route resolver.
 - [ ] Preserve the original 24 curated directory cards unless the owner approves a specific change.
 - [ ] Preserve the twelve owner-selected VIP homepage profiles: Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina.
+- [ ] Verify the Super Admin can independently add/remove VIP profiles and reorder the VIP section without changing generic directory-featured ordering or directory visibility. Only fully published and safeguarded profiles may appear.
 - [ ] Treat the twelve VIP cards, 24 directory cards and 35 profile routes as separate sets. Do not automatically publish every profile or add all profiles to curated lists.
 - [ ] Run only the targeted 12-profile VIP refresh when that is the intended operation; do not substitute a full catalogue refresh.
 - [ ] Compare imported profile counts, source snapshots, photo associations, route slugs and owner-edited exclusions before and after import.
