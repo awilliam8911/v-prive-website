@@ -366,6 +366,47 @@
       return match ? match[1].toLowerCase() : '';
     } catch (_) { return ''; }
   };
+  const mountProfileBadges = (card, profile, surface) => {
+    if (!card || !profile) return;
+    card.querySelectorAll('.velora-profile-badges[data-velora-dynamic-badges="true"]').forEach((node) => node.remove());
+    const badges = Array.isArray(profile.badges) ? profile.badges.slice(0, 8) : [];
+    const selected = badges.filter((badge) => badge && (surface === 'vip' ? badge.show_on_vip : badge.show_on_directory));
+    const imageBadges = badges.filter((badge) => badge && badge.show_on_image);
+    const symbols = { star: '★', crown: '♛', sparkle: '✦', heart: '♥', diamond: '◆' };
+    const makeList = (items, overlay) => {
+      if (!items.length) return null;
+      const list = document.createElement('span');
+      list.className = 'velora-profile-badges' + (overlay ? ' velora-profile-badges--overlay' : '');
+      list.dataset.veloraDynamicBadges = 'true';
+      list.setAttribute('aria-label', 'Profile highlights');
+      items.forEach((badge) => {
+        const label = String(badge.label || '').trim();
+        if (!label) return;
+        const style = ['gold','burgundy','ink','ivory','sage','silver'].includes(badge.style_key) ? badge.style_key : 'gold';
+        const item = document.createElement('span');
+        item.className = 'velora-profile-badge velora-profile-badge--' + style;
+        if (symbols[badge.icon_key]) {
+          const icon = document.createElement('span');
+          icon.className = 'velora-profile-badge__icon';
+          icon.textContent = symbols[badge.icon_key];
+          item.append(icon);
+        }
+        item.append(document.createTextNode(label));
+        list.append(item);
+      });
+      return list.childNodes.length ? list : null;
+    };
+    const image = card.querySelector('img');
+    const imageHost = image && image.parentElement;
+    const overlay = makeList(imageBadges, true);
+    if (overlay && imageHost) {
+      imageHost.classList.add('velora-badge-photo');
+      imageHost.append(overlay);
+    }
+    const contentHost = card.querySelector('.vip-model-details h3, .wp-block-post-title, h3, h2') || card;
+    const inline = makeList(selected, false);
+    if (inline && contentHost.parentElement) contentHost.parentElement.insertBefore(inline, contentHost.nextSibling);
+  };
   const updateCard = (card, profile, directoryCard = false) => {
     card.querySelectorAll('a[href]').forEach((link) => { link.href = '/model/' + profile.slug + '/'; });
     const heading = card.querySelector('.vip-model-details h3, .wp-block-post-title a, h2 a, h2, h3');
@@ -418,6 +459,7 @@
         if (!specs.childElementCount) specs.remove();
       }
     }
+    mountProfileBadges(card, profile, directoryCard ? 'directory' : 'vip');
     card.dataset.profileSlug = profile.slug;
     return card;
   };
