@@ -25,6 +25,17 @@ if (count($migrations) !== 42) {
     throw new RuntimeException('Expected 42 numbered source migrations in the consolidated fresh-install bundle; found ' . count($migrations) . '.');
 }
 
+$vipMigration = file_get_contents($root . '/database/migrations/042_separate_homepage_vip_curation.sql');
+$expectedVipSlugs = ['angel','anna','chloe','ella','emily','emma','jenny','lizzy','monica','nicole','nina','tina'];
+if (!is_string($vipMigration) || preg_match_all("/^\\s*WHEN '[a-z0-9-]+' THEN \\d+$/m", $vipMigration) !== 12) {
+    throw new RuntimeException('Migration 042 must preserve exactly twelve established homepage VIP selections.');
+}
+foreach ($expectedVipSlugs as $slug) {
+    if (!preg_match("/^\\s*WHEN '" . preg_quote($slug, '/') . "' THEN \\d+$/m", $vipMigration)) {
+        throw new RuntimeException('Migration 042 is missing the established homepage VIP selection: ' . $slug . '.');
+    }
+}
+
 $previousChecksumPosition = -1;
 $previousBodyPosition = -1;
 foreach ($migrations as $index => $path) {
