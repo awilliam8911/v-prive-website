@@ -24,6 +24,7 @@ foreach(['data-cms-rendered','velora_seo_apply_document','velora_cms_route_safe_
 if(!str_contains($routeHandler,'cms-page-view.php')||!str_contains($localizedRoutes,'cms-page-view.php'))throw new RuntimeException('Default and localized CMS routes must use server-side rendering.');
 if(!str_contains($routeHandler, "\$_GET['lang']='';"))throw new RuntimeException('Unprefixed CMS routes must remain on the configured default language.');
 if(!str_contains($site,"main.dataset.cmsRendered === 'true'"))throw new RuntimeException('Client CMS hydration must preserve server-rendered page content.');
+$staticGuard=strpos($site,"if (!main || main.dataset.cmsRendered === 'true') return false;");$staticWrite=strpos($site,'main.innerHTML = payload.html;');if($staticGuard===false||$staticWrite===false||$staticGuard>$staticWrite)throw new RuntimeException('Static page hydration must not overwrite server-rendered CMS routes.');
 if(!str_contains($serverRenderer,"\$main->setAttribute('data-cms-rendered','true')"))throw new RuntimeException('Server-rendered CMS pages must not be replaced by client hydration.');
 if(!str_contains($home,'/assets/theme/site.js'))throw new RuntimeException('Homepage must load the global CMS renderer.');
 foreach($routes as $route){$html=file_get_contents($root.'/'.$route);if($html===false||!str_contains($html,'/assets/theme/site.js'))throw new RuntimeException('Global CMS renderer is missing from '.$route);}
