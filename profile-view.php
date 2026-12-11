@@ -198,7 +198,7 @@ if (!$hasOwnSource) {
             $copy->appendChild($paragraph);
         }
         $article->appendChild($copy);
-        $factKeys = ['location','age','height','weight','gender','eyes','hair','language','service','nationality','badge'];
+        $factKeys = ['location','age','height','weight','gender','eyes','hair','language','service','nationality'];
         $facts = $dom->createElement('section');
         $facts->setAttribute('class','velora-managed-profile-details');
         foreach ($factKeys as $factKey) {
