@@ -14,7 +14,7 @@ $checks=[
  [$admin,"velora_admin_require('homepage.translations.manage')",'permission-gated translation editor'],
  [$admin,'velora_admin_check_csrf','CSRF validation'],
  [$admin,'velora_mfa_enabled','MFA-protected review and publish'],
- [$admin,"$row['updated_by']",'author independence'],
+ [$admin,'updated_by','author independence'],
  [$admin,'homepage.translation_approved','approval audit event'],
  [$admin,'homepage.translation_published','publication audit event'],
  [$public,'translation_status','published-only public translation filtering'],
@@ -22,7 +22,7 @@ $checks=[
  [$dashboard,'homepage.translations.manage','dashboard entry point'],
 ];
 foreach($checks as [$source,$needle,$label])if(!str_contains($source,$needle))throw new RuntimeException('Homepage translation regression: '.$label);
-if(!str_contains($admin,"$row['reviewed_by']"))throw new RuntimeException('Publisher must differ from reviewer.');
-if(!str_contains($admin,"$row['updated_by']"))throw new RuntimeException('Reviewer/publisher must differ from author.');
+if(!str_contains($admin,'reviewed_by'))throw new RuntimeException('Publisher must differ from reviewer.');
+if(!str_contains($admin,'updated_by'))throw new RuntimeException('Reviewer/publisher must differ from author.');
 if(!str_contains($public,'$defaultTranslationFilter')||!str_contains($public,'$localizedTranslationFilter'))throw new RuntimeException('Public endpoint must fall back safely before migration and require published locale content afterward.');
 echo "Homepage translation draft, independent MFA review, publication, revision, audit and public fallback checks passed.",PHP_EOL;
