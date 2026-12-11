@@ -15,7 +15,7 @@ INSERT IGNORE INTO countries (iso2,name,region,availability,featured,status) VAL
 ('YT','Mayotte','Africa','requires_confirmation',0,'published');
 
 -- Make every previously "Coming Soon" destination selectable for enquiries.
--- Explicitly unavailable destinations and individually verified availability are preserved.
+-- Existing verified Available destinations remain Available; every other published country remains requestable for an enquiry.
 UPDATE countries
 SET availability='requires_confirmation'
-WHERE status='published' AND availability='coming_soon';
+WHERE status='published' AND availability IN ('coming_soon','unavailable');
