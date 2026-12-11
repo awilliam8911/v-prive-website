@@ -90,7 +90,30 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $complete->execute(['admin' => $adminId]);
             velora_admin_audit($adminId, 'admin.initial_super_admin_created', 'admin_user', (string)$adminId, 'success');
             $pdo->commit();
-            header('Location: /admin/login.php?setup=complete', true, 303);
+
+            // Import the shipped legacy model catalogue during first-time installation.
+            // The importer creates every source profile and links valid local media, but
+            // publishes only records that already satisfy the complete evidence gates.
+            $legacyImportState = 'skipped';
+            try {
+                $legacySources = glob(dirname(__DIR__) . '/model/*/index.php') ?: [];
+                if ($legacySources !== []) {
+                    require_once dirname(__DIR__) . '/includes/content-import.php';
+                    if (class_exists(DOMDocument::class) && class_exists(DOMXPath::class)) {
+                        @set_time_limit(180);
+                        $legacyImport = velora_content_import_profile_sources($pdo, dirname(__DIR__), $adminId);
+                        $legacyImportState = empty($legacyImport['errors']) ? 'complete' : 'partial';
+                    } else {
+                        $legacyImportState = 'pending';
+                        error_log('Velora first-install legacy profile import skipped: PHP DOM/XML extension is unavailable.');
+                    }
+                }
+            } catch (Throwable $importError) {
+                // Do not undo the newly-created Super Admin when optional content import needs attention.
+                $legacyImportState = 'pending';
+                error_log('Velora first-install legacy profile import needs attention: ' . $importError->getMessage());
+            }
+            header('Location: /admin/login.php?setup=complete&legacy_import=' . rawurlencode($legacyImportState), true, 303);
             exit;
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
