@@ -86,6 +86,8 @@ jobs:
 
       - name: Run environment configuration regression tests
         run: php tests/environment-config-test.php
+      - name: Run staging PHP extension preflight regression tests
+        run: php tests/staging-preflight-test.php
       - name: Run legacy private configuration fallback tests
         run: php tests/private-config-fallback-test.php
 
