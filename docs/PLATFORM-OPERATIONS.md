@@ -38,7 +38,7 @@ After taking a database backup, apply new migrations in order:
 30. `039_legacy_gallery_reconciliation.sql`
 31. `040_csp_report_only.sql`
 
-The repository currently contains 40 numbered migrations. For a fresh empty database, import `database/database.sql` once; it is the consolidated fresh-install bundle containing the baseline, seed data and migrations 001–035. Apply pending upgrades 036–040 afterward through the authenticated migration manager. Never import it over a populated database. For an existing cPanel installation without Terminal, take a verified backup, inspect `schema_migrations` in phpMyAdmin and use `/admin/database-migrations.php` after signing in as Super Admin and enabling authenticator MFA. Apply only verified pending migrations, one at a time. If a migration was already executed through phpMyAdmin, inspect every resulting object and use **Mark manually verified** to record its exact checksum. Migration 006 is blocked from browser execution because it contains non-idempotent ALTER TABLE statements. Do not edit or rerun an already-recorded migration with a changed checksum. The migration runner checks each file's SHA-256. Never blindly rerun migration 006; resolve partial installations from a backup and the recorded schema state first.
+The repository currently contains 41 numbered migrations. For a fresh empty database, import `database/database.sql` once; it is the consolidated fresh-install bundle containing the baseline, seed data and migrations 001–041. For existing databases, apply only pending upgrades through the authenticated migration manager. Never import it over a populated database. For an existing cPanel installation without Terminal, take a verified backup, inspect `schema_migrations` in phpMyAdmin and use `/admin/database-migrations.php` after signing in as Super Admin and enabling authenticator MFA. Apply only verified pending migrations, one at a time. If a migration was already executed through phpMyAdmin, inspect every resulting object and use **Mark manually verified** to record its exact checksum. Migration 006 is blocked from browser execution because it contains non-idempotent ALTER TABLE statements. Do not edit or rerun an already-recorded migration with a changed checksum. The migration runner checks each file's SHA-256. Never blindly rerun migration 006; resolve partial installations from a backup and the recorded schema state first.
 
 ## New administration areas
 
@@ -286,7 +286,7 @@ The Super Admin manages reusable model badges at `/admin/profile-badges.php`. Th
 
 Migration 036 non-destructively reconciles existing `profile_attributes` rows whose key is `badge`: eligible labels (1–48 characters) are copied to reusable definitions and profile assignments. Original attribute rows are retained. Legacy values longer than 48 characters remain untouched for manual review. New badge definitions and assignments do not publish a profile and cannot bypass the existing publication, consent, age, image-release, withdrawal or media-scan gates.
 
-For a fresh installation, import `database/database.sql` only into an empty database (it contains migrations 001–035), then apply pending migrations 036–040 in numeric order through `/admin/database-migrations.php`. For an existing installation, back up first and use the authenticated migration manager; do not edit migration checksums or re-run applied migrations.
+For a fresh installation, import `database/database.sql` only into an empty database (it contains migrations 001–041), then apply only pending migrations 036–041 in numeric order through `/admin/database-migrations.php`. For an existing installation, back up first and use the authenticated migration manager; do not edit migration checksums or re-run applied migrations.
 
 
 ## Homepage section translations
@@ -306,7 +306,7 @@ Migration 040 stores privacy-minimized browser CSP reports. `.htaccess` emits a 
 
 ## Release-candidate integration addendum — 11 December 2026
 
-The current release branch adds numbered migrations 036–040 as pending upgrades after the consolidated 001–035 fresh-install baseline. They are applied in order through the authenticated Super Admin migration manager; do not edit or re-run already-applied migration files.
+The current release branch adds numbered migrations 036–041 to the consolidated 001–041 fresh-install bundle. They are applied in order through the authenticated Super Admin migration manager; do not edit or re-run already-applied migration files.
 
 - Model badges: Super Admin definitions, editorial/promotional taxonomy, surface-specific display flags, scheduling, revisions, rollback, archive/restore, individual and bulk profile assignment, and a live editor preview. Badge records are not safeguarding evidence and must never claim identity, adult status, consent or verification.
 - CMS routes: published default and localized CMS pages are rendered in the initial PHP response, including structured sections, canonical/robots/Open Graph/Twitter metadata and published hreflang alternates. Client-side CMS hydration detects server-rendered pages and does not replace them.
