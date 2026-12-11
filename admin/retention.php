@@ -4,7 +4,7 @@ require dirname(__DIR__).'/includes/admin-auth.php';
 $actor=velora_admin_require('privacy.manage');$pdo=velora_db();
 function retention_h(string $v):string{return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 $errors=[];$notice='';
-$allowed=['analytics_events','admin_login_attempts','webhook_deliveries','scheduled_content'];
+$allowed=['analytics_events','admin_login_attempts','webhook_deliveries','scheduled_content','csp_reports'];
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
  if(!velora_admin_check_csrf($_POST['csrf_token']??null))$errors[]='Your session expired. Reload and try again.';
  else{
