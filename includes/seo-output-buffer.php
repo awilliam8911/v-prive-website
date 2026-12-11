@@ -37,10 +37,13 @@ function velora_seo_inject_static_html(string $html):string
             if(preg_match('~<link\\b(?=[^>]*\\brel=["\\']canonical["\\'])[^>]*\\bhref=["\\']([^"\\']+)["\\'][^>]*>~i',$html,$cm))$existingCanonical=html_entity_decode($cm[1],ENT_QUOTES|ENT_HTML5,'UTF-8');
             $canonical=$existingCanonical!==''?$existingCanonical:$origin.$path;
         }
-        $robots='';
-        if(preg_match('~<meta\\b(?=[^>]*\\bname=["\\']robots["\\'])[^>]*\\bcontent=["\\']([^"\\']*)["\\'][^>]*>~i',$html,$rm))$robots=strtolower(trim(html_entity_decode($rm[1],ENT_QUOTES|ENT_HTML5,'UTF-8')));
-        if($robots==='')$robots=strtolower((string)(getenv('VELORA_APP_ENV')==='staging'?'noindex,nofollow':'index,follow'));
-        if(!in_array($robots,['index,follow','noindex,follow','noindex,nofollow','max-image-preview:large'],true))$robots='index,follow';
+        $robots=strtolower(trim((string)($overrides['robots']??'')));
+        if($robots===''){
+            if(preg_match('~<meta\\b(?=[^>]*\\bname=["\\']robots["\\'])[^>]*\\bcontent=["\\']([^"\\']*)["\\'][^>]*>~i',$html,$rm))$robots=strtolower(trim(html_entity_decode($rm[1],ENT_QUOTES|ENT_HTML5,'UTF-8')));
+        }
+        $robots=preg_replace('/\\s+/','',$robots)??'';
+        if($robots==='' )$robots=strtolower((string)(getenv('VELORA_APP_ENV')==='staging'?'noindex,nofollow':'index,follow'));
+        if(!preg_match('/^(?:index|noindex)(?:,(?:follow|nofollow|max-image-preview:large|max-snippet:-1|max-video-preview:-1))*(?:,(?:max-image-preview:large|max-snippet:-1|max-video-preview:-1))*$/',$robots))$robots='index,follow';
         $title=trim((string)($overrides['title']??''));
         if($title===''){
             if(preg_match('~<title\\b[^>]*>(.*?)</title>~is',$html,$tm))$title=velora_seo_plain_text((string)$tm[1],220);
