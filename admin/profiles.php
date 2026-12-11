@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/includes/admin-auth.php';
 $user = velora_admin_require('profiles.manage');
+$canManageBadges = velora_admin_can('profiles.badges.manage');
 $pdo = velora_db();
 
 function admin_profiles_h(string $value): string {
@@ -67,7 +68,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 } else {
                     $stmt=$pdo->prepare('INSERT INTO profiles (profile_key,slug,display_name,biography,age_statement,availability,profile_status,is_featured,is_vip,vip_sort_order,is_directory_visible,sort_order,consent_confirmed,published_at) VALUES (:key,:slug,:name,:bio,:age,:availability,:status,:featured,:vip,:vip_sort,:directory_visible,:sort,:consent,IF(:status_check=\'published\',NOW(),NULL))');
                     $key='profile-' . bin2hex(random_bytes(8));
-                    $stmt->execute(['key'=>$key,'slug'=>$slug,'name'=>$name,'bio'=>$bio!==''?$bio:null,'age'=>$age!==''?$age:null,'availability'=>$availability,'status'=>$status,'featured'=>$featured,'directory_visible'=>$directoryVisible,'sort'=>$sort,'consent'=>$consent,'status_check'=>$status]);
+                    $stmt->execute(['key'=>$key,'slug'=>$slug,'name'=>$name,'bio'=>$bio!==''?$bio:null,'age'=>$age!==''?$age:null,'availability'=>$availability,'status'=>$status,'featured'=>$featured,'vip'=>$vip,'vip_sort'=>$vipSort,'directory_visible'=>$directoryVisible,'sort'=>$sort,'consent'=>$consent,'status_check'=>$status]);
                     $savedId=(int)$pdo->lastInsertId(); $event='profile.created';
                 }
                 velora_admin_audit((int)$user['id'],$event,'profile',(string)$savedId,'success',['status'=>$status,'availability'=>$availability,'is_featured'=>$featured,'is_vip'=>$vip,'vip_sort_order'=>$vipSort,'directory_visible'=>$directoryVisible]);
