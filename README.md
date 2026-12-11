@@ -6,13 +6,13 @@ A PHP-rendered public website with vanilla JavaScript and a MySQL/MariaDB-backed
 
 Migration 037 adds a reviewed homepage-section translation workflow at `/admin/homepage-localizations.php`. Non-default language copy is saved as a revisioned draft, submitted for review, independently approved with MFA and separately published with MFA. Public homepage responses use published translations only and fall back to the published default-language text. A translation cannot publish its underlying homepage section or bypass that section's own schedule.
 
-Migration 038 adds a separate mobile primary menu, a header utility menu and four footer-column menus. The existing primary and footer menus remain the desktop/default fallbacks. Manage the locations in `/admin/site-builder.php`; the responsive public renderer only replaces the original footer navigation when at least one custom footer column contains visible links.
+Migration 038 adds a separate mobile primary menu, a header utility menu and four footer-column menus. Migration 039 disables the legacy shared member gallery and adds a controlled per-file reconciliation workflow. The existing primary and footer menus remain the desktop/default fallbacks. Manage the locations in `/admin/site-builder.php`; the responsive public renderer only replaces the original footer navigation when at least one custom footer column contains visible links.
 
 ## Super Admin model badges
 
 Open **Control Centre → Model Badges** (`/admin/profile-badges.php`) to create reusable editorial or promotional labels and assign them to individual profiles. Each badge has a controlled colour/icon, independent visibility on the model photograph, individual profile, VIP homepage and public directory, ordering and optional UTC publication window. Profile create/edit screens link directly to badge assignment. Badge definitions are revisioned and every assignment or change is audited. Existing `profile_attributes.badge` values are copied into the new library by migration 036 without deleting their source rows.
 
-Badges are presentation labels only. Do not use them to claim identity, adult status, consent, image rights or safeguarding verification; those states remain controlled by the evidence-backed safeguarding workflow. After backing up the database, apply `036_profile_badges.sql` from the authenticated Super Admin Database Migrations page. A fresh `database/database.sql` import still contains migrations 001–035; apply 036 as the next pending migration.
+Badges are presentation labels only. Do not use them to claim identity, adult status, consent, image rights or safeguarding verification; those states remain controlled by the evidence-backed safeguarding workflow. After backing up the database, apply `036_profile_badges.sql` from the authenticated Super Admin Database Migrations page. A fresh `database/database.sql` import still contains migrations 001–035; apply 036–039 in numeric order as pending migrations.
 
 ## Super Admin business identity
 
@@ -20,7 +20,7 @@ Open **Control Centre → Business Identity** (`/admin/business-identity.php`) t
 
 Logo and favicon uploads accept JPEG, PNG and WebP only (SVG is intentionally rejected; animated WebP is flattened to a still image), are limited to 5 MB and 12 megapixels, and are decoded/re-encoded as WebP with random server-generated filenames. PHP `fileinfo` and GD/WebP support are required. The public upload directory has a local `.htaccess` that disables directory listing and denies executable file extensions. Do not remove it. Uploaded images are stored in `uploads/brand/`; keep this directory writable by PHP and readable by Apache. Existing assets are retained so historical revisions can continue to reference them.
 
-The current source also includes three post-baseline migrations, 036–038, for Super Admin model badges, reviewed homepage translations and additional responsive navigation locations. The consolidated fresh-install SQL remains intentionally pinned to migrations 001–035; after importing it into an empty database, apply 036–038 in order through `/admin/database-migrations.php`.
+The current source also includes four post-baseline migrations, 036–039, for Super Admin model badges, reviewed homepage translations, responsive navigation locations and safe legacy-gallery reconciliation. The consolidated fresh-install SQL remains intentionally pinned to migrations 001–035; after importing it into an empty database, apply 036–039 in order through `/admin/database-migrations.php`.
 
 Migration 035 removes the sample Mexican address from current and restorable header/footer snapshots. Until the owner supplies verified legal and operating details, no address is published. Private registered-office and correspondence addresses are filtered out of the public JSON endpoint; only explicitly public addresses are rendered in the shared footer and Contact page. The Contact page no longer uses a hard-coded Dublin map.
 
