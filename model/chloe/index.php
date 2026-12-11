@@ -1,4 +1,3 @@
-<?php require_once dirname(__DIR__, 2) . '/includes/seo-output-buffer.php'; ?>
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -416,6 +415,14 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update">
+<meta name="description" content="Request availability &amp; rates">
+<meta property="og:title" content="Chloe &amp;#8211; Velora Privé">
+<meta property="og:description" content="Request availability &amp; rates">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/model/chloe/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Chloe &amp;#8211; Velora Privé">
+<meta name="twitter:description" content="Request availability &amp; rates">
 </head>
 
 <body class="wp-singular model-template-default single single-model postid-1378 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">
