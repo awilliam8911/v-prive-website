@@ -358,6 +358,11 @@
               section.append(h('h3', '', group.name), buildTree(group.items, null));
               columns.append(section);
             });
+            if (menuGroups.footer.length) {
+              const legacyColumn = h('section', 'velora-footer-columns__column velora-footer-columns__column--legacy');
+              legacyColumn.append(h('h3', '', 'Additional links'), buildTree(menuGroups.footer, null));
+              columns.append(legacyColumn);
+            }
             oldLinks.replaceChildren(columns);
           } else if (menuGroups.footer.length) {
             oldLinks.replaceChildren(buildTree(menuGroups.footer, null));
