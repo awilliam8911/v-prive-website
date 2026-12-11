@@ -240,8 +240,9 @@ function velora_request_is_https(): bool
         return true;
     }
 
-    $remote = filter_var((string)($_SERVER['REMOTE_ADDR'] ?? ''), FILTER_VALIDATE_IP);
-    if ($remote === false) {
+    $remote = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $remotePacked = filter_var($remote, FILTER_VALIDATE_IP) !== false ? @inet_pton($remote) : false;
+    if ($remotePacked === false) {
         return false;
     }
 
@@ -253,8 +254,10 @@ function velora_request_is_https(): bool
     $trusted = false;
     foreach (explode(',', $configured) as $candidate) {
         $candidate = trim($candidate);
-        if ($candidate !== '' && filter_var($candidate, FILTER_VALIDATE_IP) !== false
-            && hash_equals($candidate, (string)$remote)) {
+        $candidatePacked = $candidate !== '' && filter_var($candidate, FILTER_VALIDATE_IP) !== false
+            ? @inet_pton($candidate)
+            : false;
+        if ($candidatePacked !== false && hash_equals($candidatePacked, $remotePacked)) {
             $trusted = true;
             break;
         }
