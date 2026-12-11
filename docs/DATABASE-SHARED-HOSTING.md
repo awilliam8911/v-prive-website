@@ -13,8 +13,8 @@
 2. Create a database and a dedicated database user.
 3. Grant that user **ALL PRIVILEGES** on this database only.
 4. Open phpMyAdmin, select the newly created database, then use **Import**.
-5. Import **only** `database/database.sql`. This is the complete fresh-install bundle: baseline schema, seed data, migrations 001–035 and their exact SHA-256 records in `schema_migrations`.
-6. Confirm the expected tables, baseline roles, permissions, languages, payment preferences and all 35 recorded migration versions are present. The installer intentionally does not create or drop a database; it uses the database you selected in phpMyAdmin.
+5. Import **only** `database/database.sql`. This is the complete fresh-install bundle: baseline schema, seed data, migrations 001–035 and their exact SHA-256 records in `schema_migrations`. Apply any later pending upgrades (currently 036–038) afterward, one at a time, through `/admin/database-migrations.php`.
+6. Confirm the expected tables, baseline roles, permissions, languages, payment preferences and all 35 baseline migration versions are present before applying later pending upgrades. The installer intentionally does not create or drop a database; it uses the database you selected in phpMyAdmin.
 
 Do not import into the live database before taking a full backup. Use a separate staging database first. Never import this fresh-install bundle over an existing database.
 
