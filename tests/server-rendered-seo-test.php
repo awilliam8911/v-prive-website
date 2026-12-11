@@ -46,4 +46,15 @@ $assert($xpath->query('//meta[@property="og:description"]')->length === 1, 'Open
 $assert($xpath->query('//meta[@property="og:image"]')->length === 1, 'Open Graph image missing.');
 $assert($xpath->query('//meta[@name="twitter:card" and @content="summary_large_image"]')->length === 1, 'Twitter card metadata missing.');
 $assert(velora_seo_plain_text('<p> A &amp; B </p>', 20) === 'A & B', 'Plain-text metadata normalization failed.');
+$staticHelper=$read('includes/seo-output-buffer.php');
+foreach(['velora_seo_inject_static_html','velora_seo_html_meta','ob_start','og:url','og:title','twitter:card','canonical','VELORA_APP_ENV'] as $needle)if(!str_contains($staticHelper,$needle))throw new RuntimeException('Static SEO output buffer missing '.$needle);
+$modelSlugs=['efe','tina','anna','emma','ella','nina','jean','lucy','john','jade','mila','enma','liam','chen','ivan','jenny','emily','lizzy','angel','chloe','sofia','leila','priya','ahmed','aisha','greta','maria','monica','nicole','fatima','takumi','carlos','ayodele','isabella','joon-woo'];
+$serviceSlugs=['vip-escorts','event-escorts','image-enhancers','networking-aides','dinner-companions','brand-ambassadors','diplomatic-escorts','conference-partners','boardroom-companions','executive-hospitality'];
+$languageSlugs=['urdu','irish','tamil','dutch','hindi','patois','yoruba','korean','arabic','german','french','turkish','bengali','swedish','swahili','russian','italian','spanish','english','armenian','japanese','mandarin','bulgarian','cantonese','vietnamese','portuguese'];
+$routes=['index.php','models/index.php','locations/index.php','contact/index.php','services/index.php','blog/index.php','membership/index.php','faq/index.php','booking/index.php','privacy-policy/index.php','booking-policies/index.php','hello-world/index.php'];
+foreach($modelSlugs as $slug)$routes[]='model/'.$slug.'/index.php';
+foreach($serviceSlugs as $slug)$routes[]='service/'.$slug.'/index.php';
+foreach($languageSlugs as $slug)$routes[]='language/'.$slug.'/index.php';
+foreach($routes as $route){$source=$read($route);if(!str_contains($source,'seo-output-buffer.php'))throw new RuntimeException('Static public route lacks server-rendered SEO metadata: '.$route);}
+if(count($modelSlugs)!==35||count($serviceSlugs)!==10||count($languageSlugs)!==26)throw new RuntimeException('SEO route coverage inventory has changed; review all route families.');
 echo "Server-rendered profile/service SEO metadata and DOM regression tests passed.", PHP_EOL;
