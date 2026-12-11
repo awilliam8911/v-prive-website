@@ -1,4 +1,3 @@
-<?php require_once dirname(__DIR__, 2) . '/includes/seo-output-buffer.php'; ?>
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -244,6 +243,14 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update">
+<link rel="canonical" href="/service/diplomatic-escorts/">
+<meta property="og:title" content="Diplomatic &amp; International Events | Velora Privé">
+<meta property="og:description" content="Discreet companionship for formal, cross-cultural, and international occasions. Share the event context and etiquette requirements early so expectations can be ">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/service/diplomatic-escorts/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Diplomatic &amp; International Events | Velora Privé">
+<meta name="twitter:description" content="Discreet companionship for formal, cross-cultural, and international occasions. Share the event context and etiquette requirements early so expectations can be ">
 </head>
 
 <body class="archive tax-service term-diplomatic-escorts term-34 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">
