@@ -870,6 +870,13 @@
       "featured": false
     },
     {
+      "code": "RE",
+      "region": "Africa",
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Réunion"
+    },
+    {
       "code": "RW",
       "region": "Africa",
       "status": "Requires Confirmation",
