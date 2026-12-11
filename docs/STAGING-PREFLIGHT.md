@@ -8,7 +8,7 @@ This is a read-only host verification step for the staging deployment. It does n
 2. In cPanel, create the staging MySQL database and least-privilege user. Prefer `velora-private/.env` for the database settings; preserve any existing protected legacy config during migration.
 3. Configure absolute private-media and backup directories outside the document root. Create both directories and set them to 0700; set populated private configuration/key files to 0600.
 4. Back up the staging database and verify a restore before applying any migration.
-5. For a fresh empty database only, import `database/database.sql` once. For an existing database, inspect `schema_migrations`, compare checksums and apply only verified pending migrations 001–038 in numeric order (the fresh-install bundle itself contains 001–035). Never import the fresh-install bundle over populated data. Do not blindly rerun migration 006 after a partial failure; inspect the actual schema. For historical migration 018 checksum differences, verify all affected table definitions before reconciling history.
+5. For a fresh empty database only, import `database/database.sql` once. For an existing database, inspect `schema_migrations`, compare checksums and apply only verified pending migrations 001–039 in numeric order (the fresh-install bundle itself contains 001–035). Never import the fresh-install bundle over populated data. Do not blindly rerun migration 006 after a partial failure; inspect the actual schema. For historical migration 018 checksum differences, verify all affected table definitions before reconciling history.
 
 ## Read-only CLI check (optional)
 
