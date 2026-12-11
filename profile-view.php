@@ -322,6 +322,7 @@ $profileSeo = [
 ];
 $profileSeo = array_merge($profileSeo, velora_seo_route_overrides($pdo, 'model/' . $slug));
 velora_seo_apply_document($dom, $profileSeo);
+velora_profile_badges_ensure_css($dom);
 
 header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
