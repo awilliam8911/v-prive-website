@@ -195,17 +195,74 @@ function member_prune_login_attempts(array $all, int $now): array {
         if ($fresh === []) unset($all[$key]);
         else $all[$key] = $fresh;
     }
+    // Bound the state file even if an attacker distributes attempts across many IPs.
+    if (count($all) > 5000) {
+        uasort($all, static fn(array $left, array $right): int => max($right) <=> max($left));
+        $all = array_slice($all, 0, 5000, true);
+    }
     return $all;
 }
-function member_login_allowed(string $ip): bool {
-    $path = member_private_dir() . '/login-attempts.json';
+function member_login_rate_limit_keys(string $ip, string $email = ''): array {
+    $keys = ['ip' => hash('sha256', $ip)];
+    $account = strtolower(trim($email));
+    if (filter_var($account, FILTER_VALIDATE_EMAIL)) {
+        // Hash the normalized account identifier; never persist a plaintext email address.
+        $keys['account'] = hash('sha256', 'member-account:' . $account);
+    }
+    return $keys;
+}
+function member_login_rate_limit_decision(array $all, string $ip, string $email, int $now): array {
+    $all = member_prune_login_attempts($all, $now);
+    $keys = member_login_rate_limit_keys($ip, $email);
+    $allowed = true;
+    foreach ($keys as $key) {
+        if (count($all[$key] ?? []) >= 10) $allowed = false;
+    }
+    if ($allowed) {
+        foreach ($keys as $key) {
+            $all[$key] ??= [];
+            $all[$key][] = $now;
+        }
+    }
+    return ['allowed' => $allowed, 'attempts' => $all];
+}
+function member_open_login_attempts(string $path) {
+    if (is_link($path)) return false;
     $fh = @fopen($path, 'c+');
-    if (!$fh || !flock($fh, LOCK_EX)) {
-        if (is_resource($fh)) fclose($fh);
+    if (!$fh) return false;
+    if (!flock($fh, LOCK_EX)) {
+        fclose($fh);
         return false;
     }
+    if (DIRECTORY_SEPARATOR === '/') {
+        $secured = @chmod($path, 0600);
+        clearstatcache(true, $path);
+        $mode = @fileperms($path);
+        if (!$secured || $mode === false || ($mode & 0077) !== 0) {
+            flock($fh, LOCK_UN);
+            fclose($fh);
+            return false;
+        }
+    }
+    return $fh;
+}
+function member_write_login_attempts($fh, string $encoded): bool {
+    if (!ftruncate($fh, 0) || !rewind($fh)) return false;
+    $length = strlen($encoded);
+    $offset = 0;
+    while ($offset < $length) {
+        $written = fwrite($fh, substr($encoded, $offset));
+        if ($written === false || $written === 0) return false;
+        $offset += $written;
+    }
+    return fflush($fh);
+}
+function member_login_allowed(string $ip, string $email = ''): bool {
+    $path = member_private_dir() . '/login-attempts.json';
+    $fh = member_open_login_attempts($path);
+    if (!$fh) return false;
     $raw = stream_get_contents($fh);
-    if ($raw === false) {
+    if ($raw === false || strlen($raw) > 2097152) {
         flock($fh, LOCK_UN);
         fclose($fh);
         return false;
@@ -223,42 +280,31 @@ function member_login_allowed(string $ip): bool {
         fclose($fh);
         return false;
     }
-    $now = time();
-    $all = member_prune_login_attempts($all, $now);
-    $key = hash('sha256', $ip);
-    $items = $all[$key] ?? [];
-    $allowed = count($items) < 10;
-    if ($allowed) {
-        $items[] = $now;
-        $all[$key] = $items;
-    }
+    $decision = member_login_rate_limit_decision($all, $ip, $email, time());
     try {
-        $encoded = json_encode($all, JSON_THROW_ON_ERROR);
+        $encoded = json_encode($decision['attempts'], JSON_THROW_ON_ERROR);
     } catch (JsonException $e) {
         flock($fh, LOCK_UN);
         fclose($fh);
         return false;
     }
-    $written = ftruncate($fh, 0) && rewind($fh) && fwrite($fh, $encoded) === strlen($encoded) && fflush($fh);
+    $written = member_write_login_attempts($fh, $encoded);
     flock($fh, LOCK_UN);
     fclose($fh);
-    return $allowed && $written;
+    return $decision['allowed'] && $written;
 }
-function member_login_clear(string $ip): void {
+function member_login_clear(string $ip, string $email = ''): void {
     $path = member_private_dir() . '/login-attempts.json';
-    $fh = @fopen($path, 'c+');
-    if (!$fh || !flock($fh, LOCK_EX)) {
-        if (is_resource($fh)) fclose($fh);
-        return;
-    }
+    $fh = member_open_login_attempts($path);
+    if (!$fh) return;
     $raw = stream_get_contents($fh);
-    if ($raw === false) {
+    if ($raw === false || strlen($raw) > 2097152) {
         flock($fh, LOCK_UN);
         fclose($fh);
         return;
     }
     try {
-        $all = $raw === '' ? [] : json_decode((string)$raw, true, 512, JSON_THROW_ON_ERROR);
+        $all = $raw === '' ? [] : json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
     } catch (JsonException $e) {
         flock($fh, LOCK_UN);
         fclose($fh);
@@ -266,14 +312,11 @@ function member_login_clear(string $ip): void {
         return;
     }
     if (is_array($all)) {
-        unset($all[hash('sha256', $ip)]);
+        foreach (member_login_rate_limit_keys($ip, $email) as $key) unset($all[$key]);
+        $all = member_prune_login_attempts($all, time());
         try {
             $encoded = json_encode($all, JSON_THROW_ON_ERROR);
-            if (ftruncate($fh, 0) && rewind($fh)) {
-                if (fwrite($fh, $encoded) !== strlen($encoded) || !fflush($fh)) {
-                    error_log('Member login rate-limit storage could not be fully updated.');
-                }
-            }
+            if (!member_write_login_attempts($fh, $encoded)) error_log('Member login rate-limit storage could not be fully updated.');
         } catch (JsonException $e) {
             error_log('Member login rate-limit storage could not be encoded.');
         }
