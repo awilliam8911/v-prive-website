@@ -8,6 +8,7 @@ $targets=[
  'admin_login_attempts'=>['table'=>'admin_login_attempts','column'=>'attempted_at','where'=>'1=1'],
  'webhook_deliveries'=>['table'=>'webhook_deliveries','column'=>'created_at',"where"=>"delivery_status IN ('delivered','dead')"],
  'scheduled_content'=>['table'=>'scheduled_content','column'=>'processed_at',"where"=>"status IN ('processed','failed','cancelled') AND processed_at IS NOT NULL"],
+ 'csp_reports'=>['table'=>'csp_reports','column'=>'created_at','where'=>'1=1'],
 ];
 $policies=$pdo->query('SELECT dataset_key,retention_days FROM data_retention_policies WHERE is_enabled=1 ORDER BY dataset_key')->fetchAll(PDO::FETCH_ASSOC);
 $total=0;$failed=0;
