@@ -9,7 +9,7 @@ declare(strict_types=1);
 function velora_public_profile_catalogue(PDO $pdo): array
 {
     $sql = "SELECT p.id,p.slug,p.display_name,p.biography,p.profile_status,p.availability,p.is_directory_visible,p.is_featured,
-                   m.storage_name AS image_path,m.alt_text AS image_alt
+                   m.id AS image_id,m.storage_name AS image_path,m.alt_text AS image_alt
             FROM profiles p
             LEFT JOIN profile_media pm ON pm.profile_id=p.id
             LEFT JOIN media_assets m ON m.id=pm.media_id AND m.visibility='public' AND m.media_status='active'
@@ -22,7 +22,7 @@ function velora_public_profile_catalogue(PDO $pdo): array
                          JOIN media_assets public_m ON public_m.id=public_pm.media_id
                            AND public_m.visibility='public' AND public_m.media_status='active'
                          WHERE public_pm.profile_id=p.id
-                           AND (public_m.storage_name LIKE '/assets/uploads/%' OR public_m.storage_name LIKE '/uploads/media/%'))
+                           AND (public_m.storage_name LIKE '/assets/uploads/2025/01/%' OR public_m.storage_name LIKE '/assets/uploads/2026/%' OR public_m.storage_name LIKE '/uploads/profile-media/%' OR public_m.storage_name LIKE '/uploads/media/%'))
               AND NOT EXISTS(SELECT 1 FROM safeguarding_records w
                              WHERE w.profile_id=p.id AND w.record_type='withdrawal'
                                AND w.status='verified' AND w.verified_by IS NOT NULL AND w.verified_at IS NOT NULL)
@@ -66,9 +66,12 @@ function velora_public_profile_catalogue(PDO $pdo): array
             ];
         }
         $path = (string)($row['image_path'] ?? '');
-        if ($profiles[$slug]['image'] === null
-            && (str_starts_with($path, '/assets/uploads/') || str_starts_with($path, '/uploads/media/'))) {
-            $profiles[$slug]['image'] = $path;
+        if ($profiles[$slug]['image'] === null && (int)($row['image_id'] ?? 0) > 0
+            && (str_starts_with($path, '/assets/uploads/2025/01/')
+                || str_starts_with($path, '/assets/uploads/2026/')
+                || str_starts_with($path, '/uploads/profile-media/')
+                || str_starts_with($path, '/uploads/media/'))) {
+            $profiles[$slug]['image'] = '/profile-media.php?slug=' . rawurlencode($slug) . '&id=' . (int)$row['image_id'];
             $profiles[$slug]['alt'] = (string)($row['image_alt'] ?? '');
         }
     }

@@ -49,6 +49,10 @@ AddType font/woff2 .woff2
   RewriteRule ^model/([a-z0-9-]+)/?$ profile-view.php?slug=$1 [QSA,L,NC]
   RewriteRule ^service/([a-z0-9-]+)/?$ service-view.php?slug=$1 [QSA,L,NC]
 
+  # Profile photographs are served only by profile-media.php after publication and safeguarding checks.
+  RewriteRule ^assets/uploads/2025/01(?:/|$) - [F,L,NC]
+  RewriteRule ^assets/uploads/2026(?:/|$) - [F,L,NC]
+  RewriteRule ^uploads/profile-media(?:/|$) - [F,L,NC]
   # Existing application and asset directories must fall through to Apache's file/404 handling, not CMS slugs.
   RewriteRule ^(?:admin|assets|uploads)(?:/|$) - [L]
 

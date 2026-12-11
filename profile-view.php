@@ -59,7 +59,7 @@ if ($sourceHtml === '') {
 if (!class_exists(DOMDocument::class) || !class_exists(DOMXPath::class)) {
     http_response_code(503); exit('The PHP DOM extension is required to render managed profile pages.');
 }
-$mediaQuery = $pdo->prepare("SELECT m.storage_name,m.alt_text FROM profile_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.profile_id=:id AND m.visibility='public' AND m.media_status='active' ORDER BY pm.is_primary DESC,pm.sort_order ASC,m.id ASC");
+$mediaQuery = $pdo->prepare("SELECT m.id,m.storage_name,m.alt_text FROM profile_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.profile_id=:id AND m.visibility='public' AND m.media_status='active' ORDER BY pm.is_primary DESC,pm.sort_order ASC,m.id ASC");
 $mediaQuery->execute(['id'=>(int)$profile['id']]);
 $media = $mediaQuery->fetchAll(PDO::FETCH_ASSOC);
 $attributeQuery = $pdo->prepare('SELECT attribute_key,attribute_value,is_excluded FROM profile_attributes WHERE profile_id=:id ORDER BY sort_order,id');
@@ -135,8 +135,15 @@ foreach ($xpath->query('//a[contains(concat(" ",normalize-space(@class)," ")," p
 $validMedia = [];
 foreach ($media as $item) {
     $path = (string)$item['storage_name'];
-    if (!str_starts_with($path,'/assets/uploads/') && !str_starts_with($path,'/uploads/media/')) continue;
-    $validMedia[] = ['src'=>$path,'alt'=>(string)($item['alt_text'] ?? '')];
+    $allowedPath = str_starts_with($path,'/assets/uploads/2025/01/')
+        || str_starts_with($path,'/assets/uploads/2026/')
+        || str_starts_with($path,'/uploads/profile-media/')
+        || str_starts_with($path,'/uploads/media/');
+    if (!$allowedPath || (int)($item['id'] ?? 0) < 1) continue;
+    $validMedia[] = [
+        'src' => '/profile-media.php?slug=' . rawurlencode($slug) . '&id=' . (int)$item['id'],
+        'alt' => (string)($item['alt_text'] ?? ''),
+    ];
 }
 if(!$validMedia)velora_profile_404();
 if (!$hasOwnSource) {
@@ -224,6 +231,8 @@ if ($validMedia && $hasOwnSource) {
     $mainImage = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," gallery-main ")]//img')->item(0);
     if ($mainImage) {
         $mainImage->setAttribute('src',$validMedia[0]['src']);
+        $mainImage->removeAttribute('srcset');
+        $mainImage->removeAttribute('sizes');
         $mainImage->setAttribute('alt',$validMedia[0]['alt']);
         $mainImage->setAttribute('data-index','0');
     }
@@ -237,6 +246,8 @@ if ($validMedia && $hasOwnSource) {
                 continue;
             }
             $image->setAttribute('src',$validMedia[$mediaIndex]['src']);
+            $image->removeAttribute('srcset');
+            $image->removeAttribute('sizes');
             $image->setAttribute('alt',$validMedia[$mediaIndex]['alt']);
             $image->setAttribute('data-index',(string)$mediaIndex);
         }
@@ -254,6 +265,8 @@ if ($validMedia && $hasOwnSource) {
         foreach ($existingImages ?: [] as $index=>$image) {
             if (!isset($validMedia[$index])) { $image->parentNode?->removeChild($image); continue; }
             $image->setAttribute('src',$validMedia[$index]['src']);
+            $image->removeAttribute('srcset');
+            $image->removeAttribute('sizes');
             $image->setAttribute('alt',$validMedia[$index]['alt']);
         }
         for ($index=$existingCount; $index<count($validMedia); $index++) {
@@ -263,6 +276,19 @@ if ($validMedia && $hasOwnSource) {
             $image->setAttribute('loading','lazy');
             $lightbox->appendChild($image);
         }
+    }
+}
+// Do not leave any legacy image URL in the rendered profile HTML; every profile image must use the gated handler.
+foreach ($xpath->query('//img[@src]') ?: [] as $imageNode) {
+    $imageSource = (string)$imageNode->getAttribute('src');
+    if (preg_match('~^/(?:assets/uploads/2025/01|assets/uploads/2026|uploads/profile-media|uploads/media)/~', $imageSource)) {
+        $imageNode->removeAttribute('src');
+        $imageNode->removeAttribute('srcset');
+    }
+}
+foreach ($xpath->query('//*[@srcset]') ?: [] as $responsiveImage) {
+    if (preg_match('~(?:assets/uploads/2025/01|assets/uploads/2026|uploads/profile-media|uploads/media)/~', (string)$responsiveImage->getAttribute('srcset'))) {
+        $responsiveImage->removeAttribute('srcset');
     }
 }
 $profileDescription = velora_seo_plain_text((string)$profile['biography'], 320);

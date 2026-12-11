@@ -88,7 +88,7 @@ if (!$catalogueError) {
     foreach (($catalogue['profiles'] ?? []) as $profile) {
         if (empty($profile['directory_visible']) || empty($profile['image'])) continue;
         $image = (string)$profile['image'];
-        if (!str_starts_with($image, '/assets/uploads/') && !str_starts_with($image, '/uploads/media/')) continue;
+        if (!preg_match('~^/profile-media\\.php\\?slug=[a-z0-9-]+&id=[0-9]+$~', $image)) continue;
         if ($mode === 'language') {
             $languages = $profile['attributes']['language'] ?? [];
             $matchesLanguage = false;
@@ -286,6 +286,20 @@ foreach ($dom->getElementsByTagName('img') as $image) {
     if ($candidates) $image->setAttribute('srcset', implode(', ', $candidates));
 }
 
+// A static directory template must never leak an original profile photo URL.
+foreach ($dom->getElementsByTagName('img') as $imageNode) {
+    if (!$imageNode instanceof DOMElement) continue;
+    $imageSource = (string)$imageNode->getAttribute('src');
+    if (preg_match('~^/(?:assets/uploads/2025/01|assets/uploads/2026|uploads/profile-media|uploads/media)/~', $imageSource)) {
+        $imageNode->removeAttribute('src');
+        $imageNode->removeAttribute('srcset');
+    }
+}
+foreach ($xpath->query('//*[@srcset]') ?: [] as $responsiveImage) {
+    if (preg_match('~(?:assets/uploads/2025/01|assets/uploads/2026|uploads/profile-media|uploads/media)/~', (string)$responsiveImage->getAttribute('srcset'))) {
+        $responsiveImage->removeAttribute('srcset');
+    }
+}
 $oldTitle = $dom->getElementsByTagName('title')->item(0)?->textContent ?? ($directoryLabel . ' | Velora Privé');
 $description = $mode === 'models'
     ? 'Explore the Velora Privé directory. Only profiles approved for public directory display appear here.'

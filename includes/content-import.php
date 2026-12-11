@@ -213,9 +213,16 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                     $dimensions = @getimagesize($absolute);
                     if (!is_array($dimensions) || (int)$dimensions[0] < 1 || (int)$dimensions[1] < 1 || (int)$dimensions[0] > 12000 || (int)$dimensions[1] > 12000) { $result['skipped_images']++; continue; }
                     $alt = trim((string)$imageEntry['alt']);
-                    $lookup = $pdo->prepare('SELECT id,media_status FROM media_assets WHERE storage_name=:storage LIMIT 1');
+                    // Reuse the media record even after its physical file has been moved
+                    // into the protected profile-media folder by the Super Admin migration.
+                    $lookup = $pdo->prepare('SELECT m.id,m.media_status FROM profile_source_media source JOIN media_assets m ON m.id=source.media_id WHERE source.source_path=:storage ORDER BY source.profile_id,source.sort_order LIMIT 1');
                     $lookup->execute(['storage'=>$storage]);
                     $media = $lookup->fetch(PDO::FETCH_ASSOC);
+                    if (!$media) {
+                        $lookup = $pdo->prepare('SELECT id,media_status FROM media_assets WHERE storage_name=:storage LIMIT 1');
+                        $lookup->execute(['storage'=>$storage]);
+                        $media = $lookup->fetch(PDO::FETCH_ASSOC);
+                    }
                     if (!$media) {
                         $insertMedia = $pdo->prepare("INSERT INTO media_assets(storage_name,original_name,mime_type,file_size,width,height,alt_text,visibility,media_status,uploaded_by) VALUES(:storage,:original,:mime,:size,:width,:height,:alt,'public','active',NULL)");
                         $insertMedia->execute(['storage'=>$storage,'original'=>basename($absolute),'mime'=>$mime,'size'=>filesize($absolute),'width'=>(int)$dimensions[0],'height'=>(int)$dimensions[1],'alt'=>$alt !== '' ? substr($alt,0,255) : null]);
