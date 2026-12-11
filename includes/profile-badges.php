@@ -98,3 +98,16 @@ function velora_profile_badges_html(array $badges, string $extraClass = ''): str
     }
     return $html . '</span>';
 }
+
+function velora_profile_badges_ensure_css(DOMDocument $dom): void
+{
+    $head = $dom->getElementsByTagName('head')->item(0);
+    if (!$head instanceof DOMElement) return;
+    foreach ($head->getElementsByTagName('link') as $existing) {
+        if (str_contains((string)$existing->getAttribute('href'), '/assets/theme/profile-badges.css')) return;
+    }
+    $link = $dom->createElement('link');
+    $link->setAttribute('rel', 'stylesheet');
+    $link->setAttribute('href', '/assets/theme/profile-badges.css?v=20261211');
+    $head->appendChild($link);
+}
