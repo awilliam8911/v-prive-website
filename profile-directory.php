@@ -327,6 +327,7 @@ if (!$catalogueError && $pdo instanceof PDO) $seo = array_merge($seo, velora_seo
 if ($catalogueError) $seo['robots'] = 'noindex,nofollow';
 elseif (!$profiles) $seo['robots'] = 'noindex,follow';
 velora_seo_apply_document($dom, $seo);
+velora_profile_badges_ensure_css($dom);
 
 if ($catalogueError) http_response_code(503);
 header('Content-Type: text/html; charset=utf-8');
