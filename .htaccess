@@ -77,7 +77,7 @@ AddType font/woff2 .woff2
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   # Report-only rollout first: inventory legacy inline and third-party dependencies before enforcing a nonce/hash CSP.
-  Header always set Content-Security-Policy-Report-Only "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; img-src 'self' data: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' https:; connect-src 'self' https:; media-src 'self' https:; frame-src 'self' https:; report-uri /csp-report.php"
+  Header always set Content-Security-Policy-Report-Only "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; img-src 'self' data: https:; font-src 'self' data: https:; style-src 'self' https:; script-src 'self'; connect-src 'self' https:; media-src 'self' https:; frame-src 'self' https:; report-uri /csp-report.php"
   # site.js is the shared runtime; force revalidation so CMS/theme updates reach older HTML cache-busters.
   <FilesMatch "^(?:site\.js|admin\.css)$">
     Header always set Cache-Control "no-cache, must-revalidate"
