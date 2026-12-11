@@ -6,6 +6,8 @@ The current `main` source includes administrator password hashing, HTTPS-only se
 
 Administrator password recovery uses single-use random tokens stored as SHA-256 hashes, a 30-minute expiry, request throttling, CSRF checks and session revocation. Delivery still depends on HostSailor/PHP mail configuration and must be proven on staging.
 
+HTTPS detection is centralized. The application trusts the server's direct TLS flag and honors `X-Forwarded-Proto: https` only when the immediate peer address exactly matches an owner-configured `VELORA_TRUSTED_PROXY_IPS` entry. The allowlist is blank by default; never trust forwarded headers from arbitrary visitors or configure a proxy address without confirming it with the hosting provider.
+
 The application supports an external database configuration file and external one-time administrator setup-key file. These are deployment controls: they are not secure until the host paths, ownership, permissions and environment variables are configured and verified.
 
 ## Remaining security acceptance work
