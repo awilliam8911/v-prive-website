@@ -43,6 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $start=trim((string)($_POST['starts_at']??''));$end=trim((string)($_POST['ends_at']??''));
                 if(!is_int($id)||$id<0||!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$key)||strlen($key)>80)throw new RuntimeException('Use a unique lowercase badge key.');
                 if($label===''||strlen($label)>48||strlen($description)>180)throw new RuntimeException('Badge label is required and must be 48 characters or fewer.');
+                if(preg_match('/\b(?:verified|verification|identity\s+verified|age\s+verified|consent\s+verified|background\s+checked|safeguarding\s+(?:verified|approved)|fully\s+vetted)\b/i',$label.' '.$description))throw new RuntimeException('Public badges cannot claim identity, age, consent, background-check or safeguarding verification.');
                 if(!in_array($kind,['editorial','promotional'],true)||!in_array($style,$styles,true)||!in_array($icon,$icons,true)||!is_int($sort)||$sort<0||$sort>10000)throw new RuntimeException('Choose a valid badge type, style, icon and order.');
                 $startSql=profile_badges_parse_utc_datetime($start);
                 $endSql=profile_badges_parse_utc_datetime($end);
@@ -82,6 +83,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $key=(string)($previous['key']??'');$label=trim((string)($previous['label']??''));$description=trim((string)($previous['description']??''));$kind=(string)($previous['kind']??'editorial');$style=(string)($previous['style']??'gold');$icon=(string)($previous['icon']??'none');$flags=is_array($previous['flags']??null)?$previous['flags']:[];$sort=(int)($previous['sort_order']??0);
                 $start=trim((string)($previous['starts_at']??''));$end=trim((string)($previous['ends_at']??''));
                 if(!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$key)||$label===''||strlen($label)>48||strlen($description)>180||!in_array($kind,['editorial','promotional'],true)||!in_array($style,$styles,true)||!in_array($icon,$icons,true)||$sort<0||$sort>10000)throw new RuntimeException('The selected revision contains invalid values.');
+                if(preg_match('/\b(?:verified|verification|identity\s+verified|age\s+verified|consent\s+verified|background\s+checked|safeguarding\s+(?:verified|approved)|fully\s+vetted)\b/i',$label.' '.$description))throw new RuntimeException('The selected revision contains a prohibited verification claim.');
                 $startSql=profile_badges_parse_utc_datetime($start);$endSql=profile_badges_parse_utc_datetime($end);
                 if($startSql&&$endSql&&$endSql<=$startSql)throw new RuntimeException('The selected revision has invalid scheduling dates.');
                 foreach(['show_on_image','show_on_profile','show_on_vip','show_on_directory'] as $field)$flags[$field]=!empty($flags[$field])?1:0;
