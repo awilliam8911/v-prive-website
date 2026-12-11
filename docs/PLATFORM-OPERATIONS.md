@@ -36,6 +36,7 @@ After taking a database backup, apply new migrations in order:
 28. `037_homepage_translation_workflow.sql`
 29. `038_navigation_locations.sql`
 30. `039_legacy_gallery_reconciliation.sql`
+31. `040_csp_report_only.sql`
 
 The repository currently contains 38 numbered migrations. For a fresh empty database, import `database/database.sql` once; it is the consolidated fresh-install bundle containing the baseline, seed data and migrations 001–035. Apply pending upgrades 036–038 afterward through the authenticated migration manager. Never import it over a populated database. For an existing cPanel installation without Terminal, take a verified backup, inspect `schema_migrations` in phpMyAdmin and use `/admin/database-migrations.php` after signing in as Super Admin and enabling authenticator MFA. Apply only verified pending migrations, one at a time. If a migration was already executed through phpMyAdmin, inspect every resulting object and use **Mark manually verified** to record its exact checksum. Migration 006 is blocked from browser execution because it contains non-idempotent ALTER TABLE statements. Do not edit or rerun an already-recorded migration with a changed checksum. The migration runner checks each file's SHA-256. Never blindly rerun migration 006; resolve partial installations from a backup and the recorded schema state first.
 
@@ -296,3 +297,8 @@ Migration 037 adds per-language draft, independent review and MFA-protected publ
 ## Responsive navigation and footer columns
 
 Migration 038 adds the `primary_mobile`, `header_secondary` and four independent `footer_column_*` menu locations. The existing `primary` menu remains the desktop/default fallback and the existing `footer` menu remains the footer fallback. Manage each location in `/admin/site-builder.php`; menu item permissions, CSRF checks, safe URL validation, reparenting and ordering remain enforced. The public renderer uses the mobile menu when configured, otherwise it falls back to the primary menu. Footer columns render only when at least one custom column contains a visible link; while custom columns are populated, the existing footer menu remains visible as an Additional links column.
+
+
+## CSP report-only rollout
+
+Migration 040 stores privacy-minimized browser CSP reports. `.htaccess` emits a report-only policy to `/csp-report.php`; the endpoint limits request size and per-IP-hash rate, stores only URL paths, blocked hosts/schemes, directives, line/column and hashed client identifiers, and never persists raw IP addresses, user agents or query strings. Review recent reports at `/admin/csp-reports.php`. This is telemetry, not an enforcing CSP or a security certification; remove legacy inline dependencies and complete browser testing before enabling enforcement.
