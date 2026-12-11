@@ -20,6 +20,8 @@ Open **Control Centre → Business Identity** (`/admin/business-identity.php`) t
 
 Logo and favicon uploads accept JPEG, PNG and WebP only (SVG is intentionally rejected; animated WebP is flattened to a still image), are limited to 5 MB and 12 megapixels, and are decoded/re-encoded as WebP with random server-generated filenames. PHP `fileinfo` and GD/WebP support are required. The public upload directory has a local `.htaccess` that disables directory listing and denies executable file extensions. Do not remove it. Uploaded images are stored in `uploads/brand/`; keep this directory writable by PHP and readable by Apache. Existing assets are retained so historical revisions can continue to reference them.
 
+The current source also includes three post-baseline migrations, 036–038, for Super Admin model badges, reviewed homepage translations and additional responsive navigation locations. The consolidated fresh-install SQL remains intentionally pinned to migrations 001–035; after importing it into an empty database, apply 036–038 in order through `/admin/database-migrations.php`.
+
 Migration 035 removes the sample Mexican address from current and restorable header/footer snapshots. Until the owner supplies verified legal and operating details, no address is published. Private registered-office and correspondence addresses are filtered out of the public JSON endpoint; only explicitly public addresses are rendered in the shared footer and Contact page. The Contact page no longer uses a hard-coded Dublin map.
 
 ## Application architecture
