@@ -31,5 +31,6 @@ foreach($checks as [$source,$needle])if(!str_contains($source,$needle))throw new
 if(preg_match('/DELETE\\s+FROM\\s+profiles/i',$profiles))throw new RuntimeException('Profile removal must retain the profile row and enquiry relationships.');
 if(str_contains($importer,"DELETE FROM profile_attributes WHERE profile_id=:profile AND source_key='legacy_import'"))throw new RuntimeException('The twelve-profile targeted refresh must preserve existing profile attributes.');
 if(str_contains($importer,'is_featured=1')||str_contains($importer,'is_vip=1'))throw new RuntimeException('Repeated imports must not overwrite Super Admin featured/VIP selections.');
+if(!str_contains($importer,"'featured'=>0")||!str_contains($importer,"'vip'=>isset(\$synchronizeProfileSlugs[\$slug]) ? 1 : 0")||!str_contains($importer,"'vip_sort'=>\$vipOrder[\$slug] ?? 0"))throw new RuntimeException('New legacy imports must keep generic featured ordering separate from the twelve curated homepage VIP selections.');
 if(!str_contains($importer,"'not_listed','legacy_review',:featured,:vip,:vip_sort,:directory_visible,0"))throw new RuntimeException('Legacy import must not invent availability or consent.');
 echo "Profile import, route rendering, directory sync, soft-delete and photo management checks passed.",PHP_EOL;
