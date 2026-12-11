@@ -1,5 +1,5 @@
 -- Velora Privé complete fresh-install database.
--- Generated from database/schema.sql, database/seed.sql and every numbered migration 001-041.
+-- Generated from database/schema.sql, database/seed.sql and every numbered migration 001-042.
 -- TARGET: a newly created, EMPTY database selected in phpMyAdmin. NEVER import over an existing/live database.
 -- MySQL 5.7+ / MariaDB 10.3+; InnoDB, utf8mb4. DDL is not globally transactional.
 -- Keep versioned source migrations unchanged; their exact SHA-256 values are registered below.
@@ -2197,3 +2197,31 @@ SET published_revision_no=revision_no,
 WHERE translation_status='published' AND published_revision_no IS NULL;
 -- END 041_preserve_published_homepage_translations
 INSERT INTO schema_migrations (version, checksum) VALUES ('041_preserve_published_homepage_translations', '1c78aadd14b1458e375fb23536630bc352ce1b336a9b1e8b2d1b1051d86bb405');
+
+-- BEGIN 042_separate_homepage_vip_curation
+-- Separate homepage VIP curation from the directory's generic featured ordering.
+ALTER TABLE profiles
+  ADD COLUMN is_vip TINYINT(1) NOT NULL DEFAULT 0 AFTER is_featured,
+  ADD COLUMN vip_sort_order INT NOT NULL DEFAULT 0 AFTER is_vip;
+
+-- Preserve the twelve established homepage VIP selections and their visible order.
+UPDATE profiles
+SET is_vip=1,
+    vip_sort_order=CASE slug
+      WHEN 'angel' THEN 10
+      WHEN 'anna' THEN 20
+      WHEN 'chloe' THEN 30
+      WHEN 'ella' THEN 40
+      WHEN 'emily' THEN 50
+      WHEN 'emma' THEN 60
+      WHEN 'jenny' THEN 70
+      WHEN 'lizzy' THEN 80
+      WHEN 'monica' THEN 90
+      WHEN 'nicole' THEN 100
+      WHEN 'nina' THEN 110
+      WHEN 'tina' THEN 120
+      ELSE vip_sort_order
+    END
+WHERE slug IN ('angel','anna','chloe','ella','emily','emma','jenny','lizzy','monica','nicole','nina','tina');
+-- END 042_separate_homepage_vip_curation
+INSERT INTO schema_migrations (version, checksum) VALUES ('042_separate_homepage_vip_curation', '1bdaed995369d4ae1a8d67a1026b4132ece218be6f27f88fb8eef6b6c960e2d3');
