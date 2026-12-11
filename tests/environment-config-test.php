@@ -161,6 +161,8 @@ try {
     if (velora_request_is_https()) throw new RuntimeException('Forwarded HTTPS from an untrusted proxy must be ignored.');
     $_SERVER['REMOTE_ADDR'] = '2001:db8::5';
     if (!velora_request_is_https()) throw new RuntimeException('An explicitly trusted IPv6 TLS proxy must be recognized.');
+    $_SERVER['REMOTE_ADDR'] = '2001:0db8:0000:0000:0000:0000:0000:0005';
+    if (!velora_request_is_https()) throw new RuntimeException('Equivalent IPv6 address representations must match the trusted proxy allowlist.');
     $_SERVER['HTTP_X_FORWARDED_PROTO'] = 'http, https';
     if (velora_request_is_https()) throw new RuntimeException('Ambiguous forwarded protocol values must be rejected.');
     $_SERVER['REMOTE_ADDR'] = '203.0.113.6';
