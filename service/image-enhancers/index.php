@@ -1,4 +1,3 @@
-<?php require_once dirname(__DIR__, 2) . '/includes/seo-output-buffer.php'; ?>
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -244,6 +243,14 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update">
+<link rel="canonical" href="/service/image-enhancers/">
+<meta property="og:title" content="Personal Presentation &amp; Event Companionship | Velora Privé">
+<meta property="og:description" content="Considered company while preparing for or attending an important occasion. Share the atmosphere and practical details you have in mind; styling or image-consult">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/service/image-enhancers/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Personal Presentation &amp; Event Companionship | Velora Privé">
+<meta name="twitter:description" content="Considered company while preparing for or attending an important occasion. Share the atmosphere and practical details you have in mind; styling or image-consult">
 </head>
 
 <body class="archive tax-service term-image-enhancers term-33 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">
