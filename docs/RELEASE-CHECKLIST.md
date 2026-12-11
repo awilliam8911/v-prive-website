@@ -35,10 +35,10 @@ Use this checklist against the exact reviewed commit deployed to **staging**. A 
 ## 4. Database installation and upgrade safety
 
 - [ ] Create a separate staging database and least-privilege database user in cPanel.
-- [ ] For a fresh empty database only, import database/database.sql once through phpMyAdmin. It contains the baseline schema, seed data and migrations 001–041 with checksums.
+- [ ] For a fresh empty database only, import database/database.sql once through phpMyAdmin. It contains the baseline schema, seed data and migrations 001–042 with checksums.
 - [ ] Never import database/database.sql over a populated database.
 - [ ] For an existing database, take and verify a backup first; inspect schema_migrations; compare every recorded version/checksum with repository migrations; apply only genuinely pending migrations in numeric order.
-- [ ] Confirm the 001–041 consolidated bundle and exact SHA-256 registrations are intact; on existing databases apply only pending migrations 036–041 for model badges, reviewed homepage translation snapshots, responsive navigation, legacy gallery reconciliation and CSP report-only diagnostics.
+- [ ] Confirm the 001–042 consolidated bundle and exact SHA-256 registrations are intact; on existing databases apply only pending migrations 036–042 for model badges, reviewed homepage translation snapshots, responsive navigation, legacy gallery reconciliation, CSP report-only diagnostics and independent homepage VIP curation.
 - [ ] Use the authenticated Super Admin migration manager for supported pending migrations, one at a time, with required backup and MFA confirmation. phpMyAdmin remains the cPanel recovery/inspection tool.
 - [ ] Migration 006 contains non-idempotent ALTER statements and is intentionally blocked in the browser runner. After any partial failure, inspect the actual schema before deciding whether manual repair or history reconciliation is appropriate; never blindly rerun it.
 - [ ] For the historical migration 018 checksum discrepancy, inspect the actual three affected table definitions before reconciling migration history. Do not change a checksum merely to silence a warning.
