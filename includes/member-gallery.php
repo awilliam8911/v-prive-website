@@ -34,7 +34,7 @@ function member_gallery_file(array $user,int $itemId):array{
        AND s.status='verified' AND s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL
        AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP())
        AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP()))
-   AND m.mime_type IN ('image/jpeg','image/png','image/webp') LIMIT 1")
+   AND m.mime_type IN ('image/jpeg','image/png','image/webp') LIMIT 1");
  $q->execute(['member'=>$memberId,'item'=>$itemId]);$asset=$q->fetch();if(!$asset)throw new RuntimeException('Gallery item not found.');
  $path=velora_private_media_file((string)$asset['storage_key']);
  $pdo->prepare("INSERT INTO member_private_media_access_logs(member_account_id,private_media_id,gallery_item_id,action_key,ip_hash) VALUES(:member,:media,:item,'view',:ip)")->execute(['member'=>$memberId,'media'=>(int)$asset['private_media_id'],'item'=>$itemId,'ip'=>hash('sha256',(string)($_SERVER['REMOTE_ADDR']??''))]);
