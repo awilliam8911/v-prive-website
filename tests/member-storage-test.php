@@ -57,6 +57,37 @@ if ($pruned !== [$validKey => [$now - 899]]) {
     throw new RuntimeException('Login rate-limit pruning did not remove stale or invalid entries.');
 }
 
+$ip = '203.0.113.10';
+$account = 'member@example.com';
+$keys = member_login_rate_limit_keys($ip, $account);
+if (!isset($keys['ip'], $keys['account']) || $keys['account'] === $account) {
+    throw new RuntimeException('Member throttling must use separate opaque IP and account keys.');
+}
+$decision = member_login_rate_limit_decision([], $ip, $account, $now);
+if (!$decision['allowed'] || count($decision['attempts'][$keys['ip']]) !== 1 || count($decision['attempts'][$keys['account']]) !== 1) {
+    throw new RuntimeException('An allowed member login attempt must update both IP and account buckets.');
+}
+$blockedAccount = member_login_rate_limit_decision([
+    $keys['ip'] => [$now - 1],
+    $keys['account'] => array_fill(0, 10, $now - 1),
+], '203.0.113.11', $account, $now);
+if ($blockedAccount['allowed']) throw new RuntimeException('Account throttling must stop password spraying across different IP addresses.');
+$blockedIp = member_login_rate_limit_decision([
+    $keys['ip'] => array_fill(0, 10, $now - 1),
+], $ip, 'another@example.com', $now);
+if ($blockedIp['allowed']) throw new RuntimeException('IP throttling must continue to stop repeated attempts across accounts.');
+$bounded = [];
+for ($index = 0; $index < 5001; $index++) $bounded[hash('sha256', 'bucket-' . $index)] = [$index === 0 ? $now : $now - 1];
+$bounded = member_prune_login_attempts($bounded, $now);
+if (count($bounded) !== 5000 || !isset($bounded[hash('sha256', 'bucket-0')])) {
+    throw new RuntimeException('Member login rate-limit state must be bounded and retain the most recent active buckets.');
+}
+$boundedDecision = member_login_rate_limit_decision($bounded, '203.0.113.99', 'new-member@example.com', $now);
+$newKeys = member_login_rate_limit_keys('203.0.113.99', 'new-member@example.com');
+if (count($boundedDecision['attempts']) !== 5000 || !isset($boundedDecision['attempts'][$newKeys['ip']], $boundedDecision['attempts'][$newKeys['account']])) {
+    throw new RuntimeException('Recording a new IP/account pair must not exceed the global active-bucket cap.');
+}
+
 $privateRoot = dirname(__DIR__) . '/velora-private';
 $memberData = $privateRoot . '/member-data';
 $legacyMemberData = dirname(__DIR__) . '/includes/.private';
@@ -84,6 +115,24 @@ try {
         throw new RuntimeException('Default member data must stay inside the protected project-local private folder.');
     }
     if ((fileperms($resolvedMemberDir) & 0077) !== 0) throw new RuntimeException('Default member data directory must use 0700 permissions.');
+    $runtimeIp = '198.51.100.10';
+    $runtimeAccount = 'rate-limit@example.com';
+    for ($attempt = 0; $attempt < 10; $attempt++) {
+        if (!member_login_allowed($runtimeIp, $runtimeAccount)) throw new RuntimeException('Member IP/account login attempts were blocked before the ten-attempt threshold.');
+    }
+    if (member_login_allowed($runtimeIp, $runtimeAccount)) throw new RuntimeException('Member IP/account login attempts must be blocked at the ten-attempt threshold.');
+    $attemptFile = $resolvedMemberDir . '/login-attempts.json';
+    $attemptState = file_get_contents($attemptFile);
+    if (!is_string($attemptState) || str_contains($attemptState, $runtimeAccount) || (fileperms($attemptFile) & 0077) !== 0) {
+        throw new RuntimeException('Member login throttle state must be private and must not contain plaintext account identifiers.');
+    }
+    member_login_clear($runtimeIp, $runtimeAccount);
+    if (!member_login_allowed($runtimeIp, $runtimeAccount)) throw new RuntimeException('Successful member authentication must clear both throttle buckets.');
+    member_login_clear($runtimeIp, $runtimeAccount);
+    for ($attempt = 0; $attempt < 10; $attempt++) {
+        if (!member_login_allowed('198.51.100.' . ($attempt + 1), $runtimeAccount)) throw new RuntimeException('Account-level throttle blocked before its threshold across different IP addresses.');
+    }
+    if (member_login_allowed('198.51.100.99', $runtimeAccount)) throw new RuntimeException('Account-level throttle must stop distributed attempts across different IP addresses.');
     $externalMemberDir = sys_get_temp_dir() . '/velora-member-env-' . bin2hex(random_bytes(5));
     mkdir($externalMemberDir, 0700);
     putenv('VELORA_PRIVATE_DIR=' . $externalMemberDir);
@@ -93,6 +142,7 @@ try {
 } finally {
     @unlink($legacyMemberData . '/members.json');
     @rmdir($legacyMemberData);
+    @unlink($memberData . '/login-attempts.json');
     @rmdir($memberData);
     if ($originalPrivateDir === false) putenv('VELORA_PRIVATE_DIR'); else putenv('VELORA_PRIVATE_DIR=' . $originalPrivateDir);
     if ($originalSetupKey === false) putenv('VELORA_SETUP_KEY'); else putenv('VELORA_SETUP_KEY=' . $originalSetupKey);
