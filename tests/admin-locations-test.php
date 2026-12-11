@@ -35,7 +35,9 @@ if (!str_contains($admin, '$needsVerification && !$verified')) {
 }
 if (count($countryData['countries'] ?? []) !== 250) throw new RuntimeException('The location fallback must contain all 249 ISO countries plus Kosovo.');
 foreach ($countryData['countries'] as $country) if (empty($country['name']) || ($country['status'] ?? '') !== 'Requires Confirmation') throw new RuntimeException('Every country must have a stable name and be requestable for enquiry.');
-$countryInsert = substr($countryMigration, 0, strpos($countryMigration, ';'));
+$countryInsertStart = strpos($countryMigration, 'INSERT IGNORE INTO countries');
+$countryInsertEnd = strpos($countryMigration, ';', $countryInsertStart);
+$countryInsert = $countryInsertStart === false || $countryInsertEnd === false ? '' : substr($countryMigration, $countryInsertStart, $countryInsertEnd - $countryInsertStart);
 if (substr_count($countryInsert, "('") !== 250) throw new RuntimeException('The global country migration must seed every country even on an empty database.');
 $countryCodes = array_column($countryData['countries'], 'code');
 foreach (['AQ','BV','CC','CX','HM','IO','KP','PN','RE','SH','TF','UM','YT','XK','EH'] as $code) if (!in_array($code, $countryCodes, true)) throw new RuntimeException('Missing global country or territory code '.$code);
