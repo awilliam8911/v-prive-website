@@ -16,3 +16,8 @@ CREATE TABLE IF NOT EXISTS csp_reports (
   KEY idx_csp_reports_ip_created (ip_hash,created_at),
   KEY idx_csp_reports_directive_created (effective_directive,created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- CSP diagnostics contain pseudonymous client hashes and must have an owner-configurable retention window.
+INSERT INTO data_retention_policies(dataset_key,description,retention_days,is_enabled)
+VALUES('csp_reports','Privacy-minimized Content Security Policy diagnostic reports',30,0)
+ON DUPLICATE KEY UPDATE description=VALUES(description);
