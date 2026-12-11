@@ -7,6 +7,23 @@ require_once dirname(__DIR__) . '/includes/backup.php';
 require_once dirname(__DIR__) . '/includes/malware-scanner.php';
 
 $root = dirname(__DIR__);
+$httpsConsumers = [
+    'admin/login.php',
+    'admin/forgot-password.php',
+    'admin/reset-password.php',
+    'admin/setup.php',
+    'includes/admin-auth.php',
+    'includes/member-lib.php',
+    'privacy-request.php',
+    'privacy-submit.php',
+    'send-message.php',
+];
+foreach ($httpsConsumers as $path) {
+    $source = file_get_contents($root . '/' . $path);
+    if (!is_string($source) || !str_contains($source, 'velora_request_is_https()') || str_contains($source, "\$_SERVER['HTTPS']")) {
+        throw new RuntimeException('HTTPS consumer bypasses the trusted-proxy-aware helper: ' . $path);
+    }
+}
 $privateRules = file_get_contents($root . '/velora-private/.htaccess');
 $rootRules = file_get_contents($root . '/.htaccess');
 $rootIgnore = file_get_contents($root . '/.gitignore');
