@@ -70,7 +70,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     $stmt->execute(['key'=>$key,'slug'=>$slug,'name'=>$name,'bio'=>$bio!==''?$bio:null,'age'=>$age!==''?$age:null,'availability'=>$availability,'status'=>$status,'featured'=>$featured,'directory_visible'=>$directoryVisible,'sort'=>$sort,'consent'=>$consent,'status_check'=>$status]);
                     $savedId=(int)$pdo->lastInsertId(); $event='profile.created';
                 }
-                velora_admin_audit((int)$user['id'],$event,'profile',(string)$savedId,'success',['status'=>$status,'availability'=>$availability]);
+                velora_admin_audit((int)$user['id'],$event,'profile',(string)$savedId,'success',['status'=>$status,'availability'=>$availability,'is_featured'=>$featured,'is_vip'=>$vip,'vip_sort_order'=>$vipSort,'directory_visible'=>$directoryVisible]);
                 header('Location: /admin/profiles.php?saved=1&profile_id=' . $savedId,true,303); exit;
             } catch (PDOException $e) {
                 if ((string)$e->getCode()==='23000') $errors[]='That profile URL slug is already in use.';
