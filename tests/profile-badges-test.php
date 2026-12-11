@@ -13,7 +13,7 @@ $view=$read('profile-view.php');
 $directory=$read('profile-directory.php');
 $runtime=$read('assets/theme/platform-runtime.js');
 $site=$read('assets/theme/site.js');
-$css=$read('assets/theme/profile-badges.css');
+$css=$read('assets/theme/platform.css');
 $adminCss=$read('assets/theme/admin.css');
 $previewJs=$read('assets/theme/admin-badge-preview.js');
 $checks=[
@@ -51,7 +51,7 @@ if(!str_contains($admin,"velora_admin_require('profiles.badges.manage')")||!str_
 if(!str_contains($catalogue,"attribute_key<>'badge'")||!str_contains($view,"attribute_key<>'badge'")||!str_contains($catalogue,'profile_badge_assignments')||!str_contains($catalogue,'b.status=\'active\'')||!str_contains($catalogue,'UTC_TIMESTAMP()'))throw new RuntimeException('Public catalogue badge query is not active/schedule gated.');
 if(!str_contains($view, 'velora_profile_badges($pdo')||!str_contains($directory,'velora_profile_badges_dom')||!str_contains($runtime,"mountProfileBadges(card, profile, 'vip')")||!str_contains($runtime,"mountProfileBadges(card, profile, 'directory')")||!str_contains($site,"'show_on_profile'")||!str_contains($site,'window.veloraProfilesPromise')||!str_contains($runtime,'window.veloraProfilesPromise')||str_contains($site,"document.querySelector('.vip-models-grid')"))throw new RuntimeException('Profile, directory or VIP badge renderer is disconnected or duplicates homepage VIP ownership.');
 if(!str_contains($profiles,'Model badges')||!str_contains($profiles,'/admin/profile-badges.php'))throw new RuntimeException('Profile admin entry point is missing.');
-if(!str_contains($home,'/assets/theme/profile-badges.css'))throw new RuntimeException('Classic homepage must load profile badge styles.');
+if(!str_contains($home,'/assets/theme/platform-runtime.js'))throw new RuntimeException('Classic homepage must load the shared runtime that renders approved VIP cards and profile badges.');
 if(!str_contains($admin,"profile_status<>'deleted'"))throw new RuntimeException('Badge assignment list must exclude soft-deleted profiles.');
 if(!str_contains($helper,"'identity'") && !str_contains($helper,'Identity'))throw new RuntimeException('Badge safety boundary documentation missing.');
 if(str_contains($admin,"'verified'")||str_contains($admin,'identity_check')||str_contains($admin,'written_consent'))throw new RuntimeException('Badge manager must not create or edit safeguarding evidence.');
