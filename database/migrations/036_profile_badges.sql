@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS profile_badge_revisions (
 -- Preserve and convert legacy owner-entered badge attributes without deleting the source rows.
 INSERT IGNORE INTO profile_badge_definitions
   (badge_key,label,description,badge_kind,style_key,icon_key,show_on_image,show_on_profile,show_on_vip,show_on_directory,status,sort_order)
-SELECT CONCAT('legacy-',LEFT(SHA2(LOWER(TRIM(attribute_value)),256),24)),
+SELECT DISTINCT CONCAT('legacy-',LEFT(SHA2(LOWER(TRIM(attribute_value)),256),24)),
        TRIM(attribute_value),'Imported from the existing profile badge attribute','editorial','gold','none',
        1,1,1,1,'active',0
 FROM profile_attributes
