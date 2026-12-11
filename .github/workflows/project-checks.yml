@@ -225,6 +225,8 @@ jobs:
         run: php tests/remote-backup-test.php
       - name: Run private media malware scanner regression tests
         run: php tests/malware-scanner-test.php
+      - name: Run legacy gallery reconciliation security regression tests
+        run: php tests/legacy-gallery-reconciliation-test.php
       - name: Run booking capacity and resources regression tests
         run: php tests/booking-capacity-test.php
       - name: Run booking profile safeguarding eligibility regression tests
