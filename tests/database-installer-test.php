@@ -21,8 +21,8 @@ if (strpos($master, rtrim($schema)) === false || strpos($master, rtrim($seed)) =
 
 $migrations = glob($root . '/database/migrations/*.sql') ?: [];
 sort($migrations, SORT_STRING);
-if (count($migrations) !== 41) {
-    throw new RuntimeException('Expected 41 numbered source migrations in the consolidated fresh-install bundle; found ' . count($migrations) . '.');
+if (count($migrations) !== 42) {
+    throw new RuntimeException('Expected 42 numbered source migrations in the consolidated fresh-install bundle; found ' . count($migrations) . '.');
 }
 
 $previousChecksumPosition = -1;
@@ -78,4 +78,4 @@ if (!str_contains($master, 'TARGET: a newly created, EMPTY database')) {
     throw new RuntimeException('The fresh-database-only safety warning is missing.');
 }
 
-echo "Consolidated database installer passed: schema + seed + all migrations 001–041 with independent SHA-256 verification.\n";
+echo "Consolidated database installer passed: schema + seed + all migrations 001–042 with independent SHA-256 verification.\n";
