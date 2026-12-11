@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/database.php';
 require_once __DIR__ . '/includes/public-profile-catalogue.php';
 require_once __DIR__ . '/includes/seo-meta.php';
+require_once __DIR__ . '/includes/profile-badges.php';
 
 $mode = (string)($_GET['mode'] ?? '');
 $slug = strtolower(trim((string)($_GET['slug'] ?? '')));
@@ -164,6 +165,16 @@ $makeCard = static function (array $profile) use ($dom, $xpath, $templateCard, $
     $headingLink->setAttribute('href', '/model/' . rawurlencode($slug) . '/');
     $headingLink->appendChild($dom->createTextNode((string)$profile['name']));
     $heading->appendChild($headingLink);
+    $directoryBadges = array_values(array_filter($profile['badges'] ?? [], static fn(array $badge): bool => !empty($badge['show_on_directory'])));
+    $badgeNode = velora_profile_badges_dom($dom, $directoryBadges);
+    if ($badgeNode) $heading->parentNode?->insertBefore($badgeNode, $heading->nextSibling);
+    $imageBadges = array_values(array_filter($profile['badges'] ?? [], static fn(array $badge): bool => !empty($badge['show_on_image'])));
+    if ($imageBadges && $image->parentNode instanceof DOMElement) {
+        $imageSurface = $image->parentNode;
+        $imageSurface->setAttribute('class', trim($imageSurface->getAttribute('class') . ' velora-badge-photo'));
+        $overlay = velora_profile_badges_dom($dom, $imageBadges, 'velora-profile-badges--overlay');
+        if ($overlay) $imageSurface->appendChild($overlay);
+    }
 
     $excerpt = null;
     foreach ($card->getElementsByTagName('p') as $paragraph) {
