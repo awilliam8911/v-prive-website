@@ -307,7 +307,7 @@ width: 100% !important;
 
 
 
-<?php require_once __DIR__ . '/includes/static-seo-head.php'; echo velora_static_seo_head('','Velora Privé — Discreet Companionship & Curated Experiences','Discover discreet, bespoke companionship and curated lifestyle experiences with Velora Privé. Explore our profiles, services and private booking enquiries.','/'); ?><link rel="stylesheet" href="/assets/theme/profile-badges.css?v=20261211">
+<?php require_once __DIR__ . '/includes/static-seo-head.php'; echo velora_static_seo_head('','Velora Privé — Discreet Companionship & Curated Experiences','Discover discreet, bespoke companionship and curated lifestyle experiences with Velora Privé. Explore our profiles, services and private booking enquiries.','/'); ?>
 </head>
 
 <body class="home wp-singular page-template-default page page-id-2628 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">
@@ -787,5 +787,5 @@ width: 100% !important;
 
 		
 		
-		<script src="/assets/theme/site.js?v=20261207-language-widget" defer></script><script src="/assets/theme/velora-features.js" defer></script><script src="/assets/theme/locations.js?v=20261207-country-flags" defer></script></body>
+		<script src="/assets/theme/site.js?v=20261207-language-widget" defer></script><script src="/assets/theme/platform-runtime.js?v=20261211-vip-badges" defer></script><script src="/assets/theme/velora-features.js" defer></script><script src="/assets/theme/locations.js?v=20261207-country-flags" defer></script></body>
 </html>
