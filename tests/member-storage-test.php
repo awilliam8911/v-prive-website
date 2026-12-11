@@ -57,6 +57,32 @@ if ($pruned !== [$validKey => [$now - 899]]) {
     throw new RuntimeException('Login rate-limit pruning did not remove stale or invalid entries.');
 }
 
+$ip = '203.0.113.10';
+$account = 'member@example.com';
+$keys = member_login_rate_limit_keys($ip, $account);
+if (!isset($keys['ip'], $keys['account']) || $keys['account'] === $account) {
+    throw new RuntimeException('Member throttling must use separate opaque IP and account keys.');
+}
+$decision = member_login_rate_limit_decision([], $ip, $account, $now);
+if (!$decision['allowed'] || count($decision['attempts'][$keys['ip']]) !== 1 || count($decision['attempts'][$keys['account']]) !== 1) {
+    throw new RuntimeException('An allowed member login attempt must update both IP and account buckets.');
+}
+$blockedAccount = member_login_rate_limit_decision([
+    $keys['ip'] => [$now - 1],
+    $keys['account'] => array_fill(0, 10, $now - 1),
+], '203.0.113.11', $account, $now);
+if ($blockedAccount['allowed']) throw new RuntimeException('Account throttling must stop password spraying across different IP addresses.');
+$blockedIp = member_login_rate_limit_decision([
+    $keys['ip'] => array_fill(0, 10, $now - 1),
+], $ip, 'another@example.com', $now);
+if ($blockedIp['allowed']) throw new RuntimeException('IP throttling must continue to stop repeated attempts across accounts.');
+$bounded = [];
+for ($index = 0; $index < 5001; $index++) $bounded[hash('sha256', 'bucket-' . $index)] = [$now - $index];
+$bounded = member_prune_login_attempts($bounded, $now);
+if (count($bounded) !== 5000 || !isset($bounded[hash('sha256', 'bucket-0')])) {
+    throw new RuntimeException('Member login rate-limit state must be bounded and retain the most recent active buckets.');
+}
+
 $privateRoot = dirname(__DIR__) . '/velora-private';
 $memberData = $privateRoot . '/member-data';
 $legacyMemberData = dirname(__DIR__) . '/includes/.private';
