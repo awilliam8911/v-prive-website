@@ -189,7 +189,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                 $imageNodes = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," gallery-image ")][@src]');
             }
             $imageEntries = [];
-            $cover = $vipImages[$slug] ?? $directoryImages[$slug] ?? null;
+            $cover = isset($vipSlugs[$slug]) ? ($vipImages[$slug] ?? $directoryImages[$slug] ?? null) : ($directoryImages[$slug] ?? null);
             if (is_array($cover)) $imageEntries[] = $cover;
             foreach ($imageNodes ?: [] as $imageNode) $imageEntries[] = ['src'=>(string)$imageNode->getAttribute('src'),'alt'=>(string)$imageNode->getAttribute('alt'),'base'=>dirname($file)];
             $seenPaths = [];
