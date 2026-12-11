@@ -21,8 +21,8 @@ if (strpos($master, rtrim($schema)) === false || strpos($master, rtrim($seed)) =
 
 $migrations = glob($root . '/database/migrations/*.sql') ?: [];
 sort($migrations, SORT_STRING);
-if (count($migrations) !== 35) {
-    throw new RuntimeException('Expected exactly 35 numbered source migrations; found ' . count($migrations) . '.');
+if (count($migrations) !== 38) {
+    throw new RuntimeException('Expected 38 numbered source migrations (35 consolidated baseline plus 3 pending upgrades); found ' . count($migrations) . '.');
 }
 
 $previousChecksumPosition = -1;
@@ -32,6 +32,13 @@ foreach ($migrations as $index => $path) {
     $source = file_get_contents($path);
     if (!is_string($source) || $source === '') {
         throw new RuntimeException('Cannot read source migration: ' . $version);
+    }
+    if ($index >= 35) {
+        if (strpos($master, "INSERT INTO schema_migrations (version, checksum) VALUES ('{$version}',") !== false
+            || strpos($master, "-- BEGIN {$version}") !== false) {
+            throw new RuntimeException('Post-baseline migration must remain a pending upgrade, not be embedded in the fresh-install bundle: ' . $version);
+        }
+        continue; // 036+ are applied after the consolidated 001–035 baseline by the migration manager.
     }
     $checksum = hash('sha256', $source);
     $record = "INSERT INTO schema_migrations (version, checksum) VALUES ('{$version}', '{$checksum}');";
@@ -78,4 +85,4 @@ if (!str_contains($master, 'TARGET: a newly created, EMPTY database')) {
     throw new RuntimeException('The fresh-database-only safety warning is missing.');
 }
 
-echo "Consolidated database installer passed: schema + seed + all 35 source migrations, exact bodies and SHA-256 registrations.\n";
+echo "Consolidated database installer passed: schema + seed + migrations 001–035; migrations 036–038 are pending upgrades with independent SHA-256 verification.\n";
