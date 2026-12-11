@@ -15,7 +15,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
    if((string)($_POST['action']??'')!=='import')throw new RuntimeException('Unsupported legacy gallery action.');
    $name=(string)($_POST['source_name']??'');$expected=(string)($_POST['source_sha256']??'');
    $profileId=filter_var($_POST['profile_id']??0,FILTER_VALIDATE_INT);$album=trim((string)($_POST['album_name']??'Legacy gallery'));
-   if(!preg_match('/^[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i',$name)||basename($name)!==$name||!preg_match('/^[a-f0-9]{64}$/',$expected))throw new RuntimeException('Invalid legacy file reference.');
+   if(!preg_match('/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,240}\.(?:jpg|jpeg|png|webp)$/i',$name)||basename($name)!==$name||!preg_match('/^[a-f0-9]{64}$/',$expected))throw new RuntimeException('Invalid legacy file reference.');
    if(!is_int($profileId)||$profileId<1||$album===''||strlen($album)>120)throw new RuntimeException('Choose a profile and a valid album name.');
    $root=realpath($legacyDirectory);$sourcePath=$legacyDirectory.DIRECTORY_SEPARATOR.$name;$source=realpath($sourcePath);
    if($root===false||$source===false||is_link($sourcePath)||!is_file($source)||!str_starts_with($source,rtrim($root,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR))throw new RuntimeException('The selected legacy file is no longer available.');
@@ -45,7 +45,7 @@ $profiles=$pdo->query("SELECT id,display_name,slug FROM profiles WHERE profile_s
 $rows=[];$root=realpath($legacyDirectory);
 if($root!==false&&!is_link($legacyDirectory)&&is_dir($root)){
  foreach(scandir($root)?:[] as $name){
-  if(!preg_match('/^[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i',$name))continue;
+  if(!preg_match('/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,240}\.(?:jpg|jpeg|png|webp)$/i',$name))continue;
   $path=$legacyDirectory.DIRECTORY_SEPARATOR.$name;$real=realpath($path);
   if($real===false||is_link($path)||!is_file($real)||!str_starts_with($real,rtrim($root,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR))continue;
   $hash=hash_file('sha256',$real);if(!is_string($hash))continue;
