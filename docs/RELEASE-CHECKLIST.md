@@ -16,7 +16,7 @@ Use this checklist against the exact reviewed commit deployed to **staging**. A 
 
 - [ ] Confirm the staging domain document root in cPanel and keep production isolated.
 - [ ] Back up staging files, database, private member data, encryption keys and private media. Verify that the backup can be restored to a separate test location.
-- [ ] Confirm PHP 8.5 or 8.6; PHP 8.4 is an acceptable fallback while security-supported. Verify PDO MySQL, fileinfo and GD/WebP when image processing is enabled.
+- [ ] Confirm PHP 8.5 or 8.6; PHP 8.4 is an acceptable fallback while security-supported. Verify `pdo_mysql`, DOM/XML (`DOMDocument`/`DOMXPath`), `simplexml`, `fileinfo`, GD/WebP, `sodium`, `zip`/`ZipArchive`, `zlib`, `openssl` and `curl`. DOM/XML, GD/WebP, Sodium and ZipArchive are required for core CMS/profile rendering, image processing and encrypted file backup/restore; cURL/SimpleXML support the SEO crawler and network integrations.
 - [ ] Confirm Apache/LiteSpeed honors .htaccess, mod_rewrite and mod_headers; confirm HTTPS and clean URLs.
 - [ ] Upload the reviewed source archive using cPanel File Manager, including hidden files. Do not overwrite populated velora-private/.env, encryption keys, member records or private uploads.
 - [ ] Record the exact Git commit SHA uploaded to staging.
