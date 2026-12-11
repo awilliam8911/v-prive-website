@@ -18,6 +18,8 @@ foreach (['profile-view.php', 'service-view.php'] as $route) {
         if (!str_contains($source, $needle)) throw new RuntimeException($route . ' does not apply server-rendered SEO metadata: ' . $needle);
     }
 }
+$seoHelper=$read('includes/seo-meta.php');
+if(!str_contains($seoHelper,'/assets/brand/velora-prive-horizontal.png')||!str_contains($seoHelper,"'property', 'og:image'")||!str_contains($seoHelper,"'name', 'twitter:image'"))throw new RuntimeException('SEO helper must provide absolute branded social preview imagery when no custom image exists.');
 $cmsRoute=$read('cms-page-view.php');
 foreach(['includes/seo-meta.php','velora_seo_apply_document','canonical_url','description','hreflang','data-cms-rendered'] as $needle)if(!str_contains($cmsRoute,$needle))throw new RuntimeException('CMS page route does not apply server-rendered SEO metadata: '.$needle);
 if (!class_exists(DOMDocument::class) || !class_exists(DOMXPath::class)) {
