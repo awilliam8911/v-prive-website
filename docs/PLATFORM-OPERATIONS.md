@@ -302,3 +302,15 @@ Migration 038 adds the `primary_mobile`, `header_secondary` and four independent
 ## CSP report-only rollout
 
 Migration 040 stores privacy-minimized browser CSP reports. `.htaccess` emits a report-only policy to `/csp-report.php`; the endpoint limits request size and per-IP-hash rate, stores only URL paths, blocked hosts/schemes, directives, line/column and hashed client identifiers, and never persists raw IP addresses, user agents or query strings. Review recent reports at `/admin/csp-reports.php`. This is telemetry, not an enforcing CSP or a security certification; remove legacy inline dependencies and complete browser testing before enabling enforcement.
+
+
+## Release-candidate integration addendum — 11 December 2026
+
+The current release branch adds numbered migrations 036–040 as pending upgrades after the consolidated 001–035 fresh-install baseline. They are applied in order through the authenticated Super Admin migration manager; do not edit or re-run already-applied migration files.
+
+- Model badges: Super Admin definitions, editorial/promotional taxonomy, surface-specific display flags, scheduling, revisions, rollback, archive/restore, individual and bulk profile assignment, and a live editor preview. Badge records are not safeguarding evidence and must never claim identity, adult status, consent or verification.
+- CMS routes: published default and localized CMS pages are rendered in the initial PHP response, including structured sections, canonical/robots/Open Graph/Twitter metadata and published hreflang alternates. Client-side CMS hydration detects server-rendered pages and does not replace them.
+- Homepage translation workflow: editor, MFA reviewer and independent publisher permissions are independently checked; reviewer/publisher-only accounts can open the queue without edit permission.
+- CSP diagnostics: report-only intake accepts legacy and Reporting API JSON formats, stores no raw IP/user-agent/query values, and requires a private high-entropy VELORA_CSP_HASH_KEY. CSP reports have an owner-configurable 30-day default retention policy, disabled until approved and enabled by the owner.
+
+CI evidence is limited to the exact commit and hosted runner. It does not establish cPanel PHP extensions, database grants, migrations, private path permissions, mail, cron, browser behavior, accessibility, performance, external credentials or restore success. Those remain staging acceptance gates.
