@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 function velora_public_profile_catalogue(PDO $pdo): array
 {
-    $sql = "SELECT p.id,p.slug,p.display_name,p.biography,p.profile_status,p.availability,p.is_directory_visible,p.is_featured,
+    $sql = "SELECT p.id,p.slug,p.display_name,p.biography,p.profile_status,p.availability,p.is_directory_visible,p.is_featured,p.is_vip,p.vip_sort_order,
                    m.id AS image_id,m.storage_name AS image_path,m.alt_text AS image_alt
             FROM profiles p
             LEFT JOIN profile_media pm ON pm.profile_id=p.id
@@ -40,7 +40,7 @@ function velora_public_profile_catalogue(PDO $pdo): array
                           OR LOWER(s.issuer_or_scope) LIKE '%public profile%'
                           OR LOWER(s.issuer_or_scope) LIKE '%public website%'
                           OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%'))=4
-            ORDER BY p.is_featured DESC,p.sort_order ASC,p.display_name ASC,pm.is_primary DESC,pm.sort_order ASC";
+            ORDER BY p.is_vip DESC,p.vip_sort_order ASC,p.is_featured DESC,p.sort_order ASC,p.display_name ASC,pm.is_primary DESC,pm.sort_order ASC";
     $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
     $lastImport = $pdo->query("SELECT result_data FROM content_import_runs WHERE import_key='legacy_profiles' ORDER BY id DESC LIMIT 1")->fetchColumn();
@@ -60,6 +60,8 @@ function velora_public_profile_catalogue(PDO $pdo): array
                 'biography' => (string)($row['biography'] ?? ''),
                 'directory_visible' => (bool)$row['is_directory_visible'],
                 'featured' => (bool)$row['is_featured'],
+                'vip' => (bool)$row['is_vip'],
+                'vip_sort_order' => (int)$row['vip_sort_order'],
                 'image' => null,
                 'alt' => '',
                 'attributes' => [],
