@@ -77,7 +77,7 @@ $blockedIp = member_login_rate_limit_decision([
 ], $ip, 'another@example.com', $now);
 if ($blockedIp['allowed']) throw new RuntimeException('IP throttling must continue to stop repeated attempts across accounts.');
 $bounded = [];
-for ($index = 0; $index < 5001; $index++) $bounded[hash('sha256', 'bucket-' . $index)] = [$now - $index];
+for ($index = 0; $index < 5001; $index++) $bounded[hash('sha256', 'bucket-' . $index)] = [$index === 0 ? $now : $now - 1];
 $bounded = member_prune_login_attempts($bounded, $now);
 if (count($bounded) !== 5000 || !isset($bounded[hash('sha256', 'bucket-0')])) {
     throw new RuntimeException('Member login rate-limit state must be bounded and retain the most recent active buckets.');
