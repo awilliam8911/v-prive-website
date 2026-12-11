@@ -43,16 +43,19 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
    }elseif($action==='submit'){
     if(!$row||!in_array($row['translation_status'],['draft','in_review'],true))throw new RuntimeException('Save a draft before submitting it for review.');
     $pdo->prepare("UPDATE homepage_block_translations SET translation_status='in_review' WHERE id=:id")->execute(['id'=>(int)$row['id']]);
+    $pdo->prepare("INSERT INTO homepage_translation_revisions(translation_id,revision_no,snapshot,change_type,changed_by) VALUES(:id,:revision,:snapshot,'submitted',:actor)")->execute(['id'=>(int)$row['id'],'revision'=>(int)$row['revision_no'],'snapshot'=>json_encode(['status'=>'in_review','revision_no'=>(int)$row['revision_no']],JSON_THROW_ON_ERROR),'actor'=>(int)$actor['id']]);
     velora_admin_audit((int)$actor['id'],'homepage.translation_submitted','homepage_translation',(string)$row['id'],'success',['block_id'=>$blockId,'locale'=>$locale]);
    }elseif($action==='approve'){
     if(!velora_admin_can('homepage.translations.review')||!velora_mfa_enabled((int)$actor['id']))throw new RuntimeException('Independent reviewer permission and authenticator MFA are required.');
     if(!$row||$row['translation_status']!=='in_review'||(int)$row['updated_by']===(int)$actor['id'])throw new RuntimeException('A different administrator must review the current submitted revision.');
     $pdo->prepare("UPDATE homepage_block_translations SET translation_status='approved',reviewed_by=:actor,reviewed_at=UTC_TIMESTAMP() WHERE id=:id")->execute(['actor'=>(int)$actor['id'],'id'=>(int)$row['id']]);
+    $pdo->prepare("INSERT INTO homepage_translation_revisions(translation_id,revision_no,snapshot,change_type,changed_by) VALUES(:id,:revision,:snapshot,'approved',:actor)")->execute(['id'=>(int)$row['id'],'revision'=>(int)$row['revision_no'],'snapshot'=>json_encode(['status'=>'approved','revision_no'=>(int)$row['revision_no']],JSON_THROW_ON_ERROR),'actor'=>(int)$actor['id']]);
     velora_admin_audit((int)$actor['id'],'homepage.translation_approved','homepage_translation',(string)$row['id'],'success',['block_id'=>$blockId,'locale'=>$locale]);
    }elseif($action==='publish'){
     if(!velora_admin_can('homepage.translations.publish')||!velora_mfa_enabled((int)$actor['id']))throw new RuntimeException('Publisher permission and authenticator MFA are required.');
     if(!$row||$row['translation_status']!=='approved'||(int)$row['updated_by']===(int)$actor['id']||(int)$row['reviewed_by']===(int)$actor['id'])throw new RuntimeException('A different publisher must release a separately reviewed translation.');
     $pdo->prepare("UPDATE homepage_block_translations SET translation_status='published',published_by=:actor,published_at=UTC_TIMESTAMP() WHERE id=:id")->execute(['actor'=>(int)$actor['id'],'id'=>(int)$row['id']]);
+    $pdo->prepare("INSERT INTO homepage_translation_revisions(translation_id,revision_no,snapshot,change_type,changed_by) VALUES(:id,:revision,:snapshot,'published',:actor)")->execute(['id'=>(int)$row['id'],'revision'=>(int)$row['revision_no'],'snapshot'=>json_encode(['status'=>'published','revision_no'=>(int)$row['revision_no']],JSON_THROW_ON_ERROR),'actor'=>(int)$actor['id']]);
     velora_admin_audit((int)$actor['id'],'homepage.translation_published','homepage_translation',(string)$row['id'],'success',['block_id'=>$blockId,'locale'=>$locale]);
    }else throw new RuntimeException('Unsupported translation action.');
    $pdo->commit();header('Location:/admin/homepage-localizations.php?block_id='.$blockId.'&locale='.rawurlencode($locale).'&saved=1',true,303);exit;
