@@ -49,7 +49,9 @@ foreach([
  [$home,'style="visibility:hidden"','homepage VIP flash prevention'],
  [$home,'data-vip-gated="true"','homepage VIP initial hidden state'],
  [$runtime,"fetch('/profiles-data.php'",'VIP eligibility endpoint'],
- [$runtime,'profile.featured','featured-only VIP eligibility'],
+ [$runtime,'profile.vip','independently curated VIP eligibility'],
+ [$runtime,'vip_sort_order','Super Admin-controlled VIP ordering'],
+ [$runtime,'renderedVip','VIP cards are rebuilt from the approved catalogue'],
  [$runtime,'vipSection.hidden = true','fail-closed VIP rendering']
 ] as [$source,$needle,$label]){
  if(!is_string($source)||!str_contains($source,$needle))throw new RuntimeException('Profile publication safeguard failed: '.$label);
