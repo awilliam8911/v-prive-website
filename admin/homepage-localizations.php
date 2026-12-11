@@ -43,7 +43,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     velora_admin_audit((int)$actor['id'],'homepage.translation_saved','homepage_translation',(string)$translationId,'success',['block_id'=>$blockId,'locale'=>$locale,'revision'=>$revision]);
    }elseif($action==='submit'){
     if(!velora_admin_can('homepage.translations.manage'))throw new RuntimeException('You cannot submit homepage translations.');
-    if(!$row||$row['translation_status']!=='draft'throw new RuntimeException('Save a draft before submitting it for review.');
+    if(!$row||$row['translation_status']!=='draft')throw new RuntimeException('Save a draft before submitting it for review.');
     $pdo->prepare("UPDATE homepage_block_translations SET translation_status='in_review' WHERE id=:id")->execute(['id'=>(int)$row['id']]);
     $pdo->prepare("INSERT INTO homepage_translation_revisions(translation_id,revision_no,snapshot,change_type,changed_by) VALUES(:id,:revision,:snapshot,'submitted',:actor)")->execute(['id'=>(int)$row['id'],'revision'=>(int)$row['revision_no'],'snapshot'=>json_encode(['status'=>'in_review','revision_no'=>(int)$row['revision_no']],JSON_THROW_ON_ERROR),'actor'=>(int)$actor['id']]);
     velora_admin_audit((int)$actor['id'],'homepage.translation_submitted','homepage_translation',(string)$row['id'],'success',['block_id'=>$blockId,'locale'=>$locale]);
