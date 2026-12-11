@@ -39,15 +39,15 @@ jobs:
         run: mysql --host=127.0.0.1 --port=3306 --user=root --password=root --execute="CREATE DATABASE velora_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
       - name: Import the complete fresh-install database
         run: mysql --default-character-set=utf8mb4 --host=127.0.0.1 --port=3306 --user=root --password=root velora_test < database/database.sql
-      - name: Apply pending release migrations 036–040
+      - name: Verify bundled release migration checksums
         shell: bash
         run: |
           set -euo pipefail
           for migration in database/migrations/036_*.sql database/migrations/037_*.sql database/migrations/038_*.sql database/migrations/039_*.sql database/migrations/040_*.sql database/migrations/041_*.sql; do
-            mysql --default-character-set=utf8mb4 --host=127.0.0.1 --port=3306 --user=root --password=root velora_test < "$migration"
             version="$(basename "$migration" .sql)"
-            checksum="$(sha256sum "$migration" | awk '{print $1}')"
-            mysql --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="INSERT INTO schema_migrations(version,checksum) VALUES('$version','$checksum')"
+            expected="$(sha256sum "$migration" | awk '{print $1}')"
+            recorded="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT checksum FROM schema_migrations WHERE version='$version'")"
+            test "$recorded" = "$expected"
           done
       - name: Verify migration registry and schema integrity
         shell: bash
