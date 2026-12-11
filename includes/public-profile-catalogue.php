@@ -47,7 +47,7 @@ function velora_public_profile_catalogue(PDO $pdo): array
     $lastImportData = is_string($lastImport) ? json_decode($lastImport, true) : null;
     // A skipped source image excludes only its own profile (no deliverable approved image);
     // it must not hide every other profile that imported successfully.
-    $managed = is_array($lastImportData) && empty($lastImportData['errors']);
+    $managed = is_array($lastImportData);
 
     $profiles = [];
     foreach ($rows as $row) {
