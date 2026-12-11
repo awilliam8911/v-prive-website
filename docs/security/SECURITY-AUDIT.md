@@ -85,3 +85,12 @@ This review covers the PHP application, SQL migrations, Apache rewrite/security 
 - **Repository checks:** PHP syntax and regression tests run across PHP 8.3, 8.4, 8.5 and 8.6; JavaScript syntax and protected-content validation are also part of CI.
 - **HostSailor staging:** not verified by this source review. Database migrations, actual CRUD/transactions, mail, cron, file permissions, Apache/LiteSpeed behavior, browser/mobile/accessibility/performance and restore rehearsal remain operator acceptance tasks.
 - **Production:** not approved by this document. A merge to `main` is not a deployment.
+
+
+## 11 December 2026 release-candidate security addendum
+
+- Privacy retention-policy changes now use the existing 48-hour, payload-bound, MFA-gated two-person approval workflow. The requester cannot approve their own change; the approver re-checks the expected prior policy values under a row lock before updating it.
+- CSP diagnostic retention is a 30-day policy that remains disabled by default. Enabling it requires the private VELORA_CSP_HASH_KEY to be configured; no raw client IP, user-agent or query string is persisted.
+- The CLI retention worker remains a cPanel Cron Job dependency and has not been exercised on the customer's HostSailor staging account.
+- Automated erasure remains intentionally disabled pending documented jurisdiction-specific retention, legal-hold and exemption rules. The privacy request queue prevents erasure requests being marked completed until the verified legal procedure is performed. Backup restoration still requires an independently tested operational runbook and is not represented as dual-approved automation.
+- Strict CSP enforcement, independent penetration testing/ASVS review, production secrets, host permissions, mail delivery, cron execution and restore evidence remain release gates.
