@@ -69,7 +69,7 @@ WHERE attribute_key='badge' AND is_excluded=0
   AND LOWER(TRIM(attribute_value)) NOT LIKE '%adult%'
   AND LOWER(TRIM(attribute_value)) NOT LIKE '%consent%'
   AND LOWER(TRIM(attribute_value)) NOT LIKE '%identity check%'
-  AND LOWER(TRIM(attribute_value)) NOT LIKE '%age check%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%age check%';
 
 
 INSERT IGNORE INTO profile_badge_assignments(profile_id,badge_id,sort_order)
