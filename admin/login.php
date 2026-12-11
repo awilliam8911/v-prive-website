@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
-if (empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] === 'off') {
+require_once dirname(__DIR__) . '/includes/bootstrap.php';
+if (!velora_request_is_https()) {
     http_response_code(403);
     exit('Secure HTTPS is required for administrator sign-in.');
 }
