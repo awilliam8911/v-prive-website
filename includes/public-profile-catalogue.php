@@ -63,6 +63,7 @@ function velora_public_profile_catalogue(PDO $pdo): array
                 'image' => null,
                 'alt' => '',
                 'attributes' => [],
+                'badges' => [],
             ];
         }
         $path = (string)($row['image_path'] ?? '');
@@ -102,6 +103,46 @@ function velora_public_profile_catalogue(PDO $pdo): array
                     break;
                 }
             }
+        }
+    }
+
+    if ($profiles) {
+        $ids = array_map(static fn(array $profile): int => (int)$profile['id'], array_values($profiles));
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        try {
+            $badgeQuery = $pdo->prepare("SELECT a.profile_id,b.id,b.label,b.style_key,b.icon_key,
+                    b.show_on_image,b.show_on_profile,b.show_on_vip,b.show_on_directory
+                FROM profile_badge_assignments a
+                JOIN profile_badge_definitions b ON b.id=a.badge_id
+                WHERE a.profile_id IN ($placeholders) AND b.status='active'
+                  AND b.badge_kind IN ('editorial','promotional')
+                  AND (b.starts_at IS NULL OR b.starts_at<=UTC_TIMESTAMP())
+                  AND (b.ends_at IS NULL OR b.ends_at>UTC_TIMESTAMP())
+                ORDER BY a.sort_order,b.sort_order,b.id");
+            $badgeQuery->execute($ids);
+            $slugById = [];
+            foreach ($profiles as $profileSlug => $profileData) $slugById[(int)$profileData['id']] = $profileSlug;
+            $badgeCounts = [];
+            foreach ($badgeQuery->fetchAll(PDO::FETCH_ASSOC) as $badge) {
+                $profileSlug = $slugById[(int)$badge['profile_id']] ?? null;
+                if ($profileSlug === null || ($badgeCounts[$profileSlug] ?? 0) >= 8) continue;
+                $profiles[$profileSlug]['badges'][] = [
+                    'id' => (int)$badge['id'],
+                    'label' => (string)$badge['label'],
+                    'style_key' => (string)$badge['style_key'],
+                    'icon_key' => (string)$badge['icon_key'],
+                    'show_on_image' => (bool)$badge['show_on_image'],
+                    'show_on_profile' => (bool)$badge['show_on_profile'],
+                    'show_on_vip' => (bool)$badge['show_on_vip'],
+                    'show_on_directory' => (bool)$badge['show_on_directory'],
+                ];
+                $badgeCounts[$profileSlug] = ($badgeCounts[$profileSlug] ?? 0) + 1;
+            }
+        } catch (PDOException $e) {
+            // A staged deployment may upload code before migration 036 is applied.
+            // Keep the existing public catalogue working with no badges until migration completes.
+            if (!in_array((string)$e->getCode(), ['42S02','1146'], true)) throw $e;
+            error_log('Profile badges are not available until migration 036 is applied.');
         }
     }
 
