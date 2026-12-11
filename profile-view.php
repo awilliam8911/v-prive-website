@@ -63,7 +63,7 @@ if (!class_exists(DOMDocument::class) || !class_exists(DOMXPath::class)) {
 $mediaQuery = $pdo->prepare("SELECT m.id,m.storage_name,m.alt_text FROM profile_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.profile_id=:id AND m.visibility='public' AND m.media_status='active' ORDER BY pm.is_primary DESC,pm.sort_order ASC,m.id ASC");
 $mediaQuery->execute(['id'=>(int)$profile['id']]);
 $media = $mediaQuery->fetchAll(PDO::FETCH_ASSOC);
-$attributeQuery = $pdo->prepare('SELECT attribute_key,attribute_value,is_excluded FROM profile_attributes WHERE profile_id=:id AND attribute_key<>'badge' ORDER BY sort_order,id');
+$attributeQuery = $pdo->prepare("SELECT attribute_key,attribute_value,is_excluded FROM profile_attributes WHERE profile_id=:id AND attribute_key<>'badge' ORDER BY sort_order,id");
 $attributeQuery->execute(['id'=>(int)$profile['id']]);
 $profileAttributes = []; $profileAttributeKeysSeen = [];
 foreach ($attributeQuery->fetchAll(PDO::FETCH_ASSOC) as $attribute) { $key=(string)$attribute['attribute_key']; $profileAttributeKeysSeen[$key]=true; if (!(int)$attribute['is_excluded']) $profileAttributes[$key][]=(string)$attribute['attribute_value']; }
