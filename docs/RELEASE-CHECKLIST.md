@@ -65,6 +65,7 @@ Use this checklist against the exact reviewed commit deployed to **staging**. A 
 - [ ] Verify route/page previews, page lifecycle, section rendering, SEO fields, theme selection and mobile/desktop rendering.
 - [ ] Verify homepage translations in each enabled locale: draft, independent MFA review, separate MFA publication, fallback, and no publication of an unpublished parent section.
 - [ ] Verify desktop and mobile primary menus independently, header utility links, each footer column, translated menu labels and fallback to the original menus when custom locations are empty.
+- [ ] Confirm CSP report-only headers are active, reports are privacy-minimized and reviewed, and no enforcing CSP is enabled until all inline/third-party dependencies and browser routes have passed testing.
 - [ ] Verify Business Identity drafts for legal/trading names, logo/favicon, registered office, business address, correspondence address and branch addresses.
 - [ ] Verify each address is private by default; only explicitly approved fields appear publicly.
 - [ ] Verify logo/favicon upload validation, re-encoding, revision history, MFA-protected publishing and rollback-to-draft behavior.
