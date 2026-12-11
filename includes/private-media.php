@@ -52,7 +52,7 @@ function velora_private_media_import_legacy_gallery(string $sourcePath,string $s
     $loader=['image/jpeg'=>'imagecreatefromjpeg','image/png'=>'imagecreatefrompng','image/webp'=>'imagecreatefromwebp'][$mime]??null;
     if(!is_string($loader)||!function_exists($loader)||!function_exists('imagewebp'))throw new RuntimeException('GD with WebP support is required to reconcile legacy gallery images.');
     $image=@$loader($source);
-    if(!$image instanceof GdImage)throw new RuntimeException('Legacy gallery image could not be decoded.');
+    if(!($image instanceof GdImage))throw new RuntimeException('Legacy gallery image could not be decoded.');
     imagealphablending($image,false);imagesavealpha($image,true);
     $key=bin2hex(random_bytes(32)).'.webp';$target=$config['path'].DIRECTORY_SEPARATOR.$key;
     $written=@imagewebp($image,$target,88);imagedestroy($image);
