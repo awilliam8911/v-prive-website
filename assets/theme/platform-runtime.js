@@ -62,28 +62,75 @@
       const isHomeRoute = location.pathname === '/' || location.pathname === '/index.php';
       if (isHomeRoute) {
         const vipSection = document.querySelector('.vip-models-section[data-vip-gated="true"]');
-        if (vipSection) {
-          const vipCards = Array.from(vipSection.querySelectorAll('.vip-model-card'));
+        const modelsSection = document.querySelector('#models[data-profile-catalogue-gated="true"]');
+        if (vipSection || modelsSection) {
+          const vipCards = vipSection ? Array.from(vipSection.querySelectorAll('.vip-model-card')) : [];
+          const featuredGrid = modelsSection ? modelsSection.querySelector('.wp-block-post-template') : null;
+          const modelCards = featuredGrid ? Array.from(featuredGrid.querySelectorAll(':scope > li[data-profile-slug]')) : [];
+          const safeProfileImage = (profile) => profile && typeof profile.slug === 'string'
+            && typeof profile.image === 'string'
+            && /^\/profile-media\.php\?slug=[a-z0-9-]+&id=[1-9][0-9]*$/.test(profile.image)
+            && profile.image.startsWith('/profile-media.php?slug=' + encodeURIComponent(profile.slug) + '&id=')
+            && safePath(profile.image);
           fetch('/profiles-data.php', { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' })
-            .then((response) => response.ok ? response.json() : Promise.reject(new Error('VIP directory unavailable')))
+            .then((response) => response.ok ? response.json() : Promise.reject(new Error('Profile catalogue unavailable')))
             .then((directory) => {
-              const approved = new Map((Array.isArray(directory.profiles) ? directory.profiles : [])
-                .filter((profile) => profile && profile.featured && typeof profile.slug === 'string' && safePath(profile.image))
-                .map((profile) => [profile.slug, profile]));
-              vipCards.forEach((card) => {
-                const link = card.querySelector('a[href*="/model/"]');
-                const match = link && link.getAttribute('href').match(/^\/model\/([a-z0-9-]+)\/?$/);
-                const profile = match ? approved.get(match[1]) : null;
-                if (!profile) { card.remove(); return; }
-                const image = card.querySelector('img');
-                if (image) { image.src = profile.image; image.alt = String(profile.alt || profile.name || 'Profile photograph'); }
-                const heading = card.querySelector('h3');
-                if (heading) heading.textContent = String(profile.name || heading.textContent);
-              });
-              if (vipSection.querySelector('.vip-model-card')) { vipSection.removeAttribute('data-vip-gated'); vipSection.removeAttribute('style'); }
-              else vipSection.hidden = true;
+              if (!directory || directory.managed !== true || !Array.isArray(directory.profiles)) {
+                throw new Error('Profile catalogue is not fully managed');
+              }
+              const safeProfiles = directory.profiles.filter(safeProfileImage);
+              const approvedVip = new Map(safeProfiles.filter((profile) => profile.featured).map((profile) => [profile.slug, profile]));
+              const approvedDirectory = new Map(safeProfiles.filter((profile) => profile.directory_visible).map((profile) => [profile.slug, profile]));
+
+              if (vipSection) {
+                vipCards.forEach((card) => {
+                  const link = card.querySelector('a[href*="/model/"]');
+                  const match = link && link.getAttribute('href').match(/^\/model\/([a-z0-9-]+)\/?$/);
+                  const profile = match ? approvedVip.get(match[1]) : null;
+                  if (!profile) { card.remove(); return; }
+                  const image = card.querySelector('img');
+                  if (image) { image.src = profile.image; image.alt = String(profile.alt || profile.name || 'Profile photograph'); }
+                  const heading = card.querySelector('h3');
+                  if (heading) heading.textContent = String(profile.name || heading.textContent);
+                });
+                if (vipSection.querySelector('.vip-model-card')) {
+                  vipSection.removeAttribute('data-vip-gated');
+                  vipSection.removeAttribute('style');
+                } else {
+                  vipSection.hidden = true;
+                }
+              }
+
+              if (modelsSection && featuredGrid) {
+                modelCards.forEach((card) => {
+                  const slug = String(card.dataset.profileSlug || '');
+                  const profile = approvedDirectory.get(slug);
+                  if (!profile) { card.remove(); return; }
+                  const profileUrl = '/model/' + encodeURIComponent(profile.slug) + '/';
+                  card.querySelectorAll('a[href*="/model/"]').forEach((link) => { link.href = profileUrl; });
+                  const image = card.querySelector('img');
+                  if (image) {
+                    image.src = profile.image;
+                    image.alt = String(profile.alt || profile.name || 'Profile photograph');
+                    image.removeAttribute('srcset');
+                    image.removeAttribute('sizes');
+                    image.loading = 'lazy';
+                    image.decoding = 'async';
+                  }
+                  const heading = card.querySelector('.wp-block-post-title');
+                  if (heading) {
+                    const headingLink = heading.querySelector('a');
+                    if (headingLink) { headingLink.href = profileUrl; headingLink.textContent = String(profile.name || headingLink.textContent); }
+                    else heading.textContent = String(profile.name || heading.textContent);
+                  }
+                });
+                if (featuredGrid.querySelector('li[data-profile-slug]')) modelsSection.hidden = false;
+              }
             })
-            .catch(() => { vipSection.hidden = true; });
+            .catch(() => {
+              if (vipSection) vipSection.hidden = true;
+              if (modelsSection) modelsSection.hidden = true;
+            });
         }
       }
       if (isHomeRoute && main && Array.isArray(data.blocks) && data.blocks.length && !document.querySelector('[data-velora-home-builder]')) {
