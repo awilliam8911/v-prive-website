@@ -2486,4 +2486,4 @@ UPDATE countries
 SET availability='requires_confirmation'
 WHERE status='published' AND availability IN ('coming_soon','unavailable');
 -- END 043_complete_global_country_directory
-INSERT INTO schema_migrations (version, checksum) VALUES ('043_complete_global_country_directory', 'b1600b5bfefe9747bae94ec98030719874c7dc2c6c9380490bc7c2e6a341e3c2');
+INSERT INTO schema_migrations (version, checksum) VALUES ('043_complete_global_country_directory', '6a140545f73af3442762ed5c74aee14848a8ca4e8b36cb85b3858173d0f0637e');
