@@ -2,7 +2,8 @@
 declare(strict_types=1);
 require dirname(__DIR__).'/includes/admin-auth.php';
 require_once dirname(__DIR__).'/includes/member-gallery.php';
-$actor=velora_admin_require('member_gallery.manage');
+$actor=velora_admin_require('safeguarding.manage');
+if(!velora_admin_can('member_gallery.manage')){http_response_code(403);exit;}
 $pdo=velora_db();
 function legacy_gallery_h(string $v):string{return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 $errors=[];$notice='';
@@ -42,15 +43,15 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
 }
 if(isset($_GET['imported']))$notice='Image copied, re-encoded and registered as a staff-only draft. The original file was retained.';
 $profiles=$pdo->query("SELECT id,display_name,slug FROM profiles WHERE profile_status<>'deleted' ORDER BY display_name")->fetchAll(PDO::FETCH_ASSOC);
-$rows=[];$root=realpath($legacyDirectory);
+$rows=[];$maxLegacyBytes=(int)velora_private_media_config()['max'];$root=realpath($legacyDirectory);
 if($root!==false&&!is_link($legacyDirectory)&&is_dir($root)){
  foreach(scandir($root)?:[] as $name){
   if(!preg_match('/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,240}\.(?:jpg|jpeg|png|webp)$/i',$name))continue;
   $path=$legacyDirectory.DIRECTORY_SEPARATOR.$name;$real=realpath($path);
   if($real===false||is_link($path)||!is_file($real)||!str_starts_with($real,rtrim($root,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR))continue;
+  $size=(int)filesize($real);if($size<1||$size>$maxLegacyBytes)continue;
   $hash=hash_file('sha256',$real);if(!is_string($hash))continue;
   $finfo=new finfo(FILEINFO_MIME_TYPE);$mime=(string)$finfo->file($real);
-  $size=(int)filesize($real);
   $q=$pdo->prepare('SELECT i.id,p.display_name FROM legacy_gallery_imports i JOIN profiles p ON p.id=i.profile_id WHERE i.source_name=:name AND i.source_sha256=:hash LIMIT 1');$q->execute(['name'=>$name,'hash'=>$hash]);$imported=$q->fetch(PDO::FETCH_ASSOC);
   $rows[]=['name'=>$name,'hash'=>$hash,'mime'=>$mime,'size'=>$size,'imported'=>$imported?:null];
  }
