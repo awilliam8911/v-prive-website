@@ -1,4 +1,3 @@
-<?php require_once dirname(__DIR__, 2) . '/includes/seo-output-buffer.php'; ?>
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -244,6 +243,14 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update">
+<link rel="canonical" href="/service/conference-partners/">
+<meta property="og:title" content="Conference Companionship | Velora Privé">
+<meta property="og:description" content="Thoughtful company for conference programmes, receptions, and business travel. Plan the schedule in advance so the day feels considered from arrival to the fina">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/service/conference-partners/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Conference Companionship | Velora Privé">
+<meta name="twitter:description" content="Thoughtful company for conference programmes, receptions, and business travel. Plan the schedule in advance so the day feels considered from arrival to the fina">
 </head>
 
 <body class="archive tax-service term-conference-partners term-39 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">
