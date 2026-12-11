@@ -330,7 +330,7 @@
             const utility = h('div', 'velora-site-navigation__secondary');
             utility.setAttribute('aria-label', 'Utility navigation');
             utility.append(buildTree(menuGroups.secondary, null));
-            nav.append(utility);
+            panel.append(utility);
           }
           const memberAlreadyInMenu = primaryItems.some((item) => item.url === '/login/');
           const memberLink = headerConfig.show_member_login && !memberAlreadyInMenu ? h('a', 'velora-site-navigation__member', chromeI18n.member_login || 'Member Login') : null;
@@ -352,7 +352,8 @@
           if (!headerBar) headerBar = nav.closest('.wp-block-group');
           if (headerBar) {
             headerBar.classList.add('velora-header-bar');
-            if (headerConfig.sticky) headerBar.classList.add('velora-header-bar--sticky');
+            if (headerConfig.sticky) { headerBar.classList.add('velora-header-bar--sticky'); document.body.classList.add('velora-has-sticky-header'); }
+            else document.body.classList.remove('velora-has-sticky-header');
             if (headerConfig.transparent_home && (location.pathname === '/' || location.pathname === '/index.php')) headerBar.classList.add('velora-header-bar--transparent');
           }
           if (headerConfig.tagline) {
