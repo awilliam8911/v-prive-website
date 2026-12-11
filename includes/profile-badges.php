@@ -108,6 +108,6 @@ function velora_profile_badges_ensure_css(DOMDocument $dom): void
     }
     $link = $dom->createElement('link');
     $link->setAttribute('rel', 'stylesheet');
-    $link->setAttribute('href', '/assets/theme/profile-badges.css?v=20261211');
+    $link->setAttribute('href', '/assets/theme/platform.css?v=20261211');
     $head->appendChild($link);
 }
