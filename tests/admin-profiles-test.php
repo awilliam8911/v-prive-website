@@ -6,7 +6,7 @@ foreach ([
     "velora_admin_require('profiles.manage')",
     'velora_admin_check_csrf',
     'INSERT INTO profiles',
-    '$canManageBadges = velora_admin_can(\\'profiles.badges.manage\\')',
+    "\$canManageBadges = velora_admin_can('profiles.badges.manage')",
     "'vip'=>\$vip",
     "'vip_sort'=>\$vipSort",
     'UPDATE profiles SET',
