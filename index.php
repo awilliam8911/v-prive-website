@@ -1,4 +1,3 @@
-<?php require_once __DIR__ . '/includes/seo-output-buffer.php'; ?>
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -297,6 +296,14 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261207-services-final">
+<meta name="description" content="A more personal introduction">
+<meta property="og:title" content="Velora &amp;#8211; Companionship Services">
+<meta property="og:description" content="A more personal introduction">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Velora &amp;#8211; Companionship Services">
+<meta name="twitter:description" content="A more personal introduction">
 </head>
 
 <body class="home wp-singular page-template-default page page-id-2628 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">
