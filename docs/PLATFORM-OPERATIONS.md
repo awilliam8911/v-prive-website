@@ -31,7 +31,7 @@ After taking a database backup, apply new migrations in order:
 23. `032_static_page_translations.sql`
 24. `033_announcement_review_workflow.sql`
 25. `034_data_retention_policies.sql`
-26. `035_business_identity.sql`
+26. `035_business_identity_management.sql`
 
 For a fresh empty database, import `database/database.sql` once; it is the consolidated fresh-install bundle containing the baseline, seed data and migrations 001–035. Never import it over a populated database. For an existing cPanel installation without Terminal, take a verified backup, inspect `schema_migrations` in phpMyAdmin and use `/admin/database-migrations.php` after signing in as Super Admin and enabling authenticator MFA. Apply only verified pending migrations, one at a time. If a migration was already executed through phpMyAdmin, inspect every resulting object and use **Mark manually verified** to record its exact checksum. Migration 006 is blocked from browser execution because it contains non-idempotent ALTER TABLE statements. Do not edit or rerun an already-recorded migration with a changed checksum. The migration runner checks each file's SHA-256. Never blindly rerun migration 006; resolve partial installations from a backup and the recorded schema state first.
 
