@@ -112,10 +112,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $badgeQ=$pdo->prepare('SELECT id,status FROM profile_badge_definitions WHERE id=:id');$badgeQ->execute(['id'=>$badgeId]);$badgeRow=$badgeQ->fetch(PDO::FETCH_ASSOC);
                 if(!$badgeRow||($action==='bulk_assign'&&$badgeRow['status']!=='active'))throw new RuntimeException('An active badge is required for bulk assignment.');
                 $pdo->beginTransaction();$find=$pdo->prepare("SELECT id FROM profiles WHERE id=:id AND profile_status<>'deleted'");
-                $insert=$pdo->prepare('INSERT INTO profile_badge_assignments(profile_id,badge_id,sort_order,assigned_by) VALUES(:profile,:badge,0,:actor) ON DUPLICATE KEY UPDATE assigned_by=VALUES(assigned_by)');
+                $exists=$pdo->prepare('SELECT 1 FROM profile_badge_assignments WHERE profile_id=:profile AND badge_id=:badge');
+                $insert=$pdo->prepare('INSERT INTO profile_badge_assignments(profile_id,badge_id,sort_order,assigned_by) VALUES(:profile,:badge,0,:actor)');
                 $delete=$pdo->prepare('DELETE FROM profile_badge_assignments WHERE profile_id=:profile AND badge_id=:badge');$changed=0;
                 foreach($ids as $profileId){$find->execute(['id'=>$profileId]);if(!$find->fetchColumn())continue;
-                    if($action==='bulk_assign'){$insert->execute(['profile'=>$profileId,'badge'=>$badgeId,'actor'=>(int)$actor['id']]);$changed+=$insert->rowCount();}
+                    if($action==='bulk_assign'){$exists->execute(['profile'=>$profileId,'badge'=>$badgeId]);if(!$exists->fetchColumn()){$insert->execute(['profile'=>$profileId,'badge'=>$badgeId,'actor'=>(int)$actor['id']]);$changed++;}}
                     else{$delete->execute(['profile'=>$profileId,'badge'=>$badgeId]);$changed+=$delete->rowCount();}
                 }
                 velora_admin_audit((int)$actor['id'],$action==='bulk_assign'?'profile.badge_bulk_assigned':'profile.badge_bulk_unassigned','profile_badge',(string)$badgeId,'success',['profile_ids'=>array_values($ids),'changed_count'=>$changed]);
