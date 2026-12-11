@@ -115,6 +115,24 @@ try {
         throw new RuntimeException('Default member data must stay inside the protected project-local private folder.');
     }
     if ((fileperms($resolvedMemberDir) & 0077) !== 0) throw new RuntimeException('Default member data directory must use 0700 permissions.');
+    $runtimeIp = '198.51.100.10';
+    $runtimeAccount = 'rate-limit@example.com';
+    for ($attempt = 0; $attempt < 10; $attempt++) {
+        if (!member_login_allowed($runtimeIp, $runtimeAccount)) throw new RuntimeException('Member IP/account login attempts were blocked before the ten-attempt threshold.');
+    }
+    if (member_login_allowed($runtimeIp, $runtimeAccount)) throw new RuntimeException('Member IP/account login attempts must be blocked at the ten-attempt threshold.');
+    $attemptFile = $resolvedMemberDir . '/login-attempts.json';
+    $attemptState = file_get_contents($attemptFile);
+    if (!is_string($attemptState) || str_contains($attemptState, $runtimeAccount) || (fileperms($attemptFile) & 0077) !== 0) {
+        throw new RuntimeException('Member login throttle state must be private and must not contain plaintext account identifiers.');
+    }
+    member_login_clear($runtimeIp, $runtimeAccount);
+    if (!member_login_allowed($runtimeIp, $runtimeAccount)) throw new RuntimeException('Successful member authentication must clear both throttle buckets.');
+    member_login_clear($runtimeIp, $runtimeAccount);
+    for ($attempt = 0; $attempt < 10; $attempt++) {
+        if (!member_login_allowed('198.51.100.' . ($attempt + 1), $runtimeAccount)) throw new RuntimeException('Account-level throttle blocked before its threshold across different IP addresses.');
+    }
+    if (member_login_allowed('198.51.100.99', $runtimeAccount)) throw new RuntimeException('Account-level throttle must stop distributed attempts across different IP addresses.');
     $externalMemberDir = sys_get_temp_dir() . '/velora-member-env-' . bin2hex(random_bytes(5));
     mkdir($externalMemberDir, 0700);
     putenv('VELORA_PRIVATE_DIR=' . $externalMemberDir);
@@ -124,6 +142,7 @@ try {
 } finally {
     @unlink($legacyMemberData . '/members.json');
     @rmdir($legacyMemberData);
+    @unlink($memberData . '/login-attempts.json');
     @rmdir($memberData);
     if ($originalPrivateDir === false) putenv('VELORA_PRIVATE_DIR'); else putenv('VELORA_PRIVATE_DIR=' . $originalPrivateDir);
     if ($originalSetupKey === false) putenv('VELORA_SETUP_KEY'); else putenv('VELORA_SETUP_KEY=' . $originalSetupKey);
