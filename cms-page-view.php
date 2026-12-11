@@ -29,8 +29,8 @@ $slug = trim(rawurldecode((string)($_GET['slug'] ?? '')), '/');
 if ($slug === '' || strlen($slug) > 500 || !preg_match('~^[a-z0-9][a-z0-9/-]*$~', $slug)
     || str_contains($slug, '..') || str_contains($slug, '//')) velora_cms_route_404();
 
-$locale = strtolower(trim((string)($_GET['lang'] ?? velora_i18n_locale())));
-if (!preg_match('/^[a-z]{2}(?:-[a-z]{2})?$/', $locale)) $locale = 'en';
+$requestedLocale = strtolower(trim((string)($_GET['lang'] ?? '')));
+if ($requestedLocale !== '' && !preg_match('/^[a-z]{2}(?:-[a-z]{2})?$/', $requestedLocale)) $requestedLocale = '';
 
 try {
     $pdo = velora_db();
@@ -38,6 +38,7 @@ try {
     if (!is_array($defaultLanguage)) throw new RuntimeException('Default language is not configured.');
     $defaultId = (int)$defaultLanguage['id'];
     $defaultLocale = (string)$defaultLanguage['locale'];
+    $locale = $requestedLocale !== '' ? $requestedLocale : $defaultLocale;
     $languageQuery = $pdo->prepare('SELECT id,locale FROM languages WHERE locale=:locale AND is_enabled=1 LIMIT 1');
     $languageQuery->execute(['locale'=>$locale]);
     $language = $languageQuery->fetch(PDO::FETCH_ASSOC);
