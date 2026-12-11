@@ -26,9 +26,17 @@ function velora_profile_badges(PDO $pdo, int $profileId, string $surface = 'prof
               AND b.badge_kind IN ('editorial','promotional')
             ORDER BY a.sort_order ASC,b.sort_order ASC,b.id ASC
             LIMIT 8";
-    $query = $pdo->prepare($sql);
-    $query->execute(['profile' => $profileId]);
-    $rows = $query->fetchAll(PDO::FETCH_ASSOC);
+    try {
+        $query = $pdo->prepare($sql);
+        $query->execute(['profile' => $profileId]);
+        $rows = $query->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        if (in_array((string)$e->getCode(), ['42S02','1146'], true)) {
+            error_log('Profile badges are not available until migration 036 is applied.');
+            return [];
+        }
+        throw $e;
+    }
     $styles = ['gold','burgundy','ink','ivory','sage','silver'];
     $icons = ['none','star','crown','sparkle','heart','diamond'];
     foreach ($rows as &$row) {
