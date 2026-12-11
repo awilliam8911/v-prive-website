@@ -1,4 +1,3 @@
-<?php require_once dirname(__DIR__, 2) . '/includes/seo-output-buffer.php'; ?>
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -244,6 +243,14 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update">
+<link rel="canonical" href="/service/executive-hospitality/">
+<meta property="og:title" content="Executive Hospitality Companionship | Velora Privé">
+<meta property="og:description" content="A thoughtful companion for executive dinners, client entertainment, and hosted events. The focus is attentive company and a composed guest experience.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/service/executive-hospitality/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Executive Hospitality Companionship | Velora Privé">
+<meta name="twitter:description" content="A thoughtful companion for executive dinners, client entertainment, and hosted events. The focus is attentive company and a composed guest experience.">
 </head>
 
 <body class="archive tax-service term-executive-hospitality term-32 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">
