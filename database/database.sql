@@ -1,5 +1,5 @@
 -- Velora Privé complete fresh-install database.
--- Generated from database/schema.sql, database/seed.sql and every numbered migration 001-035.
+-- Generated from database/schema.sql, database/seed.sql and every numbered migration 001-041.
 -- TARGET: a newly created, EMPTY database selected in phpMyAdmin. NEVER import over an existing/live database.
 -- MySQL 5.7+ / MariaDB 10.3+; InnoDB, utf8mb4. DDL is not globally transactional.
 -- Keep versioned source migrations unchanged; their exact SHA-256 values are registered below.
@@ -1963,3 +1963,237 @@ SET snapshot=JSON_SET(snapshot,'$.footer.address','','$.footer.show_address',fal
 WHERE JSON_VALID(snapshot)=1;
 -- END 035_business_identity_management
 INSERT INTO schema_migrations (version, checksum) VALUES ('035_business_identity_management', '38b00bd270e9ab6ae62c8c3235a702add1d0836657d41a2519cd67fb2826cddb');
+
+
+-- BEGIN 036_profile_badges
+-- Central, owner-controlled public model badges. Trust/safeguarding status is deliberately not represented here.
+CREATE TABLE IF NOT EXISTS profile_badge_definitions (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  badge_key VARCHAR(80) NOT NULL,
+  label VARCHAR(48) NOT NULL,
+  description VARCHAR(180) NULL,
+  badge_kind ENUM('editorial','promotional') NOT NULL DEFAULT 'editorial',
+  style_key VARCHAR(24) NOT NULL DEFAULT 'gold',
+  icon_key VARCHAR(24) NOT NULL DEFAULT 'none',
+  show_on_image TINYINT(1) NOT NULL DEFAULT 1,
+  show_on_profile TINYINT(1) NOT NULL DEFAULT 1,
+  show_on_vip TINYINT(1) NOT NULL DEFAULT 1,
+  show_on_directory TINYINT(1) NOT NULL DEFAULT 1,
+  status ENUM('active','archived') NOT NULL DEFAULT 'active',
+  starts_at DATETIME NULL,
+  ends_at DATETIME NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_by BIGINT UNSIGNED NULL,
+  updated_by BIGINT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_profile_badge_key (badge_key),
+  KEY idx_profile_badge_public (status,starts_at,ends_at,sort_order),
+  CONSTRAINT fk_profile_badge_creator FOREIGN KEY (created_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+  CONSTRAINT fk_profile_badge_editor FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS profile_badge_assignments (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  profile_id BIGINT UNSIGNED NOT NULL,
+  badge_id BIGINT UNSIGNED NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  assigned_by BIGINT UNSIGNED NULL,
+  assigned_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_profile_badge_assignment (profile_id,badge_id),
+  KEY idx_profile_badge_assignment_order (profile_id,sort_order,id),
+  CONSTRAINT fk_profile_badge_assignment_profile FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE,
+  CONSTRAINT fk_profile_badge_assignment_badge FOREIGN KEY (badge_id) REFERENCES profile_badge_definitions(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_profile_badge_assignment_actor FOREIGN KEY (assigned_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS profile_badge_revisions (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  badge_id BIGINT UNSIGNED NOT NULL,
+  revision_no INT UNSIGNED NOT NULL,
+  snapshot MEDIUMTEXT NOT NULL,
+  changed_by BIGINT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_profile_badge_revision (badge_id,revision_no),
+  KEY idx_profile_badge_revision_created (badge_id,created_at),
+  CONSTRAINT fk_profile_badge_revision_badge FOREIGN KEY (badge_id) REFERENCES profile_badge_definitions(id) ON DELETE CASCADE,
+  CONSTRAINT fk_profile_badge_revision_actor FOREIGN KEY (changed_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Preserve and convert legacy owner-entered badge attributes without deleting the source rows.
+INSERT IGNORE INTO profile_badge_definitions
+  (badge_key,label,description,badge_kind,style_key,icon_key,show_on_image,show_on_profile,show_on_vip,show_on_directory,status,sort_order)
+SELECT DISTINCT CONCAT('legacy-',LEFT(SHA2(LOWER(TRIM(attribute_value)),256),24)),
+       TRIM(attribute_value),'Imported from the existing profile badge attribute','editorial','gold','none',
+       1,1,1,1,'active',0
+FROM profile_attributes
+WHERE attribute_key='badge' AND is_excluded=0
+  AND TRIM(attribute_value)<>'' AND CHAR_LENGTH(TRIM(attribute_value))<=48
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%verif%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%trusted%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%approved%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%background check%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%safeguard%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%adult%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%consent%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%identity check%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%age check%';
+
+
+INSERT IGNORE INTO profile_badge_assignments(profile_id,badge_id,sort_order)
+SELECT a.profile_id,b.id,a.sort_order
+FROM profile_attributes a
+JOIN profile_badge_definitions b
+  ON b.badge_key=CONCAT('legacy-',LEFT(SHA2(LOWER(TRIM(a.attribute_value)),256),24))
+WHERE a.attribute_key='badge' AND a.is_excluded=0
+  AND TRIM(a.attribute_value)<>'' AND CHAR_LENGTH(TRIM(a.attribute_value))<=48
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%verif%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%trusted%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%approved%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%background check%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%safeguard%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%adult%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%consent%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%identity check%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%age check%';
+
+INSERT INTO permissions(permission_key,description)
+VALUES('profiles.badges.manage','Create, edit, schedule and assign public model badges')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+
+INSERT IGNORE INTO role_permissions(role_id,permission_id)
+SELECT r.id,p.id FROM roles r CROSS JOIN permissions p
+WHERE r.role_key='super_admin' AND p.permission_key='profiles.badges.manage';
+-- END 036_profile_badges
+INSERT INTO schema_migrations (version, checksum) VALUES ('036_profile_badges', 'eafbd76486a9fbcdb03f0dda864ccd25edb762e770b71425d65dfd02e2e4ef67');
+
+-- BEGIN 037_homepage_translation_workflow
+-- Versioned, independently reviewed homepage section translations.
+ALTER TABLE homepage_block_translations
+  ADD COLUMN translation_status ENUM('draft','in_review','approved','published','archived') NOT NULL DEFAULT 'draft' AFTER button_url,
+  ADD COLUMN revision_no INT UNSIGNED NOT NULL DEFAULT 1 AFTER translation_status,
+  ADD COLUMN updated_by BIGINT UNSIGNED NULL AFTER revision_no,
+  ADD COLUMN reviewed_by BIGINT UNSIGNED NULL AFTER updated_by,
+  ADD COLUMN published_by BIGINT UNSIGNED NULL AFTER reviewed_by,
+  ADD COLUMN reviewed_at DATETIME NULL AFTER published_by,
+  ADD COLUMN published_at DATETIME NULL AFTER reviewed_at,
+  ADD COLUMN updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER published_at,
+  ADD CONSTRAINT fk_home_translation_editor FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+  ADD CONSTRAINT fk_home_translation_reviewer FOREIGN KEY (reviewed_by) REFERENCES admin_users(id) ON DELETE SET NULL,
+  ADD CONSTRAINT fk_home_translation_publisher FOREIGN KEY (published_by) REFERENCES admin_users(id) ON DELETE SET NULL;
+
+UPDATE homepage_block_translations t
+JOIN languages l ON l.id=t.language_id
+SET t.translation_status='published',t.published_at=UTC_TIMESTAMP()
+WHERE l.is_default=1;
+
+CREATE TABLE IF NOT EXISTS homepage_translation_revisions (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  translation_id BIGINT UNSIGNED NOT NULL,
+  revision_no INT UNSIGNED NOT NULL,
+  snapshot MEDIUMTEXT NOT NULL,
+  change_type ENUM('draft_saved','submitted','approved','published') NOT NULL,
+  changed_by BIGINT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_home_translation_revision (translation_id,revision_no,change_type),
+  KEY idx_home_translation_revision_created (translation_id,created_at),
+  CONSTRAINT fk_home_translation_revision_translation FOREIGN KEY (translation_id) REFERENCES homepage_block_translations(id) ON DELETE CASCADE,
+  CONSTRAINT fk_home_translation_revision_actor FOREIGN KEY (changed_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO permissions(permission_key,description) VALUES
+('homepage.translations.manage','Create and edit homepage section translation drafts'),
+('homepage.translations.review','Independently review homepage section translations'),
+('homepage.translations.publish','Publish approved homepage section translations')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+
+INSERT IGNORE INTO role_permissions(role_id,permission_id)
+SELECT r.id,p.id FROM roles r CROSS JOIN permissions p
+WHERE r.role_key='super_admin'
+  AND p.permission_key IN ('homepage.translations.manage','homepage.translations.review','homepage.translations.publish');
+-- END 037_homepage_translation_workflow
+INSERT INTO schema_migrations (version, checksum) VALUES ('037_homepage_translation_workflow', 'ada023ea4da3d381d51607160c211cdcede1d2c5fc0d5c2f43ef7755c12951ea');
+
+-- BEGIN 038_navigation_locations
+-- Add independently managed responsive and multi-column navigation locations.
+INSERT IGNORE INTO navigation_menus(menu_key,name) VALUES
+('primary_mobile','Mobile primary navigation'),
+('header_secondary','Header utility navigation'),
+('footer_column_1','Footer · Explore'),
+('footer_column_2','Footer · Information'),
+('footer_column_3','Footer · Services'),
+('footer_column_4','Footer · Connect');
+-- END 038_navigation_locations
+INSERT INTO schema_migrations (version, checksum) VALUES ('038_navigation_locations', '021d8fdb472d88ac7bba095a3f4a9db34288fb8a8e5389bf969e3d47361981cc');
+
+-- BEGIN 039_legacy_gallery_reconciliation
+-- Track non-destructive reconciliation of the legacy shared member gallery into profile-scoped private media.
+CREATE TABLE IF NOT EXISTS legacy_gallery_imports (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  source_name VARCHAR(255) NOT NULL,
+  source_sha256 CHAR(64) NOT NULL,
+  private_media_id BIGINT UNSIGNED NOT NULL,
+  gallery_item_id BIGINT UNSIGNED NOT NULL,
+  profile_id BIGINT UNSIGNED NOT NULL,
+  imported_by BIGINT UNSIGNED NULL,
+  imported_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_legacy_gallery_source (source_name(120),source_sha256),
+  UNIQUE KEY uq_legacy_gallery_media (private_media_id),
+  UNIQUE KEY uq_legacy_gallery_item (gallery_item_id),
+  KEY idx_legacy_gallery_profile (profile_id,imported_at),
+  CONSTRAINT fk_legacy_gallery_media FOREIGN KEY (private_media_id) REFERENCES private_media_assets(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_legacy_gallery_item FOREIGN KEY (gallery_item_id) REFERENCES private_gallery_items(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_legacy_gallery_profile FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_legacy_gallery_actor FOREIGN KEY (imported_by) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- END 039_legacy_gallery_reconciliation
+INSERT INTO schema_migrations (version, checksum) VALUES ('039_legacy_gallery_reconciliation', '920a63ec8eda0f6d87d51b1146f0fe9b03127f82cc3ad1a23b23c44a4c19b405');
+
+-- BEGIN 040_csp_report_only
+-- Store privacy-minimized CSP report-only diagnostics without raw IPs, user agents or query strings.
+CREATE TABLE IF NOT EXISTS csp_reports (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  document_path VARCHAR(500) NOT NULL,
+  blocked_host VARCHAR(255) NULL,
+  blocked_scheme VARCHAR(32) NULL,
+  effective_directive VARCHAR(120) NULL,
+  violated_directive VARCHAR(120) NULL,
+  source_path VARCHAR(500) NULL,
+  line_number INT UNSIGNED NULL,
+  column_number INT UNSIGNED NULL,
+  ip_hash CHAR(64) NOT NULL,
+  user_agent_hash CHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_csp_reports_created (created_at),
+  KEY idx_csp_reports_ip_created (ip_hash,created_at),
+  KEY idx_csp_reports_directive_created (effective_directive,created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- CSP diagnostics contain pseudonymous client hashes and must have an owner-configurable retention window.
+INSERT INTO data_retention_policies(dataset_key,description,retention_days,is_enabled)
+VALUES('csp_reports','Privacy-minimized Content Security Policy diagnostic reports',30,0)
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+-- END 040_csp_report_only
+INSERT INTO schema_migrations (version, checksum) VALUES ('040_csp_report_only', '5428c572477a71ddd87e18ce90d2c9fde9743d43f81cf04434d7ff9a98b1077b');
+
+-- BEGIN 041_preserve_published_homepage_translations
+-- Keep the currently published homepage translation live while a replacement is drafted and reviewed.
+ALTER TABLE homepage_block_translations
+  ADD COLUMN published_revision_no INT UNSIGNED NULL AFTER published_at,
+  ADD COLUMN published_title VARCHAR(220) NULL AFTER published_revision_no,
+  ADD COLUMN published_eyebrow VARCHAR(120) NULL AFTER published_title,
+  ADD COLUMN published_body MEDIUMTEXT NULL AFTER published_eyebrow,
+  ADD COLUMN published_button_label VARCHAR(120) NULL AFTER published_body,
+  ADD COLUMN published_button_url VARCHAR(500) NULL AFTER published_button_label;
+
+-- Preserve the last approved public translation as a stable snapshot before editors make new drafts.
+UPDATE homepage_block_translations
+SET published_revision_no=revision_no,
+    published_title=title,
+    published_eyebrow=eyebrow,
+    published_body=body,
+    published_button_label=button_label,
+    published_button_url=button_url
+WHERE translation_status='published' AND published_revision_no IS NULL;
+-- END 041_preserve_published_homepage_translations
+INSERT INTO schema_migrations (version, checksum) VALUES ('041_preserve_published_homepage_translations', 'b5f7403d9fc23b8f60828eb8c5d75b3bef7a32d835679f303bae60145a68d40f');
