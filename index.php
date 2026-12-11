@@ -787,5 +787,5 @@ width: 100% !important;
 
 		
 		
-		<script src="/assets/theme/site.js?v=20261207-language-widget" defer></script><script src="/assets/theme/platform-runtime.js?v=20261211-vip-badges" defer></script><script src="/assets/theme/velora-features.js" defer></script><script src="/assets/theme/locations.js?v=20261207-country-flags" defer></script></body>
+		<script src="/assets/theme/site.js?v=20261211-profile-badges" defer></script><script src="/assets/theme/platform-runtime.js?v=20261211-vip-badges" defer></script><script src="/assets/theme/velora-features.js" defer></script><script src="/assets/theme/locations.js?v=20261207-country-flags" defer></script></body>
 </html>
