@@ -41,7 +41,37 @@ function velora_profile_badges(PDO $pdo, int $profileId, string $surface = 'prof
     return $rows;
 }
 
+/** Build accessible badge nodes without injecting untrusted HTML into the profile document. */
+function velora_profile_badges_dom(DOMDocument $dom, array $badges, string $extraClass = ''): ?DOMElement
+{
+    if (!$badges) return null;
+    $safeExtra = preg_replace('/[^a-z0-9 _-]/i', '', $extraClass) ?? '';
+    $wrapper = $dom->createElement('span');
+    $wrapper->setAttribute('class', 'velora-profile-badges' . ($safeExtra !== '' ? ' ' . $safeExtra : ''));
+    $wrapper->setAttribute('aria-label', 'Profile highlights');
+    $symbols = ['star'=>'★','crown'=>'♛','sparkle'=>'✦','heart'=>'♥','diamond'=>'◆'];
+    foreach (array_slice($badges, 0, 8) as $badge) {
+        $label = trim((string)($badge['label'] ?? ''));
+        if ($label === '') continue;
+        $style = in_array((string)($badge['style_key'] ?? ''), ['gold','burgundy','ink','ivory','sage','silver'], true) ? (string)$badge['style_key'] : 'gold';
+        $icon = in_array((string)($badge['icon_key'] ?? ''), ['none','star','crown','sparkle','heart','diamond'], true) ? (string)$badge['icon_key'] : 'none';
+        $item = $dom->createElement('span');
+        $item->setAttribute('class', 'velora-profile-badge velora-profile-badge--' . $style);
+        if (isset($symbols[$icon])) {
+            $symbol = $dom->createElement('span');
+            $symbol->setAttribute('class', 'velora-profile-badge__icon');
+            $symbol->setAttribute('aria-hidden', 'true');
+            $symbol->appendChild($dom->createTextNode($symbols[$icon]));
+            $item->appendChild($symbol);
+        }
+        $item->appendChild($dom->createTextNode($label));
+        $wrapper->appendChild($item);
+    }
+    return $wrapper->hasChildNodes() ? $wrapper : null;
+}
+
 /** Return an escaped, accessible badge list. No badge is conveyed by colour alone. */
+
 function velora_profile_badges_html(array $badges, string $extraClass = ''): string
 {
     if (!$badges) return '';
