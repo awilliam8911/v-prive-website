@@ -30,7 +30,7 @@ foreach ($publicIterator as $entry) {
     if ($relative === 'admin/index.php') continue;
     $publicEntries[] = $relative;
     $source = file_get_contents($entry->getPathname());
-    $staticSeoPattern = "~<\\?php\\s+require_once\\s+(?:dirname\\(__DIR__\\)|__DIR__)\\s*\\.\\s*['\"]/?includes/static-seo-head\\.php['\"];\\s*echo\\s+velora_static_seo_head\\([^;]*\\);\\s*\\?>~s";
+    $staticSeoPattern = "~<\\?php\\s+require_once\\s+(?:dirname\\(__DIR__\\)|__DIR__)\\s*\\.\\s*['\"]/?includes/static-seo-head\\.php['\"];\\s*echo\\s+velora_static_seo_head\\([\\s\\S]*?\\);\\s*\\?>~s";
     $pageMarkup = is_string($source) ? preg_replace($staticSeoPattern, '', $source, -1, $staticSeoBlocks) : null;
     if (!is_string($pageMarkup) || $staticSeoBlocks > 1 || preg_match('/<\\?(?:php|=)/i', $pageMarkup)) {
         throw new RuntimeException('A public PHP route contains unapproved executable PHP rather than preserved page markup: ' . $relative . '.');
