@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS legacy_gallery_imports (
   profile_id BIGINT UNSIGNED NOT NULL,
   imported_by BIGINT UNSIGNED NULL,
   imported_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_legacy_gallery_source (source_name,source_sha256),
+  UNIQUE KEY uq_legacy_gallery_source (source_name(120),source_sha256),
   UNIQUE KEY uq_legacy_gallery_media (private_media_id),
   UNIQUE KEY uq_legacy_gallery_item (gallery_item_id),
   KEY idx_legacy_gallery_profile (profile_id,imported_at),
