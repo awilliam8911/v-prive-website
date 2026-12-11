@@ -349,7 +349,7 @@
     .then((payload) => {
       if (!payload || payload.managed !== true || typeof payload.html !== 'string') return false;
       const main = document.querySelector('main');
-      if (!main) return false;
+      if (!main || main.dataset.cmsRendered === 'true') return false;
       main.innerHTML = payload.html;
       main.dataset.staticCmsManaged = 'true';
       return true;
