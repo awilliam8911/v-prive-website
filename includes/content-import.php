@@ -64,9 +64,12 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     if (is_file($homepageFile)) {
         $homepageHtml = file_get_contents($homepageFile);
         if (is_string($homepageHtml)) {
+            // PHP head includes must not be interpreted as literal markup by the legacy VIP-card source parser.
+            $homepageMarkup = preg_replace('~<\\?php\\b.*?\\?>~s', '', $homepageHtml);
+            if (!is_string($homepageMarkup)) $homepageMarkup = $homepageHtml;
             $homepageDom = new DOMDocument('1.0', 'UTF-8');
             $homepagePrevious = libxml_use_internal_errors(true);
-            if ($homepageDom->loadHTML('<?xml encoding="utf-8" ?>' . $homepageHtml, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR)) {
+            if ($homepageDom->loadHTML('<?xml encoding="utf-8" ?>' . $homepageMarkup, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR)) {
                 $homepageXpath = new DOMXPath($homepageDom);
                 foreach ($homepageXpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," vip-model-card ")]') ?: [] as $card) {
                     foreach ($homepageXpath->query('.//a[@href]',$card) ?: [] as $featuredLink) {
