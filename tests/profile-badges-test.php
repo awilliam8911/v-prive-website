@@ -12,6 +12,8 @@ $view=$read('profile-view.php');
 $directory=$read('profile-directory.php');
 $runtime=$read('assets/theme/platform-runtime.js');
 $css=$read('assets/theme/platform.css');
+$adminCss=$read('assets/theme/admin.css');
+$previewJs=$read('assets/theme/admin-badge-preview.js');
 $checks=[
  [$migration,'CREATE TABLE IF NOT EXISTS profile_badge_definitions','badge definition table'],
  [$migration,'CREATE TABLE IF NOT EXISTS profile_badge_assignments','profile assignment table'],
@@ -24,6 +26,16 @@ $checks=[
  [$admin,'velora_admin_audit','badge audit events'],
  [$admin,'DateTimeZone(\'UTC\')','UTC scheduling'],
  [$admin,'array_sum($flags)===0','at least one display surface'],
+ [$admin,"$action==='bulk_assign'","bulk assignment action"],
+ [$admin,"$action==='bulk_unassign'","bulk removal action"],
+ [$admin,"$action==='rollback'","revision rollback action"],
+ [$admin,"$action==='restore'","archived badge restore action"],
+ [$admin,'profile_badges_record_revision','revision snapshots for status changes'],
+ [$admin,'Revision history','revision history UI'],
+ [$admin,'profile_ids[]','multi-profile assignment selector'],
+ [$admin,'data-badge-preview-form','live badge preview wiring'],
+ [$previewJs,'admin-badge-preview','external live preview renderer'],
+ [$adminCss,'admin-badge-preview__badge--gold','admin badge preview styles'],
 ];
 foreach($checks as [$source,$needle,$label])if(!str_contains($source,$needle))throw new RuntimeException('Model badge regression: '.$label);
 foreach(['show_on_image','show_on_profile','show_on_vip','show_on_directory'] as $surface)if(!str_contains($migration,$surface)||!str_contains($catalogue,$surface))throw new RuntimeException('Badge display scope missing: '.$surface);
