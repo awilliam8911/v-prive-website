@@ -6,7 +6,7 @@ A PHP-rendered public website with vanilla JavaScript and a MySQL/MariaDB-backed
 
 Migration 037 adds a reviewed homepage-section translation workflow at `/admin/homepage-localizations.php`. Non-default language copy is saved as a revisioned draft, submitted for review, independently approved with MFA and separately published with MFA. Public homepage responses use published translations only and fall back to the published default-language text. A translation cannot publish its underlying homepage section or bypass that section's own schedule.
 
-Migration 038 adds a separate mobile primary menu, a header utility menu and four footer-column menus. Migration 039 disables the legacy shared member gallery and adds a controlled per-file reconciliation workflow. The existing primary and footer menus remain the desktop/default fallbacks. Manage the locations in `/admin/site-builder.php`; the responsive public renderer only replaces the original footer navigation when at least one custom footer column contains visible links.
+Migration 038 adds a separate mobile primary menu, a header utility menu and four footer-column menus. Migration 039 disables the legacy shared member gallery and adds a controlled per-file reconciliation workflow. The existing primary and footer menus remain the desktop/default fallbacks. Manage the locations in `/admin/site-builder.php`; the responsive public renderer keeps the original footer links as an Additional links column while custom footer columns are populated, preventing a partial migration from hiding existing links.
 
 ## Super Admin model badges
 
