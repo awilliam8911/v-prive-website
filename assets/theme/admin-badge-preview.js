@@ -21,4 +21,7 @@
   form.addEventListener('input', render);
   form.addEventListener('change', render);
   render();
+  document.querySelectorAll('form[data-confirm-rollback]').forEach((form) => form.addEventListener('submit', (event) => {
+    if (!window.confirm('Restore this revision? The current badge will remain in history.')) event.preventDefault();
+  }));
 })();
