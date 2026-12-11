@@ -2,20 +2,20 @@
 
 **Audit date:** 11 December 2026  
 **Repository:** awilliam8911/v-prive-website  
-**Audited ref:** main at `fa40d86577569bac78a058f183884290f3d3109f`  
+**Audited ref:** main at `d92787cf44276388968f8afbb78b8caad8b68e7c`  
 **Method:** GitHub recursive Git tree inventory, PR metadata review, workflow-run review, and targeted source inspection of routing, bootstrap/configuration, database installation, deployment and release documentation.
 
 ## 1. Exact tracked-tree inventory
 
 The recursive Git tree for the audited commit was complete (GitHub returned truncated=false):
 
-- 973 tree entries in total.
-- 845 tracked file blobs.
+- 974 tree entries in total.
+- 846 tracked file blobs.
 - 128 directory entries.
 
 | File type | Count |
 |---|---:|
-| PHP | 314 |
+| PHP | 315 |
 | WebP | 358 |
 | JPEG/JPG | 44 |
 | SQL | 38 |
@@ -37,7 +37,7 @@ The recursive Git tree for the audited commit was complete (GitHub returned trun
 | .example | 1 |
 | SVG | 1 |
 | .gitkeep | 1 |
-| **Total** | **845** |
+| **Total** | **846** |
 
 The counts are from the committed Git tree. They do not include ignored server-only files, generated files, cPanel runtime files or populated private secrets.
 
@@ -52,7 +52,7 @@ The counts are from the committed Git tree. They do not include ignored server-o
 | model | 35 |
 | includes | 27 |
 | language | 26 |
-| tests | 83 |
+| tests | 84 |
 | docs | 30 |
 | scripts | 15 |
 | service | 10 |
@@ -65,26 +65,24 @@ The tree includes 35 model profile folders/routes. The route architecture docume
 
 ## 2. Pull-request disposition
 
-The repository returned 32 pull requests. Current state:
+The repository returned 34 pull requests. Current state:
 
-- 28 merged.
+- 30 merged.
 - 4 closed without merge: #1, #8, #11 and #12.
 - 0 open pull requests.
 
 The four unmerged PRs are historical/superseded work. PR #1's remediation snapshot was reconciled through #2; #8 was superseded by #9; #11's staging preflight work was superseded by the later staging/readiness work in #13; #12's VIP catalogue changes were superseded by #13. They should not be merged or revived as-is.
 
-The PR register records 1,073 changed-file entries across PRs #1–#32 (986 for #1–#24 plus 87 for #25–#32). This is a count of per-PR changed-file records, not unique repository paths; files may occur in multiple PRs.
+The PR register records 1,083 changed-file entries across PRs #1–#34 (986 for #1–#24, 87 for #25–#32, 7 for #33 and 3 for #34). This is a count of per-PR changed-file records, not unique repository paths; files may occur in multiple PRs.
 
-The latest merged PR is #32, which centralizes trusted-proxy-aware HTTPS detection. The audited main commit is `fa40d86577569bac78a058f183884290f3d3109f`.
+The latest merged PR is #34, which gates the separate homepage featured-model grid through the approved profile catalogue. The audited main commit is `d92787cf44276388968f8afbb78b8caad8b68e7c`.
 
 ## 3. CI evidence
 
-The PR #32 head (`f8f9abab73434563b98d75101b9e6895f6ca3f48`) passed both GitHub Actions workflows:
+The PR #34 head (`d573dcf635fbaad53521597d91831f20575bed42`) passed both GitHub Actions workflows. The merged main commit `d92787cf44276388968f8afbb78b8caad8b68e7c` also passed both push-triggered workflows:
 
-- Project checks: run 48721871185 (PHP 8.3–8.6 matrix and regression suite).
-- Database installer integration: run 48721871105 (fresh MySQL 8.0 import).
-
-The merge commit `fa40d86577569bac78a058f183884290f3d3109f` has new push-triggered workflows; verify those final main-branch runs before release.
+- Project checks: run 48723356721 (PHP 8.3–8.6 matrix, PHP lint, JavaScript syntax, regression suite and project-data validation).
+- Database installer integration: run 48723356688 (fresh MySQL 8.0 import).
 
 The project workflow currently tests PHP 8.3, 8.4, 8.5 and 8.6, JavaScript syntax, PHP regression tests and project-data validation. The database workflow imports database/database.sql into an empty MySQL 8.0 database and validates the 35 migration records, checksum shape, foreign keys and selected schema invariants.
 
@@ -103,6 +101,8 @@ This evidence does not certify the HostSailor cPanel environment, browser/device
 7. PR #30 gates profile photographs through `/profile-media.php`, blocks direct access to legacy photo directories, adds protected profile-context uploads and a batched migration that preserves shared editorial media.
 8. PR #31 adds independent per-IP and per-account member login throttles, bounded/permission-restricted state storage and regression coverage for distributed password spraying.
 9. PR #32 centralizes HTTPS detection; forwarded HTTPS is accepted only from exact owner-configured proxy IPs, with an empty default allowlist and tests for IPv4/IPv6 and untrusted headers.
+10. PR #33 adds DOM/XML, SimpleXML, cURL, GD/WebP, Sodium and ZipArchive to the cPanel staging preflight and updates the deployment extension/migration requirements.
+11. PR #34 replaces the separate twelve-card homepage featured-model grid's direct legacy photo paths with placeholders and hydrates it only from the approved SQL catalogue; the twelve VIP cards remain a separate collection.
 
 ### Architecture and feature acceptance still requiring evidence or work
 
@@ -124,11 +124,9 @@ This evidence does not certify the HostSailor cPanel environment, browser/device
 - Migration 006 is non-idempotent and must not be blindly rerun after partial failure.
 - Preserve the live velora-private/.env, MFA and backup-encryption keys, private media, member records and uploads.
 - Keep production untouched until staging acceptance and separate owner authorization.
-- Preserve the 35 model routes, the curated 24 directory cards and the twelve owner-selected VIP profiles as separate sets.
+- Preserve the 35 model routes, the curated 24 directory metadata entries, the twelve featured homepage cards and the twelve owner-selected VIP profiles as separate sets.
 - Keep all five payment methods and do not publish numeric prices.
 
 ## 6. Scope limitation and next audit pass
 
-This report is a complete recursive **path inventory** and PR/workflow reconciliation, plus targeted source review. It is not a claim that every byte of all 845 files, every asset visually, every SQL migration against a real existing database, or every browser route has been individually inspected. GitHub's tree response supplies path, object type, blob SHA and size; it does not itself provide file contents.
-
-A true file-by-file implementation audit still requires reading every source blob and inspecting the actual deployment archive, then comparing it with the deployed cPanel files and database. Until that is done, do not label the repository fully code-complete or the site production-ready.
+This report is the recursive **path inventory** and PR/workflow reconciliation. The ZIP-backed audit in Phase 05 extends it with the exact main-branch deployment archive, syntax checks across all 315 PHP files and 18 JavaScript files, image decoding across all 408 raster assets, data validation, include-path checks and the complete CI regression suite. This still does not constitute a manual semantic review of every line, a visual review of every asset, a test against populated staging records, or a comparison with the actual cPanel filesystem and database. Do not label the repository fully code-complete or the site production-ready until those remaining boundaries are closed.
