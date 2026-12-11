@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__).'/includes/admin-auth.php';
-$actor=velora_admin_require('homepage.translations.manage');
+$actor=velora_admin_require_any(['homepage.translations.manage','homepage.translations.review','homepage.translations.publish']);
 $pdo=velora_db();
 function home_translation_h(string $v):string{return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 $errors=[];$notice='';
@@ -26,6 +26,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
    $q=$pdo->prepare('SELECT id,revision_no,translation_status,updated_by,reviewed_by FROM homepage_block_translations WHERE block_id=:block AND language_id=:language FOR UPDATE');$pdo->beginTransaction();$q->execute(['block'=>$blockId,'language'=>$languageId]);$row=$q->fetch(PDO::FETCH_ASSOC);
    if($action==='save'){
     if(!velora_admin_can('homepage.translations.manage'))throw new RuntimeException('You cannot edit homepage translations.');
+    if(!velora_admin_can('homepage.translations.manage'))throw new RuntimeException('You cannot edit homepage translations.');
     $fields=['title'=>trim((string)($_POST['title']??'')),'eyebrow'=>trim((string)($_POST['eyebrow']??'')),'body'=>trim((string)($_POST['body']??'')),'button_label'=>trim((string)($_POST['button_label']??'')),'button_url'=>trim((string)($_POST['button_url']??''))];
     if(strlen($fields['title'])>220||strlen($fields['eyebrow'])>120||strlen($fields['body'])>30000||strlen($fields['button_label'])>120||strlen($fields['button_url'])>500)throw new RuntimeException('One or more translation fields exceed their allowed length.');
     if($fields['button_url']!==''&&(!preg_match('~^/(?!/)[A-Za-z0-9._!$&\'()*+,;=:@%/?#-]+$~',$fields['button_url'])||str_contains($fields['button_url'],'..')||str_contains($fields['button_url'],'//')))throw new RuntimeException('Homepage translation buttons must use safe same-site paths.');
@@ -41,7 +42,8 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     $pdo->prepare("INSERT INTO homepage_translation_revisions(translation_id,revision_no,snapshot,change_type,changed_by) VALUES(:id,:revision,:snapshot,'draft_saved',:actor)")->execute(['id'=>$translationId,'revision'=>$revision,'snapshot'=>$snapshot,'actor'=>(int)$actor['id']]);
     velora_admin_audit((int)$actor['id'],'homepage.translation_saved','homepage_translation',(string)$translationId,'success',['block_id'=>$blockId,'locale'=>$locale,'revision'=>$revision]);
    }elseif($action==='submit'){
-    if(!$row||!in_array($row['translation_status'],['draft','in_review'],true))throw new RuntimeException('Save a draft before submitting it for review.');
+    if(!velora_admin_can('homepage.translations.manage'))throw new RuntimeException('You cannot submit homepage translations.');
+    if(!$row||$row['translation_status']!=='draft'throw new RuntimeException('Save a draft before submitting it for review.');
     $pdo->prepare("UPDATE homepage_block_translations SET translation_status='in_review' WHERE id=:id")->execute(['id'=>(int)$row['id']]);
     $pdo->prepare("INSERT INTO homepage_translation_revisions(translation_id,revision_no,snapshot,change_type,changed_by) VALUES(:id,:revision,:snapshot,'submitted',:actor)")->execute(['id'=>(int)$row['id'],'revision'=>(int)$row['revision_no'],'snapshot'=>json_encode(['status'=>'in_review','revision_no'=>(int)$row['revision_no']],JSON_THROW_ON_ERROR),'actor'=>(int)$actor['id']]);
     velora_admin_audit((int)$actor['id'],'homepage.translation_submitted','homepage_translation',(string)$row['id'],'success',['block_id'=>$blockId,'locale'=>$locale]);
