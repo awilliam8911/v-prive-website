@@ -17,7 +17,7 @@ if(count($featuredMatches[1])!==count($curatedSlugs))throw new RuntimeException(
 $actualSlugs=$featuredMatches[1];sort($actualSlugs);$expectedSlugs=$curatedSlugs;sort($expectedSlugs);
 if($actualSlugs!==$expectedSlugs)throw new RuntimeException('Homepage featured model slugs do not match the curated set.');
 foreach($featuredMatches[2] as $card){
-    if(!preg_match('/<img[^>]*src="\\/assets/brand/profile-placeholder\\.svg"/i',$card)||preg_match('/\\bsrcset=/i',$card)||str_contains($card,'assets/uploads/')) {
+    if(!preg_match('~<img[^>]*src="/assets/brand/profile-placeholder\\.svg"~i',$card)||preg_match('/\\bsrcset=/i',$card)||str_contains($card,'assets/uploads/')) {
         throw new RuntimeException('Homepage featured model markup must not expose a direct profile photograph URL.');
     }
 }
