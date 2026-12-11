@@ -4,7 +4,7 @@ require dirname(__DIR__).'/includes/admin-auth.php';
 require_once dirname(__DIR__).'/includes/admin-approvals.php';
 $actor=velora_admin_require('security.approvals.manage');$pdo=velora_db();
 function admin_approvals_h(string $v):string{return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
-$errors=[];$notice='';
+$errors=[];$notice=isset($_GET['requested'])?'Your change request was submitted. A different MFA-enrolled administrator must approve it before it takes effect.':'';
 if(!velora_mfa_enabled((int)$actor['id'])){http_response_code(403);exit('Authenticator MFA is required to review sensitive approvals.');}
 $pdo->exec("UPDATE admin_approval_requests SET status='expired',result_message='Approval expired after 48 hours.' WHERE status='pending' AND expires_at<=UTC_TIMESTAMP()");
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
