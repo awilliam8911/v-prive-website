@@ -3,7 +3,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/includes/admin-auth.php';
 require_once dirname(__DIR__) . '/includes/private-config.php';
 
-if (empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] === 'off') {
+if (!velora_request_is_https()) {
     http_response_code(403);
     exit('Secure HTTPS is required for initial administrator setup.');
 }
