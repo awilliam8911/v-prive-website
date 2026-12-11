@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/admin-mfa.php';
 
 function velora_admin_create_approval(PDO $pdo,int $actorId,string $actionKey,string $targetType,string $targetId,array $payload,string $note=''):int{
- $allowed=['security.mfa_policy','admin.role_change','admin.status_change'];
+ $allowed=['security.mfa_policy','admin.role_change','admin.status_change','privacy.retention_policy'];
  if(!in_array($actionKey,$allowed,true))throw new InvalidArgumentException('This operation is not eligible for approval.');
  if(!velora_mfa_enabled($actorId))throw new RuntimeException('Enable authenticator MFA before requesting a sensitive-operation approval.');
  $json=json_encode($payload,JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
@@ -47,6 +47,18 @@ function velora_admin_execute_approval(PDO $pdo,array $request,int $approverId):
   }
   $pdo->prepare('UPDATE admin_users SET status=:status WHERE id=:id')->execute(['status'=>$status,'id'=>$target]);if($status!=='active')$pdo->prepare('UPDATE admin_sessions SET revoked_at=UTC_TIMESTAMP() WHERE admin_user_id=:id AND revoked_at IS NULL')->execute(['id'=>$target]);
   velora_admin_audit($approverId,'admin.status_changed_by_approval','admin_user',(string)$target,'success',['status'=>$status,'approval_id'=>(int)$request['id']]);return 'Administrator status change executed.';
+ }
+ if($request['action_key']==='privacy.retention_policy'){
+  $key=(string)($payload['dataset_key']??'');$targetDays=filter_var($payload['retention_days']??null,FILTER_VALIDATE_INT);$targetEnabled=$payload['is_enabled']??null;
+  $expectedDays=filter_var($payload['expected_retention_days']??null,FILTER_VALIDATE_INT);$expectedEnabled=$payload['expected_is_enabled']??null;
+  $allowedDatasets=['analytics_events','admin_login_attempts','webhook_deliveries','scheduled_content','csp_reports'];
+  if((string)$request['target_type']!=='data_retention_policy'||(string)$request['target_id']!==$key||!in_array($key,$allowedDatasets,true)||!is_int($targetDays)||$targetDays<1||$targetDays>3650||!is_bool($targetEnabled)||!is_int($expectedDays)||!is_bool($expectedEnabled))throw new RuntimeException('Retention approval payload is invalid.');
+  if($key==='csp_reports'&&$targetEnabled&&strlen(trim((string)(velora_env_value('VELORA_CSP_HASH_KEY','')??'')))<32)throw new RuntimeException('Configure the private CSP report hash key before enabling report retention.');
+  $current=$pdo->prepare('SELECT retention_days,is_enabled FROM data_retention_policies WHERE dataset_key=:key FOR UPDATE');$current->execute(['key'=>$key]);$row=$current->fetch(PDO::FETCH_ASSOC);
+  if(!$row||(int)$row['retention_days']!==$expectedDays||(bool)$row['is_enabled']!==$expectedEnabled)throw new RuntimeException('The retention policy changed after this approval was requested. Submit a fresh request.');
+  $pdo->prepare('UPDATE data_retention_policies SET retention_days=:days,is_enabled=:enabled,updated_by=:actor WHERE dataset_key=:key')->execute(['days'=>$targetDays,'enabled'=>$targetEnabled?1:0,'actor'=>$approverId,'key'=>$key]);
+  velora_admin_audit($approverId,'privacy.retention_policy_updated','data_retention_policy',$key,'success',['retention_days'=>$targetDays,'enabled'=>$targetEnabled,'approval_id'=>(int)$request['id']]);
+  return 'Retention policy updated after independent approval.';
  }
  throw new RuntimeException('Unsupported approval action.');
 }
