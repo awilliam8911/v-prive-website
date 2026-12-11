@@ -7,6 +7,40 @@
     return node;
   };
   const safePath = (value) => typeof value === 'string' && ((/^\/(?!\/)[A-Za-z0-9._!$&'()*+,;=:@%/?#-]+$/.test(value) && !value.includes('..') && !value.includes('//')) || (/^https:\/\/[A-Za-z0-9.-]+(?::\d+)?(?:\/[^\s]*)?$/.test(value) && !value.includes('\\')));
+  const mountProfileBadges = (card, profile, surface) => {
+    if (!card || !profile) return;
+    card.querySelectorAll('.velora-profile-badges[data-velora-dynamic-badges="true"]').forEach(node => node.remove());
+    const badges = Array.isArray(profile.badges) ? profile.badges.slice(0, 8) : [];
+    const selected = badges.filter(b => b && (surface === 'vip' ? b.show_on_vip : b.show_on_directory));
+    const images = badges.filter(b => b && b.show_on_image);
+    const symbols = { star: '★', crown: '♛', sparkle: '✦', heart: '♥', diamond: '◆' };
+    const makeList = (items, overlay) => {
+      if (!items.length) return null;
+      const list = h('span', 'velora-profile-badges' + (overlay ? ' velora-profile-badges--overlay' : ''));
+      list.dataset.veloraDynamicBadges = 'true';
+      list.setAttribute('aria-label', 'Profile highlights');
+      items.forEach(b => {
+        const label = String(b.label || '').trim();
+        if (!label) return;
+        const style = ['gold','burgundy','ink','ivory','sage','silver'].includes(b.style_key) ? b.style_key : 'gold';
+        const item = h('span', 'velora-profile-badge velora-profile-badge--' + style);
+        if (symbols[b.icon_key]) item.append(h('span', 'velora-profile-badge__icon', symbols[b.icon_key]));
+        item.append(document.createTextNode(label));
+        list.append(item);
+      });
+      return list.childNodes.length ? list : null;
+    };
+    const image = card.querySelector('img');
+    const imageHost = image && image.parentElement;
+    const overlay = makeList(images, true);
+    if (overlay && imageHost) {
+      imageHost.classList.add('velora-badge-photo');
+      imageHost.append(overlay);
+    }
+    const contentHost = card.querySelector('.wp-block-post-title') || card.querySelector('h3') || card;
+    const inline = makeList(selected, false);
+    if (inline && contentHost.parentElement) contentHost.parentElement.insertBefore(inline, contentHost.nextSibling);
+  };
   const loadScript = (src) => new Promise((resolve) => {
     const script = document.createElement('script');
     script.src = src; script.defer = true; script.onload = resolve; script.onerror = resolve;
@@ -92,6 +126,7 @@
                   if (image) { image.src = profile.image; image.alt = String(profile.alt || profile.name || 'Profile photograph'); }
                   const heading = card.querySelector('h3');
                   if (heading) heading.textContent = String(profile.name || heading.textContent);
+                  mountProfileBadges(card, profile, 'vip');
                 });
                 if (vipSection.querySelector('.vip-model-card')) {
                   vipSection.removeAttribute('data-vip-gated');
@@ -123,6 +158,7 @@
                     if (headingLink) { headingLink.href = profileUrl; headingLink.textContent = String(profile.name || headingLink.textContent); }
                     else heading.textContent = String(profile.name || heading.textContent);
                   }
+                  mountProfileBadges(card, profile, 'directory');
                 });
                 if (featuredGrid.querySelector('li[data-profile-slug]')) modelsSection.hidden = false;
               }
