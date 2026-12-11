@@ -153,15 +153,6 @@ foreach ($media as $item) {
     ];
 }
 if(!$validMedia)velora_profile_404();
-if ($imageBadges) {
-    $firstPhoto = $xpath->query('//img[contains(@src,"profile-media.php?slug=")]')->item(0);
-    $photoSurface = $firstPhoto instanceof DOMElement ? $firstPhoto->parentNode : null;
-    if ($photoSurface instanceof DOMElement) {
-        $photoSurface->setAttribute('class', trim($photoSurface->getAttribute('class') . ' velora-badge-photo'));
-        $overlay = velora_profile_badges_dom($dom, $imageBadges, 'velora-profile-badges--overlay');
-        if ($overlay) $photoSurface->appendChild($overlay);
-    }
-}
 if (!$hasOwnSource) {
     $head = $dom->getElementsByTagName('head')->item(0);
     if ($head) {
@@ -292,6 +283,16 @@ if ($validMedia && $hasOwnSource) {
             $image->setAttribute('loading','lazy');
             $lightbox->appendChild($image);
         }
+    }
+}
+
+if ($imageBadges) {
+    $firstPhoto = $xpath->query('//img[contains(@src,"profile-media.php?slug=")]')->item(0);
+    $photoSurface = $firstPhoto instanceof DOMElement ? $firstPhoto->parentNode : null;
+    if ($photoSurface instanceof DOMElement) {
+        $photoSurface->setAttribute('class', trim($photoSurface->getAttribute('class') . ' velora-badge-photo'));
+        $overlay = velora_profile_badges_dom($dom, $imageBadges, 'velora-profile-badges--overlay');
+        if ($overlay) $photoSurface->appendChild($overlay);
     }
 }
 // Do not leave any legacy image URL in the rendered profile HTML; every profile image must use the gated handler.
