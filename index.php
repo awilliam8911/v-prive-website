@@ -307,7 +307,8 @@ width: 100% !important;
 
 
 
-<?php require_once __DIR__ . '/includes/static-seo-head.php'; echo velora_static_seo_head('','Velora Privé — Discreet Companionship & Curated Experiences','Discover discreet, bespoke companionship and curated lifestyle experiences with Velora Privé. Explore our profiles, services and private booking enquiries.','/'); ?></head>
+<?php require_once __DIR__ . '/includes/static-seo-head.php'; echo velora_static_seo_head('','Velora Privé — Discreet Companionship & Curated Experiences','Discover discreet, bespoke companionship and curated lifestyle experiences with Velora Privé. Explore our profiles, services and private booking enquiries.','/'); ?><link rel="stylesheet" href="/assets/theme/profile-badges.css?v=20261211">
+</head>
 
 <body class="home wp-singular page-template-default page page-id-2628 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">
 
