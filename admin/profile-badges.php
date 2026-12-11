@@ -7,6 +7,18 @@ function profile_badges_admin_h(string $v): string { return htmlspecialchars($v,
 $styles = ['gold','burgundy','ink','ivory','sage','silver'];
 $icons = ['none','star','crown','sparkle','heart','diamond'];
 $errors=[];$notice='';
+function profile_badges_current_snapshot(PDO $pdo,int $badgeId):array{
+ $q=$pdo->prepare('SELECT badge_key,label,description,badge_kind,style_key,icon_key,show_on_image,show_on_profile,show_on_vip,show_on_directory,starts_at,ends_at,sort_order,status FROM profile_badge_definitions WHERE id=:id FOR UPDATE');
+ $q->execute(['id'=>$badgeId]);$row=$q->fetch(PDO::FETCH_ASSOC);if(!$row)throw new RuntimeException('Badge not found.');
+ return ['key'=>(string)$row['badge_key'],'label'=>(string)$row['label'],'description'=>(string)($row['description']??''),'kind'=>(string)$row['badge_kind'],'style'=>(string)$row['style_key'],'icon'=>(string)$row['icon_key'],'flags'=>['show_on_image'=>(int)$row['show_on_image'],'show_on_profile'=>(int)$row['show_on_profile'],'show_on_vip'=>(int)$row['show_on_vip'],'show_on_directory'=>(int)$row['show_on_directory']],'starts_at'=>$row['starts_at']?str_replace(' ','T',substr((string)$row['starts_at'],0,16)):'','ends_at'=>$row['ends_at']?str_replace(' ','T',substr((string)$row['ends_at'],0,16)):'','sort_order'=>(int)$row['sort_order'],'status'=>(string)$row['status']];
+}
+function profile_badges_record_revision(PDO $pdo,int $badgeId,int $actorId,array $snapshot):int{
+ $q=$pdo->prepare('SELECT COALESCE(MAX(revision_no),0)+1 FROM profile_badge_revisions WHERE badge_id=:id');$q->execute(['id'=>$badgeId]);$revision=(int)$q->fetchColumn();
+ $json=json_encode($snapshot,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+ $pdo->prepare('INSERT INTO profile_badge_revisions(badge_id,revision_no,snapshot,changed_by) VALUES(:id,:revision,:snapshot,:actor)')->execute(['id'=>$badgeId,'revision'=>$revision,'snapshot'=>$json,'actor'=>$actorId]);
+ return $revision;
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!velora_admin_check_csrf($_POST['csrf_token'] ?? null)) $errors[]='Your session expired. Reload the page and try again.';
     else {
@@ -47,16 +59,38 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 velora_admin_audit((int)$actor['id'],$id>0?'profile.badge_updated':'profile.badge_created','profile_badge',(string)$badgeId,'success',['revision'=>$revision,'kind'=>$kind]);
                 $pdo->commit();header('Location:/admin/profile-badges.php?saved=1',true,303);exit;
             }
-            if($action==='archive'){
+            if($action==='archive'||$action==='restore'){
                 $id=filter_var($_POST['id']??0,FILTER_VALIDATE_INT);if(!is_int($id)||$id<1)throw new RuntimeException('Invalid badge.');
-                $stmt=$pdo->prepare("UPDATE profile_badge_definitions SET status='archived',updated_by=:actor WHERE id=:id");$stmt->execute(['actor'=>(int)$actor['id'],'id'=>$id]);
-                velora_admin_audit((int)$actor['id'],'profile.badge_archived','profile_badge',(string)$id,'success');header('Location:/admin/profile-badges.php',true,303);exit;
+                $pdo->beginTransaction();$snapshot=profile_badges_current_snapshot($pdo,$id);$status=$action==='archive'?'archived':'active';
+                if($snapshot['status']===$status)throw new RuntimeException('Badge is already '.$status.'.');
+                $pdo->prepare('UPDATE profile_badge_definitions SET status=:status,updated_by=:actor WHERE id=:id')->execute(['status'=>$status,'actor'=>(int)$actor['id'],'id'=>$id]);
+                $snapshot['status']=$status;$revision=profile_badges_record_revision($pdo,$id,(int)$actor['id'],$snapshot);
+                velora_admin_audit((int)$actor['id'],$action==='archive'?'profile.badge_archived':'profile.badge_restored','profile_badge',(string)$id,'success',['revision'=>$revision]);
+                $pdo->commit();header('Location:/admin/profile-badges.php',true,303);exit;
+            }
+            if($action==='rollback'){
+                $id=filter_var($_POST['id']??0,FILTER_VALIDATE_INT);$revisionId=filter_var($_POST['revision_id']??0,FILTER_VALIDATE_INT);
+                if(!is_int($id)||$id<1||!is_int($revisionId)||$revisionId<1)throw new RuntimeException('Invalid badge revision.');
+                $pdo->beginTransaction();$current=profile_badges_current_snapshot($pdo,$id);
+                $q=$pdo->prepare('SELECT snapshot FROM profile_badge_revisions WHERE id=:revision AND badge_id=:badge');$q->execute(['revision'=>$revisionId,'badge'=>$id]);$json=$q->fetchColumn();$previous=is_string($json)?json_decode($json,true):null;
+                if(!is_array($previous))throw new RuntimeException('The selected revision is unavailable.');
+                $key=(string)($previous['key']??'');$label=trim((string)($previous['label']??''));$description=trim((string)($previous['description']??''));$kind=(string)($previous['kind']??'editorial');$style=(string)($previous['style']??'gold');$icon=(string)($previous['icon']??'none');$flags=is_array($previous['flags']??null)?$previous['flags']:[];$sort=(int)($previous['sort_order']??0);
+                $start=trim((string)($previous['starts_at']??''));$end=trim((string)($previous['ends_at']??''));
+                if(!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$key)||$label===''||strlen($label)>48||strlen($description)>180||!in_array($kind,['editorial','promotional'],true)||!in_array($style,$styles,true)||!in_array($icon,$icons,true)||$sort<0||$sort>10000)throw new RuntimeException('The selected revision contains invalid values.');
+                $startSql=$start!==''?DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$start,new DateTimeZone('UTC')):null;$endSql=$end!==''?DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$end,new DateTimeZone('UTC')):null;
+                if(($start!==''&&!$startSql)||($end!==''&&!$endSql)||($startSql&&$endSql&&$endSql<=$startSql))throw new RuntimeException('The selected revision has invalid scheduling dates.');
+                foreach(['show_on_image','show_on_profile','show_on_vip','show_on_directory'] as $field)$flags[$field]=!empty($flags[$field])?1:0;
+                if(array_sum($flags)===0)throw new RuntimeException('The selected revision has no visible surface.');
+                $pdo->prepare('UPDATE profile_badge_definitions SET badge_key=:key,label=:label,description=:description,badge_kind=:kind,style_key=:style,icon_key=:icon,show_on_image=:image,show_on_profile=:profile,show_on_vip=:vip,show_on_directory=:directory,starts_at=:starts,ends_at=:ends,sort_order=:sort,updated_by=:actor WHERE id=:id')->execute(['key'=>$key,'label'=>$label,'description'=>$description?:null,'kind'=>$kind,'style'=>$style,'icon'=>$icon,'image'=>$flags['show_on_image'],'profile'=>$flags['show_on_profile'],'vip'=>$flags['show_on_vip'],'directory'=>$flags['show_on_directory'],'starts'=>$startSql?$startSql->format('Y-m-d H:i:s'):null,'ends'=>$endSql?$endSql->format('Y-m-d H:i:s'):null,'sort'=>$sort,'actor'=>(int)$actor['id'],'id'=>$id]);
+                $revision=profile_badges_record_revision($pdo,$id,(int)$actor['id'],['key'=>$key,'label'=>$label,'description'=>$description,'kind'=>$kind,'style'=>$style,'icon'=>$icon,'flags'=>$flags,'starts_at'=>$start,'ends_at'=>$end,'sort_order'=>$sort,'status'=>$current['status']]);
+                velora_admin_audit((int)$actor['id'],'profile.badge_rolled_back','profile_badge',(string)$id,'success',['restored_revision_id'=>$revisionId,'new_revision'=>$revision]);
+                $pdo->commit();header('Location:/admin/profile-badges.php?id='.$id.'&restored=1',true,303);exit;
             }
             if($action==='assign'||$action==='unassign'){
                 $profileId=filter_var($_POST['profile_id']??0,FILTER_VALIDATE_INT);$badgeId=filter_var($_POST['badge_id']??0,FILTER_VALIDATE_INT);
                 if(!is_int($profileId)||$profileId<1||!is_int($badgeId)||$badgeId<1)throw new RuntimeException('Choose a profile and badge.');
-                $profileQ=$pdo->prepare('SELECT id FROM profiles WHERE id=:id');$profileQ->execute(['id'=>$profileId]);if(!$profileQ->fetchColumn())throw new RuntimeException('Profile not found.');
-                $badgeQ=$pdo->prepare("SELECT id FROM profile_badge_definitions WHERE id=:id AND status='active'");$badgeQ->execute(['id'=>$badgeId]);if(!$badgeQ->fetchColumn())throw new RuntimeException('Active badge not found.');
+                $profileQ=$pdo->prepare("SELECT id FROM profiles WHERE id=:id AND profile_status<>'deleted'");$profileQ->execute(['id'=>$profileId]);if(!$profileQ->fetchColumn())throw new RuntimeException('Profile not found or deleted.');
+                $badgeQ=$pdo->prepare('SELECT id,status FROM profile_badge_definitions WHERE id=:id');$badgeQ->execute(['id'=>$badgeId]);$badgeRow=$badgeQ->fetch(PDO::FETCH_ASSOC);if(!$badgeRow||($action==='assign'&&$badgeRow['status']!=='active'))throw new RuntimeException('An active badge is required for assignment.');
                 if($action==='assign'){
                     $stmt=$pdo->prepare('INSERT INTO profile_badge_assignments(profile_id,badge_id,sort_order,assigned_by) VALUES(:profile,:badge,0,:actor) ON DUPLICATE KEY UPDATE assigned_by=VALUES(assigned_by)');
                     $stmt->execute(['profile'=>$profileId,'badge'=>$badgeId,'actor'=>(int)$actor['id']]);
@@ -64,17 +98,34 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 velora_admin_audit((int)$actor['id'],$action==='assign'?'profile.badge_assigned':'profile.badge_unassigned','profile',(string)$profileId,'success',['badge_id'=>$badgeId]);
                 header('Location:/admin/profile-badges.php?profile_id='.$profileId,true,303);exit;
             }
+            if($action==='bulk_assign'||$action==='bulk_unassign'){
+                $badgeId=filter_var($_POST['badge_id']??0,FILTER_VALIDATE_INT);$profileIds=$_POST['profile_ids']??[];
+                if(!is_int($badgeId)||$badgeId<1||!is_array($profileIds)||!$profileIds||count($profileIds)>100)throw new RuntimeException('Select one badge and between 1 and 100 profiles.');
+                $ids=[];foreach($profileIds as $value){$parsed=filter_var($value,FILTER_VALIDATE_INT);if(!is_int($parsed)||$parsed<1)throw new RuntimeException('Invalid profile selection.');$ids[$parsed]=$parsed;}
+                $badgeQ=$pdo->prepare('SELECT id,status FROM profile_badge_definitions WHERE id=:id');$badgeQ->execute(['id'=>$badgeId]);$badgeRow=$badgeQ->fetch(PDO::FETCH_ASSOC);
+                if(!$badgeRow||($action==='bulk_assign'&&$badgeRow['status']!=='active'))throw new RuntimeException('An active badge is required for bulk assignment.');
+                $pdo->beginTransaction();$find=$pdo->prepare("SELECT id FROM profiles WHERE id=:id AND profile_status<>'deleted'");
+                $insert=$pdo->prepare('INSERT INTO profile_badge_assignments(profile_id,badge_id,sort_order,assigned_by) VALUES(:profile,:badge,0,:actor) ON DUPLICATE KEY UPDATE assigned_by=VALUES(assigned_by)');
+                $delete=$pdo->prepare('DELETE FROM profile_badge_assignments WHERE profile_id=:profile AND badge_id=:badge');$changed=0;
+                foreach($ids as $profileId){$find->execute(['id'=>$profileId]);if(!$find->fetchColumn())continue;
+                    if($action==='bulk_assign'){$insert->execute(['profile'=>$profileId,'badge'=>$badgeId,'actor'=>(int)$actor['id']]);$changed+=$insert->rowCount();}
+                    else{$delete->execute(['profile'=>$profileId,'badge'=>$badgeId]);$changed+=$delete->rowCount();}
+                }
+                velora_admin_audit((int)$actor['id'],$action==='bulk_assign'?'profile.badge_bulk_assigned':'profile.badge_bulk_unassigned','profile_badge',(string)$badgeId,'success',['profile_ids'=>array_values($ids),'changed_count'=>$changed]);
+                $pdo->commit();header('Location:/admin/profile-badges.php?bulk=1',true,303);exit;
+            }
             throw new RuntimeException('Unsupported badge action.');
         }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();$errors[]=$e instanceof RuntimeException?$e->getMessage():'The badge change could not be saved.';if(!($e instanceof RuntimeException))error_log('Profile badge admin failed: '.$e->getMessage());}
     }
 }
-if(isset($_GET['saved']))$notice='Badge saved and revision recorded.';
+if(isset($_GET['saved']))$notice='Badge saved and revision recorded.';if(isset($_GET['restored']))$notice='The selected revision has been restored as a new revision.';if(isset($_GET['bulk']))$notice='Bulk badge assignment update completed.';
 $editId=filter_input(INPUT_GET,'id',FILTER_VALIDATE_INT);$editId=is_int($editId)&&$editId>0?$editId:0;
 $form=['badge_key'=>'','label'=>'','description'=>'','badge_kind'=>'editorial','style_key'=>'gold','icon_key'=>'none','sort_order'=>0,'starts_at'=>'','ends_at'=>'','show_on_image'=>1,'show_on_profile'=>1,'show_on_vip'=>1,'show_on_directory'=>1];
 if($editId){$q=$pdo->prepare('SELECT * FROM profile_badge_definitions WHERE id=:id');$q->execute(['id'=>$editId]);$r=$q->fetch(PDO::FETCH_ASSOC);if($r)$form=array_merge($form,$r);}
 $badges=$pdo->query('SELECT b.*, (SELECT COUNT(*) FROM profile_badge_assignments a WHERE a.badge_id=b.id) assignment_count FROM profile_badge_definitions b ORDER BY b.sort_order,b.label')->fetchAll(PDO::FETCH_ASSOC);
 $profiles=$pdo->query("SELECT id,display_name,slug FROM profiles WHERE profile_status<>'deleted' ORDER BY display_name")->fetchAll(PDO::FETCH_ASSOC);
 $selectedProfile=filter_input(INPUT_GET,'profile_id',FILTER_VALIDATE_INT);$selectedProfile=is_int($selectedProfile)&&$selectedProfile>0?$selectedProfile:0;
+$revisionHistory=[];if($editId){$q=$pdo->prepare('SELECT id,revision_no,snapshot,created_at FROM profile_badge_revisions WHERE badge_id=:id ORDER BY revision_no DESC LIMIT 20');$q->execute(['id'=>$editId]);$revisionHistory=$q->fetchAll(PDO::FETCH_ASSOC);}
 $assigned=[];if($selectedProfile){$q=$pdo->prepare('SELECT b.id,b.label,b.badge_kind FROM profile_badge_assignments a JOIN profile_badge_definitions b ON b.id=a.badge_id WHERE a.profile_id=:id ORDER BY a.sort_order,b.sort_order,b.label');$q->execute(['id'=>$selectedProfile]);$assigned=$q->fetchAll(PDO::FETCH_ASSOC);}
 ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Model Badges | Velora Privé Administration</title><link rel="stylesheet" href="/assets/theme/admin.css?v=20261208"></head><body class="admin-body"><header class="admin-topbar"><a class="admin-brand" href="/admin/control-centre.php"><span class="admin-brand-mark">V</span><span><strong>Velora Privé</strong><small>Administration</small></span></a><div class="admin-top-actions"><span class="admin-user"><?=profile_badges_admin_h((string)$actor['display_name'])?></span><a class="admin-button admin-button--quiet" href="/admin/profiles.php">Profiles</a><a class="admin-button admin-button--quiet" href="/admin/control-centre.php">Control centre</a></div></header><main class="admin-main"><p class="admin-eyebrow">Profile presentation</p><h1>Model badges</h1><p class="admin-intro">Create reusable editorial and promotional labels and assign them to approved profile records. Badges can appear on photographs, individual profiles, VIP cards and directory cards. These labels are not identity, age, consent or safeguarding verification.</p><?php if($notice):?><p class="admin-alert admin-alert--success" role="status"><?=profile_badges_admin_h($notice)?></p><?php endif;?><?php foreach($errors as $error):?><p class="admin-alert" role="alert"><?=profile_badges_admin_h($error)?></p><?php endforeach;?>
 <section class="admin-panel"><h2><?=$editId?'Edit badge':'Create badge'?></h2><form method="post" class="admin-form"><input type="hidden" name="csrf_token" value="<?=profile_badges_admin_h(velora_admin_csrf())?>"><input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?=$editId?>"><label>Unique key<input name="badge_key" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="<?=profile_badges_admin_h((string)$form['badge_key'])?>" required></label><label>Public label<input name="label" maxlength="48" value="<?=profile_badges_admin_h((string)$form['label'])?>" required></label><label>Internal description<input name="description" maxlength="180" value="<?=profile_badges_admin_h((string)$form['description'])?>"></label><div class="admin-form-row"><label>Badge type<select name="badge_kind"><option value="editorial"<?=$form['badge_kind']==='editorial'?' selected':''?>>Editorial</option><option value="promotional"<?=$form['badge_kind']==='promotional'?' selected':''?>>Promotional</option></select></label><label>Style<select name="style_key"><?php foreach($styles as $v):?><option value="<?=$v?>"<?=$form['style_key']===$v?' selected':''?>><?=ucfirst($v)?></option><?php endforeach;?></select></label><label>Icon<select name="icon_key"><?php foreach($icons as $v):?><option value="<?=$v?>"<?=$form['icon_key']===$v?' selected':''?>><?=ucfirst($v)?></option><?php endforeach;?></select></label></div><label>Sort order<input type="number" name="sort_order" min="0" max="10000" value="<?=(int)$form['sort_order']?>"></label><div class="admin-form-row"><label>Start (UTC)<input type="datetime-local" name="starts_at" value="<?=profile_badges_admin_h((string)($form['starts_at']?str_replace(' ','T',substr((string)$form['starts_at'],0,16)):''))?>"></label><label>End (UTC)<input type="datetime-local" name="ends_at" value="<?=profile_badges_admin_h((string)($form['ends_at']?str_replace(' ','T',substr((string)$form['ends_at'],0,16)):''))?>"></label></div><fieldset><legend>Display locations</legend><?php foreach(['show_on_image'=>'On model photograph','show_on_profile'=>'On individual profile','show_on_vip'=>'On VIP homepage cards','show_on_directory'=>'On public directory cards'] as $key=>$label):?><label class="admin-inline-check"><input type="checkbox" name="<?=$key?>" value="1"<?=$form[$key]?' checked':''?>><?=profile_badges_admin_h($label)?></label><?php endforeach;?></fieldset><button class="admin-button" type="submit">Save badge</button><?php if($editId):?><a class="admin-button admin-button--quiet" href="/admin/profile-badges.php">Cancel</a><?php endif;?></form></section>
