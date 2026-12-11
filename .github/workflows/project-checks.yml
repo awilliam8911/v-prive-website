@@ -221,6 +221,8 @@ jobs:
         run: php tests/public-runtime-test.php
       - name: Run signed webhook outbox regression tests
         run: php tests/webhook-outbox-test.php
+      - name: Run integration readiness regression tests
+        run: php tests/integration-readiness-test.php
       - name: Run encrypted remote backup regression tests
         run: php tests/remote-backup-test.php
       - name: Run private media malware scanner regression tests
