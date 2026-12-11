@@ -31,7 +31,8 @@ $eligible = $pdo->prepare("SELECT p.id
                    AND a.attribute_value REGEXP '^[[:space:]]*[0-9]{1,3}([^0-9]|$)'
                    AND CAST(a.attribute_value AS UNSIGNED)>=18)
       AND EXISTS(SELECT 1 FROM profile_media pm JOIN media_assets m ON m.id=pm.media_id
-                 WHERE pm.profile_id=p.id AND m.visibility='public' AND m.media_status='active')
+                 WHERE pm.profile_id=p.id AND m.visibility='public' AND m.media_status='active'
+                   AND (m.storage_name LIKE '/assets/uploads/2025/01/%' OR m.storage_name LIKE '/assets/uploads/2026/%' OR m.storage_name LIKE '/uploads/profile-media/%' OR m.storage_name LIKE '/uploads/media/%'))
       AND NOT EXISTS(SELECT 1 FROM safeguarding_records w
                      WHERE w.profile_id=p.id AND w.record_type='withdrawal'
                        AND w.status='verified' AND w.verified_by IS NOT NULL AND w.verified_at IS NOT NULL)
