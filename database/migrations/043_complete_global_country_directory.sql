@@ -252,7 +252,9 @@ INSERT IGNORE INTO countries (iso2,name,region,availability,featured,status) VAL
 ('HM','Heard Island and McDonald Islands','Antarctica','requires_confirmation',0,'published'),
 ('TF','French Southern Territories','Antarctica','requires_confirmation',0,'published');
 
--- Keep verified Available countries unchanged. Make every other published destination requestable.
+-- Publish every listed country and make it requestable for an enquiry.
+-- Preserve a destination's verified Available state; all other statuses become Requires Confirmation.
 UPDATE countries
-SET availability='requires_confirmation'
-WHERE status='published' AND availability IN ('coming_soon','unavailable');
+SET status='published',
+    availability=CASE WHEN availability='available' THEN 'available' ELSE 'requires_confirmation' END
+WHERE iso2 IN ('AD','AL','AT','AX','BA','BE','BG','BY','CH','CY','CZ','DE','DK','EE','ES','FI','FO','FR','GB','GG','GI','GR','HR','HU','IE','IM','IS','IT','JE','LI','LT','LU','LV','MC','MD','ME','MK','MT','NL','NO','PL','PT','RO','RS','RU','SE','SI','SJ','SK','SM','UA','VA','XK','AE','AF','AM','AZ','BD','BH','BN','BT','CC','CN','CX','GE','HK','ID','IL','IN','IQ','IR','JO','JP','KG','KH','KP','KR','KW','KZ','LA','LB','LK','MM','MN','MO','MV','MY','NP','OM','PH','PK','PS','QA','SA','SG','SY','TH','TJ','TL','TM','TR','TW','UZ','VN','YE','AO','BF','BI','BJ','BW','CD','CF','CG','CI','CM','CV','DJ','DZ','EG','EH','ER','ET','GA','GH','GM','GN','GQ','GW','IO','KE','KM','LR','LS','LY','MA','MG','ML','MR','MU','MW','MZ','NA','NE','NG','RE','RW','SC','SD','SH','SL','SN','SO','SS','ST','SZ','TD','TG','TN','TZ','UG','YT','ZA','ZM','ZW','AG','AI','AR','AW','BB','BL','BM','BO','BQ','BR','BS','BZ','CA','CL','CO','CR','CU','CW','DM','DO','EC','FK','GD','GF','GL','GP','GS','GT','GU','GY','HN','HT','JM','KN','KY','LC','MF','MQ','MS','MX','NI','PA','PE','PM','PR','PY','SR','SV','SX','TC','TT','US','UY','VC','VE','VG','VI','AS','AU','CK','FJ','FM','KI','MH','MP','NC','NF','NR','NU','NZ','PF','PG','PN','PW','SB','TK','TO','TV','UM','VU','WF','WS','AQ','BV','HM','TF');
