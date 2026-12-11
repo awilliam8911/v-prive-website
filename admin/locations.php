@@ -10,7 +10,7 @@ function admin_locations_h(string $value): string {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-$regions = ['Europe','Asia','Africa','Americas','Oceania'];
+$regions = ['Europe','Asia','Africa','Americas','Oceania','Antarctica'];
 $availability = ['available','requires_confirmation','coming_soon','unavailable'];
 $labels = ['available'=>'Available','requires_confirmation'=>'Requires Confirmation','coming_soon'=>'Coming Soon','unavailable'=>'Unavailable'];
 $errors = [];
