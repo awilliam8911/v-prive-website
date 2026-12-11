@@ -5,7 +5,10 @@ $root = dirname(__DIR__);
 $admin = file_get_contents($root . '/admin/locations.php');
 $endpoint = file_get_contents($root . '/locations-data.php');
 $client = file_get_contents($root . '/assets/theme/locations.js');
-if ($admin === false || $endpoint === false || $client === false) throw new RuntimeException('Location management files are missing.');
+$importClient = file_get_contents($root . '/assets/theme/admin-locations-import.js');
+$countryData = json_decode((string)file_get_contents($root . '/assets/data/locations.json'), true);
+$countryMigration = file_get_contents($root . '/database/migrations/043_complete_global_country_directory.sql');
+if ($admin === false || $endpoint === false || $client === false || $importClient === false || !is_array($countryData) || !is_string($countryMigration)) throw new RuntimeException('Location management files are missing.');
 foreach ([
     "velora_admin_require('locations.read')",
     "velora_admin_can('locations.manage')",
@@ -30,4 +33,14 @@ if (!str_contains($client, "fetch('/locations-data.php'") || !str_contains($clie
 if (!str_contains($admin, '$needsVerification && !$verified')) {
     throw new RuntimeException('Available destinations must require explicit verification.');
 }
+if (count($countryData['countries'] ?? []) !== 250) throw new RuntimeException('The location fallback must contain all 249 ISO countries plus Kosovo.');
+foreach ($countryData['countries'] as $country) if (empty($country['name']) || ($country['status'] ?? '') !== 'Requires Confirmation') throw new RuntimeException('Every country must have a stable name and be requestable for enquiry.');
+$countryInsertStart = strpos($countryMigration, 'INSERT IGNORE INTO countries');
+$countryInsertEnd = strpos($countryMigration, ';', $countryInsertStart);
+$countryInsert = $countryInsertStart === false || $countryInsertEnd === false ? '' : substr($countryMigration, $countryInsertStart, $countryInsertEnd - $countryInsertStart);
+if (substr_count($countryInsert, "('") !== 250) throw new RuntimeException('The global country migration must seed every country even on an empty database.');
+$countryCodes = array_column($countryData['countries'], 'code');
+foreach (['AQ','BV','CC','CX','HM','IO','KP','PN','RE','SH','TF','UM','YT','XK','EH'] as $code) if (!in_array($code, $countryCodes, true)) throw new RuntimeException('Missing global country or territory code '.$code);
+if (!str_contains($admin, "'Antarctica'") || !str_contains($client, "AQ: 'Antarctica'") || !str_contains($importClient, "EH: 'Western Sahara'")) throw new RuntimeException('Antarctica and country-name fallback handling is missing.');
+foreach (["INSERT IGNORE INTO countries","'requires_confirmation'","status='published'","CASE WHEN availability='available' THEN 'available' ELSE 'requires_confirmation' END"] as $needle) if (!str_contains($countryMigration, $needle)) throw new RuntimeException('Global destination migration is incomplete: '.$needle);
 echo "Destination administration, import and public fallback checks passed.", PHP_EOL;

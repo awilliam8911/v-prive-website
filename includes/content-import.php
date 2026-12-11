@@ -4,7 +4,8 @@ declare(strict_types=1);
 /**
  * Idempotent importer for the existing static profile catalogue.
  * It preserves original HTML and local gallery files, never invents consent,
- * age verification, availability or location, and never overwrites edited SQL fields.
+ * age verification, availability or location, and preserves administrator-managed VIP curation.
+ * Legacy route visibility is synchronized; only the twelve explicitly requested VIP records receive targeted content/photo refreshes.
  */
 function velora_content_import_h(string $value): string {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -76,7 +77,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                         $path = parse_url((string)$featuredLink->getAttribute('href'), PHP_URL_PATH);
                         if (!is_string($path) || !preg_match('~(?:^|/)model/([a-z0-9]+(?:-[a-z0-9]+)*)/?$~',$path,$match)) continue;
                         $cardSlug = $match[1];
-                        $vipSlugs[$cardSlug] = true;
+                        if (!isset($vipSlugs[$cardSlug])) $vipSlugs[$cardSlug] = count($vipSlugs) + 1;
                         $image = $homepageXpath->query('.//img[@src]',$card)->item(0);
                         if ($image && !isset($vipImages[$cardSlug])) $vipImages[$cardSlug] = ['src'=>(string)$image->getAttribute('src'),'alt'=>(string)$image->getAttribute('alt'),'base'=>$root];
                         break;
@@ -95,8 +96,8 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
         $files = array_values(array_filter($files, static fn(string $file): bool => isset($allowedSlugs[basename(dirname($file))])));
     }
     if (count($files) > 200) throw new RuntimeException('The profile source count exceeds the safety limit.');
-    $result = ['source_pages'=>count($files),'profiles_created'=>0,'profiles_existing'=>0,'source_snapshots_saved'=>0,'media_created'=>0,'media_linked'=>0,'attributes_created'=>0,'skipped_images'=>0,'errors'=>[]];
-    // Owner-requested synchronization is deliberately limited to these twelve model routes.
+    $result = ['source_pages'=>count($files),'profiles_created'=>0,'profiles_existing'=>0,'source_snapshots_saved'=>0,'media_created'=>0,'media_linked'=>0,'attributes_created'=>0,'skipped_images'=>0,'auto_published'=>0,'errors'=>[]];
+    // Refresh the twelve established VIP source records, while classifying every VIP card discovered on the homepage.
     $vipOrder = ['angel'=>10,'anna'=>20,'chloe'=>30,'ella'=>40,'emily'=>50,'emma'=>60,'jenny'=>70,'lizzy'=>80,'monica'=>90,'nicole'=>100,'nina'=>110,'tina'=>120];
     $synchronizeProfileSlugs = array_fill_keys(array_keys($vipOrder), true);
     foreach ($files as $file) {
@@ -138,21 +139,28 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
 
         try {
             $pdo->beginTransaction();
-            $find = $pdo->prepare('SELECT p.id FROM profiles p LEFT JOIN profile_source_pages sp ON sp.profile_id=p.id WHERE sp.source_path=:source_path OR p.profile_key=:legacy_key LIMIT 1 FOR UPDATE');
+            $find = $pdo->prepare('SELECT p.id,p.profile_key,sp.profile_id AS source_profile_id FROM profiles p LEFT JOIN profile_source_pages sp ON sp.profile_id=p.id WHERE sp.source_path=:source_path OR p.profile_key=:legacy_key LIMIT 1 FOR UPDATE');
             $find->execute(['source_path'=>'model/' . $slug . '/index.html','legacy_key'=>'legacy-' . $slug]);
-            $profileId = (int)$find->fetchColumn();
-            if ($profileId < 1) {
-                $findBySlug = $pdo->prepare('SELECT id FROM profiles WHERE slug=:slug LIMIT 1 FOR UPDATE');
+            $profileRow = $find->fetch(PDO::FETCH_ASSOC);
+            if (!$profileRow) {
+                $findBySlug = $pdo->prepare('SELECT id,profile_key,NULL AS source_profile_id FROM profiles WHERE slug=:slug LIMIT 1 FOR UPDATE');
                 $findBySlug->execute(['slug'=>$slug]);
-                $profileId = (int)$findBySlug->fetchColumn();
+                $profileRow = $findBySlug->fetch(PDO::FETCH_ASSOC) ?: null;
             }
+            $profileId = is_array($profileRow) ? (int)$profileRow['id'] : 0;
+            $isVip = isset($vipSlugs[$slug]);
+            $vipSort = isset($vipOrder[$slug]) ? $vipOrder[$slug] : (isset($vipSlugs[$slug]) ? (int)$vipSlugs[$slug] * 10 : 0);
             if ($profileId < 1) {
-                $insert = $pdo->prepare("INSERT INTO profiles(profile_key,slug,display_name,biography,age_statement,availability,profile_status,is_featured,is_vip,vip_sort_order,is_directory_visible,consent_confirmed) VALUES(:key,:slug,:name,:bio,NULL,'not_listed','legacy_review',:featured,:vip,:vip_sort,:directory_visible,0)");
-                $insert->execute(['key'=>'legacy-' . $slug,'slug'=>$slug,'name'=>$name,'bio'=>$biography !== '' ? $biography : null,'featured'=>0,'vip'=>isset($synchronizeProfileSlugs[$slug]) ? 1 : 0,'vip_sort'=>$vipOrder[$slug] ?? 0,'directory_visible'=>isset($directorySlugs[$slug]) ? 1 : 0]);
+                $insert = $pdo->prepare("INSERT INTO profiles(profile_key,slug,display_name,biography,age_statement,availability,profile_status,is_featured,is_vip,vip_sort_order,is_directory_visible,consent_confirmed) VALUES(:key,:slug,:name,:bio,NULL,'not_listed','legacy_review',:featured,:vip,:vip_sort,1,0)");
+                $insert->execute(['key'=>'legacy-' . $slug,'slug'=>$slug,'name'=>$name,'bio'=>$biography !== '' ? $biography : null,'featured'=>0,'vip'=>$isVip ? 1 : 0,'vip_sort'=>$vipSort]);
                 $profileId = (int)$pdo->lastInsertId();
                 $result['profiles_created']++;
             } else {
                 $result['profiles_existing']++;
+                // This profile is matched to a real legacy /model/ source route; include it in the directory
+                // once its individual publication gates pass. Existing VIP curation remains administrator-controlled.
+                $syncLegacyVisibility = $pdo->prepare('UPDATE profiles SET is_directory_visible=1 WHERE id=:id');
+                $syncLegacyVisibility->execute(['id'=>$profileId]);
             }
             if (isset($synchronizeProfileSlugs[$slug])) {
                 // Refresh only the twelve requested records; consent, age, availability and publication state remain unchanged.
@@ -257,11 +265,33 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
             $result['errors'][] = 'Import failed for ' . $slug . '; no partial profile transaction was retained.';
         }
     }
+    // Auto-publish only imported legacy profiles that already satisfy every public adult, consent, image and safeguarding gate.
+    // Legacy source HTML alone never supplies or implies any of this evidence.
+    $autoPublish = $pdo->prepare("UPDATE profiles p
+        JOIN profile_source_pages legacy_source ON legacy_source.profile_id=p.id
+        SET p.profile_status='published',p.is_directory_visible=1,p.published_at=COALESCE(p.published_at,UTC_TIMESTAMP())
+        WHERE p.profile_status='legacy_review'
+          AND p.consent_confirmed=1
+          AND p.age_statement IS NOT NULL AND TRIM(p.age_statement)<>''
+          AND p.availability<>'not_listed'
+          AND EXISTS(SELECT 1 FROM profile_attributes a WHERE a.profile_id=p.id AND a.attribute_key='age' AND a.is_excluded=0 AND a.attribute_value REGEXP '^[[:space:]]*[0-9]{1,3}([^0-9]|$)' AND CAST(a.attribute_value AS UNSIGNED)>=18)
+          AND EXISTS(SELECT 1 FROM profile_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.profile_id=p.id AND m.visibility='public' AND m.media_status='active' AND (m.storage_name LIKE '/assets/uploads/2025/01/%' OR m.storage_name LIKE '/assets/uploads/2026/%' OR m.storage_name LIKE '/uploads/profile-media/%' OR m.storage_name LIKE '/uploads/media/%'))
+          AND NOT EXISTS(SELECT 1 FROM safeguarding_records w WHERE w.profile_id=p.id AND w.record_type='withdrawal' AND w.status='verified' AND w.verified_by IS NOT NULL AND w.verified_at IS NOT NULL)
+          AND (SELECT COUNT(DISTINCT s.record_type) FROM safeguarding_records s JOIN private_media_assets sm ON sm.id=s.private_media_id AND sm.scan_status='clean'
+               WHERE s.profile_id=p.id AND s.record_type IN ('identity_check','age_check','written_consent','image_release')
+                 AND s.status='verified' AND s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL
+                 AND s.issuer_or_scope IS NOT NULL AND TRIM(s.issuer_or_scope)<>''
+                 AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP())
+                 AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP())
+                 AND (s.record_type NOT IN ('written_consent','image_release') OR LOWER(s.issuer_or_scope) LIKE '%public profile%' OR LOWER(s.issuer_or_scope) LIKE '%public website%' OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%'))=4");
+    $autoPublish->execute();
+    $result['auto_published'] = $autoPublish->rowCount();
+
     $sourceHash = hash('sha256', implode("\n", $sourceHashes));
     $summary = json_encode($result, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     $log = $pdo->prepare("INSERT INTO content_import_runs(import_key,source_sha256,result_data,created_by) VALUES('legacy_profiles',:hash,:result,:actor)");
     $log->execute(['hash'=>$sourceHash,'result'=>$summary,'actor'=>$actorId > 0 ? $actorId : null]);
-    velora_admin_audit($actorId > 0 ? $actorId : null,'content.legacy_profiles_imported','profile',null,'success',['profiles_created'=>$result['profiles_created'],'media_linked'=>$result['media_linked'],'source_pages'=>$result['source_pages'],'errors'=>count($result['errors'])]);
+    velora_admin_audit($actorId > 0 ? $actorId : null,'content.legacy_profiles_imported','profile',null,'success',['profiles_created'=>$result['profiles_created'],'media_linked'=>$result['media_linked'],'source_pages'=>$result['source_pages'],'auto_published'=>$result['auto_published'],'errors'=>count($result['errors'])]);
     return $result;
 }
 

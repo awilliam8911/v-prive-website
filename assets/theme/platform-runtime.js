@@ -151,10 +151,15 @@
               }
 
               if (modelsSection && featuredGrid) {
-                modelCards.forEach((card) => {
-                  const slug = String(card.dataset.profileSlug || '');
-                  const profile = approvedDirectory.get(slug);
-                  if (!profile) { card.remove(); return; }
+                const cardTemplate = modelCards[0] || featuredGrid.querySelector(':scope > li');
+                const existingBySlug = new Map();
+                modelCards.forEach((card) => { const slug = String(card.dataset.profileSlug || ''); if (slug) existingBySlug.set(slug, card); });
+                const renderableProfiles = Array.from(approvedDirectory.values()).filter((profile) => !profile.vip);
+                const renderedCards = [];
+                renderableProfiles.forEach((profile) => {
+                  let card = existingBySlug.has(profile.slug) ? existingBySlug.get(profile.slug).cloneNode(true) : (cardTemplate ? cardTemplate.cloneNode(true) : null);
+                  if (!card) return;
+                  card.dataset.profileSlug = profile.slug;
                   const profileUrl = '/model/' + encodeURIComponent(profile.slug) + '/';
                   card.querySelectorAll('a[href*="/model/"]').forEach((link) => { link.href = profileUrl; });
                   const image = card.querySelector('img');
@@ -173,8 +178,10 @@
                     else heading.textContent = String(profile.name || heading.textContent);
                   }
                   mountProfileBadges(card, profile, 'directory');
+                  renderedCards.push(card);
                 });
-                if (featuredGrid.querySelector('li[data-profile-slug]')) modelsSection.hidden = false;
+                featuredGrid.replaceChildren(...renderedCards);
+                modelsSection.hidden = renderedCards.length === 0;
               }
             })
             .catch(() => {

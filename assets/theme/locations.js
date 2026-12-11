@@ -1,6 +1,13 @@
 (() => {
   const names = new Intl.DisplayNames(['en'], { type: 'region' });
-  const nameOf = code => names.of(code) || code;
+  const countryNameFallbacks = {
+    AQ: 'Antarctica', BV: 'Bouvet Island', CC: 'Cocos (Keeling) Islands', RE: 'Réunion',
+    CX: 'Christmas Island', EH: 'Western Sahara', HM: 'Heard Island and McDonald Islands',
+    IO: 'British Indian Ocean Territory', KP: 'North Korea', PN: 'Pitcairn Islands',
+    SH: 'Saint Helena, Ascension and Tristan da Cunha', TF: 'French Southern Territories',
+    UM: 'United States Minor Outlying Islands', XK: 'Kosovo', YT: 'Mayotte'
+  };
+  const nameOf = code => countryNameFallbacks[String(code || '').toUpperCase()] || names.of(code) || code;
   // Use image flags so they render consistently on desktop systems without emoji flag fonts.
   const flagOf = code => {
     const normalized = String(code || '').toUpperCase();

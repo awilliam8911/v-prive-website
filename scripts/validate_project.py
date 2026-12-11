@@ -25,7 +25,7 @@ try:
         errors.append("locations.json: countries must be an array containing 1–300 records")
     else:
         seen: set[str] = set()
-        regions = {"Europe", "Asia", "Africa", "Americas", "Oceania"}
+        regions = {"Europe", "Asia", "Africa", "Americas", "Oceania", "Antarctica"}
         statuses = {"Available", "Requires Confirmation", "Coming Soon", "Unavailable"}
         for index, country in enumerate(countries):
             if not isinstance(country, dict):

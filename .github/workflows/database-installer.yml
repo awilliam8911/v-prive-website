@@ -43,7 +43,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for migration in database/migrations/036_*.sql database/migrations/037_*.sql database/migrations/038_*.sql database/migrations/039_*.sql database/migrations/040_*.sql database/migrations/041_*.sql database/migrations/042_*.sql; do
+          for migration in database/migrations/036_*.sql database/migrations/037_*.sql database/migrations/038_*.sql database/migrations/039_*.sql database/migrations/040_*.sql database/migrations/041_*.sql database/migrations/042_*.sql database/migrations/043_*.sql; do
             version="$(basename "$migration" .sql)"
             expected="$(sha256sum "$migration" | awk '{print $1}')"
             recorded="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT checksum FROM schema_migrations WHERE version='$version'")"
@@ -54,7 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           versions="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM schema_migrations")"
-          test "$versions" = "42"
+          test "$versions" = "43"
           bad_checksums="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM schema_migrations WHERE checksum NOT REGEXP '^[0-9a-f]{64}$'")"
           test "$bad_checksums" = "0"
           foreign_keys="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema='velora_test' AND constraint_type='FOREIGN KEY'")"

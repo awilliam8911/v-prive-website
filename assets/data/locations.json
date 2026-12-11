@@ -1,1427 +1,1755 @@
 {
-  "version": 1,
+  "version": 2,
   "countries": [
     {
       "code": "AD",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Andorra"
     },
     {
       "code": "AL",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Albania"
     },
     {
       "code": "AT",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Austria"
     },
     {
       "code": "AX",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Åland Islands"
     },
     {
       "code": "BA",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Bosnia & Herzegovina"
     },
     {
       "code": "BE",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Belgium"
     },
     {
       "code": "BG",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Bulgaria"
     },
     {
       "code": "BY",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Belarus"
     },
     {
       "code": "CH",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Switzerland"
     },
     {
       "code": "CY",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Cyprus"
     },
     {
       "code": "CZ",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Czechia"
     },
     {
       "code": "DE",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Germany"
     },
     {
       "code": "DK",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Denmark"
     },
     {
       "code": "EE",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Estonia"
     },
     {
       "code": "ES",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Spain"
     },
     {
       "code": "FI",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Finland"
     },
     {
       "code": "FO",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Faroe Islands"
     },
     {
       "code": "FR",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": true
+      "status": "Requires Confirmation",
+      "featured": true,
+      "name": "France"
     },
     {
       "code": "GB",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": true
+      "status": "Requires Confirmation",
+      "featured": true,
+      "name": "United Kingdom"
     },
     {
       "code": "GG",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Guernsey"
     },
     {
       "code": "GI",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Gibraltar"
     },
     {
       "code": "GR",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Greece"
     },
     {
       "code": "HR",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Croatia"
     },
     {
       "code": "HU",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Hungary"
     },
     {
       "code": "IE",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Ireland"
     },
     {
       "code": "IM",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Isle of Man"
     },
     {
       "code": "IS",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Iceland"
     },
     {
       "code": "IT",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": true
+      "status": "Requires Confirmation",
+      "featured": true,
+      "name": "Italy"
     },
     {
       "code": "JE",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Jersey"
     },
     {
       "code": "LI",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Liechtenstein"
     },
     {
       "code": "LT",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Lithuania"
     },
     {
       "code": "LU",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Luxembourg"
     },
     {
       "code": "LV",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Latvia"
     },
     {
       "code": "MC",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Monaco"
     },
     {
       "code": "MD",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Moldova"
     },
     {
       "code": "ME",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Montenegro"
     },
     {
       "code": "MK",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "North Macedonia"
     },
     {
       "code": "MT",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Malta"
     },
     {
       "code": "NL",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Netherlands"
     },
     {
       "code": "NO",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Norway"
     },
     {
       "code": "PL",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Poland"
     },
     {
       "code": "PT",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Portugal"
     },
     {
       "code": "RO",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Romania"
     },
     {
       "code": "RS",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Serbia"
     },
     {
       "code": "RU",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Russia"
     },
     {
       "code": "SE",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Sweden"
     },
     {
       "code": "SI",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Slovenia"
     },
     {
       "code": "SJ",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Svalbard & Jan Mayen"
     },
     {
       "code": "SK",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Slovakia"
     },
     {
       "code": "SM",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "San Marino"
     },
     {
       "code": "UA",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Ukraine"
     },
     {
       "code": "VA",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Vatican City"
     },
     {
       "code": "XK",
       "region": "Europe",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Kosovo"
     },
     {
       "code": "AE",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": true
+      "status": "Requires Confirmation",
+      "featured": true,
+      "name": "United Arab Emirates"
     },
     {
       "code": "AF",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Afghanistan"
     },
     {
       "code": "AM",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Armenia"
     },
     {
       "code": "AZ",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Azerbaijan"
     },
     {
       "code": "BD",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Bangladesh"
     },
     {
       "code": "BH",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Bahrain"
     },
     {
       "code": "BN",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Brunei"
     },
     {
       "code": "BT",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Bhutan"
+    },
+    {
+      "code": "CC",
+      "region": "Asia",
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Cocos (Keeling) Islands"
     },
     {
       "code": "CN",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "China"
+    },
+    {
+      "code": "CX",
+      "region": "Asia",
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Christmas Island"
     },
     {
       "code": "GE",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Georgia"
     },
     {
       "code": "HK",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Hong Kong"
     },
     {
       "code": "ID",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Indonesia"
     },
     {
       "code": "IL",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Israel"
     },
     {
       "code": "IN",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "India"
     },
     {
       "code": "IQ",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Iraq"
     },
     {
       "code": "IR",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Iran"
     },
     {
       "code": "JO",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Jordan"
     },
     {
       "code": "JP",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Japan"
     },
     {
       "code": "KG",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Kyrgyzstan"
     },
     {
       "code": "KH",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Cambodia"
+    },
+    {
+      "code": "KP",
+      "region": "Asia",
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "North Korea"
     },
     {
       "code": "KR",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "South Korea"
     },
     {
       "code": "KW",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Kuwait"
     },
     {
       "code": "KZ",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Kazakhstan"
     },
     {
       "code": "LA",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Laos"
     },
     {
       "code": "LB",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Lebanon"
     },
     {
       "code": "LK",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Sri Lanka"
     },
     {
       "code": "MM",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Myanmar (Burma)"
     },
     {
       "code": "MN",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Mongolia"
     },
     {
       "code": "MO",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Macao"
     },
     {
       "code": "MV",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Maldives"
     },
     {
       "code": "MY",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Malaysia"
     },
     {
       "code": "NP",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Nepal"
     },
     {
       "code": "OM",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Oman"
     },
     {
       "code": "PH",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Philippines"
     },
     {
       "code": "PK",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Pakistan"
     },
     {
       "code": "PS",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Palestine"
     },
     {
       "code": "QA",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Qatar"
     },
     {
       "code": "SA",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Saudi Arabia"
     },
     {
       "code": "SG",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": true
+      "status": "Requires Confirmation",
+      "featured": true,
+      "name": "Singapore"
     },
     {
       "code": "SY",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Syria"
     },
     {
       "code": "TH",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Thailand"
     },
     {
       "code": "TJ",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Tajikistan"
     },
     {
       "code": "TL",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Timor-Leste"
     },
     {
       "code": "TM",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Turkmenistan"
     },
     {
       "code": "TR",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Türkiye"
     },
     {
       "code": "TW",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Taiwan"
     },
     {
       "code": "UZ",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Uzbekistan"
     },
     {
       "code": "VN",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Vietnam"
     },
     {
       "code": "YE",
       "region": "Asia",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Yemen"
     },
     {
       "code": "AO",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Angola"
     },
     {
       "code": "BF",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Burkina Faso"
     },
     {
       "code": "BI",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Burundi"
     },
     {
       "code": "BJ",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Benin"
     },
     {
       "code": "BW",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Botswana"
     },
     {
       "code": "CD",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Congo - Kinshasa"
     },
     {
       "code": "CF",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Central African Republic"
     },
     {
       "code": "CG",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Congo - Brazzaville"
     },
     {
       "code": "CI",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Côte d’Ivoire"
     },
     {
       "code": "CM",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Cameroon"
     },
     {
       "code": "CV",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Cape Verde"
     },
     {
       "code": "DJ",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Djibouti"
     },
     {
       "code": "DZ",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Algeria"
     },
     {
       "code": "EG",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Egypt"
     },
     {
       "code": "EH",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Western Sahara"
     },
     {
       "code": "ER",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Eritrea"
     },
     {
       "code": "ET",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Ethiopia"
     },
     {
       "code": "GA",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Gabon"
     },
     {
       "code": "GH",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Ghana"
     },
     {
       "code": "GM",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Gambia"
     },
     {
       "code": "GN",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Guinea"
     },
     {
       "code": "GQ",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Equatorial Guinea"
     },
     {
       "code": "GW",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Guinea-Bissau"
+    },
+    {
+      "code": "IO",
+      "region": "Africa",
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "British Indian Ocean Territory"
     },
     {
       "code": "KE",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Kenya"
     },
     {
       "code": "KM",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Comoros"
     },
     {
       "code": "LR",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Liberia"
     },
     {
       "code": "LS",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Lesotho"
     },
     {
       "code": "LY",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Libya"
     },
     {
       "code": "MA",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Morocco"
     },
     {
       "code": "MG",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Madagascar"
     },
     {
       "code": "ML",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Mali"
     },
     {
       "code": "MR",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Mauritania"
     },
     {
       "code": "MU",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Mauritius"
     },
     {
       "code": "MW",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Malawi"
     },
     {
       "code": "MZ",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Mozambique"
     },
     {
       "code": "NA",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Namibia"
     },
     {
       "code": "NE",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Niger"
     },
     {
       "code": "NG",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Nigeria"
+    },
+    {
+      "code": "RE",
+      "region": "Africa",
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Réunion"
     },
     {
       "code": "RW",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Rwanda"
     },
     {
       "code": "SC",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Seychelles"
     },
     {
       "code": "SD",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Sudan"
+    },
+    {
+      "code": "SH",
+      "region": "Africa",
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Saint Helena, Ascension and Tristan da Cunha"
     },
     {
       "code": "SL",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Sierra Leone"
     },
     {
       "code": "SN",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Senegal"
     },
     {
       "code": "SO",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Somalia"
     },
     {
       "code": "SS",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "South Sudan"
     },
     {
       "code": "ST",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "São Tomé & Príncipe"
     },
     {
       "code": "SZ",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Eswatini"
     },
     {
       "code": "TD",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Chad"
     },
     {
       "code": "TG",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Togo"
     },
     {
       "code": "TN",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Tunisia"
     },
     {
       "code": "TZ",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Tanzania"
     },
     {
       "code": "UG",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Uganda"
+    },
+    {
+      "code": "YT",
+      "region": "Africa",
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Mayotte"
     },
     {
       "code": "ZA",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "South Africa"
     },
     {
       "code": "ZM",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Zambia"
     },
     {
       "code": "ZW",
       "region": "Africa",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Zimbabwe"
     },
     {
       "code": "AG",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Antigua & Barbuda"
     },
     {
       "code": "AI",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Anguilla"
     },
     {
       "code": "AR",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Argentina"
     },
     {
       "code": "AW",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Aruba"
     },
     {
       "code": "BB",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Barbados"
     },
     {
       "code": "BL",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "St. Barthélemy"
     },
     {
       "code": "BM",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Bermuda"
     },
     {
       "code": "BO",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Bolivia"
     },
     {
       "code": "BQ",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Caribbean Netherlands"
     },
     {
       "code": "BR",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Brazil"
     },
     {
       "code": "BS",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Bahamas"
     },
     {
       "code": "BZ",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Belize"
     },
     {
       "code": "CA",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Canada"
     },
     {
       "code": "CL",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Chile"
     },
     {
       "code": "CO",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Colombia"
     },
     {
       "code": "CR",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Costa Rica"
     },
     {
       "code": "CU",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Cuba"
     },
     {
       "code": "CW",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Curaçao"
     },
     {
       "code": "DM",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Dominica"
     },
     {
       "code": "DO",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Dominican Republic"
     },
     {
       "code": "EC",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Ecuador"
     },
     {
       "code": "FK",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Falkland Islands (Islas Malvinas)"
     },
     {
       "code": "GD",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Grenada"
     },
     {
       "code": "GF",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "French Guiana"
     },
     {
       "code": "GL",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Greenland"
     },
     {
       "code": "GP",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Guadeloupe"
     },
     {
       "code": "GS",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "South Georgia & South Sandwich Islands"
     },
     {
       "code": "GT",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Guatemala"
     },
     {
       "code": "GU",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Guam"
     },
     {
       "code": "GY",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Guyana"
     },
     {
       "code": "HN",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Honduras"
     },
     {
       "code": "HT",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Haiti"
     },
     {
       "code": "JM",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Jamaica"
     },
     {
       "code": "KN",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "St. Kitts & Nevis"
     },
     {
       "code": "KY",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Cayman Islands"
     },
     {
       "code": "LC",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "St. Lucia"
     },
     {
       "code": "MF",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "St. Martin"
     },
     {
       "code": "MQ",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Martinique"
     },
     {
       "code": "MS",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Montserrat"
     },
     {
       "code": "MX",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": true
+      "status": "Requires Confirmation",
+      "featured": true,
+      "name": "Mexico"
     },
     {
       "code": "NI",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Nicaragua"
     },
     {
       "code": "PA",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Panama"
     },
     {
       "code": "PE",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Peru"
     },
     {
       "code": "PM",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "St. Pierre & Miquelon"
     },
     {
       "code": "PR",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Puerto Rico"
     },
     {
       "code": "PY",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Paraguay"
     },
     {
       "code": "SR",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Suriname"
     },
     {
       "code": "SV",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "El Salvador"
     },
     {
       "code": "SX",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Sint Maarten"
     },
     {
       "code": "TC",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Turks & Caicos Islands"
     },
     {
       "code": "TT",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Trinidad & Tobago"
     },
     {
       "code": "US",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": true
+      "status": "Requires Confirmation",
+      "featured": true,
+      "name": "United States"
     },
     {
       "code": "UY",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Uruguay"
     },
     {
       "code": "VC",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "St. Vincent & Grenadines"
     },
     {
       "code": "VE",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Venezuela"
     },
     {
       "code": "VG",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "British Virgin Islands"
     },
     {
       "code": "VI",
       "region": "Americas",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "U.S. Virgin Islands"
     },
     {
       "code": "AS",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "American Samoa"
     },
     {
       "code": "AU",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": true
+      "status": "Requires Confirmation",
+      "featured": true,
+      "name": "Australia"
     },
     {
       "code": "CK",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Cook Islands"
     },
     {
       "code": "FJ",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Fiji"
     },
     {
       "code": "FM",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Micronesia"
     },
     {
       "code": "KI",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Kiribati"
     },
     {
       "code": "MH",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Marshall Islands"
     },
     {
       "code": "MP",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Northern Mariana Islands"
     },
     {
       "code": "NC",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "New Caledonia"
     },
     {
       "code": "NF",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Norfolk Island"
     },
     {
       "code": "NR",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Nauru"
     },
     {
       "code": "NU",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Niue"
     },
     {
       "code": "NZ",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "New Zealand"
     },
     {
       "code": "PF",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "French Polynesia"
     },
     {
       "code": "PG",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Papua New Guinea"
+    },
+    {
+      "code": "PN",
+      "region": "Oceania",
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Pitcairn Islands"
     },
     {
       "code": "PW",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Palau"
     },
     {
       "code": "SB",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Solomon Islands"
     },
     {
       "code": "TK",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Tokelau"
     },
     {
       "code": "TO",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Tonga"
     },
     {
       "code": "TV",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Tuvalu"
+    },
+    {
+      "code": "UM",
+      "region": "Oceania",
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "United States Minor Outlying Islands"
     },
     {
       "code": "VU",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Vanuatu"
     },
     {
       "code": "WF",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Wallis & Futuna"
     },
     {
       "code": "WS",
       "region": "Oceania",
-      "status": "Coming Soon",
-      "featured": false
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Samoa"
+    },
+    {
+      "code": "AQ",
+      "region": "Antarctica",
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Antarctica"
+    },
+    {
+      "code": "BV",
+      "region": "Antarctica",
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Bouvet Island"
+    },
+    {
+      "code": "HM",
+      "region": "Antarctica",
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "Heard Island and McDonald Islands"
+    },
+    {
+      "code": "TF",
+      "region": "Antarctica",
+      "status": "Requires Confirmation",
+      "featured": false,
+      "name": "French Southern Territories"
     }
   ]
 }
