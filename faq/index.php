@@ -1,5 +1,13 @@
-<?php require_once dirname(__DIR__, 1) . '/includes/seo-output-buffer.php'; ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>Frequently Asked Questions | Velora Privé</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/assets/theme/site.css?v=20261207-language-widget"><link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update"><script src="/assets/theme/velora-features.js" defer></script><script src="/assets/theme/faq.js" defer></script></head><body class="page page-template-default wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child"><a class="skip-link screen-reader-text" id="wp-skip-link" href="#wp--skip-link--target">Skip to content</a><div class="wp-site-blocks"><header class="wp-block-template-part">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>Frequently Asked Questions | Velora Privé</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/assets/theme/site.css?v=20261207-language-widget"><link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update"><script src="/assets/theme/velora-features.js" defer></script><script src="/assets/theme/faq.js" defer></script><meta name="description" content="Velora Privé">
+<link rel="canonical" href="/faq/">
+<meta property="og:title" content="Frequently Asked Questions | Velora Privé">
+<meta property="og:description" content="Velora Privé">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/faq/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Frequently Asked Questions | Velora Privé">
+<meta name="twitter:description" content="Velora Privé">
+</head><body class="page page-template-default wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child"><a class="skip-link screen-reader-text" id="wp-skip-link" href="#wp--skip-link--target">Skip to content</a><div class="wp-site-blocks"><header class="wp-block-template-part">
 <div class="wp-block-group alignfull has-accent-2-background-color has-background has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="padding-top:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--40)">
 	
 	<div class="wp-block-group alignwide has-base-color has-text-color is-content-justification-space-between is-layout-flex wp-container-core-group-is-layout-1d0a7695 wp-block-group-is-layout-flex">
