@@ -31,9 +31,14 @@ $privateConfig = $privateDir . '/private-storage.php';
 $environmentFile = $privateDir . '/.env';
 
 $check('PHP version 8.1 or newer', PHP_VERSION_ID >= 80100, PHP_VERSION);
-foreach (['pdo_mysql', 'openssl', 'fileinfo', 'zlib'] as $extension) {
+foreach (['pdo_mysql', 'openssl', 'fileinfo', 'zlib', 'dom', 'simplexml', 'curl', 'gd', 'sodium'] as $extension) {
     $check('PHP extension ' . $extension, extension_loaded($extension));
 }
+$check('PHP DOM/XPath support for CMS, profile and SEO rendering',
+    class_exists(DOMDocument::class) && class_exists(DOMXPath::class));
+$check('GD image processing includes WebP support',
+    function_exists('imagecreatefromstring') && function_exists('imagewebp')
+    && function_exists('imagejpeg') && function_exists('imagepng'));
 $check('PHP ZipArchive extension (file backup/restore)', class_exists(ZipArchive::class));
 $check('Project-local private directory exists', is_dir($privateDir) && !is_link($privateDir));
 if (is_dir($privateDir) && DIRECTORY_SEPARATOR === '/') {
