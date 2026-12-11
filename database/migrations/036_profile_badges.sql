@@ -64,6 +64,10 @@ WHERE attribute_key='badge' AND is_excluded=0
   AND LOWER(TRIM(attribute_value)) NOT LIKE '%verif%'
   AND LOWER(TRIM(attribute_value)) NOT LIKE '%background check%'
   AND LOWER(TRIM(attribute_value)) NOT LIKE '%safeguard%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%adult%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%consent%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%identity check%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%age check%'
 GROUP BY LOWER(TRIM(attribute_value)),TRIM(attribute_value);
 
 INSERT IGNORE INTO profile_badge_assignments(profile_id,badge_id,sort_order)
@@ -75,7 +79,11 @@ WHERE a.attribute_key='badge' AND a.is_excluded=0
   AND TRIM(a.attribute_value)<>'' AND CHAR_LENGTH(TRIM(a.attribute_value))<=48
   AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%verif%'
   AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%background check%'
-  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%safeguard%';
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%safeguard%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%adult%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%consent%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%identity check%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%age check%';
 
 INSERT INTO permissions(permission_key,description)
 VALUES('profiles.badges.manage','Create, edit, schedule and assign public model badges')
