@@ -156,13 +156,10 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                 $result['profiles_created']++;
             } else {
                 $result['profiles_existing']++;
-                $isLegacyImport = str_starts_with((string)($profileRow['profile_key'] ?? ''), 'legacy-') || (int)($profileRow['source_profile_id'] ?? 0) > 0;
-                if ($isLegacyImport) {
-                    // Keep all imported legacy routes visible in the relevant public catalogue once their individual publication gates pass.
-                    // The source homepage is authoritative for legacy VIP classification; manual/non-legacy profiles remain untouched.
-                    $syncLegacyFlags = $pdo->prepare('UPDATE profiles SET is_directory_visible=1 WHERE id=:id');
-                    $syncLegacyFlags->execute(['id'=>$profileId]);
-                }
+                // This profile is matched to a real legacy /model/ source route; include it in the directory
+                // once its individual publication gates pass. Existing VIP curation remains administrator-controlled.
+                $syncLegacyVisibility = $pdo->prepare('UPDATE profiles SET is_directory_visible=1 WHERE id=:id');
+                $syncLegacyVisibility->execute(['id'=>$profileId]);
             }
             if (isset($synchronizeProfileSlugs[$slug])) {
                 // Refresh only the twelve requested records; consent, age, availability and publication state remain unchanged.
