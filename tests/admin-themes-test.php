@@ -5,6 +5,8 @@ $admin=file_get_contents($root.'/admin/themes.php');
 $endpoint=file_get_contents($root.'/appearance-data.php');
 $script=file_get_contents($root.'/assets/theme/site.js');
 $styles=file_get_contents($root.'/assets/theme/themes.css');
+$uxStyles=file_get_contents($root.'/assets/theme/velora-ux.css');
+$uxScript=file_get_contents($root.'/assets/theme/velora-ux.js');
 $migration=file_get_contents($root.'/database/migrations/009_super_admin_website_themes.sql');
 $dashboard=file_get_contents($root.'/admin/index.php');
 $settings=file_get_contents($root.'/admin/settings.php');
@@ -21,9 +23,19 @@ foreach([
  [$endpoint,"'discovery-noir'"],
  [$endpoint,"'concierge-ivory'"],
  [$script,"fetch('/appearance-data.php'"],
- [$script,"themes.css?v=20261208-appearance"],
+ [$script,"themes.css?v=20261211-theme-refresh"],
+ [$script,"velora-ux.css?v=20261211-premium-motion"],
+ [$script,"velora-ux.js?v=20261211-premium-motion"],
  [$styles,'data-velora-theme="discovery-noir"'],
  [$styles,'data-velora-theme="concierge-ivory"'],
+ [$styles,'--vp-shadow-hover'],
+ [$styles,'color-mix(in srgb'],
+ [$uxStyles,'.velora-scroll-progress'],
+ [$uxStyles,'.velora-back-to-top'],
+ [$uxStyles,'.velora-reveal.is-visible'],
+ [$uxScript,'new IntersectionObserver'],
+ [$uxScript,'prefers-reduced-motion'],
+ [$uxScript,'Back to top'],
  [$migration,"VALUES ('appearance.theme','classic',0)"],
  [$migration,"WHERE r.role_key='super_admin'"],
  [$dashboard,"href=\"/admin/themes.php\""],
