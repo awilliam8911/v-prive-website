@@ -10,13 +10,13 @@ function velora_seo_html_meta(string $head,string $attribute,string $key,string 
     if($value==='')return $head;
     $attribute=preg_replace('/[^a-z]/','',strtolower($attribute))??'';
     if(!in_array($attribute,['name','property'],true))return $head;
-    $pattern='~<meta\\b(?=[^>]*\\b'.$attribute.'\\s*=\\s*(["\\'])'.preg_quote($key,'~').'\\1)[^>]*>~i';
+    $pattern="~<meta\\b(?=[^>]*\\b".$attribute."\\s*=\\s*([\"'])".preg_quote($key,'~')."\\1)[^>]*>~i";
     $tag='<meta '.$attribute.'="'.htmlspecialchars($key,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'" content="'.htmlspecialchars($value,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'">';
     if(preg_match_all($pattern,$head,$matches)&&$matches[0]){
         $first=true;
         return preg_replace_callback($pattern,static function()use(&$first,$tag):string{if($first){$first=false;return $tag;}return '';},$head)??$head;
     }
-    return preg_replace('~</head>~i',$tag."\\n</head>",$head,1)??$head;
+    return preg_replace('~</head>~i',$tag."\n</head>",$head,1)??$head;
 }
 
 /** Ensure static PHP-rendered pages have crawlable canonical, description, Open Graph and Twitter metadata. */
@@ -34,12 +34,12 @@ function velora_seo_inject_static_html(string $html):string
         $canonical=trim((string)($overrides['canonical_url']??''));
         if($canonical===''||!preg_match('~^https://[^/]+(?:/[^?#]*)?$~i',$canonical)||str_contains($canonical,'..')){
             $existingCanonical='';
-            if(preg_match('~<link\\b(?=[^>]*\\brel=["\\']canonical["\\'])[^>]*\\bhref=["\\']([^"\\']+)["\\'][^>]*>~i',$html,$cm))$existingCanonical=html_entity_decode($cm[1],ENT_QUOTES|ENT_HTML5,'UTF-8');
+            if(preg_match("~<link\\b(?=[^>]*\\brel=[\"']canonical[\"'])[^>]*\\bhref=[\"']([^\"']+)[\"'][^>]*>~i",$html,$cm))$existingCanonical=html_entity_decode($cm[1],ENT_QUOTES|ENT_HTML5,'UTF-8');
             $canonical=$existingCanonical!==''?$existingCanonical:$origin.$path;
         }
         $robots=strtolower(trim((string)($overrides['robots']??'')));
         if($robots===''){
-            if(preg_match('~<meta\\b(?=[^>]*\\bname=["\\']robots["\\'])[^>]*\\bcontent=["\\']([^"\\']*)["\\'][^>]*>~i',$html,$rm))$robots=strtolower(trim(html_entity_decode($rm[1],ENT_QUOTES|ENT_HTML5,'UTF-8')));
+            if(preg_match("~<meta\\b(?=[^>]*\\bname=[\"']robots[\"'])[^>]*\\bcontent=[\"']([^\"']*)[\"'][^>]*>~i",$html,$rm))$robots=strtolower(trim(html_entity_decode($rm[1],ENT_QUOTES|ENT_HTML5,'UTF-8')));
         }
         $robots=preg_replace('/\\s+/','',$robots)??'';
         if($robots==='' )$robots=strtolower((string)(getenv('VELORA_APP_ENV')==='staging'?'noindex,nofollow':'index,follow'));
@@ -50,7 +50,7 @@ function velora_seo_inject_static_html(string $html):string
         }
         $description=trim((string)($overrides['description']??''));
         if($description===''){
-            if(preg_match('~<meta\\b(?=[^>]*\\bname=["\\']description["\\'])[^>]*\\bcontent=["\\']([^"\\']*)["\\'][^>]*>~i',$html,$dm))$description=velora_seo_plain_text(html_entity_decode((string)$dm[1],ENT_QUOTES|ENT_HTML5,'UTF-8'),320);
+            if(preg_match("~<meta\\b(?=[^>]*\\bname=[\"']description[\"'])[^>]*\\bcontent=[\"']([^\"']*)[\"'][^>]*>~i",$html,$dm))$description=velora_seo_plain_text(html_entity_decode((string)$dm[1],ENT_QUOTES|ENT_HTML5,'UTF-8'),320);
             if($description===''&&preg_match('~<p\\b[^>]*>(.*?)</p>~is',$html,$pm))$description=velora_seo_plain_text((string)$pm[1],320);
         }
         $ogTitle=trim((string)($overrides['og_title']??''))?:$title;
@@ -71,9 +71,9 @@ function velora_seo_inject_static_html(string $html):string
             $head=velora_seo_html_meta($head,'name','twitter:title',$ogTitle);
             $head=velora_seo_html_meta($head,'name','twitter:description',$ogDescription);
             if($ogImage!=='')$head=velora_seo_html_meta($head,'name','twitter:image',$ogImage);
-            if(!preg_match('~<link\\b(?=[^>]*\\brel=["\\']canonical["\\'])~i',$head)){
+            if(!preg_match("~<link\\b(?=[^>]*\\brel=[\"']canonical[\"'])~i",$head)){
                 $tag='<link rel="canonical" href="'.htmlspecialchars($canonical,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'">';
-                $head=preg_replace('~</head>~i',$tag."\\n</head>",$head,1)??$head;
+                $head=preg_replace('~</head>~i',$tag."\n</head>",$head,1)??$head;
             }
             return $head;
         },$html,1)??$html;
