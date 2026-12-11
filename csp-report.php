@@ -29,8 +29,9 @@ $sourceParts=parse_url($source);$sourcePath=is_array($sourceParts)&&isset($sourc
 $line=filter_var($report['line-number']??$report['lineNumber']??null,FILTER_VALIDATE_INT);
 $column=filter_var($report['column-number']??$report['columnNumber']??null,FILTER_VALIDATE_INT);
 $ip=(string)($_SERVER['REMOTE_ADDR']??'unknown');
-$ipHash=hash('sha256',$ip.'|'.velora_app_url());
-$uaHash=hash('sha256',substr((string)($_SERVER['HTTP_USER_AGENT']??''),0,512).'|'.velora_app_url());
+$hashKey=velora_env_value('VELORA_CSP_HASH_KEY',velora_app_url())??velora_app_url();
+$ipHash=hash_hmac('sha256',$ip,$hashKey);
+$uaHash=hash_hmac('sha256',substr((string)($_SERVER['HTTP_USER_AGENT']??''),0,512),$hashKey);
 try{
  $pdo=velora_db();
  $rate=$pdo->prepare('SELECT COUNT(*) FROM csp_reports WHERE ip_hash=:ip AND created_at>DATE_SUB(UTC_TIMESTAMP(),INTERVAL 1 MINUTE)');
