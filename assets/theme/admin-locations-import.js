@@ -16,7 +16,7 @@
       if (!Array.isArray(data.countries) || data.countries.length < 1 || data.countries.length > 300) throw new Error('The current directory has an invalid structure.');
       const names = new Intl.DisplayNames(['en'], { type: 'region' });
       const countryNameFallbacks = {
-        AQ: 'Antarctica', BV: 'Bouvet Island', CC: 'Cocos (Keeling) Islands',
+        AQ: 'Antarctica', BV: 'Bouvet Island', CC: 'Cocos (Keeling) Islands', RE: 'Réunion',
         CX: 'Christmas Island', EH: 'Western Sahara', HM: 'Heard Island and McDonald Islands',
         IO: 'British Indian Ocean Territory', KP: 'North Korea', PN: 'Pitcairn Islands',
         SH: 'Saint Helena, Ascension and Tristan da Cunha', TF: 'French Southern Territories',
