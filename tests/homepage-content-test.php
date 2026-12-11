@@ -6,6 +6,24 @@ if($html===false)throw new RuntimeException('Homepage is missing.');
 $expected=['Angel','Anna','Chloe','Ella','Emily','Emma','Jenny','Lizzy','Monica','Nicole','Nina','Tina'];
 preg_match_all('/<article class="vip-model-card">([\\s\\S]*?)<\\/article>/i',$html,$matches);
 if(count($matches[1])!==count($expected))throw new RuntimeException('Homepage VIP section must contain exactly the 12 requested model cards.');
+$modelsStart=strpos($html,'<div id="models"');
+$modelsEnd=$modelsStart===false?false:strpos($html,'<section id="services"',$modelsStart);
+if($modelsStart===false||$modelsEnd===false)throw new RuntimeException('Homepage featured model section is missing.');
+$modelsSection=substr($html,$modelsStart,$modelsEnd-$modelsStart);
+$curatedSlugs=['greta','jean','emma','ahmed','efe','lucy','liam','priya','leila','jade','ivan','emily'];
+if(!str_contains($modelsSection,'data-profile-catalogue-gated="true"')||!preg_match('/<div id="models"[^>]*\\bhidden(?:\\s|>)/',$modelsSection))throw new RuntimeException('Homepage featured model section must remain hidden until the approved SQL catalogue hydrates it.');
+preg_match_all('/<li\\b[^>]*data-profile-slug="([a-z0-9-]+)"[^>]*>([\\s\\S]*?)<\\/li>/i',$modelsSection,$featuredMatches);
+if(count($featuredMatches[1])!==count($curatedSlugs))throw new RuntimeException('Homepage must preserve the twelve curated featured model cards.');
+$actualSlugs=$featuredMatches[1];sort($actualSlugs);$expectedSlugs=$curatedSlugs;sort($expectedSlugs);
+if($actualSlugs!==$expectedSlugs)throw new RuntimeException('Homepage featured model slugs do not match the curated set.');
+foreach($featuredMatches[2] as $card){
+    if(!preg_match('/<img[^>]*src="\\/assets/brand/profile-placeholder\\.svg"/i',$card)||preg_match('/\\bsrcset=/i',$card)||str_contains($card,'assets/uploads/')) {
+        throw new RuntimeException('Homepage featured model markup must not expose a direct profile photograph URL.');
+    }
+}
+if(str_contains($html,'assets/uploads/2025/01/')||str_contains($html,'assets/uploads/2026/'))throw new RuntimeException('Homepage must not contain direct legacy profile photograph URLs.');
+$runtime=file_get_contents($root.'/assets/theme/platform-runtime.js');
+if(!is_string($runtime)||!str_contains($runtime,"fetch('/profiles-data.php'")||!str_contains($runtime,'directory.managed !== true')||!str_contains($runtime,'profile.directory_visible')||!str_contains($runtime,'modelsSection.hidden = true'))throw new RuntimeException('Homepage featured and VIP cards must fail closed against the approved SQL profile catalogue.');
 $seen=[];
 foreach($matches[1] as $card){
  $alt=preg_match('/<img[^>]*\\balt="([^"]*)"/i',$card,$altMatch)?html_entity_decode($altMatch[1],ENT_QUOTES|ENT_HTML5,'UTF-8'):'';
