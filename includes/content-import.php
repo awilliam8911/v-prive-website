@@ -145,7 +145,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
             }
             if ($profileId < 1) {
                 $insert = $pdo->prepare("INSERT INTO profiles(profile_key,slug,display_name,biography,age_statement,availability,profile_status,is_featured,is_vip,vip_sort_order,is_directory_visible,consent_confirmed) VALUES(:key,:slug,:name,:bio,NULL,'not_listed','legacy_review',:featured,:vip,:vip_sort,:directory_visible,0)");
-                $insert->execute(['key'=>'legacy-' . $slug,'slug'=>$slug,'name'=>$name,'bio'=>$biography !== '' ? $biography : null,'featured'=>isset($vipSlugs[$slug]) ? 1 : 0,'vip'=>isset($vipSlugs[$slug]) ? 1 : 0,'vip_sort'=>$vipOrder[$slug] ?? 0,'directory_visible'=>isset($directorySlugs[$slug]) ? 1 : 0]);
+                $insert->execute(['key'=>'legacy-' . $slug,'slug'=>$slug,'name'=>$name,'bio'=>$biography !== '' ? $biography : null,'featured'=>0,'vip'=>isset($synchronizeProfileSlugs[$slug]) ? 1 : 0,'vip_sort'=>$vipOrder[$slug] ?? 0,'directory_visible'=>isset($directorySlugs[$slug]) ? 1 : 0]);
                 $profileId = (int)$pdo->lastInsertId();
                 $result['profiles_created']++;
             } else {
