@@ -1,3 +1,4 @@
+<?php require_once dirname(__DIR__, 2) . '/includes/seo-output-buffer.php'; ?>
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
