@@ -116,6 +116,8 @@ try {
     $title=(string)($page['translated_title']??$page['default_title']);
     $seoTitle=(string)($page['translated_seo_title']??$page['default_seo_title']??$title);
     $seoDescription=velora_seo_plain_text((string)($page['translated_seo_description']??$page['default_seo_description']??''),320);
+    if ($seoDescription==='') $seoDescription=velora_seo_plain_text($body,320);
+    if ($seoDescription==='') $seoDescription='Explore '.$title.' at Velora Privé.';
     $baseSlug=(string)$page['slug'];
     $localizedSlug=(string)($page['localized_slug']??'');
     $pathSlug=$locale===$defaultLocale?$baseSlug:($localizedSlug!==''?$localizedSlug:$baseSlug);
