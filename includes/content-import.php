@@ -4,7 +4,8 @@ declare(strict_types=1);
 /**
  * Idempotent importer for the existing static profile catalogue.
  * It preserves original HTML and local gallery files, never invents consent,
- * age verification, availability or location, and never overwrites edited SQL fields.
+ * age verification, availability or location, and preserves administrator-managed VIP curation.
+ * Legacy route visibility is synchronized; only the twelve explicitly requested VIP records receive targeted content/photo refreshes.
  */
 function velora_content_import_h(string $value): string {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
