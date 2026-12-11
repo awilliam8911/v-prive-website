@@ -287,9 +287,9 @@ if ($validMedia && $hasOwnSource) {
 }
 
 if ($imageBadges) {
-    $firstPhoto = $xpath->query('//img[contains(@src,"profile-media.php?slug=")]')->item(0);
-    $photoSurface = $firstPhoto instanceof DOMElement ? $firstPhoto->parentNode : null;
-    if ($photoSurface instanceof DOMElement) {
+    foreach ($xpath->query('//img[contains(@src,"profile-media.php?slug=")]') ?: [] as $profilePhoto) {
+        $photoSurface = $profilePhoto instanceof DOMElement ? $profilePhoto->parentNode : null;
+        if (!$photoSurface instanceof DOMElement || $photoSurface->getElementsByTagName('span')->length > 0) continue;
         $photoSurface->setAttribute('class', trim($photoSurface->getAttribute('class') . ' velora-badge-photo'));
         $overlay = velora_profile_badges_dom($dom, $imageBadges, 'velora-profile-badges--overlay');
         if ($overlay) $photoSurface->appendChild($overlay);
