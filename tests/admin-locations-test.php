@@ -39,5 +39,5 @@ if (substr_count($countryMigration, "('") !== 250) throw new RuntimeException('T
 $countryCodes = array_column($countryData['countries'], 'code');
 foreach (['AQ','BV','CC','CX','HM','IO','KP','PN','RE','SH','TF','UM','YT','XK','EH'] as $code) if (!in_array($code, $countryCodes, true)) throw new RuntimeException('Missing global country or territory code '.$code);
 if (!str_contains($admin, "'Antarctica'") || !str_contains($client, "AQ: 'Antarctica'") || !str_contains($importClient, "EH: 'Western Sahara'")) throw new RuntimeException('Antarctica and country-name fallback handling is missing.');
-foreach (["INSERT IGNORE INTO countries","availability='requires_confirmation'","availability IN ('coming_soon','unavailable')"] as $needle) if (!str_contains($countryMigration, $needle)) throw new RuntimeException('Global destination migration is incomplete: '.$needle);
+foreach (["INSERT IGNORE INTO countries","availability='requires_confirmation'","status='published'","CASE WHEN availability='available' THEN 'available' ELSE 'requires_confirmation' END"] as $needle) if (!str_contains($countryMigration, $needle)) throw new RuntimeException('Global destination migration is incomplete: '.$needle);
 echo "Destination administration, import and public fallback checks passed.", PHP_EOL;
