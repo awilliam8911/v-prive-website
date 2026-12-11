@@ -107,9 +107,8 @@
             && /^\/profile-media\.php\?slug=[a-z0-9-]+&id=[1-9][0-9]*$/.test(profile.image)
             && profile.image.startsWith('/profile-media.php?slug=' + encodeURIComponent(profile.slug) + '&id=')
             && safePath(profile.image);
-          fetch('/profiles-data.php', { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' })
-            .then((response) => response.ok ? response.json() : Promise.reject(new Error('Profile catalogue unavailable')))
-            .then((directory) => {
+          const profileCataloguePromise = window.veloraProfilesPromise || (window.veloraProfilesPromise = fetch('/profiles-data.php', { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' }).then((response) => response.ok ? response.json() : Promise.reject(new Error('Profile catalogue unavailable'))));
+          profileCataloguePromise.then((directory) => {
               if (!directory || directory.managed !== true || !Array.isArray(directory.profiles)) {
                 throw new Error('Profile catalogue is not fully managed');
               }
