@@ -39,12 +39,22 @@ jobs:
         run: mysql --host=127.0.0.1 --port=3306 --user=root --password=root --execute="CREATE DATABASE velora_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
       - name: Import the complete fresh-install database
         run: mysql --default-character-set=utf8mb4 --host=127.0.0.1 --port=3306 --user=root --password=root velora_test < database/database.sql
+      - name: Verify bundled release migration checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          for migration in database/migrations/036_*.sql database/migrations/037_*.sql database/migrations/038_*.sql database/migrations/039_*.sql database/migrations/040_*.sql database/migrations/041_*.sql database/migrations/042_*.sql; do
+            version="$(basename "$migration" .sql)"
+            expected="$(sha256sum "$migration" | awk '{print $1}')"
+            recorded="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT checksum FROM schema_migrations WHERE version='$version'")"
+            test "$recorded" = "$expected"
+          done
       - name: Verify migration registry and schema integrity
         shell: bash
         run: |
           set -euo pipefail
           versions="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM schema_migrations")"
-          test "$versions" = "35"
+          test "$versions" = "42"
           bad_checksums="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM schema_migrations WHERE checksum NOT REGEXP '^[0-9a-f]{64}$'")"
           test "$bad_checksums" = "0"
           foreign_keys="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema='velora_test' AND constraint_type='FOREIGN KEY'")"
@@ -53,6 +63,24 @@ jobs:
             width="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='velora_test' AND table_name='$table' AND column_name='language_id' AND column_type='smallint unsigned'")"
             test "$width" = "1"
           done
+          for table in profile_badge_definitions profile_badge_assignments profile_badge_revisions homepage_translation_revisions legacy_gallery_imports csp_reports; do
+            exists="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='velora_test' AND table_name='$table'")"
+            test "$exists" = "1"
+          done
+          translation_columns="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='velora_test' AND table_name='homepage_block_translations' AND column_name IN ('translation_status','reviewed_by','published_by','updated_at')")"
+          test "$translation_columns" = "4"
+          published_snapshot_columns="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='velora_test' AND table_name='homepage_block_translations' AND column_name IN ('published_revision_no','published_title','published_eyebrow','published_body','published_button_label','published_button_url')")"
+          test "$published_snapshot_columns" = "6"
+          vip_columns="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='velora_test' AND table_name='profiles' AND column_name IN ('is_vip','vip_sort_order')")"
+          test "$vip_columns" = "2"
+          vip_seed="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM profiles")"
+          test "$vip_seed" = "0"
+          vip_curation_count="$(grep -Ec "^[[:space:]]+WHEN '[a-z0-9-]+' THEN [0-9]+$" database/migrations/042_separate_homepage_vip_curation.sql)"
+          test "$vip_curation_count" = "12"
+          csp_retention="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM data_retention_policies WHERE dataset_key='csp_reports' AND retention_days=30 AND is_enabled=0")"
+          test "$csp_retention" = "1"
+          menu_locations="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM navigation_menus WHERE menu_key IN ('primary_mobile','header_secondary','footer_column_1','footer_column_2','footer_column_3','footer_column_4')")"
+          test "$menu_locations" = "6"
           placeholder="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT COUNT(*) FROM site_chrome_revisions WHERE snapshot LIKE '%Calle Falsa 123%'")"
           test "$placeholder" = "0"
           public_address="$(mysql --batch --skip-column-names --host=127.0.0.1 --port=3306 --user=root --password=root velora_test --execute="SELECT IF(JSON_UNQUOTE(JSON_EXTRACT(published_json,'$.footer.address'))='',1,0) FROM site_chrome_config WHERE id=1")"

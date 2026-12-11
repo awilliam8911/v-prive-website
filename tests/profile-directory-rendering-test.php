@@ -35,6 +35,9 @@ foreach ([
 foreach (['includes/public-profile-catalogue.php', 'velora_public_profile_catalogue', 'unset($profile[\'biography\'])', 'directory_unavailable'] as $needle) {
     if (!str_contains($api, $needle)) throw new RuntimeException('Public profile JSON contract missing: ' . $needle);
 }
+if (!preg_match('/ORDER BY\\s+p\\.is_featured\\s+DESC\\s*,\\s*p\\.sort_order\\s+ASC/i', $catalogue) || preg_match('/ORDER BY\\s+p\\.is_vip\\b/i', $catalogue)) {
+    throw new RuntimeException('Homepage VIP curation must not change generic directory featured ordering.');
+}
 foreach ([
     'includes/public-profile-catalogue.php',
     'velora_public_profile_catalogue',

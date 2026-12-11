@@ -157,6 +157,7 @@ function velora_seo_apply_document(DOMDocument $dom, array $metadata): void
     if ($canonical !== '') velora_seo_upsert_meta($dom, $head, 'property', 'og:url', $canonical);
 
     $image = trim((string)($metadata['og_image'] ?? ''));
+    if ($image === '') $image = rtrim(velora_app_url(), '/') . '/assets/brand/velora-prive-horizontal.png';
     $imageParts = $image !== '' ? parse_url($image) : false;
     if (is_array($imageParts) && strtolower((string)($imageParts['scheme'] ?? '')) === 'https'
         && !empty($imageParts['host']) && !isset($imageParts['user']) && !isset($imageParts['pass'])) {

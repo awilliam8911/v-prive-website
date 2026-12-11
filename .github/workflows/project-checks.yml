@@ -83,6 +83,8 @@ jobs:
         run: php tests/bootstrap-test.php
       - name: Run Apache routing and protected-path regression tests
         run: php tests/htaccess-routing-test.php
+      - name: Run CSP report-only privacy regression tests
+        run: php tests/csp-report-only-test.php
 
       - name: Run environment configuration regression tests
         run: php tests/environment-config-test.php
@@ -106,6 +108,8 @@ jobs:
         run: php tests/admin-profiles-test.php
       - name: Run profile content import and photo lifecycle regression tests
         run: php tests/profile-content-import-test.php
+      - name: Run model badge management and rendering regression tests
+        run: php tests/profile-badges-test.php
       - name: Run profile publication and consent safeguard regression tests
         run: php tests/profile-publication-safeguard-test.php
       - name: Run fail-closed profile directory rendering regression tests
@@ -169,6 +173,10 @@ jobs:
         run: php tests/admin-pages-test.php
       - name: Run page section regression tests
         run: php tests/admin-page-sections-test.php
+      - name: Run homepage translation workflow regression tests
+        run: php tests/homepage-localizations-test.php
+      - name: Run responsive navigation location regression tests
+        run: php tests/navigation-locations-test.php
       - name: Run homepage builder scheduling, revision and ordering regression tests
         run: php tests/admin-homepage-builder-test.php
       - name: Run homepage visual layout editor regression tests
@@ -215,10 +223,14 @@ jobs:
         run: php tests/public-runtime-test.php
       - name: Run signed webhook outbox regression tests
         run: php tests/webhook-outbox-test.php
+      - name: Run integration readiness regression tests
+        run: php tests/integration-readiness-test.php
       - name: Run encrypted remote backup regression tests
         run: php tests/remote-backup-test.php
       - name: Run private media malware scanner regression tests
         run: php tests/malware-scanner-test.php
+      - name: Run legacy gallery reconciliation security regression tests
+        run: php tests/legacy-gallery-reconciliation-test.php
       - name: Run booking capacity and resources regression tests
         run: php tests/booking-capacity-test.php
       - name: Run booking profile safeguarding eligibility regression tests

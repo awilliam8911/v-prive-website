@@ -3,8 +3,8 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name='robots' content='max-image-preview:large'>
-<title>The Journal | Velora Privé</title>
+
+
 
 
 <style id="wp-img-auto-sizes-contain-inline-css">
@@ -243,7 +243,16 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update">
-</head>
+
+
+
+
+
+
+
+
+
+<?php require_once dirname(__DIR__) . '/includes/static-seo-head.php'; echo velora_static_seo_head('blog','The Journal | Velora Privé','Explore articles and editorial updates from the Velora Privé Journal.','/blog/'); ?></head>
 
 <body class="blog wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">
 

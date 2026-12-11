@@ -30,8 +30,13 @@ foreach ($publicIterator as $entry) {
     if ($relative === 'admin/index.php') continue;
     $publicEntries[] = $relative;
     $source = file_get_contents($entry->getPathname());
-    if (!is_string($source) || preg_match('/<\\?(?:php|=)/i', $source)) {
-        throw new RuntimeException('A public PHP route contains executable PHP rather than the preserved page markup: ' . $relative . '.');
+    $staticSeoPattern = "~<\\?php\\s+require_once\\s+(?:dirname\\(__DIR__\\)|__DIR__)\\s*\\.\\s*['\"]/?includes/static-seo-head\\.php['\"];\\s*echo\\s+velora_static_seo_head\\([\\s\\S]*?\\);\\s*\\?>~s";
+    $pageMarkup = is_string($source) ? preg_replace($staticSeoPattern, '', $source, -1, $staticSeoBlocks) : null;
+    if (!is_string($pageMarkup) || $staticSeoBlocks > 1 || preg_match('/<\\?(?:php|=)/i', $pageMarkup)) {
+        throw new RuntimeException('A public PHP route contains unapproved executable PHP rather than preserved page markup: ' . $relative . '.');
+    }
+    if ($staticSeoBlocks === 1 && (!str_contains($source, 'includes/static-seo-head.php') || !str_contains($source, 'velora_static_seo_head('))) {
+        throw new RuntimeException('A public route uses an unapproved SEO renderer: ' . $relative . '.');
     }
 }
 if (count($publicEntries) !== 88) {

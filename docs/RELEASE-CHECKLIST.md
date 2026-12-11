@@ -35,9 +35,10 @@ Use this checklist against the exact reviewed commit deployed to **staging**. A 
 ## 4. Database installation and upgrade safety
 
 - [ ] Create a separate staging database and least-privilege database user in cPanel.
-- [ ] For a fresh empty database only, import database/database.sql once through phpMyAdmin. It contains the baseline schema, seed data and migrations 001–035 with checksums.
+- [ ] For a fresh empty database only, import database/database.sql once through phpMyAdmin. It contains the baseline schema, seed data and migrations 001–042 with checksums.
 - [ ] Never import database/database.sql over a populated database.
 - [ ] For an existing database, take and verify a backup first; inspect schema_migrations; compare every recorded version/checksum with repository migrations; apply only genuinely pending migrations in numeric order.
+- [ ] Confirm the 001–042 consolidated bundle and exact SHA-256 registrations are intact; on existing databases apply only pending migrations 036–042 for model badges, reviewed homepage translation snapshots, responsive navigation, legacy gallery reconciliation, CSP report-only diagnostics and independent homepage VIP curation.
 - [ ] Use the authenticated Super Admin migration manager for supported pending migrations, one at a time, with required backup and MFA confirmation. phpMyAdmin remains the cPanel recovery/inspection tool.
 - [ ] Migration 006 contains non-idempotent ALTER statements and is intentionally blocked in the browser runner. After any partial failure, inspect the actual schema before deciding whether manual repair or history reconciliation is appropriate; never blindly rerun it.
 - [ ] For the historical migration 018 checksum discrepancy, inspect the actual three affected table definitions before reconciling migration history. Do not change a checksum merely to silence a warning.
@@ -50,6 +51,7 @@ Use this checklist against the exact reviewed commit deployed to **staging**. A 
 - [ ] Confirm all 35 existing model profile routes/folders remain available to the importer and route resolver.
 - [ ] Preserve the original 24 curated directory cards unless the owner approves a specific change.
 - [ ] Preserve the twelve owner-selected VIP homepage profiles: Angel, Anna, Chloe, Ella, Emily, Emma, Jenny, Lizzy, Monica, Nicole, Nina and Tina.
+- [ ] Verify the Super Admin can independently add/remove VIP profiles and reorder the VIP section without changing generic directory-featured ordering or directory visibility. Only fully published and safeguarded profiles may appear.
 - [ ] Treat the twelve VIP cards, 24 directory cards and 35 profile routes as separate sets. Do not automatically publish every profile or add all profiles to curated lists.
 - [ ] Run only the targeted 12-profile VIP refresh when that is the intended operation; do not substitute a full catalogue refresh.
 - [ ] Compare imported profile counts, source snapshots, photo associations, route slugs and owner-edited exclusions before and after import.
@@ -62,6 +64,9 @@ Use this checklist against the exact reviewed commit deployed to **staging**. A 
 - [ ] Verify Super Admin login, password change, MFA enrollment/challenge, session expiry/revocation, CSRF checks, rate limits and role/permission boundaries.
 - [ ] Verify homepage editor draft, preview, reorder, scheduling where configured, publish and revision restore without altering unrelated sections.
 - [ ] Verify route/page previews, page lifecycle, section rendering, SEO fields, theme selection and mobile/desktop rendering.
+- [ ] Verify homepage translations in each enabled locale: draft, independent MFA review, separate MFA publication, fallback, and no publication of an unpublished parent section.
+- [ ] Verify desktop and mobile primary menus independently, header utility links, each footer column, translated menu labels and fallback to the original menus when custom locations are empty.
+- [ ] Confirm CSP report-only headers are active, reports are privacy-minimized and reviewed, and no enforcing CSP is enabled until all inline/third-party dependencies and browser routes have passed testing.
 - [ ] Verify Business Identity drafts for legal/trading names, logo/favicon, registered office, business address, correspondence address and branch addresses.
 - [ ] Verify each address is private by default; only explicitly approved fields appear publicly.
 - [ ] Verify logo/favicon upload validation, re-encoding, revision history, MFA-protected publishing and rollback-to-draft behavior.

@@ -349,7 +349,7 @@
     .then((payload) => {
       if (!payload || payload.managed !== true || typeof payload.html !== 'string') return false;
       const main = document.querySelector('main');
-      if (!main) return false;
+      if (!main || main.dataset.cmsRendered === 'true') return false;
       main.innerHTML = payload.html;
       main.dataset.staticCmsManaged = 'true';
       return true;
@@ -366,7 +366,49 @@
       return match ? match[1].toLowerCase() : '';
     } catch (_) { return ''; }
   };
-  const updateCard = (card, profile, directoryCard = false) => {
+  const mountProfileBadges = (card, profile, surface) => {
+    if (!card || !profile) return;
+    card.querySelectorAll('.velora-profile-badges[data-velora-dynamic-badges="true"]').forEach((node) => node.remove());
+    const badges = Array.isArray(profile.badges) ? profile.badges.slice(0, 8) : [];
+    const surfaceFlag = { vip: 'show_on_vip', directory: 'show_on_directory', profile: 'show_on_profile' }[surface] || 'show_on_profile';
+    const selected = badges.filter((badge) => badge && badge[surfaceFlag]);
+    const imageBadges = badges.filter((badge) => badge && badge.show_on_image);
+    const symbols = { star: '★', crown: '♛', sparkle: '✦', heart: '♥', diamond: '◆' };
+    const makeList = (items, overlay) => {
+      if (!items.length) return null;
+      const list = document.createElement('span');
+      list.className = 'velora-profile-badges' + (overlay ? ' velora-profile-badges--overlay' : '');
+      list.dataset.veloraDynamicBadges = 'true';
+      list.setAttribute('aria-label', 'Profile highlights');
+      items.forEach((badge) => {
+        const label = String(badge.label || '').trim();
+        if (!label) return;
+        const style = ['gold','burgundy','ink','ivory','sage','silver'].includes(badge.style_key) ? badge.style_key : 'gold';
+        const item = document.createElement('span');
+        item.className = 'velora-profile-badge velora-profile-badge--' + style;
+        if (symbols[badge.icon_key]) {
+          const icon = document.createElement('span');
+          icon.className = 'velora-profile-badge__icon';
+          icon.textContent = symbols[badge.icon_key];
+          item.append(icon);
+        }
+        item.append(document.createTextNode(label));
+        list.append(item);
+      });
+      return list.childNodes.length ? list : null;
+    };
+    const image = card.querySelector('img');
+    const imageHost = image && image.parentElement;
+    const overlay = makeList(imageBadges, true);
+    if (overlay && imageHost) {
+      imageHost.classList.add('velora-badge-photo');
+      imageHost.append(overlay);
+    }
+    const contentHost = card.querySelector('.vip-model-details h3, .wp-block-post-title, h3, h2') || card;
+    const inline = makeList(selected, false);
+    if (inline && contentHost.parentElement) contentHost.parentElement.insertBefore(inline, contentHost.nextSibling);
+  };
+  const updateCard = (card, profile, directoryCard = false, surface = 'profile') => {
     card.querySelectorAll('a[href]').forEach((link) => { link.href = '/model/' + profile.slug + '/'; });
     const heading = card.querySelector('.vip-model-details h3, .wp-block-post-title a, h2 a, h2, h3');
     if (heading) heading.textContent = profile.name;
@@ -418,36 +460,16 @@
         if (!specs.childElementCount) specs.remove();
       }
     }
+    mountProfileBadges(card, profile, directoryCard ? 'directory' : surface);
     card.dataset.profileSlug = profile.slug;
     return card;
   };
-  Promise.resolve(window.veloraStaticPageReady).then(() => fetch('/profiles-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } }))
-    .then((response) => response.ok ? response.json() : Promise.reject(new Error('Profile directory unavailable')))
-    .then((payload) => {
+  const profileCataloguePromise = window.veloraProfilesPromise || (window.veloraProfilesPromise = Promise.resolve(window.veloraStaticPageReady).then(() => fetch('/profiles-data.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } })).then((response) => response.ok ? response.json() : Promise.reject(new Error('Profile directory unavailable'))));
+  profileCataloguePromise.then((payload) => {
       if (payload.managed !== true || !Array.isArray(payload.profiles)) return;
-      const profiles = payload.profiles.filter((profile) => profile && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(profile.slug || '') && profile.name);
+      const safeProfileImage = (profile) => profile && typeof profile.image === 'string' && /^\/profile-media\.php\?slug=[a-z0-9-]+&id=[1-9][0-9]*$/.test(profile.image) && profile.image.startsWith('/profile-media.php?slug=' + encodeURIComponent(profile.slug) + '&id=');
+      const profiles = payload.profiles.filter((profile) => profile && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(profile.slug || '') && profile.name && safeProfileImage(profile));
       const bySlug = new Map(profiles.map((profile) => [profile.slug, profile]));
-
-      const vipGrid = document.querySelector('.vip-models-grid');
-      if (vipGrid) {
-        const original = [...vipGrid.querySelectorAll('.vip-model-card')];
-        const template = original[0] ? original[0].cloneNode(true) : null;
-        const cardBySlug = new Map();
-        original.forEach((card) => {
-          const link = [...card.querySelectorAll('a[href]')].find((item) => routeSlug(item.getAttribute('href')));
-          const slug = link ? routeSlug(link.getAttribute('href')) : '';
-          if (slug) cardBySlug.set(slug, card);
-        });
-        const featured = profiles.filter((profile) => profile.featured);
-        const cards = [];
-        featured.forEach((profile) => {
-          let card = cardBySlug.get(profile.slug);
-          if (card) card = card.cloneNode(true);
-          else if (template) card = template.cloneNode(true);
-          if (card) cards.push(updateCard(card, profile));
-        });
-        vipGrid.replaceChildren(...cards);
-      }
 
       const isDirectory = window.location.pathname.replace(/\/+$/, '/') === '/models/';
       if (isDirectory) {

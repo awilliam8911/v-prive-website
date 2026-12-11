@@ -243,6 +243,15 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update">
+<meta name="description" content="With a background in international business and a passion for art diplomacy, I specialize in making high-profile engagements feel effortless. Whether it’s a lux">
+<link rel="canonical" href="/language/mandarin/">
+<meta property="og:title" content="Mandarin &amp;#8211; Velora">
+<meta property="og:description" content="With a background in international business and a passion for art diplomacy, I specialize in making high-profile engagements feel effortless. Whether it’s a lux">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/language/mandarin/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Mandarin &amp;#8211; Velora">
+<meta name="twitter:description" content="With a background in international business and a passion for art diplomacy, I specialize in making high-profile engagements feel effortless. Whether it’s a lux">
 </head>
 
 <body class="archive tax-language term-mandarin term-52 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">

@@ -300,6 +300,14 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update">
+<meta name="description" content="Velora Privé · Journal · 5 December 2026">
+<meta property="og:title" content="An Evening, Considered | Velora Privé">
+<meta property="og:description" content="Velora Privé · Journal · 5 December 2026">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/hello-world/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="An Evening, Considered | Velora Privé">
+<meta name="twitter:description" content="Velora Privé · Journal · 5 December 2026">
 </head>
 
 <body class="wp-singular post-template-default single single-post postid-1 single-format-standard wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">

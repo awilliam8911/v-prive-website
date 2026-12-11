@@ -23,7 +23,8 @@ foreach($featuredMatches[2] as $card){
 }
 if(str_contains($html,'assets/uploads/2025/01/')||str_contains($html,'assets/uploads/2026/'))throw new RuntimeException('Homepage must not contain direct legacy profile photograph URLs.');
 $runtime=file_get_contents($root.'/assets/theme/platform-runtime.js');
-if(!is_string($runtime)||!str_contains($runtime,"fetch('/profiles-data.php'")||!str_contains($runtime,'directory.managed !== true')||!str_contains($runtime,'profile.directory_visible')||!str_contains($runtime,'modelsSection.hidden = true'))throw new RuntimeException('Homepage featured and VIP cards must fail closed against the approved SQL profile catalogue.');
+$site=file_get_contents($root.'/assets/theme/site.js');
+if(!is_string($runtime)||!is_string($site)||!str_contains($site,'window.veloraProfilesPromise')||str_contains($site,"document.querySelector('.vip-models-grid')")||!str_contains($runtime,'window.veloraProfilesPromise')||!str_contains($runtime,'directory.managed !== true')||!str_contains($runtime,'profile.directory_visible')||!str_contains($runtime,'profile.vip')||!str_contains($runtime,'vip_sort_order')||!str_contains($runtime,'modelsSection.hidden = true'))throw new RuntimeException('Homepage featured and VIP cards must fail closed against the approved SQL profile catalogue.');
 $seen=[];
 foreach($matches[1] as $card){
  $alt=preg_match('/<img[^>]*\\balt="([^"]*)"/i',$card,$altMatch)?html_entity_decode($altMatch[1],ENT_QUOTES|ENT_HTML5,'UTF-8'):'';

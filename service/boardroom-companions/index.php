@@ -243,6 +243,14 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update">
+<link rel="canonical" href="/service/boardroom-companions/">
+<meta property="og:title" content="Boardroom Companionship | Velora Privé">
+<meta property="og:description" content="Composed company for business occasions where conversation, timing, and discretion matter. A tailored request can include a board dinner, conference day, or for">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/service/boardroom-companions/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Boardroom Companionship | Velora Privé">
+<meta name="twitter:description" content="Composed company for business occasions where conversation, timing, and discretion matter. A tailored request can include a board dinner, conference day, or for">
 </head>
 
 <body class="archive tax-service term-boardroom-companions term-36 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">

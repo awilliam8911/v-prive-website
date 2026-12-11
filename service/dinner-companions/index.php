@@ -243,6 +243,14 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update">
+<link rel="canonical" href="/service/dinner-companions/">
+<meta property="og:title" content="Dinner Companionship | Velora Privé">
+<meta property="og:description" content="An elegant evening begins with the right conversation. Request company for a first-class restaurant, a celebration, or a relaxed dinner with room to enjoy the m">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/service/dinner-companions/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Dinner Companionship | Velora Privé">
+<meta name="twitter:description" content="An elegant evening begins with the right conversation. Request company for a first-class restaurant, a celebration, or a relaxed dinner with room to enjoy the m">
 </head>
 
 <body class="archive tax-service term-dinner-companions term-40 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">

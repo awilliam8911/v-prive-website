@@ -18,8 +18,8 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     }
     $directorySlugs = [];
     $directoryImages = [];
-    $featuredSlugs = [];
-    $featuredImages = [];
+    $vipSlugs = [];
+    $vipImages = [];
     $directoryAttributes = [];
     $sourceHashes = [];
     $directoryFile = $root . '/models/index.php';
@@ -64,18 +64,21 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     if (is_file($homepageFile)) {
         $homepageHtml = file_get_contents($homepageFile);
         if (is_string($homepageHtml)) {
+            // PHP head includes must not be interpreted as literal markup by the legacy VIP-card source parser.
+            $homepageMarkup = preg_replace('~<\\?php\\b.*?\\?>~s', '', $homepageHtml);
+            if (!is_string($homepageMarkup)) $homepageMarkup = $homepageHtml;
             $homepageDom = new DOMDocument('1.0', 'UTF-8');
             $homepagePrevious = libxml_use_internal_errors(true);
-            if ($homepageDom->loadHTML('<?xml encoding="utf-8" ?>' . $homepageHtml, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR)) {
+            if ($homepageDom->loadHTML('<?xml encoding="utf-8" ?>' . $homepageMarkup, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR)) {
                 $homepageXpath = new DOMXPath($homepageDom);
                 foreach ($homepageXpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," vip-model-card ")]') ?: [] as $card) {
                     foreach ($homepageXpath->query('.//a[@href]',$card) ?: [] as $featuredLink) {
                         $path = parse_url((string)$featuredLink->getAttribute('href'), PHP_URL_PATH);
                         if (!is_string($path) || !preg_match('~(?:^|/)model/([a-z0-9]+(?:-[a-z0-9]+)*)/?$~',$path,$match)) continue;
                         $cardSlug = $match[1];
-                        $featuredSlugs[$cardSlug] = true;
+                        $vipSlugs[$cardSlug] = true;
                         $image = $homepageXpath->query('.//img[@src]',$card)->item(0);
-                        if ($image && !isset($featuredImages[$cardSlug])) $featuredImages[$cardSlug] = ['src'=>(string)$image->getAttribute('src'),'alt'=>(string)$image->getAttribute('alt'),'base'=>$root];
+                        if ($image && !isset($vipImages[$cardSlug])) $vipImages[$cardSlug] = ['src'=>(string)$image->getAttribute('src'),'alt'=>(string)$image->getAttribute('alt'),'base'=>$root];
                         break;
                     }
                 }
@@ -94,7 +97,8 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     if (count($files) > 200) throw new RuntimeException('The profile source count exceeds the safety limit.');
     $result = ['source_pages'=>count($files),'profiles_created'=>0,'profiles_existing'=>0,'source_snapshots_saved'=>0,'media_created'=>0,'media_linked'=>0,'attributes_created'=>0,'skipped_images'=>0,'errors'=>[]];
     // Owner-requested synchronization is deliberately limited to these twelve model routes.
-    $synchronizeProfileSlugs = array_fill_keys(['angel','anna','chloe','ella','emily','emma','jenny','lizzy','monica','nicole','nina','tina'], true);
+    $vipOrder = ['angel'=>10,'anna'=>20,'chloe'=>30,'ella'=>40,'emily'=>50,'emma'=>60,'jenny'=>70,'lizzy'=>80,'monica'=>90,'nicole'=>100,'nina'=>110,'tina'=>120];
+    $synchronizeProfileSlugs = array_fill_keys(array_keys($vipOrder), true);
     foreach ($files as $file) {
         $slug = basename(dirname($file));
         if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
@@ -143,8 +147,8 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                 $profileId = (int)$findBySlug->fetchColumn();
             }
             if ($profileId < 1) {
-                $insert = $pdo->prepare("INSERT INTO profiles(profile_key,slug,display_name,biography,age_statement,availability,profile_status,is_featured,is_directory_visible,consent_confirmed) VALUES(:key,:slug,:name,:bio,NULL,'not_listed','legacy_review',:featured,:directory_visible,0)");
-                $insert->execute(['key'=>'legacy-' . $slug,'slug'=>$slug,'name'=>$name,'bio'=>$biography !== '' ? $biography : null,'featured'=>isset($featuredSlugs[$slug]) ? 1 : 0,'directory_visible'=>isset($directorySlugs[$slug]) ? 1 : 0]);
+                $insert = $pdo->prepare("INSERT INTO profiles(profile_key,slug,display_name,biography,age_statement,availability,profile_status,is_featured,is_vip,vip_sort_order,is_directory_visible,consent_confirmed) VALUES(:key,:slug,:name,:bio,NULL,'not_listed','legacy_review',:featured,:vip,:vip_sort,:directory_visible,0)");
+                $insert->execute(['key'=>'legacy-' . $slug,'slug'=>$slug,'name'=>$name,'bio'=>$biography !== '' ? $biography : null,'featured'=>0,'vip'=>isset($synchronizeProfileSlugs[$slug]) ? 1 : 0,'vip_sort'=>$vipOrder[$slug] ?? 0,'directory_visible'=>isset($directorySlugs[$slug]) ? 1 : 0]);
                 $profileId = (int)$pdo->lastInsertId();
                 $result['profiles_created']++;
             } else {
@@ -152,7 +156,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
             }
             if (isset($synchronizeProfileSlugs[$slug])) {
                 // Refresh only the twelve requested records; consent, age, availability and publication state remain unchanged.
-                $syncProfile = $pdo->prepare('UPDATE profiles SET display_name=:name, biography=:bio, is_featured=1 WHERE id=:id');
+                $syncProfile = $pdo->prepare('UPDATE profiles SET display_name=:name, biography=:bio WHERE id=:id');
                 $syncProfile->execute(['name'=>$name,'bio'=>$biography !== '' ? $biography : null,'id'=>$profileId]);
                 $pdo->prepare('DELETE FROM profile_media WHERE profile_id=:profile')->execute(['profile'=>$profileId]);
                 $pdo->prepare('DELETE FROM profile_source_media WHERE profile_id=:profile')->execute(['profile'=>$profileId]);
@@ -188,7 +192,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                 $imageNodes = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," gallery-image ")][@src]');
             }
             $imageEntries = [];
-            $cover = $featuredImages[$slug] ?? $directoryImages[$slug] ?? null;
+            $cover = isset($vipSlugs[$slug]) ? ($vipImages[$slug] ?? $directoryImages[$slug] ?? null) : ($directoryImages[$slug] ?? null);
             if (is_array($cover)) $imageEntries[] = $cover;
             foreach ($imageNodes ?: [] as $imageNode) $imageEntries[] = ['src'=>(string)$imageNode->getAttribute('src'),'alt'=>(string)$imageNode->getAttribute('alt'),'base'=>dirname($file)];
             $seenPaths = [];

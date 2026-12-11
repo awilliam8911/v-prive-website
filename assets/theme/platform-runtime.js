@@ -7,12 +7,46 @@
     return node;
   };
   const safePath = (value) => typeof value === 'string' && ((/^\/(?!\/)[A-Za-z0-9._!$&'()*+,;=:@%/?#-]+$/.test(value) && !value.includes('..') && !value.includes('//')) || (/^https:\/\/[A-Za-z0-9.-]+(?::\d+)?(?:\/[^\s]*)?$/.test(value) && !value.includes('\\')));
+  const mountProfileBadges = (card, profile, surface) => {
+    if (!card || !profile) return;
+    card.querySelectorAll('.velora-profile-badges[data-velora-dynamic-badges="true"]').forEach(node => node.remove());
+    const badges = Array.isArray(profile.badges) ? profile.badges.slice(0, 8) : [];
+    const selected = badges.filter(b => b && (surface === 'vip' ? b.show_on_vip : b.show_on_directory));
+    const images = badges.filter(b => b && b.show_on_image);
+    const symbols = { star: '★', crown: '♛', sparkle: '✦', heart: '♥', diamond: '◆' };
+    const makeList = (items, overlay) => {
+      if (!items.length) return null;
+      const list = h('span', 'velora-profile-badges' + (overlay ? ' velora-profile-badges--overlay' : ''));
+      list.dataset.veloraDynamicBadges = 'true';
+      list.setAttribute('aria-label', 'Profile highlights');
+      items.forEach(b => {
+        const label = String(b.label || '').trim();
+        if (!label) return;
+        const style = ['gold','burgundy','ink','ivory','sage','silver'].includes(b.style_key) ? b.style_key : 'gold';
+        const item = h('span', 'velora-profile-badge velora-profile-badge--' + style);
+        if (symbols[b.icon_key]) item.append(h('span', 'velora-profile-badge__icon', symbols[b.icon_key]));
+        item.append(document.createTextNode(label));
+        list.append(item);
+      });
+      return list.childNodes.length ? list : null;
+    };
+    const image = card.querySelector('img');
+    const imageHost = image && image.parentElement;
+    const overlay = makeList(images, true);
+    if (overlay && imageHost) {
+      imageHost.classList.add('velora-badge-photo');
+      imageHost.append(overlay);
+    }
+    const contentHost = card.querySelector('.wp-block-post-title') || card.querySelector('h3') || card;
+    const inline = makeList(selected, false);
+    if (inline && contentHost.parentElement) contentHost.parentElement.insertBefore(inline, contentHost.nextSibling);
+  };
   const loadScript = (src) => new Promise((resolve) => {
     const script = document.createElement('script');
     script.src = src; script.defer = true; script.onload = resolve; script.onerror = resolve;
     document.head.append(script);
   });
-  const style = document.createElement('link'); style.rel = 'stylesheet'; style.href = '/assets/theme/platform.css?v=20261210-business-identity'; document.head.append(style);
+  const style = document.createElement('link'); style.rel = 'stylesheet'; style.href = '/assets/theme/platform.css?v=20261211-profile-badges'; document.head.append(style);
   loadScript('/assets/theme/i18n.js');
   const analyticsConsent = () => { const match = document.cookie.match(/(?:^|; )velora_analytics_consent=(accepted|rejected)(?:;|$)/); return match ? match[1] : ''; };
   const setAnalyticsConsent = (value) => { document.cookie = 'velora_analytics_consent=' + value + '; Max-Age=15552000; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); };
@@ -72,30 +106,45 @@
             && /^\/profile-media\.php\?slug=[a-z0-9-]+&id=[1-9][0-9]*$/.test(profile.image)
             && profile.image.startsWith('/profile-media.php?slug=' + encodeURIComponent(profile.slug) + '&id=')
             && safePath(profile.image);
-          fetch('/profiles-data.php', { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' })
-            .then((response) => response.ok ? response.json() : Promise.reject(new Error('Profile catalogue unavailable')))
-            .then((directory) => {
+          const profileCataloguePromise = window.veloraProfilesPromise || (window.veloraProfilesPromise = fetch('/profiles-data.php', { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' }).then((response) => response.ok ? response.json() : Promise.reject(new Error('Profile catalogue unavailable'))));
+          profileCataloguePromise.then((directory) => {
               if (!directory || directory.managed !== true || !Array.isArray(directory.profiles)) {
                 throw new Error('Profile catalogue is not fully managed');
               }
               const safeProfiles = directory.profiles.filter(safeProfileImage);
-              const approvedVip = new Map(safeProfiles.filter((profile) => profile.featured).map((profile) => [profile.slug, profile]));
+              const vipProfiles = safeProfiles.filter((profile) => profile.vip)
+                .sort((a, b) => (Number(a.vip_sort_order) || 0) - (Number(b.vip_sort_order) || 0));
               const approvedDirectory = new Map(safeProfiles.filter((profile) => profile.directory_visible).map((profile) => [profile.slug, profile]));
 
               if (vipSection) {
+                const vipGrid = vipSection.querySelector('.vip-models-grid');
+                const vipTemplate = vipCards[0] ? vipCards[0].cloneNode(true) : null;
+                const vipBySlug = new Map();
                 vipCards.forEach((card) => {
                   const link = card.querySelector('a[href*="/model/"]');
                   const match = link && link.getAttribute('href').match(/^\/model\/([a-z0-9-]+)\/?$/);
-                  const profile = match ? approvedVip.get(match[1]) : null;
-                  if (!profile) { card.remove(); return; }
+                  if (match) vipBySlug.set(match[1], card);
+                });
+                const renderedVip = [];
+                vipProfiles.forEach((profile) => {
+                  let card = vipBySlug.get(profile.slug);
+                  if (card) card = card.cloneNode(true);
+                  else if (vipTemplate) card = vipTemplate.cloneNode(true);
+                  if (!card) return;
+                  const link = card.querySelector('a[href*="/model/"]');
+                  if (link) link.href = '/model/' + profile.slug + '/';
                   const image = card.querySelector('img');
                   if (image) { image.src = profile.image; image.alt = String(profile.alt || profile.name || 'Profile photograph'); }
                   const heading = card.querySelector('h3');
                   if (heading) heading.textContent = String(profile.name || heading.textContent);
+                  mountProfileBadges(card, profile, 'vip');
+                  renderedVip.push(card);
                 });
-                if (vipSection.querySelector('.vip-model-card')) {
+                if (vipGrid) vipGrid.replaceChildren(...renderedVip);
+                if (renderedVip.length) {
                   vipSection.removeAttribute('data-vip-gated');
                   vipSection.removeAttribute('style');
+                  vipSection.hidden = false;
                 } else {
                   vipSection.hidden = true;
                 }
@@ -123,6 +172,7 @@
                     if (headingLink) { headingLink.href = profileUrl; headingLink.textContent = String(profile.name || headingLink.textContent); }
                     else heading.textContent = String(profile.name || heading.textContent);
                   }
+                  mountProfileBadges(card, profile, 'directory');
                 });
                 if (featuredGrid.querySelector('li[data-profile-slug]')) modelsSection.hidden = false;
               }
@@ -197,7 +247,16 @@
         if (consentReject) consentReject.textContent = chromeI18n.consent_reject || consentReject.textContent;
       }
       const menus = Array.isArray(data.menus) ? data.menus : [];
-      const menuGroups = { primary: menus.filter((item) => item.menu_key === 'primary'), footer: menus.filter((item) => item.menu_key === 'footer') };
+      const menuFor = (key) => menus.filter((item) => item.menu_key === key && item.id);
+      const menuMeta = (key) => menus.find((item) => item.menu_key === key);
+      const footerColumnKeys = ['footer_column_1','footer_column_2','footer_column_3','footer_column_4'];
+      const menuGroups = {
+        primary: menuFor('primary'),
+        mobile: menuFor('primary_mobile'),
+        secondary: menuFor('header_secondary'),
+        footer: menuFor('footer'),
+        footerColumns: footerColumnKeys.map((key) => ({ key, name: String(menuMeta(key)?.menu_name || key.replaceAll('_',' ')), items: menuFor(key) })).filter((group) => group.items.length),
+      };
       const buildTree = (source, parentId, depth = 0, seen = new Set()) => {
         const list = h('ul', 'velora-menu-list');
         if (depth > 4) return list;
@@ -254,12 +313,23 @@
           if (headerConfig.brand_alt) logo.alt = String(headerConfig.brand_alt);
         }
         const oldNav = header.querySelector('.wp-block-navigation');
-        if (oldNav && menuGroups.primary.length) {
+        if (oldNav && (menuGroups.primary.length || menuGroups.mobile.length || menuGroups.secondary.length)) {
           const nav = h('nav', 'velora-site-navigation'); nav.setAttribute('aria-label', 'Primary navigation');
           const toggle = h('button', 'velora-site-navigation__toggle', chromeI18n.menu_label || 'Menu'); toggle.type = 'button'; toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-controls', 'velora-primary-menu');
           const panel = h('div', 'velora-site-navigation__panel'); panel.id = 'velora-primary-menu'; panel.hidden = true;
-          const primaryItems = menuGroups.primary.filter((item) => headerConfig.show_member_login !== false || item.url !== '/login/');
-          panel.append(buildTree(primaryItems, null));
+          const desktopSource = menuGroups.primary.length ? menuGroups.primary : menuGroups.mobile;
+          const mobileSource = menuGroups.mobile.length ? menuGroups.mobile : desktopSource;
+          const primaryItems = desktopSource.filter((item) => headerConfig.show_member_login !== false || item.url !== '/login/');
+          const mobileItems = mobileSource.filter((item) => headerConfig.show_member_login !== false || item.url !== '/login/');
+          const desktopList = buildTree(primaryItems, null); desktopList.classList.add('velora-menu-list--desktop');
+          const mobileList = buildTree(mobileItems, null); mobileList.classList.add('velora-menu-list--mobile');
+          panel.append(desktopList, mobileList);
+          if (menuGroups.secondary.length) {
+            const utility = h('div', 'velora-site-navigation__secondary');
+            utility.setAttribute('aria-label', 'Utility navigation');
+            utility.append(buildTree(menuGroups.secondary, null));
+            nav.append(utility);
+          }
           const memberAlreadyInMenu = primaryItems.some((item) => item.url === '/login/');
           const memberLink = headerConfig.show_member_login && !memberAlreadyInMenu ? h('a', 'velora-site-navigation__member', chromeI18n.member_login || 'Member Login') : null;
           if (memberLink) { memberLink.href = '/login/'; panel.append(memberLink); }
@@ -294,7 +364,24 @@
       if (footer) {
         const payment = footer.querySelector('.velora-payment-footer');
         const oldLinks = footer.querySelector('.velora-luxury-footer-links');
-        if (oldLinks && menuGroups.footer.length) oldLinks.replaceChildren(buildTree(menuGroups.footer, null));
+        if (oldLinks) {
+          if (menuGroups.footerColumns.length) {
+            const columns = h('div', 'velora-footer-columns');
+            menuGroups.footerColumns.forEach((group) => {
+              const section = h('section', 'velora-footer-columns__column');
+              section.append(h('h3', '', group.name), buildTree(group.items, null));
+              columns.append(section);
+            });
+            if (menuGroups.footer.length) {
+              const legacyColumn = h('section', 'velora-footer-columns__column velora-footer-columns__column--legacy');
+              legacyColumn.append(h('h3', '', 'Additional links'), buildTree(menuGroups.footer, null));
+              columns.append(legacyColumn);
+            }
+            oldLinks.replaceChildren(columns);
+          } else if (menuGroups.footer.length) {
+            oldLinks.replaceChildren(buildTree(menuGroups.footer, null));
+          }
+        }
         let brandPanel = footer.querySelector('.velora-managed-footer');
         if (!brandPanel) {
           brandPanel = h('section', 'velora-managed-footer'); brandPanel.setAttribute('aria-label', 'Velora Privé information');

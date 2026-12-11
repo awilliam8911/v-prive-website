@@ -3,8 +3,8 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name='robots' content='max-image-preview:large'>
-<title>Velora &#8211; Companionship Services</title>
+
+
 
 
 
@@ -285,7 +285,7 @@ width: 100% !important;
 
 
 
-<link rel="canonical" href="/">
+
 <style class="wp-fonts-local">
 @font-face{font-family:Oranienbaum;font-style:normal;font-weight:400;font-display:fallback;src:url('assets/theme/assets/fonts/oranienbaum/oranienbaum-400-normal.woff2') format('woff2');}
 @font-face{font-family:"PT Sans";font-style:normal;font-weight:400;font-display:fallback;src:url('assets/theme/assets/fonts/pt-sans/pt-sans-400-normal.woff2') format('woff2');}
@@ -296,6 +296,18 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261207-services-final">
+
+
+
+
+
+
+
+
+
+
+
+<?php require_once __DIR__ . '/includes/static-seo-head.php'; echo velora_static_seo_head('','Velora Privé — Discreet Companionship & Curated Experiences','Discover discreet, bespoke companionship and curated lifestyle experiences with Velora Privé. Explore our profiles, services and private booking enquiries.','/'); ?>
 </head>
 
 <body class="home wp-singular page-template-default page page-id-2628 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">
@@ -775,5 +787,5 @@ width: 100% !important;
 
 		
 		
-		<script src="/assets/theme/site.js?v=20261207-language-widget" defer></script><script src="/assets/theme/velora-features.js" defer></script><script src="/assets/theme/locations.js?v=20261207-country-flags" defer></script></body>
+		<script src="/assets/theme/site.js?v=20261211-profile-badges" defer></script><script src="/assets/theme/platform-runtime.js?v=20261211-vip-badges" defer></script><script src="/assets/theme/velora-features.js" defer></script><script src="/assets/theme/locations.js?v=20261207-country-flags" defer></script></body>
 </html>

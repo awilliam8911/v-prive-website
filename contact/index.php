@@ -3,8 +3,8 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name='robots' content='max-image-preview:large'>
-<title>Book &amp; Contact &#8211; Velora</title>
+
+
 
 
 
@@ -185,7 +185,7 @@ width: 100% !important;
 
 
 
-<link rel="canonical" href="/contact/">
+
 <style class="wp-fonts-local">
 @font-face{font-family:Oranienbaum;font-style:normal;font-weight:400;font-display:fallback;src:url('../assets/theme/assets/fonts/oranienbaum/oranienbaum-400-normal.woff2') format('woff2');}
 @font-face{font-family:"PT Sans";font-style:normal;font-weight:400;font-display:fallback;src:url('../assets/theme/assets/fonts/pt-sans/pt-sans-400-normal.woff2') format('woff2');}
@@ -196,7 +196,15 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update">
-</head>
+
+
+
+
+
+
+
+
+<?php require_once dirname(__DIR__) . '/includes/static-seo-head.php'; echo velora_static_seo_head('contact','Contact Velora Privé | Private Enquiries','Contact Velora Privé for private enquiries, service information and booking assistance. Do not send payment card details or sensitive documents through the contact form.','/contact/'); ?></head>
 
 <body class="wp-singular page-template-default page page-id-2764 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">
 

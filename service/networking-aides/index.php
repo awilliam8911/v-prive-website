@@ -243,6 +243,14 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update">
+<link rel="canonical" href="/service/networking-aides/">
+<meta property="og:title" content="Networking Companionship | Velora Privé">
+<meta property="og:description" content="Confident, conversation-led company for receptions and professional gatherings. We help make the social side of an event feel more comfortable and considered.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/service/networking-aides/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Networking Companionship | Velora Privé">
+<meta name="twitter:description" content="Confident, conversation-led company for receptions and professional gatherings. We help make the social side of an event feel more comfortable and considered.">
 </head>
 
 <body class="archive tax-service term-networking-aides term-38 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">

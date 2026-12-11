@@ -183,6 +183,30 @@ function velora_admin_require(string $permission): array {
     return $user;
 }
 
+function velora_admin_require_any(array $permissions): array {
+    $user = velora_admin_current();
+    if (!$user) {
+        header('Location: /admin/login.php', true, 303);
+        exit;
+    }
+    if (!empty($user['must_change_password']) && basename((string)($_SERVER['SCRIPT_NAME'] ?? '')) !== 'change-password.php') {
+        header('Location: /admin/change-password.php', true, 303);
+        exit;
+    }
+    $allowed = [];
+    foreach ($permissions as $permission) {
+        if (!is_string($permission) || $permission === '') continue;
+        if (velora_admin_can($permission)) $allowed[] = $permission;
+    }
+    if (!$allowed) {
+        $target = implode('|', array_filter($permissions, 'is_string'));
+        try { velora_admin_audit((int)$user['id'], 'auth.permission_denied', 'permission_any', $target, 'denied'); } catch (Throwable $e) { error_log('Permission denial audit failed: '.$e->getMessage()); }
+        http_response_code(403);
+        exit('Forbidden');
+    }
+    return $user;
+}
+
 function velora_admin_logout(): void {
     velora_admin_session_start();
     $hash = hash('sha256', session_id());

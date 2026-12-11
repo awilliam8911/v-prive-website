@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/includes/database.php';
 require_once __DIR__ . '/includes/seo-meta.php';
+require_once __DIR__ . '/includes/profile-badges.php';
 $slug = strtolower(trim((string)($_GET['slug'] ?? '')));
 if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) { http_response_code(404); exit('Not found'); }
 $root = __DIR__;
@@ -62,7 +63,7 @@ if (!class_exists(DOMDocument::class) || !class_exists(DOMXPath::class)) {
 $mediaQuery = $pdo->prepare("SELECT m.id,m.storage_name,m.alt_text FROM profile_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.profile_id=:id AND m.visibility='public' AND m.media_status='active' ORDER BY pm.is_primary DESC,pm.sort_order ASC,m.id ASC");
 $mediaQuery->execute(['id'=>(int)$profile['id']]);
 $media = $mediaQuery->fetchAll(PDO::FETCH_ASSOC);
-$attributeQuery = $pdo->prepare('SELECT attribute_key,attribute_value,is_excluded FROM profile_attributes WHERE profile_id=:id ORDER BY sort_order,id');
+$attributeQuery = $pdo->prepare("SELECT attribute_key,attribute_value,is_excluded FROM profile_attributes WHERE profile_id=:id AND attribute_key<>'badge' ORDER BY sort_order,id");
 $attributeQuery->execute(['id'=>(int)$profile['id']]);
 $profileAttributes = []; $profileAttributeKeysSeen = [];
 foreach ($attributeQuery->fetchAll(PDO::FETCH_ASSOC) as $attribute) { $key=(string)$attribute['attribute_key']; $profileAttributeKeysSeen[$key]=true; if (!(int)$attribute['is_excluded']) $profileAttributes[$key][]=(string)$attribute['attribute_value']; }
@@ -84,6 +85,12 @@ if ($title) $title->textContent = $name . ' – Velora Privé';
 $headings = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," wp-block-post-title ")]');
 if (!$headings || $headings->length === 0) $headings = $xpath->query('//main//h1');
 if ($headings) foreach ($headings as $heading) $heading->textContent = $name;
+$profileBadges = velora_profile_badges($pdo, (int)$profile['id'], 'profile');
+$imageBadges = velora_profile_badges($pdo, (int)$profile['id'], 'image');
+if ($headings && $headings->length > 0) {
+    $badgeNode = velora_profile_badges_dom($dom, $profileBadges);
+    if ($badgeNode) $headings->item(0)->parentNode?->insertBefore($badgeNode, $headings->item(0)->nextSibling);
+}
 $bioNode = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," entry-content ")]')->item(0);
 if ($bioNode) {
     while ($bioNode->firstChild) $bioNode->removeChild($bioNode->firstChild);
@@ -191,7 +198,7 @@ if (!$hasOwnSource) {
             $copy->appendChild($paragraph);
         }
         $article->appendChild($copy);
-        $factKeys = ['location','age','height','weight','gender','eyes','hair','language','service','nationality','badge'];
+        $factKeys = ['location','age','height','weight','gender','eyes','hair','language','service','nationality'];
         $facts = $dom->createElement('section');
         $facts->setAttribute('class','velora-managed-profile-details');
         foreach ($factKeys as $factKey) {
@@ -278,6 +285,16 @@ if ($validMedia && $hasOwnSource) {
         }
     }
 }
+
+if ($imageBadges) {
+    foreach ($xpath->query('//img[contains(@src,"profile-media.php?slug=")]') ?: [] as $profilePhoto) {
+        $photoSurface = $profilePhoto instanceof DOMElement ? $profilePhoto->parentNode : null;
+        if (!$photoSurface instanceof DOMElement || $xpath->query('.//*[contains(concat(" ",normalize-space(@class)," ")," velora-profile-badges--overlay ")]', $photoSurface)->length > 0) continue;
+        $photoSurface->setAttribute('class', trim($photoSurface->getAttribute('class') . ' velora-badge-photo'));
+        $overlay = velora_profile_badges_dom($dom, $imageBadges, 'velora-profile-badges--overlay');
+        if ($overlay) $photoSurface->appendChild($overlay);
+    }
+}
 // Do not leave any legacy image URL in the rendered profile HTML; every profile image must use the gated handler.
 foreach ($xpath->query('//img[@src]') ?: [] as $imageNode) {
     $imageSource = (string)$imageNode->getAttribute('src');
@@ -305,6 +322,7 @@ $profileSeo = [
 ];
 $profileSeo = array_merge($profileSeo, velora_seo_route_overrides($pdo, 'model/' . $slug));
 velora_seo_apply_document($dom, $profileSeo);
+velora_profile_badges_ensure_css($dom);
 
 header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
