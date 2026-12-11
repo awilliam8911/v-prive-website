@@ -83,6 +83,8 @@ jobs:
         run: php tests/bootstrap-test.php
       - name: Run Apache routing and protected-path regression tests
         run: php tests/htaccess-routing-test.php
+      - name: Run CSP report-only privacy regression tests
+        run: php tests/csp-report-only-test.php
 
       - name: Run environment configuration regression tests
         run: php tests/environment-config-test.php
