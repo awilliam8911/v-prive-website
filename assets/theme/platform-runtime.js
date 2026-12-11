@@ -46,7 +46,7 @@
     script.src = src; script.defer = true; script.onload = resolve; script.onerror = resolve;
     document.head.append(script);
   });
-  const style = document.createElement('link'); style.rel = 'stylesheet'; style.href = '/assets/theme/platform.css?v=20261211-profile-badges'; document.head.append(style);
+  const style = document.createElement('link'); style.rel = 'stylesheet'; style.href = '/assets/theme/platform.css?v=20261211-header-nav-fix'; document.head.append(style);
   loadScript('/assets/theme/i18n.js');
   const analyticsConsent = () => { const match = document.cookie.match(/(?:^|; )velora_analytics_consent=(accepted|rejected)(?:;|$)/); return match ? match[1] : ''; };
   const setAnalyticsConsent = (value) => { document.cookie = 'velora_analytics_consent=' + value + '; Max-Age=15552000; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); };
@@ -315,15 +315,17 @@
         const oldNav = header.querySelector('.wp-block-navigation');
         if (oldNav && (menuGroups.primary.length || menuGroups.mobile.length || menuGroups.secondary.length)) {
           const nav = h('nav', 'velora-site-navigation'); nav.setAttribute('aria-label', 'Primary navigation');
-          const toggle = h('button', 'velora-site-navigation__toggle', chromeI18n.menu_label || 'Menu'); toggle.type = 'button'; toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-controls', 'velora-primary-menu');
-          const panel = h('div', 'velora-site-navigation__panel'); panel.id = 'velora-primary-menu'; panel.hidden = true;
+          const makeMenuIcon = () => { const icon = h('span', 'velora-menu-icon'); icon.setAttribute('aria-hidden', 'true'); icon.append(h('span'), h('span'), h('span')); return icon; };
+          const toggle = h('button', 'velora-site-navigation__toggle'); toggle.type = 'button'; toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-controls', 'velora-primary-menu'); toggle.setAttribute('aria-label', chromeI18n.menu_label || 'Open menu'); toggle.append(makeMenuIcon(), h('span', 'velora-menu-label', chromeI18n.menu_label || 'Menu'));
+          const panel = h('div', 'velora-site-navigation__panel'); panel.id = 'velora-primary-menu'; panel.hidden = window.matchMedia('(max-width: 900px)').matches;
+          const closeButton = h('button', 'velora-site-navigation__close'); closeButton.type = 'button'; closeButton.setAttribute('aria-label', chromeI18n.close_label || 'Close menu'); closeButton.append(makeMenuIcon(), h('span', '', chromeI18n.close_label || 'Close'));
           const desktopSource = menuGroups.primary.length ? menuGroups.primary : menuGroups.mobile;
           const mobileSource = menuGroups.mobile.length ? menuGroups.mobile : desktopSource;
           const primaryItems = desktopSource.filter((item) => headerConfig.show_member_login !== false || item.url !== '/login/');
           const mobileItems = mobileSource.filter((item) => headerConfig.show_member_login !== false || item.url !== '/login/');
           const desktopList = buildTree(primaryItems, null); desktopList.classList.add('velora-menu-list--desktop');
           const mobileList = buildTree(mobileItems, null); mobileList.classList.add('velora-menu-list--mobile');
-          panel.append(desktopList, mobileList);
+          panel.append(closeButton, desktopList, mobileList);
           if (menuGroups.secondary.length) {
             const utility = h('div', 'velora-site-navigation__secondary');
             utility.setAttribute('aria-label', 'Utility navigation');
@@ -336,12 +338,18 @@
           const ctaLabel = String(chromeI18n.cta_label || headerConfig.cta_label || 'Make an Enquiry');
           const ctaUrl = safePath(headerConfig.cta_url) ? headerConfig.cta_url : '/contact/';
           const cta = h('a', 'velora-site-navigation__cta', ctaLabel); cta.href = ctaUrl; panel.append(cta);
+          const closeMenu = () => { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-label', chromeI18n.menu_label || 'Open menu'); toggle.classList.remove('is-open'); document.body.classList.remove('velora-nav-open'); };
+          const openMenu = () => { panel.hidden = false; toggle.setAttribute('aria-expanded', 'true'); toggle.setAttribute('aria-label', chromeI18n.close_label || 'Close menu'); toggle.classList.add('is-open'); document.body.classList.add('velora-nav-open'); closeButton.focus(); };
           nav.append(toggle, panel);
-          toggle.addEventListener('click', () => { const open = toggle.getAttribute('aria-expanded') !== 'true'; toggle.setAttribute('aria-expanded', String(open)); panel.hidden = !open; document.body.classList.toggle('velora-nav-open', open); if (open) { panel.querySelector('a,summary')?.focus(); } });
-          nav.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); document.body.classList.remove('velora-nav-open'); toggle.focus(); return; } if (event.key === 'Tab' && !panel.hidden) { const focusable = [...panel.querySelectorAll('a[href],button:not([disabled]),summary')]; if (!focusable.length) return; const first = focusable[0], last = focusable[focusable.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } } });
-          panel.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => { if (window.matchMedia('(max-width: 900px)').matches) { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); document.body.classList.remove('velora-nav-open'); } }));
+          toggle.addEventListener('click', () => { if (toggle.getAttribute('aria-expanded') === 'true') closeMenu(); else openMenu(); });
+          closeButton.addEventListener('click', () => { closeMenu(); toggle.focus(); });
+          nav.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden && window.matchMedia('(max-width: 900px)').matches) { event.preventDefault(); closeMenu(); toggle.focus(); return; } if (event.key === 'Tab' && !panel.hidden && window.matchMedia('(max-width: 900px)').matches) { const focusable = [...panel.querySelectorAll('a[href],button:not([disabled]),summary')].filter((item) => !item.hidden); if (!focusable.length) return; const first = focusable[0], last = focusable[focusable.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } } });
+          panel.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => { if (window.matchMedia('(max-width: 900px)').matches) closeMenu(); }));
+          window.addEventListener('resize', () => { if (!window.matchMedia('(max-width: 900px)').matches) { panel.hidden = false; closeMenu(); } else if (toggle.getAttribute('aria-expanded') !== 'true') { panel.hidden = true; } });
           oldNav.replaceWith(nav);
-          const headerBar = nav.closest('.wp-block-group');
+          let headerBar = nav.parentElement;
+          while (headerBar && headerBar !== header && !(headerBar.classList.contains('wp-block-group') && headerBar.querySelector('.wp-block-site-title') && headerBar.contains(nav))) headerBar = headerBar.parentElement;
+          if (!headerBar) headerBar = nav.closest('.wp-block-group');
           if (headerBar) {
             headerBar.classList.add('velora-header-bar');
             if (headerConfig.sticky) headerBar.classList.add('velora-header-bar--sticky');
