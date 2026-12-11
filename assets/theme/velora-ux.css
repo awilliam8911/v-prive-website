@@ -104,3 +104,30 @@ body{font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothin
 }
 .site-header-hero .velora-motion-toggle:hover{background:rgba(198,168,120,.94);color:#171615}
 .wp-block-query .wp-block-post-template>li[hidden]{display:none!important}
+
+
+/* Scroll-led polish: restrained reveal, clear progress and a discreet return control. */
+html { scroll-behavior:smooth; scroll-padding-top:6rem; }
+.velora-scroll-progress { position:fixed; inset:0 auto auto 0; z-index:20000; width:100%; height:3px; pointer-events:none; background:transparent; }
+.velora-scroll-progress__bar { display:block; width:100%; height:100%; transform:scaleX(0); transform-origin:left center; background:linear-gradient(90deg,#9e7d4b,#e3c991); will-change:transform; }
+.velora-back-to-top {
+  position:fixed; right:clamp(1rem,2.5vw,2rem); bottom:calc(1rem + env(safe-area-inset-bottom));
+  z-index:1500; display:grid; place-items:center; width:46px; height:46px;
+  border:1px solid var(--velora-line,rgba(198,168,120,.45)); border-radius:50%;
+  background:rgba(20,19,17,.88); color:#f8f3e9; box-shadow:0 12px 30px rgba(0,0,0,.2);
+  opacity:0; visibility:hidden; transform:translateY(10px);
+  transition:opacity .25s ease,visibility .25s ease,transform .25s ease,background .2s ease;
+  cursor:pointer; backdrop-filter:blur(12px);
+}
+.velora-back-to-top.is-visible { opacity:1; visibility:visible; transform:translateY(0); }
+.velora-back-to-top:hover { background:#b99a67; color:#171513; }
+.velora-back-to-top svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.velora-reveal { opacity:0; transform:translate3d(0,24px,0); transition:opacity .7s var(--velora-motion),transform .7s var(--velora-motion); transition-delay:var(--velora-reveal-delay,0ms); }
+.velora-reveal.is-visible { opacity:1; transform:translate3d(0,0,0); }
+.velora-header-bar--sticky { transition:box-shadow .3s ease,background-color .3s ease,border-color .3s ease; }
+.velora-header-bar--sticky.is-scrolled { box-shadow:0 10px 34px rgba(0,0,0,.18); }
+@media(prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto!important; }
+  .velora-reveal,.velora-reveal.is-visible { opacity:1!important;transform:none!important;transition:none!important; }
+  .velora-back-to-top { transition:none!important; }
+}
