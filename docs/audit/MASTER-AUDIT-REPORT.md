@@ -1,6 +1,6 @@
 # Velora Privé — Master Audit and Remediation Report
 
- > **Current audit supersedes earlier snapshots below:** 10 December 2026, merged main commit `f958f1331d433c84155d5bbb0ac9a1857f66dac1` (PR #14). Historical sections retain their original dates and branch context. Current authoritative implementation gaps and release blockers are recorded in `docs/audit/SUPER-ADMIN-BLUEPRINT-STATUS.md`, `docs/audit/FINAL-VERIFICATION.md`, `docs/security/SECURITY-AUDIT.md` and `docs/PLATFORM-OPERATIONS.md`. Migrations 021–029 add outbound webhooks, encrypted remote backups, optional ClamAV, booking capacity, SEO crawling, central MFA, dual approvals, localized CMS routes and safeguarding expiry/withdrawal automation. Main CI run 48461454972 passed on PHP 8.3–8.6. Source checks do not establish HostSailor acceptance.
+ > **Historical master audit.** The findings and branch context below predate the December 2026 architecture and ZIP-backed reviews. Current repository inventory, PR disposition and source acceptance findings are maintained in `docs/audit/PHASE-04-FORENSIC-INVENTORY.md` and `docs/audit/PHASE-05-ZIP-BACKED-FILE-AUDIT.md`; current security controls are in `docs/security/SECURITY-AUDIT.md`, and deployment gates are in `docs/RELEASE-CHECKLIST.md`. Current main baseline: `d92787cf44276388968f8afbb78b8caad8b68e7c` (PR #34). Historical sections below are retained for traceability and must not be treated as current status.
 
 
 **Working branch:** `audit/remediation`  
