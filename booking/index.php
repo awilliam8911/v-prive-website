@@ -1,13 +1,13 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>Request a Booking | Velora Privé</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/assets/theme/site.css?v=20261207-language-widget"><link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update"><script src="/assets/theme/velora-features.js" defer></script><meta name="description" content="Enquiries &amp; availability">
-<link rel="canonical" href="/booking/">
-<meta property="og:title" content="Request a Booking | Velora Privé">
-<meta property="og:description" content="Enquiries &amp; availability">
-<meta property="og:type" content="website">
-<meta property="og:url" content="/booking/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Request a Booking | Velora Privé">
-<meta name="twitter:description" content="Enquiries &amp; availability">
-</head><body class="page page-template-default wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child"><a class="skip-link screen-reader-text" id="wp-skip-link" href="#wp--skip-link--target">Skip to content</a><div class="wp-site-blocks"><header class="wp-block-template-part">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/assets/theme/site.css?v=20261207-language-widget"><link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update"><script src="/assets/theme/velora-features.js" defer></script>
+
+
+
+
+
+
+
+
+<?php require_once dirname(__DIR__) . '/includes/static-seo-head.php'; echo velora_static_seo_head('booking','Request a Booking | Velora Privé','Send a private booking enquiry to Velora Privé. Share your preferred service, date and profile; every request is reviewed before confirmation.','/booking/'); ?></head><body class="page page-template-default wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child"><a class="skip-link screen-reader-text" id="wp-skip-link" href="#wp--skip-link--target">Skip to content</a><div class="wp-site-blocks"><header class="wp-block-template-part">
 <div class="wp-block-group alignfull has-accent-2-background-color has-background has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="padding-top:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--40)">
 	
 	<div class="wp-block-group alignwide has-base-color has-text-color is-content-justification-space-between is-layout-flex wp-container-core-group-is-layout-1d0a7695 wp-block-group-is-layout-flex">
