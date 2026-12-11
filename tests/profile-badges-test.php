@@ -18,6 +18,7 @@ $checks=[
  [$migration,'CREATE TABLE IF NOT EXISTS profile_badge_revisions','badge revision history'],
  [$migration,"WHERE r.role_key='super_admin'",'Super Admin-only default permission grant'],
  [$migration,"ENUM('editorial','promotional')",'non-verification badge taxonomy'],
+ [$migration,'SHA2(LOWER(TRIM(attribute_value)),256)','non-destructive legacy badge reconciliation'],
  [$admin,"velora_admin_require('profiles.badges.manage')",'permission-gated badge manager'],
  [$admin,'velora_admin_check_csrf','CSRF protection'],
  [$admin,'velora_admin_audit','badge audit events'],
