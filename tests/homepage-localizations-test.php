@@ -6,12 +6,15 @@ $migration=$read('database/migrations/037_homepage_translation_workflow.sql');
 $admin=$read('admin/homepage-localizations.php');
 $public=$read('site-structure-data.php');
 $builder=$read('admin/site-builder.php');
+$auth=$read('includes/admin-auth.php');
 $dashboard=$read('admin/index.php');
 $checks=[
  [$migration,'translation_status ENUM','translation lifecycle state'],
  [$migration,'homepage_translation_revisions','translation revision history'],
  [$migration,"r.role_key='super_admin'",'Super Admin permissions'],
- [$admin,"velora_admin_require('homepage.translations.manage')",'permission-gated translation editor'],
+ [$admin,"velora_admin_require_any(['homepage.translations.manage','homepage.translations.review','homepage.translations.publish'])",'independent reviewer/publisher page access'],
+ [$admin,"velora_admin_can('homepage.translations.manage')",'editor permission checked on save and submit'],
+ [$auth,'function velora_admin_require_any','shared alternative-permission guard'],
  [$admin,'velora_admin_check_csrf','CSRF validation'],
  [$admin,'velora_mfa_enabled','MFA-protected review and publish'],
  [$admin,'updated_by','author independence'],
