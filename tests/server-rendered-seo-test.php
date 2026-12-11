@@ -8,6 +8,10 @@ $read = static function (string $path) use ($root): string {
     return $content;
 };
 
+$staticHelper = $read('includes/static-seo-head.php');
+foreach (['velora_static_seo_head','velora_seo_route_overrides','velora_app_url()','noindex,nofollow','og:image','twitter:image'] as $needle) {
+    if (!str_contains($staticHelper, $needle)) throw new RuntimeException('Static route SEO helper is missing ' . $needle);
+}
 $helper = $read('includes/seo-meta.php');
 foreach (['velora_seo_plain_text', 'velora_seo_route_overrides', 'velora_seo_apply_document', 'og:description', 'twitter:card', "p.status='published'", 'l.is_default=1'] as $needle) {
     if (!str_contains($helper, $needle)) throw new RuntimeException('Server-rendered SEO helper is missing ' . $needle);
@@ -59,7 +63,11 @@ foreach($serviceSlugs as $slug)$routes[]='service/'.$slug.'/index.php';
 foreach($languageSlugs as $slug)$routes[]='language/'.$slug.'/index.php';
 foreach($routes as $route){
     $source=$read($route);
-    if(str_contains($source,'<?php'))throw new RuntimeException('Static public route must remain non-executable HTML: '.$route);
+    if (str_contains($source, 'velora_static_seo_head(')) {
+        if (!str_contains($source, 'includes/static-seo-head.php')) throw new RuntimeException('Static SEO route must load the shared safe renderer: ' . $route);
+        continue;
+    }
+    if(str_contains($source,'<?php'))throw new RuntimeException('Unreviewed PHP must not be introduced into a static public route: '.$route);
     foreach([
         'description'=>'~<meta\\b(?=[^>]*\\bname="description")~i',
         'canonical'=>'~<link\\b(?=[^>]*\\brel="canonical")~i',
@@ -69,6 +77,15 @@ foreach($routes as $route){
         'twitter card'=>'~<meta\\b(?=[^>]*\\bname="twitter:card")~i',
     ] as $label=>$pattern)if(!preg_match($pattern,$source))throw new RuntimeException('Static public route lacks '.$label.' metadata: '.$route);
 }
+require_once $root . '/includes/static-seo-head.php';
+$previousEnvironment = getenv('VELORA_APP_ENV');
+putenv('VELORA_APP_ENV=staging');
+$staticHead = velora_static_seo_head('booking', 'Booking | Velora Privé', 'Submit a private booking enquiry.', '/booking/');
+if (!str_contains($staticHead, 'noindex,nofollow') || !str_contains($staticHead, 'rel="canonical"')
+    || !str_contains($staticHead, 'property="og:image"') || !str_contains($staticHead, 'name="twitter:image"')) {
+    throw new RuntimeException('Static SEO helper must emit complete social metadata and keep staging noindex.');
+}
+if ($previousEnvironment === false) putenv('VELORA_APP_ENV'); else putenv('VELORA_APP_ENV=' . $previousEnvironment);
 $login=$read('login/index.php');
 if(!preg_match('~<meta\\b(?=[^>]*\\bname="robots")[^>]*content="noindex,nofollow"~i',$login))throw new RuntimeException('Member login route must remain noindex.');
 if(count($modelSlugs)!==35||count($serviceSlugs)!==10||count($languageSlugs)!==26)throw new RuntimeException('SEO route coverage inventory has changed; review all route families.');
