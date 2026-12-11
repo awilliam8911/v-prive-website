@@ -2,6 +2,12 @@
 
 A PHP-rendered public website with vanilla JavaScript and a MySQL/MariaDB-backed administration area. Public directory routes use PHP entry files and clean extensionless URLs; see `docs/ROUTE-MIGRATION.md`. It requires no WordPress, frontend framework, Node.js build, Docker or Redis. It is designed for Apache/cPanel shared hosting; PHP 8.5+ is recommended; CI checks supported PHP 8.3, 8.4, 8.5 and 8.6. PHP 8.1 is end-of-life and must not be used for production.
 
+## Homepage translations and navigation locations
+
+Migration 037 adds a reviewed homepage-section translation workflow at `/admin/homepage-localizations.php`. Non-default language copy is saved as a revisioned draft, submitted for review, independently approved with MFA and separately published with MFA. Public homepage responses use published translations only and fall back to the published default-language text. A translation cannot publish its underlying homepage section or bypass that section's own schedule.
+
+Migration 038 adds a separate mobile primary menu, a header utility menu and four footer-column menus. The existing primary and footer menus remain the desktop/default fallbacks. Manage the locations in `/admin/site-builder.php`; the responsive public renderer only replaces the original footer navigation when at least one custom footer column contains visible links.
+
 ## Super Admin model badges
 
 Open **Control Centre → Model Badges** (`/admin/profile-badges.php`) to create reusable editorial or promotional labels and assign them to individual profiles. Each badge has a controlled colour/icon, independent visibility on the model photograph, individual profile, VIP homepage and public directory, ordering and optional UTC publication window. Profile create/edit screens link directly to badge assignment. Badge definitions are revisioned and every assignment or change is audited. Existing `profile_attributes.badge` values are copied into the new library by migration 036 without deleting their source rows.
