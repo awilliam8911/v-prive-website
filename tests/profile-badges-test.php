@@ -31,6 +31,8 @@ $checks=[
  [$admin,"\$action==='rollback'","revision rollback action"],
  [$admin,"\$action==='restore'","archived badge restore action"],
  [$admin,'profile_badges_record_revision','revision snapshots for status changes'],
+ [$admin,'trusted|approved','server-side trust claim rejection'],
+ [$migration,"NOT LIKE '%trusted%'",'legacy trust claims excluded from import'],
  [$admin,'Public badges cannot claim identity','server-side safeguarding-claim rejection'],
  [$migration,"NOT LIKE '%verif%'",'legacy verification claims excluded from import'],
  [$admin,'Revision history','revision history UI'],
