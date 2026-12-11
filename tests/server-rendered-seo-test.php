@@ -12,12 +12,14 @@ $helper = $read('includes/seo-meta.php');
 foreach (['velora_seo_plain_text', 'velora_seo_route_overrides', 'velora_seo_apply_document', 'og:description', 'twitter:card', "p.status='published'", 'l.is_default=1'] as $needle) {
     if (!str_contains($helper, $needle)) throw new RuntimeException('Server-rendered SEO helper is missing ' . $needle);
 }
-foreach (['profile-view.php', 'service-view.php', 'cms-page-view.php'] as $route) {
+foreach (['profile-view.php', 'service-view.php'] as $route) {
     $source = $read($route);
     foreach (['includes/seo-meta.php', 'velora_seo_route_overrides', 'velora_seo_apply_document', 'canonical_url', 'description'] as $needle) {
         if (!str_contains($source, $needle)) throw new RuntimeException($route . ' does not apply server-rendered SEO metadata: ' . $needle);
     }
 }
+$cmsRoute=$read('cms-page-view.php');
+foreach(['includes/seo-meta.php','velora_seo_apply_document','canonical_url','description','hreflang','data-cms-rendered'] as $needle)if(!str_contains($cmsRoute,$needle))throw new RuntimeException('CMS page route does not apply server-rendered SEO metadata: '.$needle);
 if (!class_exists(DOMDocument::class) || !class_exists(DOMXPath::class)) {
     throw new RuntimeException('The DOM extension is required for server-rendered SEO tests.');
 }
