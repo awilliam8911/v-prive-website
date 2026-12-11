@@ -2,6 +2,7 @@
 -- Countries are available for enquiry; service/booking availability is still confirmed per request.
 INSERT IGNORE INTO countries (iso2,name,region,availability,featured,status) VALUES
 ('AQ','Antarctica','Antarctica','requires_confirmation',0,'published'),
+('RE','Réunion','Africa','requires_confirmation',0,'published'),
 ('BV','Bouvet Island','Antarctica','requires_confirmation',0,'published'),
 ('CC','Cocos (Keeling) Islands','Asia','requires_confirmation',0,'published'),
 ('CX','Christmas Island','Asia','requires_confirmation',0,'published'),
