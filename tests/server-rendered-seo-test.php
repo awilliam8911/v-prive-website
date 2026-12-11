@@ -57,15 +57,15 @@ foreach($routes as $route){
     $source=$read($route);
     if(str_contains($source,'<?php'))throw new RuntimeException('Static public route must remain non-executable HTML: '.$route);
     foreach([
-        'description'=>'~<meta\\b(?=[^>]*\\bname=["\\']description["\\'])~i',
-        'canonical'=>'~<link\\b(?=[^>]*\\brel=["\\']canonical["\\'])~i',
-        'og title'=>'~<meta\\b(?=[^>]*\\bproperty=["\\']og:title["\\'])~i',
-        'og description'=>'~<meta\\b(?=[^>]*\\bproperty=["\\']og:description["\\'])~i',
-        'og url'=>'~<meta\\b(?=[^>]*\\bproperty=["\\']og:url["\\'])~i',
-        'twitter card'=>'~<meta\\b(?=[^>]*\\bname=["\\']twitter:card["\\'])~i',
+        'description'=>'~<meta\\b(?=[^>]*\\bname="description")~i',
+        'canonical'=>'~<link\\b(?=[^>]*\\brel="canonical")~i',
+        'og title'=>'~<meta\\b(?=[^>]*\\bproperty="og:title")~i',
+        'og description'=>'~<meta\\b(?=[^>]*\\bproperty="og:description")~i',
+        'og url'=>'~<meta\\b(?=[^>]*\\bproperty="og:url")~i',
+        'twitter card'=>'~<meta\\b(?=[^>]*\\bname="twitter:card")~i',
     ] as $label=>$pattern)if(!preg_match($pattern,$source))throw new RuntimeException('Static public route lacks '.$label.' metadata: '.$route);
 }
 $login=$read('login/index.php');
-if(!preg_match('~<meta\\b(?=[^>]*\\bname=["\\']robots["\\'])[^>]*content=["\\']noindex,nofollow["\\']~i',$login))throw new RuntimeException('Member login route must remain noindex.');
+if(!preg_match('~<meta\\b(?=[^>]*\\bname="robots")[^>]*content="noindex,nofollow"~i',$login))throw new RuntimeException('Member login route must remain noindex.');
 if(count($modelSlugs)!==35||count($serviceSlugs)!==10||count($languageSlugs)!==26)throw new RuntimeException('SEO route coverage inventory has changed; review all route families.');
 echo "Server-rendered profile/service SEO metadata and DOM regression tests passed.", PHP_EOL;
