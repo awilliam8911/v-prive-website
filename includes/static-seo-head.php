@@ -11,7 +11,7 @@ require_once __DIR__ . '/seo-meta.php';
 function velora_static_seo_head(string $route, string $fallbackTitle, string $fallbackDescription, string $canonicalPath): string
 {
     $origin = 'https://www.velorapriveag.com';
-    $environment = 'production';
+    $environment = 'unknown';
     try {
         $origin = velora_app_url();
         $environment = velora_app_environment();
