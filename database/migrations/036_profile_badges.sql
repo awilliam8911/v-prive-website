@@ -62,6 +62,8 @@ FROM profile_attributes
 WHERE attribute_key='badge' AND is_excluded=0
   AND TRIM(attribute_value)<>'' AND CHAR_LENGTH(TRIM(attribute_value))<=48
   AND LOWER(TRIM(attribute_value)) NOT LIKE '%verif%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%trusted%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%approved%'
   AND LOWER(TRIM(attribute_value)) NOT LIKE '%background check%'
   AND LOWER(TRIM(attribute_value)) NOT LIKE '%safeguard%'
   AND LOWER(TRIM(attribute_value)) NOT LIKE '%adult%'
@@ -78,6 +80,8 @@ JOIN profile_badge_definitions b
 WHERE a.attribute_key='badge' AND a.is_excluded=0
   AND TRIM(a.attribute_value)<>'' AND CHAR_LENGTH(TRIM(a.attribute_value))<=48
   AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%verif%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%trusted%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%approved%'
   AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%background check%'
   AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%safeguard%'
   AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%adult%'
