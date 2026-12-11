@@ -34,6 +34,7 @@ After taking a database backup, apply new migrations in order:
 26. `035_business_identity_management.sql`
 27. `036_profile_badges.sql`
 28. `037_homepage_translation_workflow.sql`
+29. `038_navigation_locations.sql`
 
 For a fresh empty database, import `database/database.sql` once; it is the consolidated fresh-install bundle containing the baseline, seed data and migrations 001–035. Never import it over a populated database. For an existing cPanel installation without Terminal, take a verified backup, inspect `schema_migrations` in phpMyAdmin and use `/admin/database-migrations.php` after signing in as Super Admin and enabling authenticator MFA. Apply only verified pending migrations, one at a time. If a migration was already executed through phpMyAdmin, inspect every resulting object and use **Mark manually verified** to record its exact checksum. Migration 006 is blocked from browser execution because it contains non-idempotent ALTER TABLE statements. Do not edit or rerun an already-recorded migration with a changed checksum. The migration runner checks each file's SHA-256. Never blindly rerun migration 006; resolve partial installations from a backup and the recorded schema state first.
 
@@ -283,3 +284,8 @@ For a fresh installation, import `database/database.sql` only into an empty data
 ## Homepage section translations
 
 Migration 037 adds per-language draft, independent review and MFA-protected publication for homepage section copy. Open `/admin/homepage-localizations.php` from the Homepage Builder. Public homepage data uses only published translations and falls back to the published default-language text. A translation cannot publish an unpublished homepage section or bypass its own UTC publication window. The default-language section remains managed in the Homepage Builder. Translation edits and workflow decisions are versioned and audited; the Super Admin role receives manage, review and publish permissions, while independent reviewers/publishers must be different from the author.
+
+
+## Responsive navigation and footer columns
+
+Migration 038 adds the `primary_mobile`, `header_secondary` and four independent `footer_column_*` menu locations. The existing `primary` menu remains the desktop/default fallback and the existing `footer` menu remains the footer fallback. Manage each location in `/admin/site-builder.php`; menu item permissions, CSRF checks, safe URL validation, reparenting and ordering remain enforced. The public renderer uses the mobile menu when configured, otherwise it falls back to the primary menu. Footer columns render only when at least one custom column contains a visible link; otherwise the existing footer navigation is preserved.
