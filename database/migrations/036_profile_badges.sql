@@ -61,6 +61,9 @@ SELECT CONCAT('legacy-',LEFT(SHA2(LOWER(TRIM(attribute_value)),256),24)),
 FROM profile_attributes
 WHERE attribute_key='badge' AND is_excluded=0
   AND TRIM(attribute_value)<>'' AND CHAR_LENGTH(TRIM(attribute_value))<=48
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%verif%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%background check%'
+  AND LOWER(TRIM(attribute_value)) NOT LIKE '%safeguard%'
 GROUP BY LOWER(TRIM(attribute_value)),TRIM(attribute_value);
 
 INSERT IGNORE INTO profile_badge_assignments(profile_id,badge_id,sort_order)
@@ -69,7 +72,10 @@ FROM profile_attributes a
 JOIN profile_badge_definitions b
   ON b.badge_key=CONCAT('legacy-',LEFT(SHA2(LOWER(TRIM(a.attribute_value)),256),24))
 WHERE a.attribute_key='badge' AND a.is_excluded=0
-  AND TRIM(a.attribute_value)<>'' AND CHAR_LENGTH(TRIM(a.attribute_value))<=48;
+  AND TRIM(a.attribute_value)<>'' AND CHAR_LENGTH(TRIM(a.attribute_value))<=48
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%verif%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%background check%'
+  AND LOWER(TRIM(a.attribute_value)) NOT LIKE '%safeguard%';
 
 INSERT INTO permissions(permission_key,description)
 VALUES('profiles.badges.manage','Create, edit, schedule and assign public model badges')
