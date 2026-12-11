@@ -33,6 +33,7 @@ After taking a database backup, apply new migrations in order:
 25. `034_data_retention_policies.sql`
 26. `035_business_identity_management.sql`
 27. `036_profile_badges.sql`
+28. `037_homepage_translation_workflow.sql`
 
 For a fresh empty database, import `database/database.sql` once; it is the consolidated fresh-install bundle containing the baseline, seed data and migrations 001–035. Never import it over a populated database. For an existing cPanel installation without Terminal, take a verified backup, inspect `schema_migrations` in phpMyAdmin and use `/admin/database-migrations.php` after signing in as Super Admin and enabling authenticator MFA. Apply only verified pending migrations, one at a time. If a migration was already executed through phpMyAdmin, inspect every resulting object and use **Mark manually verified** to record its exact checksum. Migration 006 is blocked from browser execution because it contains non-idempotent ALTER TABLE statements. Do not edit or rerun an already-recorded migration with a changed checksum. The migration runner checks each file's SHA-256. Never blindly rerun migration 006; resolve partial installations from a backup and the recorded schema state first.
 
@@ -277,3 +278,8 @@ The Super Admin manages reusable model badges at `/admin/profile-badges.php`. Th
 Migration 036 non-destructively reconciles existing `profile_attributes` rows whose key is `badge`: eligible labels (1–48 characters) are copied to reusable definitions and profile assignments. Original attribute rows are retained. Legacy values longer than 48 characters remain untouched for manual review. New badge definitions and assignments do not publish a profile and cannot bypass the existing publication, consent, age, image-release, withdrawal or media-scan gates.
 
 For a fresh installation, import `database/database.sql` only into an empty database (it contains migrations 001–035), then apply pending migration 036 through `/admin/database-migrations.php`. For an existing installation, back up first and use the authenticated migration manager; do not edit migration checksums or re-run applied migrations.
+
+
+## Homepage section translations
+
+Migration 037 adds per-language draft, independent review and MFA-protected publication for homepage section copy. Open `/admin/homepage-localizations.php` from the Homepage Builder. Public homepage data uses only published translations and falls back to the published default-language text. A translation cannot publish an unpublished homepage section or bypass its own UTC publication window. The default-language section remains managed in the Homepage Builder. Translation edits and workflow decisions are versioned and audited; the Super Admin role receives manage, review and publish permissions, while independent reviewers/publishers must be different from the author.
