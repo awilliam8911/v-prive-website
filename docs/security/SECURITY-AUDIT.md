@@ -43,6 +43,11 @@ This review covers the PHP application, SQL migrations, Apache rewrite/security 
 - The internal SEO crawler is CLI-only, bounded by page/response/time limits, HTTPS-only, pins requests to a public address, blocks off-origin redirects and parses sitemap/page metadata with network-disabled XML parsing.
 - cPanel background workers are CLI-only. They must be scheduled only after the host confirms the PHP CLI path and required extensions.
 
+### HTTPS and trusted reverse proxies
+- Direct TLS is determined from the server-provided `HTTPS` flag. The application does not infer HTTPS from arbitrary client headers.
+- `X-Forwarded-Proto: https` is honored only when `REMOTE_ADDR` exactly matches an IP listed in `VELORA_TRUSTED_PROXY_IPS`. IPv4 and IPv6 exact addresses are supported; CIDR ranges and hostnames are rejected.
+- The allowlist is blank by default. Configure it only after the hosting provider confirms the reverse-proxy source addresses; a misconfigured list can either block secure admin access or cause cookies to be sent without the Secure flag.
+
 ### Hosting configuration
 - `.htaccess` denies private/system paths and common secret/backup file extensions, disables directory listings, provides clean route rewrites, and emits baseline security headers including conditional HSTS.
 - Private configuration files are expected outside public access with restrictive permissions. Real provider credentials, encryption keys and setup secrets must never be committed to Git.
@@ -54,7 +59,7 @@ This review covers the PHP application, SQL migrations, Apache rewrite/security 
 | SEC-001 | High | Legacy member identity/storage remains a separate filesystem-backed subsystem | Partially remediated; SQL-backed member workflows exist alongside legacy compatibility | Review migration completeness, private path permissions and direct URL denial on staging |
 | SEC-002 | High | Private media, backup and encryption paths depend on real host directory boundaries and permissions | Source guards implemented | Verify 0700 directories, 0600 key/config files, actual outside-document-root placement and secure downloads on HostSailor |
 | SEC-003 | Medium | Member login throttling uses local filesystem-backed state | Source hardened: exclusive file locking, fail-closed I/O, 0600 state-file permissions, bounded/pruned state, opaque per-IP and per-account buckets, and regression tests; multi-server deployments still need shared storage | Verify concurrent requests, lock behavior and cleanup under the actual cPanel PHP-FPM/Apache topology; confirm the deployment uses one shared filesystem or move to a shared database/cache limiter before horizontal scaling |
-| SEC-004 | Medium | Secure-cookie behavior depends on PHP HTTPS detection at the application server | Open | Verify TLS termination, cookie Secure/HttpOnly/SameSite/Path flags and proxy topology; do not trust arbitrary forwarded headers |
+| SEC-004 | Medium | Secure-cookie behavior depends on PHP HTTPS detection at the application server | Source hardened: direct TLS is authoritative; forwarded HTTPS is accepted only from exact owner-configured proxy IPs; all login, session and form-cookie paths use the shared helper | Verify the actual TLS terminator IP, Secure/HttpOnly/SameSite/Path flags and proxy topology on HostSailor; leave the proxy allowlist blank until the source IP is confirmed |
 | SEC-005 | Medium | A strict Content Security Policy is not yet deployed | Open | Inventory inline scripts, styles and external assets; design nonce/hash policy and verify on staging before enforcement |
 | SEC-006 | Medium | HSTS and Apache/LiteSpeed behavior depend on host configuration | Partially implemented in source | Verify HTTPS-only HSTS response headers, redirects, subdomain policy and direct access denial on staging |
 | SEC-007 | Medium | Two-person approval coverage is limited to MFA policy and Super Admin role/status changes | Implemented for allow-listed actions | Extend only after owner-approved workflows for erasure, restore and retention; test with two distinct MFA-enrolled admins |
