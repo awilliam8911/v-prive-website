@@ -223,6 +223,7 @@ function member_login_rate_limit_decision(array $all, string $ip, string $email,
             $all[$key] ??= [];
             $all[$key][] = $now;
         }
+        $all = member_prune_login_attempts($all, $now);
     }
     return ['allowed' => $allowed, 'attempts' => $all];
 }
