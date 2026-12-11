@@ -92,5 +92,5 @@ foreach(['Array.from(approvedDirectory.values()).filter((profile) => !profile.vi
     if (!str_contains($homepageRuntime, $needle)) throw new RuntimeException('Homepage must render the complete approved non-VIP catalogue: ' . $needle);
 }
 if (!str_contains($importer, 'is_directory_visible=1')) throw new RuntimeException('Imported legacy profiles must be opted into the dynamic directory.');
-if (!str_contains($catalogue, '$managed = is_array($lastImportData) && empty($lastImportData[\'errors\']);')) throw new RuntimeException('A skipped image for one profile must not suppress the entire eligible public catalogue.');
+if (!str_contains($catalogue, '$managed = is_array($lastImportData);')) throw new RuntimeException('A skipped image for one profile must not suppress the entire eligible public catalogue.');
 echo "Public model and language directories use the same fail-closed SQL publication catalogue as the profile API.", PHP_EOL;
