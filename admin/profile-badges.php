@@ -7,6 +7,13 @@ function profile_badges_admin_h(string $v): string { return htmlspecialchars($v,
 $styles = ['gold','burgundy','ink','ivory','sage','silver'];
 $icons = ['none','star','crown','sparkle','heart','diamond'];
 $errors=[];$notice='';
+
+function profile_badges_parse_utc_datetime(string $value):?DateTimeImmutable{
+ if($value==='')return null;
+ $date=DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$value,new DateTimeZone('UTC'));$errors=DateTimeImmutable::getLastErrors();
+ if(!$date||($errors!==false&&($errors['warning_count']>0||$errors['error_count']>0))||$date->format('Y-m-d\TH:i')!==$value)throw new RuntimeException('Use a real calendar date and time in UTC.');
+ return $date;
+}
 function profile_badges_current_snapshot(PDO $pdo,int $badgeId):array{
  $q=$pdo->prepare('SELECT badge_key,label,description,badge_kind,style_key,icon_key,show_on_image,show_on_profile,show_on_vip,show_on_directory,starts_at,ends_at,sort_order,status FROM profile_badge_definitions WHERE id=:id FOR UPDATE');
  $q->execute(['id'=>$badgeId]);$row=$q->fetch(PDO::FETCH_ASSOC);if(!$row)throw new RuntimeException('Badge not found.');
@@ -37,9 +44,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 if(!is_int($id)||$id<0||!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$key)||strlen($key)>80)throw new RuntimeException('Use a unique lowercase badge key.');
                 if($label===''||strlen($label)>48||strlen($description)>180)throw new RuntimeException('Badge label is required and must be 48 characters or fewer.');
                 if(!in_array($kind,['editorial','promotional'],true)||!in_array($style,$styles,true)||!in_array($icon,$icons,true)||!is_int($sort)||$sort<0||$sort>10000)throw new RuntimeException('Choose a valid badge type, style, icon and order.');
-                $startSql=$start!==''?DateTimeImmutable::createFromFormat('Y-m-d\TH:i',$start,new DateTimeZone('UTC')):null;
-                $endSql=$end!==''?DateTimeImmutable::createFromFormat('Y-m-d\TH:i',$end,new DateTimeZone('UTC')):null;
-                if(($start!==''&&!$startSql)||($end!==''&&!$endSql)||($startSql&&$endSql&&$endSql<=$startSql))throw new RuntimeException('Use valid UTC start/end dates; the end must be after the start.');
+                $startSql=profile_badges_parse_utc_datetime($start);
+                $endSql=profile_badges_parse_utc_datetime($end);
+                if($startSql&&$endSql&&$endSql<=$startSql)throw new RuntimeException('The end date must be after the start date.');
                 $flags=[];foreach(['show_on_image','show_on_profile','show_on_vip','show_on_directory'] as $f)$flags[$f]=isset($_POST[$f])?1:0;
                 if(array_sum($flags)===0)throw new RuntimeException('Select at least one display location.');
                 $pdo->beginTransaction();
@@ -77,8 +84,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $key=(string)($previous['key']??'');$label=trim((string)($previous['label']??''));$description=trim((string)($previous['description']??''));$kind=(string)($previous['kind']??'editorial');$style=(string)($previous['style']??'gold');$icon=(string)($previous['icon']??'none');$flags=is_array($previous['flags']??null)?$previous['flags']:[];$sort=(int)($previous['sort_order']??0);
                 $start=trim((string)($previous['starts_at']??''));$end=trim((string)($previous['ends_at']??''));
                 if(!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$key)||$label===''||strlen($label)>48||strlen($description)>180||!in_array($kind,['editorial','promotional'],true)||!in_array($style,$styles,true)||!in_array($icon,$icons,true)||$sort<0||$sort>10000)throw new RuntimeException('The selected revision contains invalid values.');
-                $startSql=$start!==''?DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$start,new DateTimeZone('UTC')):null;$endSql=$end!==''?DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$end,new DateTimeZone('UTC')):null;
-                if(($start!==''&&!$startSql)||($end!==''&&!$endSql)||($startSql&&$endSql&&$endSql<=$startSql))throw new RuntimeException('The selected revision has invalid scheduling dates.');
+                $startSql=profile_badges_parse_utc_datetime($start);$endSql=profile_badges_parse_utc_datetime($end);
+                if($startSql&&$endSql&&$endSql<=$startSql)throw new RuntimeException('The selected revision has invalid scheduling dates.');
                 foreach(['show_on_image','show_on_profile','show_on_vip','show_on_directory'] as $field)$flags[$field]=!empty($flags[$field])?1:0;
                 if(array_sum($flags)===0)throw new RuntimeException('The selected revision has no visible surface.');
                 $pdo->prepare('UPDATE profile_badge_definitions SET badge_key=:key,label=:label,description=:description,badge_kind=:kind,style_key=:style,icon_key=:icon,show_on_image=:image,show_on_profile=:profile,show_on_vip=:vip,show_on_directory=:directory,starts_at=:starts,ends_at=:ends,sort_order=:sort,updated_by=:actor WHERE id=:id')->execute(['key'=>$key,'label'=>$label,'description'=>$description?:null,'kind'=>$kind,'style'=>$style,'icon'=>$icon,'image'=>$flags['show_on_image'],'profile'=>$flags['show_on_profile'],'vip'=>$flags['show_on_vip'],'directory'=>$flags['show_on_directory'],'starts'=>$startSql?$startSql->format('Y-m-d H:i:s'):null,'ends'=>$endSql?$endSql->format('Y-m-d H:i:s'):null,'sort'=>$sort,'actor'=>(int)$actor['id'],'id'=>$id]);
