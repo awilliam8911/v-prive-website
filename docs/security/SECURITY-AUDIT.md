@@ -1,7 +1,7 @@
 # Velora Privé — Source Security Review
 
-**Review date:** 10 December 2026  
-**Merged main commit:** `f958f1331d433c84155d5bbb0ac9a1857f66dac1` (PR #14)  
+**Review date:** 11 December 2026  
+**Reviewed main baseline:** `d92787cf44276388968f8afbb78b8caad8b68e7c` (PR #34)  
 **Scope:** Repository-level source review and regression coverage.  
 **Status:** Source controls improved; live-host acceptance, independent penetration testing and full ASVS verification remain outstanding.
 

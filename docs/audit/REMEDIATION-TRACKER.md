@@ -1,4 +1,6 @@
-# Remediation Tracker
+# Historical Remediation Tracker — PR #14 Baseline
+
+> **Historical snapshot only.** This tracker reflects the PR #14 state and its 29-migration baseline. Current PR status, source inventory and acceptance gaps are maintained in [Phase 04](PHASE-04-FORENSIC-INVENTORY.md), [Phase 05](PHASE-05-ZIP-BACKED-FILE-AUDIT.md), the [security audit](../security/SECURITY-AUDIT.md) and the [release checklist](../RELEASE-CHECKLIST.md). Current main is `d92787cf44276388968f8afbb78b8caad8b68e7c`; 34 PRs, 30 merged, 4 superseded closed and zero open.
 
  > **Current status (10 December 2026):** PR #14 is merged to `main` at `f958f1331d433c84155d5bbb0ac9a1857f66dac1`; there are zero open pull requests. Main CI run 48461454972 passed on PHP 8.3, 8.4, 8.5 and 8.6. HostSailor staging acceptance and owner/legal approvals remain open. The authoritative implementation-gap register is `docs/audit/SUPER-ADMIN-BLUEPRINT-STATUS.md`.
 

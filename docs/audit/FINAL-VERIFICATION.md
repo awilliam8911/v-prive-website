@@ -1,4 +1,6 @@
-# Final Verification — Velora Privé
+# Historical Verification Snapshot — Velora Privé (10 December 2026)
+
+> **Historical snapshot only.** This report describes the PR #14 / 892-path state and is superseded by [Phase 04 — current repository inventory](PHASE-04-FORENSIC-INVENTORY.md), [Phase 05 — ZIP-backed file audit](PHASE-05-ZIP-BACKED-FILE-AUDIT.md), the current [security audit](../security/SECURITY-AUDIT.md) and [release checklist](../RELEASE-CHECKLIST.md). Do not use its PR count, migration count, file count or CI run as current release evidence. Current main baseline: `d92787cf44276388968f8afbb78b8caad8b68e7c`; 34 PRs, 30 merged, 4 superseded closed, zero open.
 
 **Source status:** Code-completion tranche merged to `main`; latest main CI passed.  
 **Code-completion merge commit:** `f958f1331d433c84155d5bbb0ac9a1857f66dac1`  
