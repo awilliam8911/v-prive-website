@@ -1,4 +1,3 @@
-<?php require_once dirname(__DIR__, 2) . '/includes/seo-output-buffer.php'; ?>
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -244,6 +243,15 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update">
+<meta name="description" content="As a former corporate consultant, I understand the unspoken dynamics of boardrooms and networking suites. I excel as a conversationalist who can discuss venture">
+<link rel="canonical" href="/language/arabic/">
+<meta property="og:title" content="Arabic &amp;#8211; Velora">
+<meta property="og:description" content="As a former corporate consultant, I understand the unspoken dynamics of boardrooms and networking suites. I excel as a conversationalist who can discuss venture">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/language/arabic/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Arabic &amp;#8211; Velora">
+<meta name="twitter:description" content="As a former corporate consultant, I understand the unspoken dynamics of boardrooms and networking suites. I excel as a conversationalist who can discuss venture">
 </head>
 
 <body class="archive tax-language term-arabic term-42 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">
