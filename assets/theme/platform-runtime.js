@@ -113,24 +113,39 @@
                 throw new Error('Profile catalogue is not fully managed');
               }
               const safeProfiles = directory.profiles.filter(safeProfileImage);
-              const approvedVip = new Map(safeProfiles.filter((profile) => profile.featured).map((profile) => [profile.slug, profile]));
+              const vipProfiles = safeProfiles.filter((profile) => profile.vip)
+                .sort((a, b) => (Number(a.vip_sort_order) || 0) - (Number(b.vip_sort_order) || 0));
               const approvedDirectory = new Map(safeProfiles.filter((profile) => profile.directory_visible).map((profile) => [profile.slug, profile]));
 
               if (vipSection) {
+                const vipGrid = vipSection.querySelector('.vip-models-grid');
+                const vipTemplate = vipCards[0] ? vipCards[0].cloneNode(true) : null;
+                const vipBySlug = new Map();
                 vipCards.forEach((card) => {
                   const link = card.querySelector('a[href*="/model/"]');
                   const match = link && link.getAttribute('href').match(/^\/model\/([a-z0-9-]+)\/?$/);
-                  const profile = match ? approvedVip.get(match[1]) : null;
-                  if (!profile) { card.remove(); return; }
+                  if (match) vipBySlug.set(match[1], card);
+                });
+                const renderedVip = [];
+                vipProfiles.forEach((profile) => {
+                  let card = vipBySlug.get(profile.slug);
+                  if (card) card = card.cloneNode(true);
+                  else if (vipTemplate) card = vipTemplate.cloneNode(true);
+                  if (!card) return;
+                  const link = card.querySelector('a[href*="/model/"]');
+                  if (link) link.href = '/model/' + profile.slug + '/';
                   const image = card.querySelector('img');
                   if (image) { image.src = profile.image; image.alt = String(profile.alt || profile.name || 'Profile photograph'); }
                   const heading = card.querySelector('h3');
                   if (heading) heading.textContent = String(profile.name || heading.textContent);
                   mountProfileBadges(card, profile, 'vip');
+                  renderedVip.push(card);
                 });
-                if (vipSection.querySelector('.vip-model-card')) {
+                if (vipGrid) vipGrid.replaceChildren(...renderedVip);
+                if (renderedVip.length) {
                   vipSection.removeAttribute('data-vip-gated');
                   vipSection.removeAttribute('style');
+                  vipSection.hidden = false;
                 } else {
                   vipSection.hidden = true;
                 }
