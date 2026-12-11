@@ -172,6 +172,8 @@ jobs:
       - name: Run page section regression tests
         run: php tests/admin-page-sections-test.php
       - name: Run homepage translation workflow regression tests
+      - name: Run responsive navigation location regression tests
+        run: php tests/navigation-locations-test.php
         run: php tests/homepage-localizations-test.php
       - name: Run homepage builder scheduling, revision and ordering regression tests
         run: php tests/admin-homepage-builder-test.php
