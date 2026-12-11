@@ -20,7 +20,7 @@ foreach ([$deployment, $checklist, $staging] as $source) {
         if (!str_contains($source, $needle)) throw new RuntimeException('Deployment guidance omits required PHP capability ' . $needle . '.');
     }
 }
-if (!str_contains($staging, '001–040') || !str_contains($deployment, '001–040')) {
+if (!str_contains($staging, '001–040') || !str_contains($deployment, '036–040')) {
     throw new RuntimeException('Staging deployment guidance must use the current migration range through 040 (fresh-install baseline 001–035).');
 }
 echo "Staging PHP extension and migration preflight documentation checks passed.", PHP_EOL;
