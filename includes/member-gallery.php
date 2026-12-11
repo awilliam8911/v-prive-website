@@ -23,7 +23,7 @@ function member_gallery_file(array $user,int $itemId):array{
  JOIN profiles p ON p.id=g.profile_id
  JOIN member_profile_access a ON a.profile_id=g.profile_id AND a.member_account_id=:member AND a.access_status='active' AND (a.expires_at IS NULL OR a.expires_at>UTC_TIMESTAMP())
  WHERE g.id=:item AND g.visibility='approved_member' AND g.status='active'
-   AND m.scan_status='clean' AND p.consent_confirmed=1
+   AND m.scan_status='clean' AND p.consent_confirmed=1 AND p.profile_status='published'
    AND NOT EXISTS(SELECT 1 FROM safeguarding_records w WHERE w.profile_id=p.id AND w.record_type='withdrawal' AND w.status='verified' AND w.verified_by IS NOT NULL AND w.verified_at IS NOT NULL)
    AND (SELECT COUNT(DISTINCT s.record_type) FROM safeguarding_records s JOIN private_media_assets sm ON sm.id=s.private_media_id AND sm.scan_status='clean' WHERE s.profile_id=p.id AND s.private_media_id IS NOT NULL AND s.record_type IN ('identity_check','age_check','written_consent','image_release') AND (s.record_type IN ('identity_check','age_check') OR (s.issuer_or_scope IS NOT NULL AND (LOWER(s.issuer_or_scope) LIKE '%private gallery%' OR LOWER(s.issuer_or_scope) LIKE '%member gallery%'))) AND s.status='verified' AND s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP()) AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP()))=4
    AND m.mime_type IN ('image/jpeg','image/png','image/webp') LIMIT 1");
