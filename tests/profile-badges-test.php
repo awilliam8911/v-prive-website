@@ -33,6 +33,7 @@ if(!str_contains($admin,"velora_admin_require('profiles.badges.manage')")||!str_
 if(!str_contains($catalogue,'profile_badge_assignments')||!str_contains($catalogue,'b.status=\'active\'')||!str_contains($catalogue,'UTC_TIMESTAMP()'))throw new RuntimeException('Public catalogue badge query is not active/schedule gated.');
 if(!str_contains($view, 'velora_profile_badges($pdo')||!str_contains($directory,'velora_profile_badges_dom')||!str_contains($runtime,"mountProfileBadges(card, profile, 'vip')")||!str_contains($runtime,"mountProfileBadges(card, profile, 'directory')"))throw new RuntimeException('Profile, directory or VIP badge renderer is disconnected.');
 if(!str_contains($profiles,'Model badges')||!str_contains($profiles,'/admin/profile-badges.php'))throw new RuntimeException('Profile admin entry point is missing.');
+if(!str_contains($admin,"profile_status<>'deleted'"))throw new RuntimeException('Badge assignment list must exclude soft-deleted profiles.');
 if(!str_contains($helper,"'identity'") && !str_contains($helper,'Identity'))throw new RuntimeException('Badge safety boundary documentation missing.');
 if(str_contains($admin,"'verified'")||str_contains($admin,'identity_check')||str_contains($admin,'written_consent'))throw new RuntimeException('Badge manager must not create or edit safeguarding evidence.');
 echo "Model badge schema, Super Admin controls, scheduling, audit, profile/VIP/directory wiring and accessible styles passed.",PHP_EOL;
