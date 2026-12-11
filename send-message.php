@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/includes/bootstrap.php';
 require __DIR__ . '/includes/form-lib.php';
 function form_done(string $status, string $returnTo): never {
   if (!form_valid_return_to($returnTo)) $returnTo='/contact/';
@@ -10,7 +11,7 @@ function clean_field(mixed $value,int $limit): string {
   return function_exists('mb_substr')?mb_substr($value,0,$limit,'UTF-8'):substr($value,0,$limit);
 }
 if(($_SERVER['REQUEST_METHOD']??'GET')==='GET' && isset($_GET['csrf'])){
-  ini_set('session.use_strict_mode','1');ini_set('session.use_only_cookies','1');$secure=!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off';session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Lax']);session_start();if(empty($_SESSION['form_csrf']))$_SESSION['form_csrf']=bin2hex(random_bytes(32));header('Content-Type: application/json; charset=UTF-8');header('Cache-Control: no-store');echo json_encode(['token'=>$_SESSION['form_csrf']]);exit;
+  ini_set('session.use_strict_mode','1');ini_set('session.use_only_cookies','1');$secure=velora_request_is_https();session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Lax']);session_start();if(empty($_SESSION['form_csrf']))$_SESSION['form_csrf']=bin2hex(random_bytes(32));header('Content-Type: application/json; charset=UTF-8');header('Cache-Control: no-store');echo json_encode(['token'=>$_SESSION['form_csrf']]);exit;
 }
 if(($_SERVER['REQUEST_METHOD']??'')!=='POST'){http_response_code(405);header('Allow: POST');exit('Method not allowed');}
 ini_set('session.use_strict_mode','1');ini_set('session.use_only_cookies','1');$secure=!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off';session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Lax']);session_start();
