@@ -3,8 +3,8 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name='robots' content='max-image-preview:large'>
-<title>Velora &#8211; Companionship Services</title>
+
+
 
 
 
@@ -285,7 +285,7 @@ width: 100% !important;
 
 
 
-<link rel="canonical" href="/">
+
 <style class="wp-fonts-local">
 @font-face{font-family:Oranienbaum;font-style:normal;font-weight:400;font-display:fallback;src:url('assets/theme/assets/fonts/oranienbaum/oranienbaum-400-normal.woff2') format('woff2');}
 @font-face{font-family:"PT Sans";font-style:normal;font-weight:400;font-display:fallback;src:url('assets/theme/assets/fonts/pt-sans/pt-sans-400-normal.woff2') format('woff2');}
@@ -296,18 +296,18 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261207-services-final">
-<meta name="description" content="Discover discreet, bespoke companionship and curated lifestyle experiences with Velora Privé. Explore our profiles, services and private booking enquiries.">
-<meta property="og:title" content="Velora &#8211; Companionship Services">
-<meta property="og:description" content="Discover discreet, bespoke companionship and curated lifestyle experiences with Velora Privé. Explore our profiles, services and private booking enquiries.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="/">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Velora &amp;#8211; Companionship Services">
-<meta name="twitter:description" content="A more personal introduction">
-<meta property="og:image" content="/assets/brand/velora-prive-horizontal.png">
-<meta property="og:image:alt" content="Velora Privé Agency">
-<meta name="twitter:image" content="/assets/brand/velora-prive-horizontal.png">
-</head>
+
+
+
+
+
+
+
+
+
+
+
+<?php require_once __DIR__ . '/includes/static-seo-head.php'; echo velora_static_seo_head('','Velora Privé — Discreet Companionship & Curated Experiences','Discover discreet, bespoke companionship and curated lifestyle experiences with Velora Privé. Explore our profiles, services and private booking enquiries.','/'); ?></head>
 
 <body class="home wp-singular page-template-default page page-id-2628 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">
 
