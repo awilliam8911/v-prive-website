@@ -2,6 +2,12 @@
 
 A PHP-rendered public website with vanilla JavaScript and a MySQL/MariaDB-backed administration area. Public directory routes use PHP entry files and clean extensionless URLs; see `docs/ROUTE-MIGRATION.md`. It requires no WordPress, frontend framework, Node.js build, Docker or Redis. It is designed for Apache/cPanel shared hosting; PHP 8.5+ is recommended; CI checks supported PHP 8.3, 8.4, 8.5 and 8.6. PHP 8.1 is end-of-life and must not be used for production.
 
+## Super Admin model badges
+
+Open **Control Centre → Model Badges** (`/admin/profile-badges.php`) to create reusable editorial or promotional labels and assign them to individual profiles. Each badge has a controlled colour/icon, independent visibility on the model photograph, individual profile, VIP homepage and public directory, ordering and optional UTC publication window. Profile create/edit screens link directly to badge assignment. Badge definitions are revisioned and every assignment or change is audited. Existing `profile_attributes.badge` values are copied into the new library by migration 036 without deleting their source rows.
+
+Badges are presentation labels only. Do not use them to claim identity, adult status, consent, image rights or safeguarding verification; those states remain controlled by the evidence-backed safeguarding workflow. After backing up the database, apply `036_profile_badges.sql` from the authenticated Super Admin Database Migrations page. A fresh `database/database.sql` import still contains migrations 001–035; apply 036 as the next pending migration.
+
 ## Super Admin business identity
 
 Open **Control Centre → Business Identity** (`/admin/business-identity.php`) to manage the trading name, legal name, logo, favicon, registered office, business address, correspondence address and up to 20 branch addresses. Each address is private by default; explicitly enable public display only for addresses the business has approved for publication. Save a draft to preview it without changing the public site, then publish with authenticator MFA. Every upload, save, publication and restore is recorded in revision history and the administrator audit log. Restore always returns a snapshot to draft; it never publishes automatically.
