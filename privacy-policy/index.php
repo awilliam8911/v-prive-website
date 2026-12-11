@@ -1,12 +1,12 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy Notice | Velora Privé</title><meta name="description" content="Privacy notice for Velora Privé, including contact details, enquiry and member-account data, retention, and privacy rights."><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/assets/theme/site.css?v=20261207-language-widget"><link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update"><script src="/assets/theme/velora-features.js" defer></script><link rel="canonical" href="/privacy-policy/">
-<meta property="og:title" content="Privacy Notice | Velora Privé">
-<meta property="og:description" content="Privacy notice for Velora Privé, including contact details, enquiry and member-account data, retention, and privacy rights.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="/privacy-policy/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Privacy Notice | Velora Privé">
-<meta name="twitter:description" content="Privacy notice for Velora Privé, including contact details, enquiry and member-account data, retention, and privacy rights.">
-</head><body class="page page-template-default wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child"><a class="skip-link screen-reader-text" id="wp-skip-link" href="#wp--skip-link--target">Skip to content</a><div class="wp-site-blocks"><header class="wp-block-template-part">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/assets/theme/site.css?v=20261207-language-widget"><link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update"><script src="/assets/theme/velora-features.js" defer></script>
+
+
+
+
+
+
+
+<?php require_once dirname(__DIR__) . '/includes/static-seo-head.php'; echo velora_static_seo_head('privacy-policy','Privacy Notice | Velora Privé','Read the Velora Privé privacy notice, including how enquiry and member-account information is handled, retained and protected, and how to exercise privacy rights.','/privacy-policy/'); ?></head><body class="page page-template-default wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child"><a class="skip-link screen-reader-text" id="wp-skip-link" href="#wp--skip-link--target">Skip to content</a><div class="wp-site-blocks"><header class="wp-block-template-part">
 <div class="wp-block-group alignfull has-accent-2-background-color has-background has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="padding-top:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--40)">
 	
 	<div class="wp-block-group alignwide has-base-color has-text-color is-content-justification-space-between is-layout-flex wp-container-core-group-is-layout-1d0a7695 wp-block-group-is-layout-flex">
