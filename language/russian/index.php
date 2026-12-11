@@ -1,4 +1,3 @@
-<?php require_once dirname(__DIR__, 2) . '/includes/seo-output-buffer.php'; ?>
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -244,6 +243,15 @@ width: 100% !important;
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta name="msapplication-TileImage" content="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/theme/velora-features.css?v=20261205-legal-update">
+<meta name="description" content="With a background in international business and a passion for art diplomacy, I specialize in making high-profile engagements feel effortless. Whether it’s a lux">
+<link rel="canonical" href="/language/russian/">
+<meta property="og:title" content="Russian &amp;#8211; Velora">
+<meta property="og:description" content="With a background in international business and a passion for art diplomacy, I specialize in making high-profile engagements feel effortless. Whether it’s a lux">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/language/russian/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Russian &amp;#8211; Velora">
+<meta name="twitter:description" content="With a background in international business and a passion for art diplomacy, I specialize in making high-profile engagements feel effortless. Whether it’s a lux">
 </head>
 
 <body class="archive tax-language term-russian term-60 wp-embed-responsive wp-theme-Velora wp-child-theme-Velora-child">
