@@ -22,7 +22,7 @@ if(str_contains($renderer,'innerHTML'))throw new RuntimeException('Public CMS re
 $static=file_get_contents($root.'/static-page-data.php');if($static===false||!str_contains($static,'$_GET'))throw new RuntimeException('Static page endpoint must resolve the requested browser route.');
 foreach(['data-cms-rendered','velora_seo_apply_document','velora_cms_route_safe_path','page_sections','translation_status','hreflang','createTextNode'] as $needle)if(!str_contains($serverRenderer,$needle))throw new RuntimeException('Server-side CMS renderer safeguard missing: '.$needle);
 if(!str_contains($routeHandler,'cms-page-view.php')||!str_contains($localizedRoutes,'cms-page-view.php'))throw new RuntimeException('Default and localized CMS routes must use server-side rendering.');
-if(!str_contains($serverRenderer,"$main->setAttribute('data-cms-rendered','true')"))throw new RuntimeException('Server-rendered CMS pages must not be replaced by client hydration.');
+if(!str_contains($serverRenderer,"\$main->setAttribute('data-cms-rendered','true')"))throw new RuntimeException('Server-rendered CMS pages must not be replaced by client hydration.');
 if(!str_contains($home,'/assets/theme/site.js'))throw new RuntimeException('Homepage must load the global CMS renderer.');
 foreach($routes as $route){$html=file_get_contents($root.'/'.$route);if($html===false||!str_contains($html,'/assets/theme/site.js'))throw new RuntimeException('Global CMS renderer is missing from '.$route);}
 echo "Public CMS route, visibility and text-only rendering checks passed.",PHP_EOL;
