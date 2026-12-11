@@ -2065,7 +2065,7 @@ INSERT IGNORE INTO role_permissions(role_id,permission_id)
 SELECT r.id,p.id FROM roles r CROSS JOIN permissions p
 WHERE r.role_key='super_admin' AND p.permission_key='profiles.badges.manage';
 -- END 036_profile_badges
-INSERT INTO schema_migrations (version, checksum) VALUES ('036_profile_badges', 'eafbd76486a9fbcdb03f0dda864ccd25edb762e770b71425d65dfd02e2e4ef67');
+INSERT INTO schema_migrations (version, checksum) VALUES ('036_profile_badges', '8474617b2d6e95a75cf46e37965fe96c6b0c421b316b5219ba3893539ad90330');
 
 -- BEGIN 037_homepage_translation_workflow
 -- Versioned, independently reviewed homepage section translations.
@@ -2112,7 +2112,7 @@ SELECT r.id,p.id FROM roles r CROSS JOIN permissions p
 WHERE r.role_key='super_admin'
   AND p.permission_key IN ('homepage.translations.manage','homepage.translations.review','homepage.translations.publish');
 -- END 037_homepage_translation_workflow
-INSERT INTO schema_migrations (version, checksum) VALUES ('037_homepage_translation_workflow', 'ada023ea4da3d381d51607160c211cdcede1d2c5fc0d5c2f43ef7755c12951ea');
+INSERT INTO schema_migrations (version, checksum) VALUES ('037_homepage_translation_workflow', '60ed96b4ecfa773544380d40d60f6e2cd71100ad9f6c8c6cf67ece177baac689');
 
 -- BEGIN 038_navigation_locations
 -- Add independently managed responsive and multi-column navigation locations.
@@ -2124,7 +2124,7 @@ INSERT IGNORE INTO navigation_menus(menu_key,name) VALUES
 ('footer_column_3','Footer · Services'),
 ('footer_column_4','Footer · Connect');
 -- END 038_navigation_locations
-INSERT INTO schema_migrations (version, checksum) VALUES ('038_navigation_locations', '021d8fdb472d88ac7bba095a3f4a9db34288fb8a8e5389bf969e3d47361981cc');
+INSERT INTO schema_migrations (version, checksum) VALUES ('038_navigation_locations', '4c7817721c59ad068eba7dffebf6a5d6e9a791269754ba1e6b1faeccc13080b6');
 
 -- BEGIN 039_legacy_gallery_reconciliation
 -- Track non-destructive reconciliation of the legacy shared member gallery into profile-scoped private media.
@@ -2147,7 +2147,7 @@ CREATE TABLE IF NOT EXISTS legacy_gallery_imports (
   CONSTRAINT fk_legacy_gallery_actor FOREIGN KEY (imported_by) REFERENCES admin_users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 -- END 039_legacy_gallery_reconciliation
-INSERT INTO schema_migrations (version, checksum) VALUES ('039_legacy_gallery_reconciliation', '920a63ec8eda0f6d87d51b1146f0fe9b03127f82cc3ad1a23b23c44a4c19b405');
+INSERT INTO schema_migrations (version, checksum) VALUES ('039_legacy_gallery_reconciliation', '5d02ad79137115c9c03ea56a37de8bcac8d4136125975c751fefc405cab46a8c');
 
 -- BEGIN 040_csp_report_only
 -- Store privacy-minimized CSP report-only diagnostics without raw IPs, user agents or query strings.
@@ -2174,7 +2174,7 @@ INSERT INTO data_retention_policies(dataset_key,description,retention_days,is_en
 VALUES('csp_reports','Privacy-minimized Content Security Policy diagnostic reports',30,0)
 ON DUPLICATE KEY UPDATE description=VALUES(description);
 -- END 040_csp_report_only
-INSERT INTO schema_migrations (version, checksum) VALUES ('040_csp_report_only', '5428c572477a71ddd87e18ce90d2c9fde9743d43f81cf04434d7ff9a98b1077b');
+INSERT INTO schema_migrations (version, checksum) VALUES ('040_csp_report_only', '6b9e5ca25e76dd1241994f5424255a53f993d53d69282f93df65f06a872983b6');
 
 -- BEGIN 041_preserve_published_homepage_translations
 -- Keep the currently published homepage translation live while a replacement is drafted and reviewed.
@@ -2196,4 +2196,4 @@ SET published_revision_no=revision_no,
     published_button_url=button_url
 WHERE translation_status='published' AND published_revision_no IS NULL;
 -- END 041_preserve_published_homepage_translations
-INSERT INTO schema_migrations (version, checksum) VALUES ('041_preserve_published_homepage_translations', 'b5f7403d9fc23b8f60828eb8c5d75b3bef7a32d835679f303bae60145a68d40f');
+INSERT INTO schema_migrations (version, checksum) VALUES ('041_preserve_published_homepage_translations', '1c78aadd14b1458e375fb23536630bc352ce1b336a9b1e8b2d1b1051d86bb405');
