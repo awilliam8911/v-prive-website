@@ -438,9 +438,9 @@
           const slug = link ? routeSlug(link.getAttribute('href')) : '';
           if (slug) cardBySlug.set(slug, card);
         });
-        const featured = profiles.filter((profile) => profile.featured);
+        const vipProfiles = profiles.filter((profile) => profile.vip).sort((a, b) => (Number(a.vip_sort_order) || 0) - (Number(b.vip_sort_order) || 0));
         const cards = [];
-        featured.forEach((profile) => {
+        vipProfiles.forEach((profile) => {
           let card = cardBySlug.get(profile.slug);
           if (card) card = card.cloneNode(true);
           else if (template) card = template.cloneNode(true);
