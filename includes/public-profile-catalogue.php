@@ -81,7 +81,7 @@ function velora_public_profile_catalogue(PDO $pdo): array
         $ids = array_map(static fn(array $profile): int => (int)$profile['id'], array_values($profiles));
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
         $attributeQuery = $pdo->prepare("SELECT profile_id,attribute_key,attribute_value
-            FROM profile_attributes WHERE is_excluded=0 AND profile_id IN ($placeholders) ORDER BY sort_order,id");
+            FROM profile_attributes WHERE is_excluded=0 AND attribute_key<>'badge' AND profile_id IN ($placeholders) ORDER BY sort_order,id");
         $attributeQuery->execute($ids);
         $slugById = [];
         foreach ($profiles as $slug => $profile) $slugById[(int)$profile['id']] = $slug;
