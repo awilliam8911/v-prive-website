@@ -19,6 +19,11 @@ This review covers the PHP application, SQL migrations, Apache rewrite/security 
 - Migration 028 adds independent MFA-enrolled two-person approval for central MFA policy changes and Super Admin role/status changes. The requester cannot approve their own request; payload integrity hashes and target binding are checked; requests expire after 48 hours. The one-time second-Super-Admin bootstrap requires both the existing Super Admin and target account to have MFA.
 - The approval workflow does not yet cover every destructive operation, including privacy erasure, backup restore and retention deletion.
 
+### Member login throttling
+- The separate member-area login limiter serializes read/modify/write operations with an exclusive file lock and fails closed if the state file cannot be read, locked or written.
+- It applies a 10-attempt rolling 15-minute threshold to both the source IP and normalized account identifier; account identifiers are stored only as SHA-256 hashes, preventing simple IP rotation from bypassing targeted account throttling.
+- The state file is restricted to mode 0600, rejects symlinks, prunes expired entries, caps active buckets at 5,000 and rejects oversized/corrupt state. This remains a single-host filesystem limiter; horizontally scaled deployments require a shared atomic store.
+
 ### Public inputs and data handling
 - Public form handlers validate POST, CSRF, honeypot, field constraints and bounded request rates; accepted requests are persisted transactionally before success is reported.
 - Public analytics is opt-in, uses an allowlisted event vocabulary and stores aggregate route/event data without customer contact details or full browsing identity.
@@ -48,7 +53,7 @@ This review covers the PHP application, SQL migrations, Apache rewrite/security 
 |---|---|---|---|---|
 | SEC-001 | High | Legacy member identity/storage remains a separate filesystem-backed subsystem | Partially remediated; SQL-backed member workflows exist alongside legacy compatibility | Review migration completeness, private path permissions and direct URL denial on staging |
 | SEC-002 | High | Private media, backup and encryption paths depend on real host directory boundaries and permissions | Source guards implemented | Verify 0700 directories, 0600 key/config files, actual outside-document-root placement and secure downloads on HostSailor |
-| SEC-003 | Medium | Rate limiting includes local filesystem-backed state in legacy flows | Open | Test concurrency, cleanup, multi-process behavior and account-level throttling on the actual host |
+| SEC-003 | Medium | Member login throttling uses local filesystem-backed state | Source hardened: exclusive file locking, fail-closed I/O, 0600 state-file permissions, bounded/pruned state, opaque per-IP and per-account buckets, and regression tests; multi-server deployments still need shared storage | Verify concurrent requests, lock behavior and cleanup under the actual cPanel PHP-FPM/Apache topology; confirm the deployment uses one shared filesystem or move to a shared database/cache limiter before horizontal scaling |
 | SEC-004 | Medium | Secure-cookie behavior depends on PHP HTTPS detection at the application server | Open | Verify TLS termination, cookie Secure/HttpOnly/SameSite/Path flags and proxy topology; do not trust arbitrary forwarded headers |
 | SEC-005 | Medium | A strict Content Security Policy is not yet deployed | Open | Inventory inline scripts, styles and external assets; design nonce/hash policy and verify on staging before enforcement |
 | SEC-006 | Medium | HSTS and Apache/LiteSpeed behavior depend on host configuration | Partially implemented in source | Verify HTTPS-only HSTS response headers, redirects, subdomain policy and direct access denial on staging |
