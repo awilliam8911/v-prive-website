@@ -185,3 +185,5 @@ html[data-velora-theme="concierge-ivory"] .velora-header-bar--transparent .velor
  body.velora-nav-open{overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.velora-menu-icon>span{transition:none}}
+
+.velora-menu-icon--close>span{display:none!important}.velora-menu-icon--close>span:first-child{display:block!important;transform:translateY(3px) rotate(45deg)}.velora-menu-icon--close>span:last-child{display:block!important;transform:translateY(-3px) rotate(-45deg)}
