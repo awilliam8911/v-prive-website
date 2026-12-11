@@ -47,6 +47,7 @@
     document.head.append(script);
   });
   const style = document.createElement('link'); style.rel = 'stylesheet'; style.href = '/assets/theme/platform.css?v=20261210-business-identity'; document.head.append(style);
+  const badgeStyle = document.createElement('link'); badgeStyle.rel = 'stylesheet'; badgeStyle.href = '/assets/theme/profile-badges.css?v=20261211'; document.head.append(badgeStyle);
   loadScript('/assets/theme/i18n.js');
   const analyticsConsent = () => { const match = document.cookie.match(/(?:^|; )velora_analytics_consent=(accepted|rejected)(?:;|$)/); return match ? match[1] : ''; };
   const setAnalyticsConsent = (value) => { document.cookie = 'velora_analytics_consent=' + value + '; Max-Age=15552000; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); };
