@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS homepage_translation_revisions (
   change_type ENUM('draft_saved','submitted','approved','published') NOT NULL,
   changed_by BIGINT UNSIGNED NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_home_translation_revision (translation_id,revision_no),
+  UNIQUE KEY uq_home_translation_revision (translation_id,revision_no,change_type),
   KEY idx_home_translation_revision_created (translation_id,created_at),
   CONSTRAINT fk_home_translation_revision_translation FOREIGN KEY (translation_id) REFERENCES homepage_block_translations(id) ON DELETE CASCADE,
   CONSTRAINT fk_home_translation_revision_actor FOREIGN KEY (changed_by) REFERENCES admin_users(id) ON DELETE SET NULL
