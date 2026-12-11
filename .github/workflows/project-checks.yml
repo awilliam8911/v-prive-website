@@ -106,6 +106,8 @@ jobs:
         run: php tests/admin-profiles-test.php
       - name: Run profile content import and photo lifecycle regression tests
         run: php tests/profile-content-import-test.php
+      - name: Run model badge management and rendering regression tests
+        run: php tests/profile-badges-test.php
       - name: Run profile publication and consent safeguard regression tests
         run: php tests/profile-publication-safeguard-test.php
       - name: Run fail-closed profile directory rendering regression tests
