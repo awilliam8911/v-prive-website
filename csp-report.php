@@ -29,7 +29,7 @@ $sourceParts=parse_url($source);$sourcePath=is_array($sourceParts)&&isset($sourc
 $line=filter_var($report['line-number']??$report['lineNumber']??null,FILTER_VALIDATE_INT);
 $column=filter_var($report['column-number']??$report['columnNumber']??null,FILTER_VALIDATE_INT);
 $ip=(string)($_SERVER['REMOTE_ADDR']??'unknown');
-$hashKey=velora_env_value('VELORA_CSP_HASH_KEY',velora_app_url())??velora_app_url();
+$hashKey=trim((string)(velora_env_value('VELORA_CSP_HASH_KEY','')??''));if($hashKey==='')$hashKey=velora_app_url();
 $ipHash=hash_hmac('sha256',$ip,$hashKey);
 $uaHash=hash_hmac('sha256',substr((string)($_SERVER['HTTP_USER_AGENT']??''),0,512),$hashKey);
 try{
