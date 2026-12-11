@@ -160,8 +160,8 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
                 if ($isLegacyImport) {
                     // Keep all imported legacy routes visible in the relevant public catalogue once their individual publication gates pass.
                     // The source homepage is authoritative for legacy VIP classification; manual/non-legacy profiles remain untouched.
-                    $syncLegacyFlags = $pdo->prepare('UPDATE profiles SET is_directory_visible=1,is_vip=:vip,vip_sort_order=:vip_sort WHERE id=:id');
-                    $syncLegacyFlags->execute(['vip'=>$isVip ? 1 : 0,'vip_sort'=>$vipSort,'id'=>$profileId]);
+                    $syncLegacyFlags = $pdo->prepare('UPDATE profiles SET is_directory_visible=1 WHERE id=:id');
+                    $syncLegacyFlags->execute(['id'=>$profileId]);
                 }
             }
             if (isset($synchronizeProfileSlugs[$slug])) {
