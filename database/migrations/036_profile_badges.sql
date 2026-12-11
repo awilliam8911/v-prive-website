@@ -52,6 +52,25 @@ CREATE TABLE IF NOT EXISTS profile_badge_revisions (
   CONSTRAINT fk_profile_badge_revision_actor FOREIGN KEY (changed_by) REFERENCES admin_users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Preserve and convert legacy owner-entered badge attributes without deleting the source rows.
+INSERT IGNORE INTO profile_badge_definitions
+  (badge_key,label,description,badge_kind,style_key,icon_key,show_on_image,show_on_profile,show_on_vip,show_on_directory,status,sort_order)
+SELECT CONCAT('legacy-',LEFT(SHA2(LOWER(TRIM(attribute_value)),256),24)),
+       TRIM(attribute_value),'Imported from the existing profile badge attribute','editorial','gold','none',
+       1,1,1,1,'active',0
+FROM profile_attributes
+WHERE attribute_key='badge' AND is_excluded=0
+  AND TRIM(attribute_value)<>'' AND CHAR_LENGTH(TRIM(attribute_value))<=48
+GROUP BY LOWER(TRIM(attribute_value)),TRIM(attribute_value);
+
+INSERT IGNORE INTO profile_badge_assignments(profile_id,badge_id,sort_order)
+SELECT a.profile_id,b.id,a.sort_order
+FROM profile_attributes a
+JOIN profile_badge_definitions b
+  ON b.badge_key=CONCAT('legacy-',LEFT(SHA2(LOWER(TRIM(a.attribute_value)),256),24))
+WHERE a.attribute_key='badge' AND a.is_excluded=0
+  AND TRIM(a.attribute_value)<>'' AND CHAR_LENGTH(TRIM(a.attribute_value))<=48;
+
 INSERT INTO permissions(permission_key,description)
 VALUES('profiles.badges.manage','Create, edit, schedule and assign public model badges')
 ON DUPLICATE KEY UPDATE description=VALUES(description);
