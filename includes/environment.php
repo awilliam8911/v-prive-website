@@ -225,3 +225,47 @@ function velora_env_bool(string $key, bool $default = false): bool
     }
     throw new RuntimeException('Environment setting ' . $key . ' must be a boolean value.');
 }
+
+/**
+ * Detect HTTPS without trusting client-supplied forwarding headers.
+ *
+ * Direct TLS is authoritative. A reverse-proxy protocol header is considered
+ * only when REMOTE_ADDR exactly matches an owner-configured trusted proxy IP.
+ * CIDR ranges are deliberately unsupported to avoid accidental trust expansion.
+ */
+function velora_request_is_https(): bool
+{
+    $https = strtolower(trim((string)($_SERVER['HTTPS'] ?? '')));
+    if (in_array($https, ['1', 'on', 'https'], true)) {
+        return true;
+    }
+
+    $remote = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $remotePacked = filter_var($remote, FILTER_VALIDATE_IP) !== false ? @inet_pton($remote) : false;
+    if ($remotePacked === false) {
+        return false;
+    }
+
+    $configured = trim((string)(velora_env_value('VELORA_TRUSTED_PROXY_IPS', '') ?? ''));
+    if ($configured === '') {
+        return false;
+    }
+
+    $trusted = false;
+    foreach (explode(',', $configured) as $candidate) {
+        $candidate = trim($candidate);
+        $candidatePacked = $candidate !== '' && filter_var($candidate, FILTER_VALIDATE_IP) !== false
+            ? @inet_pton($candidate)
+            : false;
+        if ($candidatePacked !== false && hash_equals($candidatePacked, $remotePacked)) {
+            $trusted = true;
+            break;
+        }
+    }
+    if (!$trusted) {
+        return false;
+    }
+
+    $forwardedProto = strtolower(trim((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')));
+    return $forwardedProto === 'https';
+}

@@ -7,6 +7,23 @@ require_once dirname(__DIR__) . '/includes/backup.php';
 require_once dirname(__DIR__) . '/includes/malware-scanner.php';
 
 $root = dirname(__DIR__);
+$httpsConsumers = [
+    'admin/login.php',
+    'admin/forgot-password.php',
+    'admin/reset-password.php',
+    'admin/setup.php',
+    'includes/admin-auth.php',
+    'includes/member-lib.php',
+    'privacy-request.php',
+    'privacy-submit.php',
+    'send-message.php',
+];
+foreach ($httpsConsumers as $path) {
+    $source = file_get_contents($root . '/' . $path);
+    if (!is_string($source) || !str_contains($source, 'velora_request_is_https()') || str_contains($source, "\$_SERVER['HTTPS']")) {
+        throw new RuntimeException('HTTPS consumer bypasses the trusted-proxy-aware helper: ' . $path);
+    }
+}
 $privateRules = file_get_contents($root . '/velora-private/.htaccess');
 $rootRules = file_get_contents($root . '/.htaccess');
 $rootIgnore = file_get_contents($root . '/.gitignore');
@@ -83,9 +100,13 @@ $environmentKeys = [
     'VELORA_SEO_CRAWLER_ENABLED',
     'VELORA_ADMIN_SETUP_KEY',
     'VELORA_BACKUP_ENCRYPTION_KEY_BASE64',
+    'VELORA_TRUSTED_PROXY_IPS',
 ];
 $originalEnvironment = [];
 foreach ($environmentKeys as $key) $originalEnvironment[$key] = getenv($key);
+$serverKeys = ['HTTPS','REMOTE_ADDR','HTTP_X_FORWARDED_PROTO'];
+$originalServer = [];
+foreach ($serverKeys as $key) $originalServer[$key] = array_key_exists($key, $_SERVER) ? $_SERVER[$key] : null;
 $mediaPath = sys_get_temp_dir() . '/velora-private-media-env-' . bin2hex(random_bytes(5));
 $backupPath = sys_get_temp_dir() . '/velora-backups-env-' . bin2hex(random_bytes(5));
 if (!mkdir($mediaPath, 0700) || !mkdir($backupPath, 0700)) {
@@ -99,6 +120,7 @@ try {
     $dotenv = "VELORA_ENV_TEST_VALUE=from-file\n"
         . "VELORA_APP_ENV=staging\n"
         . "VELORA_APP_URL=https://staging.example.com\n"
+        . "VELORA_TRUSTED_PROXY_IPS=203.0.113.5,2001:db8::5\n"
         . "VELORA_APP_DEBUG=false\n"
         . "VELORA_DB_HOST=127.0.0.1\n"
         . "VELORA_DB_NAME=velora_env_test\n"
@@ -131,6 +153,26 @@ try {
     putenv('VELORA_ENV_TEST_VALUE=from-host');
     foreach (array_slice($environmentKeys, 1) as $key) putenv($key);
     $loaded = velora_env_load();
+    $_SERVER['HTTPS'] = 'off';
+    $_SERVER['REMOTE_ADDR'] = '203.0.113.5';
+    $_SERVER['HTTP_X_FORWARDED_PROTO'] = 'https';
+    if (!velora_request_is_https()) throw new RuntimeException('An explicitly trusted TLS proxy must be recognized.');
+    $_SERVER['REMOTE_ADDR'] = '203.0.113.6';
+    if (velora_request_is_https()) throw new RuntimeException('Forwarded HTTPS from an untrusted proxy must be ignored.');
+    $_SERVER['REMOTE_ADDR'] = '2001:db8::5';
+    if (!velora_request_is_https()) throw new RuntimeException('An explicitly trusted IPv6 TLS proxy must be recognized.');
+    $_SERVER['REMOTE_ADDR'] = '2001:0db8:0000:0000:0000:0000:0000:0005';
+    if (!velora_request_is_https()) throw new RuntimeException('Equivalent IPv6 address representations must match the trusted proxy allowlist.');
+    $_SERVER['HTTP_X_FORWARDED_PROTO'] = 'http, https';
+    if (velora_request_is_https()) throw new RuntimeException('Ambiguous forwarded protocol values must be rejected.');
+    $_SERVER['REMOTE_ADDR'] = '203.0.113.6';
+    $_SERVER['HTTPS'] = 'on';
+    if (!velora_request_is_https()) throw new RuntimeException('Direct HTTPS must remain authoritative without proxy configuration.');
+    $_SERVER['HTTPS'] = 'not-empty';
+    if (velora_request_is_https()) throw new RuntimeException('An arbitrary non-empty HTTPS server value must not be trusted.');
+    $_SERVER['HTTPS'] = 'off';
+    $_SERVER['REMOTE_ADDR'] = '203.0.113.5';
+    $_SERVER['HTTP_X_FORWARDED_PROTO'] = 'https';
     if (($loaded['VELORA_ENV_TEST_VALUE'] ?? null) !== 'from-file' || velora_env('VELORA_ENV_TEST_VALUE') !== 'from-host') {
         throw new RuntimeException('Host environment variables did not override private file values.');
     }
@@ -190,6 +232,7 @@ try {
         if ($value === false) putenv($key);
         else putenv($key . '=' . $value);
     }
+    foreach ($originalServer as $key => $value) { if ($value === null) unset($_SERVER[$key]); else $_SERVER[$key] = $value; }
     @chmod($privateDir, $originalDirMode);
     @rmdir($mediaPath);
     @rmdir($backupPath);

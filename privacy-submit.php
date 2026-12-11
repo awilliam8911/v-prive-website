@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
-if(session_status()!==PHP_SESSION_ACTIVE){ini_set('session.use_strict_mode','1');session_name('VELORA_PRIVACY_SESSID');session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off'),'httponly'=>true,'samesite'=>'Lax']);session_start();}
+require_once __DIR__ . '/includes/bootstrap.php';
+if(session_status()!==PHP_SESSION_ACTIVE){ini_set('session.use_strict_mode','1');session_name('VELORA_PRIVACY_SESSID');session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>velora_request_is_https(),'httponly'=>true,'samesite'=>'Lax']);session_start();}
 if(($_SERVER['REQUEST_METHOD']??'GET')!=='POST'){http_response_code(405);header('Allow: POST');exit('Method not allowed');}
 $token=$_POST['csrf_token']??null;if(!is_string($token)||empty($_SESSION['privacy_csrf'])||!hash_equals((string)$_SESSION['privacy_csrf'],$token)){http_response_code(400);exit('Your request expired. Reload the form and try again.');}
 if(trim((string)($_POST['website']??''))!==''){http_response_code(202);exit('Request received.');}
