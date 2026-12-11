@@ -40,7 +40,7 @@ function velora_public_profile_catalogue(PDO $pdo): array
                           OR LOWER(s.issuer_or_scope) LIKE '%public profile%'
                           OR LOWER(s.issuer_or_scope) LIKE '%public website%'
                           OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%'))=4
-            ORDER BY p.is_vip DESC,p.vip_sort_order ASC,p.is_featured DESC,p.sort_order ASC,p.display_name ASC,pm.is_primary DESC,pm.sort_order ASC";
+            ORDER BY p.is_featured DESC,p.sort_order ASC,p.display_name ASC,pm.is_primary DESC,pm.sort_order ASC";
     $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
     $lastImport = $pdo->query("SELECT result_data FROM content_import_runs WHERE import_key='legacy_profiles' ORDER BY id DESC LIMIT 1")->fetchColumn();
