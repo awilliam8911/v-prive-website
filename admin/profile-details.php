@@ -10,7 +10,7 @@ $profileQuery = $pdo->prepare('SELECT id,display_name,slug FROM profiles WHERE i
 $profileQuery->execute(['id'=>$id]);
 $profile = $profileQuery->fetch();
 if (!$profile) { http_response_code(404); exit('Profile not found.'); }
-$allowed = ['location','age','height','weight','gender','eyes','hair','language','service','badge','nationality','other'];
+$allowed = ['location','age','height','weight','gender','eyes','hair','language','service','nationality','other'];
 $errors=[]; $notice='';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!velora_admin_check_csrf($_POST['csrf_token'] ?? null)) $errors[]='The request expired. Reload and try again.';
