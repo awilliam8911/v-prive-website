@@ -208,9 +208,9 @@ When a booking is scheduled or rescheduled, the CRM now checks the selected serv
 
 ## Server-rendered metadata for static public routes
 
-The shared `includes/seo-output-buffer.php` runs server-side for the public PHP route templates and adds or normalizes a canonical URL, meta description, Open Graph title/description/type/URL and Twitter card metadata. It uses published route overrides from the Super Admin SEO manager where available; otherwise it derives the title from the existing document title, a description from existing description text or the first page paragraph, and a canonical URL from the configured HTTPS origin and request path. Existing `noindex` directives are preserved, and staging defaults to `noindex,nofollow`. Dynamic profile and service routes continue to use the DOM-based SEO helper.
+The public static HTML templates now carry source-controlled meta descriptions, relative canonical URLs, Open Graph title/description/type/URL and Twitter summary-card metadata. This covers the 35 model pages, 10 service pages, 26 language pages and the main public homepage, indexes, booking, contact, FAQ, blog, membership and policy routes. These pages remain non-executable HTML; no PHP was injected into the converted public templates. The login page remains explicitly `noindex,nofollow`.
 
-The output buffer is wired into the 35 model route templates, 10 service route templates, 26 language route templates and the public homepage, model/service indexes, blog, membership, FAQ, booking, locations, contact and policy pages. The login page is explicitly noindex. The static 404 and protected upload-directory documents remain static and are not passed through PHP. Reciprocal hreflang coverage, route-by-route metadata editorial review, Google Search Console OAuth/API and live crawler acceptance remain separate release checks.
+Dynamic profile and service routes continue to use the DOM-based SEO helper and published route overrides from the Super Admin SEO manager. Static HTML metadata is currently source-controlled and does not automatically consume database SEO overrides. Reciprocal hreflang, route-by-route editorial review, Google Search Console OAuth/API and live crawler acceptance remain separate release checks.
 
 ## Internal SEO crawl diagnostics (migration 026)
 
