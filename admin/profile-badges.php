@@ -43,7 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $start=trim((string)($_POST['starts_at']??''));$end=trim((string)($_POST['ends_at']??''));
                 if(!is_int($id)||$id<0||!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$key)||strlen($key)>80)throw new RuntimeException('Use a unique lowercase badge key.');
                 if($label===''||strlen($label)>48||strlen($description)>180)throw new RuntimeException('Badge label is required and must be 48 characters or fewer.');
-                if(preg_match('/\b(?:verified|verification|identity\s+(?:verified|checked)|age\s+(?:verified|checked)|consent\s+(?:verified|checked)|adult|background\s+(?:checked|screened)|safeguard(?:ing)?\s+(?:verified|approved)|fully\s+vetted)\b/i',$label.' '.$description))throw new RuntimeException('Public badges cannot claim identity, age, consent, background-check or safeguarding verification.');
+                if(preg_match('/\b(?:verified|verification|trusted|approved|identity\s+(?:verified|checked)|age\s+(?:verified|checked)|consent\s+(?:verified|checked)|adult|background\s+(?:checked|screened)|safeguard(?:ing)?\s+(?:verified|approved)|fully\s+vetted)\b/i',$label.' '.$description))throw new RuntimeException('Public badges cannot claim identity, age, consent, background-check or safeguarding verification.');
                 if(!in_array($kind,['editorial','promotional'],true)||!in_array($style,$styles,true)||!in_array($icon,$icons,true)||!is_int($sort)||$sort<0||$sort>10000)throw new RuntimeException('Choose a valid badge type, style, icon and order.');
                 $startSql=profile_badges_parse_utc_datetime($start);
                 $endSql=profile_badges_parse_utc_datetime($end);
