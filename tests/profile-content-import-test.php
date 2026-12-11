@@ -5,6 +5,8 @@ $read=static function(string $path)use($root):string{$value=file_get_contents($r
 $migration=$read('database/migrations/006_profile_source_import.sql');
 $importer=$read('includes/content-import.php');
 $importPage=$read('admin/import-content.php');
+$setup=$read('admin/setup.php');
+$login=$read('admin/login.php');
 $details=$read('admin/profile-details.php');
 $profiles=$read('admin/profiles.php');
 $delete=$read('admin/profile-delete.php');
@@ -18,6 +20,7 @@ $checks=[
  [$migration,'legacy_review'],[$migration,'is_directory_visible'],[$migration,'profile_source_pages'],[$migration,'content_import_runs'],[$migration,'profile_source_media'],[$migration,'profile_attributes'],
  [$importer,"glob(\$root . '/model/*/index.php')"],[$importer,"'source_path'=>'model/' . \$slug . '/index.html'"],[$importer,'source_html'],[$importer,'$homepageMarkup'],[$importer,'$homepageMarkup = preg_replace'],[$importer,"'not_listed','legacy_review',:featured,:vip,:vip_sort,1,0"],[$importer,'INSERT IGNORE INTO profile_media'],[$importer,'profile_source_media'],[$importer,'is_excluded'],[$importer,'$directorySlugs'],[$importer,'$directoryAttributes'],[$importer,'profile_attributes'],[$importer,'$directoryImages'],[$importer,'$vipImages'],[$importer,'$vipSlugs'],[$importer,'$vipOrder'],[$importer,'is_vip'],[$importer,'vip_sort_order'],[$importer,'is_featured'],[$importer,"'base'=>\$root"],[$importer,'$candidatePath'],
  [$importPage,'velora_admin_require'],[$importPage,'velora_content_import_profile_sources'],[$importPage,'confirm_import'],
+ [$setup,'velora_content_import_profile_sources'],[$setup,"'/model/*/index.php'"],[$setup,"'legacyImportState'"],[$setup,"'legacy_import='"],[$login,'legacy_import'],
  [$profiles,'INSERT INTO profiles'],[$profiles,'UPDATE profiles SET'],[$profiles,'is_directory_visible'],[$profiles,'profile-media.php'],[$profiles,'profile-delete.php'],[$profiles,'profile-details.php'],
  [$details,'profile_attributes'],[$details,'is_excluded'],[$details,'is_owner_edited'],[$details,'velora_admin_check_csrf'],
  [$delete,"profile_status='deleted'"],[$delete,'velora_admin_check_csrf'],[$delete,'velora_admin_audit'],
