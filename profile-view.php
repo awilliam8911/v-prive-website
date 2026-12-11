@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/includes/database.php';
 require_once __DIR__ . '/includes/seo-meta.php';
+require_once __DIR__ . '/includes/profile-badges.php';
 $slug = strtolower(trim((string)($_GET['slug'] ?? '')));
 if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) { http_response_code(404); exit('Not found'); }
 $root = __DIR__;
@@ -84,6 +85,12 @@ if ($title) $title->textContent = $name . ' – Velora Privé';
 $headings = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," wp-block-post-title ")]');
 if (!$headings || $headings->length === 0) $headings = $xpath->query('//main//h1');
 if ($headings) foreach ($headings as $heading) $heading->textContent = $name;
+$profileBadges = velora_profile_badges($pdo, (int)$profile['id'], 'profile');
+$imageBadges = velora_profile_badges($pdo, (int)$profile['id'], 'image');
+if ($headings && $headings->length > 0) {
+    $badgeNode = velora_profile_badges_dom($dom, $profileBadges);
+    if ($badgeNode) $headings->item(0)->parentNode?->insertBefore($badgeNode, $headings->item(0)->nextSibling);
+}
 $bioNode = $xpath->query('//*[contains(concat(" ",normalize-space(@class)," ")," entry-content ")]')->item(0);
 if ($bioNode) {
     while ($bioNode->firstChild) $bioNode->removeChild($bioNode->firstChild);
@@ -146,6 +153,15 @@ foreach ($media as $item) {
     ];
 }
 if(!$validMedia)velora_profile_404();
+if ($imageBadges) {
+    $firstPhoto = $xpath->query('//img[contains(@src,"profile-media.php?slug=")]')->item(0);
+    $photoSurface = $firstPhoto instanceof DOMElement ? $firstPhoto->parentNode : null;
+    if ($photoSurface instanceof DOMElement) {
+        $photoSurface->setAttribute('class', trim($photoSurface->getAttribute('class') . ' velora-badge-photo'));
+        $overlay = velora_profile_badges_dom($dom, $imageBadges, 'velora-profile-badges--overlay');
+        if ($overlay) $photoSurface->appendChild($overlay);
+    }
+}
 if (!$hasOwnSource) {
     $head = $dom->getElementsByTagName('head')->item(0);
     if ($head) {
