@@ -135,8 +135,9 @@ try {
     if (member_login_allowed('198.51.100.99', $runtimeAccount)) throw new RuntimeException('Account-level throttle must stop distributed attempts across different IP addresses.');
     $externalMemberDir = sys_get_temp_dir() . '/velora-member-env-' . bin2hex(random_bytes(5));
     mkdir($externalMemberDir, 0700);
+    chmod($privateRoot, 0755);
     putenv('VELORA_PRIVATE_DIR=' . $externalMemberDir);
-    if (member_private_dir() !== realpath($externalMemberDir)) throw new RuntimeException('Explicit VELORA_PRIVATE_DIR path was not honored.');
+    if (member_private_dir() !== realpath($externalMemberDir)) throw new RuntimeException('Explicit VELORA_PRIVATE_DIR path was not honored independently of project-local private storage permissions.');
     putenv('VELORA_PRIVATE_DIR');
     @rmdir($externalMemberDir);
 } finally {
