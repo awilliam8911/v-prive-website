@@ -16,7 +16,7 @@ foreach(['translation_status','localized_slug','realpath','profile-view.php','bl
 $admin=$read('admin/page-localizations.php');
 foreach(['content.translate','translation_status','localized_slug','page_section_translations','translations.publish','UNION SELECT id AS page_id'] as $needle)if(!str_contains($admin,$needle))throw new RuntimeException('Localized CMS editor missing '.$needle);
 $sitemap=$read('sitemap.php');$eligibility=$read('includes/profile-eligibility.php');
-foreach(['localized_slug','hreflang','translation_status','velora_profile_publication_sql'] as $needle)if(!str_contains($sitemap,$needle))throw new RuntimeException('Localized sitemap alternates missing '.$needle);
+foreach(['localized_slug','hreflang','translation_status','velora_profile_publication_sql','Cache-Control: private, no-store, max-age=0'] as $needle)if(!str_contains($sitemap,$needle))throw new RuntimeException('Localized sitemap alternates missing '.$needle);
 foreach(['private_media_assets',"sm.scan_status='clean'",'identity_check','age_check','written_consent','image_release','age_statement',"attribute_key='age'"] as $needle)if(!str_contains($eligibility,$needle))throw new RuntimeException('Canonical sitemap profile eligibility missing '.$needle);
 $translationData=$read('translation-data.php');if(!str_contains($translationData,"'languages'=>velora_i18n_languages()")||!str_contains($translationData,"'defaultLocale'=>".'$default'))throw new RuntimeException('Enabled locale list/default locale is not available to route switcher.');
 $site=$read('assets/theme/site.js');
