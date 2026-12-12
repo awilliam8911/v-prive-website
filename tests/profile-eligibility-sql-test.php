@@ -15,9 +15,10 @@ foreach([
     'CAST(a.attribute_value AS UNSIGNED)>=18',
     'public profile',
     'public website',
-    'public website',
 ] as $needle)if(!str_contains($published,$needle))throw new RuntimeException('Canonical publication SQL is missing '.$needle);
 if(!str_contains($requirements,'profile_alias.consent_confirmed=1')||!str_contains($requirements,"profile_alias.availability<>'not_listed'"))throw new RuntimeException('Shared non-status eligibility requirements are incomplete.');
 if(!str_contains($draft,"profile_alias.profile_status IN ('draft','published')"))throw new RuntimeException('Admin publication checks must accept draft and already-published records.');
-$vip=velora_profile_vip_sql('profile_alias');\nif(!str_contains($vip,'profile_alias.is_vip=1')||!str_contains($vip,'vip homepage')||!str_contains($vip,'COUNT(DISTINCT vs.record_type)'))throw new RuntimeException('VIP homepage placement must have separate current consent.');\ntry{velora_profile_publication_sql('p; DROP TABLE profiles');throw new RuntimeException('Unsafe SQL alias was accepted.');}catch(InvalidArgumentException $expected){}
+$vip=velora_profile_vip_sql('profile_alias');
+if(!str_contains($vip,'profile_alias.is_vip=1')||!str_contains($vip,'vip homepage')||!str_contains($vip,'COUNT(DISTINCT vs.record_type)'))throw new RuntimeException('VIP homepage placement must have separate current consent.');
+try{velora_profile_publication_sql('p; DROP TABLE profiles');throw new RuntimeException('Unsafe SQL alias was accepted.');}catch(InvalidArgumentException $expected){}
 echo "Canonical profile eligibility predicate, published/draft modes and SQL alias validation passed.\n";
