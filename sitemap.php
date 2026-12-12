@@ -4,7 +4,7 @@ require_once __DIR__.'/includes/database.php';
 require_once __DIR__.'/includes/profile-eligibility.php';
 header('Content-Type: application/xml; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
-header('Cache-Control: public, max-age=900');
+header('Cache-Control: private, no-store, max-age=0');
 $base=velora_app_url();
 function sitemap_xml(string $v):string{return htmlspecialchars($v,ENT_XML1|ENT_QUOTES,'UTF-8');}
 $urls=[];
