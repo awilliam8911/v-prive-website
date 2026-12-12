@@ -30,7 +30,7 @@ foreach([
     if(!str_contains($source,$needle))throw new RuntimeException('Combined evidence safeguard missing: '.$label);
 }
 if(str_contains($admin,'value="public profile; public website" checked'))throw new RuntimeException('Public release consent must never be preselected.');
-if(!str_contains($admin,"\$class==='combined_evidence'&&$uploaded['mime_type']!=='application/pdf'"))throw new RuntimeException('Combined evidence must reject non-PDF uploads.');
+if(!str_contains($admin,"\$class==='combined_evidence'&&\$uploaded['mime_type']!=='application/pdf'"))throw new RuntimeException('Combined evidence must reject non-PDF uploads.');
 if(!str_contains($admin,"\$allowedByClass=['identity_evidence'=>['identity_check'],'age_evidence'=>['age_check']"))throw new RuntimeException('Evidence classification must match its record type.');
 if(!str_contains($admin,"\$recordTypes=['identity_check','age_check','written_consent','image_release']"))throw new RuntimeException('The combined upload must create exactly the four required record classes.');
 echo "Combined model evidence: one PDF upload, four linked records, one independently attested review, scope checks and isolated withdrawal handling passed.\n";
