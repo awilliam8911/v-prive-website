@@ -21,12 +21,12 @@ if (strpos($master, rtrim($schema)) === false || strpos($master, rtrim($seed)) =
 
 $migrations = glob($root . '/database/migrations/*.sql') ?: [];
 sort($migrations, SORT_STRING);
-if (!str_contains($master, 'every numbered migration 001-043')) {
-    throw new RuntimeException('The consolidated installer header must identify every numbered migration through 043.');
+if (!str_contains($master, 'every numbered migration 001-044')) {
+    throw new RuntimeException('The consolidated installer header must identify every numbered migration through 044.');
 }
 
-if (count($migrations) !== 43) {
-    throw new RuntimeException('Expected 43 numbered source migrations in the consolidated fresh-install bundle; found ' . count($migrations) . '.');
+if (count($migrations) !== 44) {
+    throw new RuntimeException('Expected 44 numbered source migrations in the consolidated fresh-install bundle; found ' . count($migrations) . '.');
 }
 
 $vipMigration = file_get_contents($root . '/database/migrations/042_separate_homepage_vip_curation.sql');
@@ -93,4 +93,4 @@ if (!str_contains($master, 'TARGET: a newly created, EMPTY database')) {
     throw new RuntimeException('The fresh-database-only safety warning is missing.');
 }
 
-echo "Consolidated database installer passed: schema + seed + all migrations 001–043 with independent SHA-256 verification.\n";
+echo "Consolidated database installer passed: schema + seed + all migrations 001–044 with independent SHA-256 verification.\n";
