@@ -33,10 +33,13 @@ function velora_profile_publication_requirements_sql(string $alias='p'): string 
       AND s.issuer_or_scope IS NOT NULL AND TRIM(s.issuer_or_scope)<>''
       AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP())
       AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP())
-      AND (s.record_type NOT IN ('written_consent','image_release')
-       OR LOWER(s.issuer_or_scope) LIKE '%public profile%'
-       OR LOWER(s.issuer_or_scope) LIKE '%public website%'
-       OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%')
+      AND (
+       s.record_type NOT IN ('written_consent','image_release')
+       OR (
+        (LOWER(s.issuer_or_scope) LIKE '%public profile%' OR LOWER(s.issuer_or_scope) LIKE '%public website%')
+        AND ($alias.is_vip=0 OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%')
+       )
+      )
    )=4";
 }
 
