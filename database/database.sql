@@ -1,5 +1,5 @@
 -- Velora Privé complete fresh-install database.
--- Generated from database/schema.sql, database/seed.sql and every numbered migration 001-043.
+-- Generated from database/schema.sql, database/seed.sql and every numbered migration 001-044.
 -- TARGET: a newly created, EMPTY database selected in phpMyAdmin. NEVER import over an existing/live database.
 -- MySQL 5.7+ / MariaDB 10.3+; InnoDB, utf8mb4. DDL is not globally transactional.
 -- Keep versioned source migrations unchanged; their exact SHA-256 values are registered below.
@@ -2489,3 +2489,11 @@ SET status='published',
 WHERE iso2 IN ('AD','AL','AT','AX','BA','BE','BG','BY','CH','CY','CZ','DE','DK','EE','ES','FI','FO','FR','GB','GG','GI','GR','HR','HU','IE','IM','IS','IT','JE','LI','LT','LU','LV','MC','MD','ME','MK','MT','NL','NO','PL','PT','RO','RS','RU','SE','SI','SJ','SK','SM','UA','VA','XK','AE','AF','AM','AZ','BD','BH','BN','BT','CC','CN','CX','GE','HK','ID','IL','IN','IQ','IR','JO','JP','KG','KH','KP','KR','KW','KZ','LA','LB','LK','MM','MN','MO','MV','MY','NP','OM','PH','PK','PS','QA','SA','SG','SY','TH','TJ','TL','TM','TR','TW','UZ','VN','YE','AO','BF','BI','BJ','BW','CD','CF','CG','CI','CM','CV','DJ','DZ','EG','EH','ER','ET','GA','GH','GM','GN','GQ','GW','IO','KE','KM','LR','LS','LY','MA','MG','ML','MR','MU','MW','MZ','NA','NE','NG','RE','RW','SC','SD','SH','SL','SN','SO','SS','ST','SZ','TD','TG','TN','TZ','UG','YT','ZA','ZM','ZW','AG','AI','AR','AW','BB','BL','BM','BO','BQ','BR','BS','BZ','CA','CL','CO','CR','CU','CW','DM','DO','EC','FK','GD','GF','GL','GP','GS','GT','GU','GY','HN','HT','JM','KN','KY','LC','MF','MQ','MS','MX','NI','PA','PE','PM','PR','PY','SR','SV','SX','TC','TT','US','UY','VC','VE','VG','VI','AS','AU','CK','FJ','FM','KI','MH','MP','NC','NF','NR','NU','NZ','PF','PG','PN','PW','SB','TK','TO','TV','UM','VU','WF','WS','AQ','BV','HM','TF');
 -- END 043_complete_global_country_directory
 INSERT INTO schema_migrations (version, checksum) VALUES ('043_complete_global_country_directory', 'f0a54278524525e5b7ec9c08263921a98cc6bffd9eee75323ce9853ecfbd3666');
+
+-- BEGIN 044_combined_model_evidence_upload
+-- Allow one combined, signed model verification and consent PDF to back four independently reviewed evidence records.
+-- Existing safeguarding records and media remain unchanged.
+ALTER TABLE private_media_assets
+  MODIFY media_class ENUM('private_gallery','identity_evidence','age_evidence','consent_evidence','other_safeguarding','combined_evidence') NOT NULL;
+-- END 044_combined_model_evidence_upload
+INSERT INTO schema_migrations (version, checksum) VALUES ('044_combined_model_evidence_upload', 'f9d0802893143c727a46bf4cb745802e13c7a4422a69615ca236bddfc6594502');
