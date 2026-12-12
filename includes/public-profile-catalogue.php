@@ -9,7 +9,7 @@ require_once __DIR__.'/profile-eligibility.php';
  */
 function velora_public_profile_catalogue(PDO $pdo): array
 {
-    $sql = "SELECT p.id,p.slug,p.display_name,p.biography,p.profile_status,p.availability,p.is_directory_visible,p.is_featured,p.is_vip,p.vip_sort_order,
+    $sql = "SELECT p.id,p.slug,p.display_name,p.biography,p.profile_status,p.availability,p.is_directory_visible,p.is_featured,CASE WHEN ".velora_profile_vip_sql('p')." THEN 1 ELSE 0 END AS is_vip,p.vip_sort_order,
                    m.id AS image_id,m.storage_name AS image_path,m.alt_text AS image_alt
             FROM profiles p
             LEFT JOIN profile_media pm ON pm.profile_id=p.id
