@@ -14,6 +14,7 @@ $profileMedia=$read('admin/profile-media.php');
 $media=$read('admin/media.php');
 $renderer=$read('profile-view.php');
 $directory=$read('profiles-data.php')."\n".$read('includes/public-profile-catalogue.php');
+$eligibility=$read('includes/profile-eligibility.php');
 $rewrite=$read('.htaccess');
 $site=$read('assets/theme/site.js');
 $checks=[
@@ -27,10 +28,11 @@ $checks=[
  [$profileMedia,"velora_admin_require('profiles.manage')"],[$profileMedia,"'attach'"],[$profileMedia,"'replace'"],[$profileMedia,"'detach'"],[$profileMedia,"'delete'"],[$profileMedia,"'replace_one'"],[$profileMedia,"'move'"],[$profileMedia,"'alt'"],[$profileMedia,'profile_source_media'],[$profileMedia,'media_status'],
  [$media,'INSERT INTO profile_media'],[$media,'profile_id'],
  [$renderer,'profile_source_pages'],[$renderer,"profile_status'] !== 'published'"],[$renderer,'profile_media'],[$renderer,'profile-gallery-empty'],[$renderer,'profile_attributes'],[$renderer,'taxonomy-language'],[$renderer,'taxonomy-service'],
- [$directory,'is_directory_visible'],[$directory,'content_import_runs'],[$directory,'managed'],[$directory,'profile_attributes'],[$directory,"WHERE p.profile_status='published'"],
+ [$directory,'is_directory_visible'],[$directory,'content_import_runs'],[$directory,'managed'],[$directory,'profile_attributes'],[$directory,"velora_profile_publication_sql('p')"],
  [$rewrite,'profile-view.php?slug=$1'],[$site,"fetch('/profiles-data.php'"],[$site,'SQL-backed profile cards keep the directory']
 ];
 foreach($checks as [$source,$needle])if(!str_contains($source,$needle))throw new RuntimeException('Profile CMS migration requirement missing: '.$needle);
+if(!str_contains($eligibility,'private_media_assets')||!str_contains($eligibility,"record_type='withdrawal'")||!str_contains($eligibility,'CAST(a.attribute_value AS UNSIGNED)>=18'))throw new RuntimeException('Canonical public profile eligibility policy is incomplete.');
 if(preg_match('/DELETE\\s+FROM\\s+profiles/i',$profiles))throw new RuntimeException('Profile removal must retain the profile row and enquiry relationships.');
 if(str_contains($importer,"DELETE FROM profile_attributes WHERE profile_id=:profile AND source_key='legacy_import'"))throw new RuntimeException('The twelve-profile targeted refresh must preserve existing profile attributes.');
 if(str_contains($importer,'is_featured=1')||str_contains($importer,'is_vip=1'))throw new RuntimeException('Repeated imports must not overwrite Super Admin featured/VIP selections.');
