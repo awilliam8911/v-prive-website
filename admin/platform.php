@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__).'/includes/admin-auth.php';
+require_once dirname(__DIR__).'/includes/profile-eligibility.php';
 require_once dirname(__DIR__).'/includes/booking-capacity.php';
 require_once dirname(__DIR__).'/includes/profile-eligibility.php';
 require_once dirname(__DIR__).'/includes/webhook-outbox.php';
@@ -197,14 +198,14 @@ if($tab==='privacy'&&$canPrivacy)$rows=$pdo->query('SELECT id,request_reference,
 if($tab==='security'&&$canSecurity)$rows=$pdo->query('SELECT id,event_key,severity,source_type,source_id,status,first_seen_at FROM security_events ORDER BY FIELD(severity,\'critical\',\'high\',\'warning\',\'info\'),first_seen_at DESC LIMIT 150')->fetchAll();
 if($tab==='publishing'&&$canPublishing){$announcements=$pdo->query('SELECT a.id,a.announcement_key,a.status,a.placement,t.title,a.starts_at,a.ends_at FROM site_announcements a LEFT JOIN announcement_translations t ON t.announcement_id=a.id AND t.language_id=(SELECT id FROM languages WHERE is_default=1 AND is_enabled=1 LIMIT 1) ORDER BY a.updated_at DESC LIMIT 80')->fetchAll();$testimonials=$pdo->query('SELECT id,display_name,quote_text,status,consent_confirmed FROM testimonials ORDER BY created_at DESC LIMIT 80')->fetchAll();$posts=$pdo->query('SELECT p.id,p.slug,p.status,t.title,p.published_at FROM blog_posts p LEFT JOIN blog_translations t ON t.post_id=p.id AND t.language_id=(SELECT id FROM languages WHERE is_default=1 AND is_enabled=1 LIMIT 1) ORDER BY p.updated_at DESC LIMIT 80')->fetchAll();}
 $adminUsers=$canBooking?$pdo->query("SELECT id,display_name FROM admin_users WHERE status='active' ORDER BY display_name")->fetchAll():[];
-$profiles=$canBooking?$pdo->query("SELECT id,display_name FROM profiles WHERE profile_status='published' AND consent_confirmed=1 ORDER BY display_name")->fetchAll():[];
+$profiles=$canBooking?$pdo->query("SELECT p.id,p.display_name FROM profiles p WHERE ".velora_profile_publication_sql('p')." ORDER BY p.display_name")->fetchAll():[];
 $bookingEnquiries=$canBooking?$pdo->query("SELECT id,name,email,service_id,created_at FROM enquiries WHERE enquiry_type='booking' AND id NOT IN (SELECT enquiry_id FROM booking_operations) ORDER BY created_at DESC LIMIT 100")->fetchAll():[];
 $resources=$canBooking?$pdo->query('SELECT id,resource_name,resource_type,capacity FROM booking_resources WHERE is_active=1 ORDER BY resource_name')->fetchAll():[];
 $bookingResourceAssignments=[];if($tab==='calendar'&&$canBooking&&$rows){$bookingIds=array_map(static fn($v)=>(int)$v['id'],$rows);$marks=implode(',',array_fill(0,count($bookingIds),'?'));$q=$pdo->prepare("SELECT booking_id,resource_id FROM booking_resource_assignments WHERE booking_id IN ($marks)");$q->execute($bookingIds);foreach($q->fetchAll() as $assignment)$bookingResourceAssignments[(int)$assignment['booking_id']][]=(int)$assignment['resource_id'];}
 $metrics=[];
 if($tab==='analytics'&&$canAnalytics){
  foreach(['enquiries','booking_operations','privacy_requests','site_announcements','blog_posts','testimonials'] as $table)$metrics[$table]=(int)$pdo->query('SELECT COUNT(*) FROM '.$table)->fetchColumn();
- $metrics['published_profiles']=(int)$pdo->query("SELECT COUNT(*) FROM profiles WHERE profile_status='published' AND consent_confirmed=1")->fetchColumn();
+ $metrics['published_profiles']=(int)$pdo->query("SELECT COUNT(*) FROM profiles p WHERE ".velora_profile_publication_sql('p'))->fetchColumn();
  $metrics['enquiries_30d']=(int)$pdo->query("SELECT COUNT(*) FROM enquiries WHERE created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 30 DAY)")->fetchColumn();
  $metrics['bookings_30d']=(int)$pdo->query("SELECT COUNT(*) FROM booking_operations WHERE created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 30 DAY)")->fetchColumn();
  $metrics['analytics_events_30d']=(int)$pdo->query("SELECT COUNT(*) FROM analytics_events WHERE occurred_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 30 DAY)")->fetchColumn();
