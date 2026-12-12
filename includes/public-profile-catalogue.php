@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/profile-eligibility.php';
 
 /**
  * Shared publication-gated profile catalogue for public JSON and HTML routes.
@@ -13,33 +14,7 @@ function velora_public_profile_catalogue(PDO $pdo): array
             FROM profiles p
             LEFT JOIN profile_media pm ON pm.profile_id=p.id
             LEFT JOIN media_assets m ON m.id=pm.media_id AND m.visibility='public' AND m.media_status='active'
-            WHERE p.profile_status='published'
-              AND p.consent_confirmed=1
-              AND p.age_statement IS NOT NULL
-              AND TRIM(p.age_statement)<>''
-              AND p.availability<>'not_listed'
-              AND EXISTS(SELECT 1 FROM profile_media public_pm
-                         JOIN media_assets public_m ON public_m.id=public_pm.media_id
-                           AND public_m.visibility='public' AND public_m.media_status='active'
-                         WHERE public_pm.profile_id=p.id
-                           AND (public_m.storage_name LIKE '/assets/uploads/2025/01/%' OR public_m.storage_name LIKE '/assets/uploads/2026/%' OR public_m.storage_name LIKE '/uploads/profile-media/%' OR public_m.storage_name LIKE '/uploads/media/%'))
-              AND NOT EXISTS(SELECT 1 FROM safeguarding_records w
-                             WHERE w.profile_id=p.id AND w.record_type='withdrawal'
-                               AND w.status='verified' AND w.verified_by IS NOT NULL AND w.verified_at IS NOT NULL)
-              AND (SELECT COUNT(DISTINCT s.record_type)
-                   FROM safeguarding_records s
-                   JOIN private_media_assets sm ON sm.id=s.private_media_id AND sm.scan_status='clean'
-                   WHERE s.profile_id=p.id
-                     AND s.record_type IN ('identity_check','age_check','written_consent','image_release')
-                     AND s.status='verified'
-                     AND s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL
-                     AND s.issuer_or_scope IS NOT NULL AND TRIM(s.issuer_or_scope)<>''
-                     AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP())
-                     AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP())
-                     AND (s.record_type NOT IN ('written_consent','image_release')
-                          OR LOWER(s.issuer_or_scope) LIKE '%public profile%'
-                          OR LOWER(s.issuer_or_scope) LIKE '%public website%'
-                          OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%'))=4
+            WHERE " . velora_profile_publication_sql('p') . "
             ORDER BY p.is_featured DESC,p.sort_order ASC,p.display_name ASC,pm.is_primary DESC,pm.sort_order ASC";
     $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
