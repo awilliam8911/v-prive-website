@@ -112,6 +112,8 @@ jobs:
         run: php tests/profile-badges-test.php
       - name: Run profile publication and consent safeguard regression tests
         run: php tests/profile-publication-safeguard-test.php
+      - name: Run combined model evidence upload and consolidated review regression tests
+        run: php tests/combined-model-evidence-test.php
       - name: Run fail-closed profile directory rendering regression tests
         run: php tests/profile-directory-rendering-test.php
       - name: Run consent-gated profile media delivery regression tests
@@ -235,6 +237,8 @@ jobs:
         run: php tests/booking-capacity-test.php
       - name: Run booking profile safeguarding eligibility regression tests
         run: php tests/booking-profile-eligibility-test.php
+      - name: Run canonical profile eligibility SQL tests
+        run: php tests/profile-eligibility-sql-test.php
       - name: Run safeguarding expiry and takedown regression tests
         run: php tests/safeguarding-expiry-worker-test.php
       - name: Run SEO crawl diagnostics regression tests
