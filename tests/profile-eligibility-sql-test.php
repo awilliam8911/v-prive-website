@@ -16,6 +16,7 @@ foreach([
     'public profile',
     'public website',
     'vip homepage',
+    '$alias.is_vip=0',
 ] as $needle)if(!str_contains($published,$needle))throw new RuntimeException('Canonical publication SQL is missing '.$needle);
 if(!str_contains($requirements,'profile_alias.consent_confirmed=1')||!str_contains($requirements,"profile_alias.availability<>'not_listed'"))throw new RuntimeException('Shared non-status eligibility requirements are incomplete.');
 if(!str_contains($draft,"profile_alias.profile_status IN ('draft','published')"))throw new RuntimeException('Admin publication checks must accept draft and already-published records.');
