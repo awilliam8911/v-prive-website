@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require dirname(__DIR__) . '/includes/admin-auth.php';
+require_once dirname(__DIR__) . '/includes/profile-eligibility.php';
 $user = velora_admin_require('profiles.manage');
 $canManageBadges = velora_admin_can('profiles.badges.manage');
 $canImportContent = velora_admin_can('content.update');
@@ -54,14 +55,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         if (!is_int($sort) || $sort<0 || $sort>100000) $errors[] = 'Sort order must be between 0 and 100000.';
         if (!is_int($vipSort) || $vipSort<0 || $vipSort>100000) $errors[] = 'VIP order must be between 0 and 100000.';
         if ($status==='published' && (!$consent || $age==='' || $availability==='not_listed')) $errors[] = 'Publishing requires documented adult status, written publication consent and an explicitly reviewed availability status.';
-        if ($status==='published' && $id>0) { $ageDisplay=$pdo->prepare("SELECT attribute_value FROM profile_attributes WHERE profile_id=:id AND attribute_key='age' AND is_excluded=0 ORDER BY sort_order,id LIMIT 1"); $ageDisplay->execute(['id'=>$id]); $ageText=(string)$ageDisplay->fetchColumn(); if ($ageText==='' || !preg_match('/^\s*(\d{1,3})\b/',$ageText,$ageMatch) || (int)$ageMatch[1]<18) $errors[]='The displayed age must be a numeric age of at least 18, and a verified age record must be present before publication.'; }
-        if ($status==='legacy_review') { $currentStatus=$id>0?$pdo->prepare('SELECT profile_status FROM profiles WHERE id=:id LIMIT 1'):null; if(!$currentStatus){$errors[]='Legacy Review is reserved for imported public routes.';} else {$currentStatus->execute(['id'=>$id]); if($currentStatus->fetchColumn()!=='legacy_review')$errors[]='Legacy Review can only be retained for an already imported public route.';} }
-        if ($status==='published' && $id>0) { $evidenceCheck=$pdo->prepare("SELECT COUNT(DISTINCT s.record_type) FROM safeguarding_records s JOIN private_media_assets m ON m.id=s.private_media_id AND m.scan_status='clean' WHERE s.profile_id=:id AND s.record_type IN ('identity_check','age_check','written_consent','image_release') AND s.status='verified' AND s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL AND s.issuer_or_scope IS NOT NULL AND TRIM(s.issuer_or_scope)<>'' AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP()) AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP()) AND (s.record_type NOT IN ('written_consent','image_release') OR LOWER(s.issuer_or_scope) LIKE '%public profile%' OR LOWER(s.issuer_or_scope) LIKE '%public website%' OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%')"); $evidenceCheck->execute(['id'=>$id]); if((int)$evidenceCheck->fetchColumn()<4)$errors[]='Publishing requires clean, verified identity, age, written-consent and public image-release evidence with current review dates.'; }
-        if ($status==='published' && $id>0) { $mediaCheck=$pdo->prepare("SELECT COUNT(*) FROM profile_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.profile_id=:id AND m.visibility='public' AND m.media_status='active'"); $mediaCheck->execute(['id'=>$id]); if ((int)$mediaCheck->fetchColumn()<1) $errors[]='Add at least one approved photograph before publishing this profile.'; }
         if ($status==='published' && $id===0) $errors[]='Save the profile as a draft and add at least one approved photograph before publishing it.';
 
         if ($errors===[]) {
             try {
+                $pdo->beginTransaction();
                 if ($id>0) {
                     $stmt=$pdo->prepare('UPDATE profiles SET display_name=:name,slug=:slug,biography=:bio,age_statement=:age,availability=:availability,profile_status=:status,is_featured=:featured,is_vip=:vip,vip_sort_order=:vip_sort,is_directory_visible=:directory_visible,sort_order=:sort,consent_confirmed=:consent,published_at=CASE WHEN :status_check=\'published\' THEN COALESCE(published_at,NOW()) ELSE NULL END WHERE id=:id');
                     $stmt->execute(['name'=>$name,'slug'=>$slug,'bio'=>$bio!==''?$bio:null,'age'=>$age!==''?$age:null,'availability'=>$availability,'status'=>$status,'featured'=>$featured,'vip'=>$vip,'vip_sort'=>$vipSort,'directory_visible'=>$directoryVisible,'sort'=>$sort,'consent'=>$consent,'status_check'=>$status,'id'=>$id]);
@@ -72,12 +70,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     $stmt->execute(['key'=>$key,'slug'=>$slug,'name'=>$name,'bio'=>$bio!==''?$bio:null,'age'=>$age!==''?$age:null,'availability'=>$availability,'status'=>$status,'featured'=>$featured,'vip'=>$vip,'vip_sort'=>$vipSort,'directory_visible'=>$directoryVisible,'sort'=>$sort,'consent'=>$consent,'status_check'=>$status]);
                     $savedId=(int)$pdo->lastInsertId(); $event='profile.created';
                 }
-                velora_admin_audit((int)$user['id'],$event,'profile',(string)$savedId,'success',['status'=>$status,'availability'=>$availability,'is_featured'=>$featured,'is_vip'=>$vip,'vip_sort_order'=>$vipSort,'directory_visible'=>$directoryVisible]);
-                header('Location: /admin/profiles.php?saved=1&profile_id=' . $savedId,true,303); exit;
+                if ($status==='published' && !velora_profile_publication_eligible($pdo,$savedId)) {
+                    $pdo->rollBack();
+                    $errors[]='Publishing requires independently verified adult age and identity, current written publication consent and image release, clean evidence scans, an approved public photograph, reviewed availability and no verified withdrawal.';
+                } else {
+                    velora_admin_audit((int)$user['id'],$event,'profile',(string)$savedId,'success',['status'=>$status,'availability'=>$availability,'is_featured'=>$featured,'is_vip'=>$vip,'vip_sort_order'=>$vipSort,'directory_visible'=>$directoryVisible]);
+                    $pdo->commit();
+                    header('Location: /admin/profiles.php?saved=1&profile_id=' . $savedId,true,303); exit;
+                }
             } catch (PDOException $e) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
                 if ((string)$e->getCode()==='23000') $errors[]='That profile URL slug is already in use.';
                 else { error_log('Velora profile save failed: '.$e->getMessage()); $errors[]='The profile could not be saved.'; }
             } catch (Throwable $e) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
                 error_log('Velora profile save failed: '.$e->getMessage()); $errors[]='The profile could not be saved.';
             }
         }
