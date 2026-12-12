@@ -57,7 +57,7 @@ function velora_profile_publication_eligible(PDO $pdo,int $profileId): bool {
 /** A profile can be booked only after it has passed the same publication gate. */
 function velora_profile_booking_eligible(PDO $pdo,int $profileId): bool {
  if(!velora_profile_publication_eligible($pdo,$profileId))return false;
- $q=$pdo->prepare("SELECT 1 FROM profiles WHERE id=:id AND profile_status='published' LIMIT 1");
+ $q=$pdo->prepare("SELECT 1 FROM profiles WHERE id=:id AND profile_status='published' AND availability IN ('available','requires_confirmation') LIMIT 1");
  $q->execute(['id'=>$profileId]);
  return (bool)$q->fetchColumn();
 }
