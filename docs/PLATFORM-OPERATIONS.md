@@ -316,3 +316,22 @@ The current release branch adds numbered migrations 036–042 to the consolidate
 - CSP diagnostics: report-only intake accepts legacy and Reporting API JSON formats, stores no raw IP/user-agent/query values, and requires a private high-entropy VELORA_CSP_HASH_KEY. CSP reports have an owner-configurable 30-day default retention policy, disabled until approved and enabled by the owner. Every retention-policy change is now subject to the independent MFA-gated two-person approval workflow.
 
 CI evidence is limited to the exact commit and hosted runner. It does not establish cPanel PHP extensions, database grants, migrations, private path permissions, mail, cron, browser behavior, accessibility, performance, external credentials or restore success. Those remain staging acceptance gates.
+
+
+## Combined model verification and consent onboarding
+
+Use one completed PDF per model: [Combined Model Verification, Consent & Image Release Form](forms/COMBINED-MODEL-VERIFICATION-CONSENT-RELEASE-FORM.md).
+
+1. In **Admin → Private Media**, choose **One combined model verification & consent PDF** and upload the signed PDF once.
+2. Select only the public-profile, public-website, VIP-homepage and/or private-gallery permissions that are explicitly granted in the signed document. No permission is preselected.
+3. The application creates four linked safeguarding records—identity check, age check, written consent and image release—against the same private media asset. The file remains private and pending scan.
+4. Complete the independent malware scan. A combined document cannot be verified until the scan is clean.
+5. In **Combined model evidence review**, independently confirm identity, adult age, written consent and image-release scopes. Enter the numeric displayed age (18 or older), the model's declared availability and non-sensitive verification references. Submit once to update all four records, the profile's consent confirmation, displayed age and availability in one transaction.
+6. If any check fails, reject the linked records. Do not use the combined form for withdrawal requests; upload a genuine withdrawal request as its own record so emergency takedown remains explicit and auditable.
+7. Publish only after an approved public photograph, current evidence, clean scans, reviewed availability and all other publication requirements pass.
+
+The signed declaration is not, by itself, proof of identity or age. An authorised reviewer must independently verify both. Store only the minimum necessary verification references; avoid retaining full identity-document numbers or copies unless legally required.
+
+### Migration 044
+
+Migration `044_combined_model_evidence_upload.sql` adds the `combined_evidence` private-media class. It is included in `database/database.sql` and the fresh-install migration checksum registry. On an existing staging database, take a backup and apply migration 044 through **Admin → Database Migrations**. Do not import the consolidated fresh-install SQL over a populated database.

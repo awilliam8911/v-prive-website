@@ -4,6 +4,7 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 $admin = file_get_contents($root . '/admin/locations.php');
 $endpoint = file_get_contents($root . '/locations-data.php');
+$eligibility = file_get_contents($root . '/includes/profile-eligibility.php');
 $client = file_get_contents($root . '/assets/theme/locations.js');
 $importClient = file_get_contents($root . '/assets/theme/admin-locations-import.js');
 $countryData = json_decode((string)file_get_contents($root . '/assets/data/locations.json'), true);
@@ -24,9 +25,10 @@ foreach ([
 ] as $needle) {
     if (!str_contains($admin, $needle)) throw new RuntimeException('Destination module is missing required safeguard: ' . $needle);
 }
-foreach (["WHERE status='published'", 'locations_data_fallback', 'FROM cities', 'FROM profile_locations pl', 'p.consent_confirmed=1'] as $needle) {
+foreach (["WHERE status='published'", 'locations_data_fallback', 'FROM cities', 'FROM profile_locations pl', 'velora_profile_publication_sql','Cache-Control: private, no-store, max-age=0'] as $needle) {
     if (!str_contains($endpoint, $needle)) throw new RuntimeException('Public destination endpoint is missing: ' . $needle);
 }
+if (!str_contains($eligibility,"record_type='withdrawal'") || !str_contains($eligibility,'review_due_at') || !str_contains($eligibility,'identity_check')) throw new RuntimeException('Public location data must share the complete publication eligibility policy.');
 if (!str_contains($client, "fetch('/locations-data.php'") || !str_contains($client, 'city.name') || !str_contains($client, 'item.name')) {
     throw new RuntimeException('Public location directory is not connected to SQL country and city data.');
 }
