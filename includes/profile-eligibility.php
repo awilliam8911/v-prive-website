@@ -35,10 +35,7 @@ function velora_profile_publication_requirements_sql(string $alias='p'): string 
       AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP())
       AND (
        s.record_type NOT IN ('written_consent','image_release')
-       OR (
-        (LOWER(s.issuer_or_scope) LIKE '%public profile%' OR LOWER(s.issuer_or_scope) LIKE '%public website%')
-        AND ($alias.is_vip=0 OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%')
-       )
+       OR (LOWER(s.issuer_or_scope) LIKE '%public profile%' OR LOWER(s.issuer_or_scope) LIKE '%public website%')
       )
    )=4";
 }
@@ -48,6 +45,30 @@ function velora_profile_publication_sql(string $alias='p',bool $includeDraft=fal
  if(!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D',$alias))throw new InvalidArgumentException('Invalid profile SQL alias.');
  $status=$includeDraft?"IN ('draft','published')":"='published'";
  return "$alias.profile_status $status AND ".velora_profile_publication_requirements_sql($alias);
+}
+
+/** Additional consent gate for a profile's optional VIP-homepage placement. */
+function velora_profile_vip_sql(string $alias='p'): string {
+ if(!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D',$alias))throw new InvalidArgumentException('Invalid profile SQL alias.');
+ return "$alias.is_vip=1 AND (
+   SELECT COUNT(DISTINCT vs.record_type)
+   FROM safeguarding_records vs
+   JOIN private_media_assets vsm ON vsm.id=vs.private_media_id AND vsm.scan_status='clean'
+   WHERE vs.profile_id=$alias.id
+     AND vs.record_type IN ('written_consent','image_release')
+     AND vs.status='verified'
+     AND vs.verified_by IS NOT NULL AND vs.verified_at IS NOT NULL
+     AND vs.issuer_or_scope IS NOT NULL AND LOWER(vs.issuer_or_scope) LIKE '%vip homepage%'
+     AND (vs.expires_at IS NULL OR vs.expires_at>UTC_TIMESTAMP())
+     AND (vs.review_due_at IS NULL OR vs.review_due_at>UTC_TIMESTAMP())
+ )=2";
+}
+
+/** VIP placement is separate from general public-profile eligibility. */
+function velora_profile_vip_eligible(PDO $pdo,int $profileId): bool {
+ if($profileId<1)return false;
+ $q=$pdo->prepare("SELECT 1 FROM profiles p WHERE p.id=:id AND ".velora_profile_publication_sql('p')." AND ".velora_profile_vip_sql('p')." LIMIT 1");
+ $q->execute(['id'=>$profileId]);return (bool)$q->fetchColumn();
 }
 
 /** Shared, fail-closed eligibility check for an administrative publication action. */
