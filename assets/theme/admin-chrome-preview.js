@@ -15,7 +15,7 @@
     text('[data-preview-footer-tagline]', value('footer_tagline'));
     text('[data-preview-copyright]', '© ' + new Date().getFullYear() + ' ' + (value('copyright_name') || 'Velora Privé'));
     const publicAddress = value('address').trim();
-    text('[data-preview-address]', publicAddress || 'No approved public address configured');
+    text('[data-preview-address]', checked('show_address') ? (publicAddress || 'No approved public address configured') : '');
     text('[data-preview-email]', value('contact_email'));
     text('[data-preview-phone]', value('telephone'));
     const logo = preview.querySelector('[data-preview-logo]');
