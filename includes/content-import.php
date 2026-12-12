@@ -270,20 +270,7 @@ function velora_content_import_profile_sources(PDO $pdo, string $root, int $acto
     $autoPublish = $pdo->prepare("UPDATE profiles p
         JOIN profile_source_pages legacy_source ON legacy_source.profile_id=p.id
         SET p.profile_status='published',p.is_directory_visible=1,p.published_at=COALESCE(p.published_at,UTC_TIMESTAMP())
-        WHERE p.profile_status='legacy_review'
-          AND p.consent_confirmed=1
-          AND p.age_statement IS NOT NULL AND TRIM(p.age_statement)<>''
-          AND p.availability<>'not_listed'
-          AND EXISTS(SELECT 1 FROM profile_attributes a WHERE a.profile_id=p.id AND a.attribute_key='age' AND a.is_excluded=0 AND a.attribute_value REGEXP '^[[:space:]]*[0-9]{1,3}([^0-9]|$)' AND CAST(a.attribute_value AS UNSIGNED)>=18)
-          AND EXISTS(SELECT 1 FROM profile_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.profile_id=p.id AND m.visibility='public' AND m.media_status='active' AND (m.storage_name LIKE '/assets/uploads/2025/01/%' OR m.storage_name LIKE '/assets/uploads/2026/%' OR m.storage_name LIKE '/uploads/profile-media/%' OR m.storage_name LIKE '/uploads/media/%'))
-          AND NOT EXISTS(SELECT 1 FROM safeguarding_records w WHERE w.profile_id=p.id AND w.record_type='withdrawal' AND w.status='verified' AND w.verified_by IS NOT NULL AND w.verified_at IS NOT NULL)
-          AND (SELECT COUNT(DISTINCT s.record_type) FROM safeguarding_records s JOIN private_media_assets sm ON sm.id=s.private_media_id AND sm.scan_status='clean'
-               WHERE s.profile_id=p.id AND s.record_type IN ('identity_check','age_check','written_consent','image_release')
-                 AND s.status='verified' AND s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL
-                 AND s.issuer_or_scope IS NOT NULL AND TRIM(s.issuer_or_scope)<>''
-                 AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP())
-                 AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP())
-                 AND (s.record_type NOT IN ('written_consent','image_release') OR LOWER(s.issuer_or_scope) LIKE '%public profile%' OR LOWER(s.issuer_or_scope) LIKE '%public website%' OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%'))=4");
+        WHERE p.profile_status='legacy_review' AND " . velora_profile_publication_requirements_sql('p'));
     $autoPublish->execute();
     $result['auto_published'] = $autoPublish->rowCount();
 
