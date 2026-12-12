@@ -42,7 +42,7 @@ foreach([
  [$eligibility,"sm.scan_status='clean'",'public data clean scan gate'],
  [$eligibility,"LOWER(s.issuer_or_scope) LIKE '%public profile%'",'public consent scope gate'],
  [$eligibility,'s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL','directory requires verified reviewer evidence'],
- [$admin,'The displayed age must be a numeric age of at least 18','admin publication requires adult age'],
+ [$eligibility,'CAST(a.attribute_value AS UNSIGNED)>=18','shared publication gate requires adult age'],
  [$data,"velora_profile_publication_sql('p')",'public directory publication gate'],
  [$eligibility,'consent_confirmed=1','public directory consent gate'],
  [$data,"\$ageValues = \$profileData['attributes']['age'] ?? [];",'directory requires age evidence'],
