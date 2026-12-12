@@ -4,6 +4,7 @@ $root=dirname(__DIR__);
 $view=file_get_contents($root.'/profile-view.php');
 $admin=file_get_contents($root.'/admin/profiles.php');
 $safeguarding=file_get_contents($root.'/admin/private-media.php');
+$eligibility=file_get_contents($root.'/includes/profile-eligibility.php');
 $data=file_get_contents($root.'/profiles-data.php')."\n".file_get_contents($root.'/includes/public-profile-catalogue.php');
 $home=file_get_contents($root.'/index.php');
 $runtime=file_get_contents($root.'/assets/theme/platform-runtime.js');
@@ -13,22 +14,22 @@ $rules=file_get_contents($root.'/.htaccess');
 $gallery=file_get_contents($root.'/includes/member-gallery.php');
 foreach([
  [$view,"\$profile['profile_status'] !== 'published'",'published-only profile route'],
- [$view,"empty(\$profile['consent_confirmed'])",'consent gate'],
- [$view,"trim((string)\$profile['age_statement']) === ''",'age evidence gate'],
- [$view,"\$profile['availability'] === 'not_listed'",'availability gate'],
+ [$eligibility,'consent_confirmed=1','shared consent gate'],
+ [$eligibility,'age_statement IS NOT NULL','shared age statement gate'],
+ [$eligibility,"availability<>'not_listed'",'shared reviewed availability gate'],
  [$view,'if (!$profile','missing profile denial'],
  [$view,'if(!$validMedia)velora_profile_404();','profile route requires an active public photo'],
- [$data,'public_pm.profile_id=p.id','directory and VIP data require an active public photo'],
+ [$data,"velora_profile_publication_sql('p')",'directory and VIP data use the canonical publication predicate'],
  [$view,"\$verifiedAgeValues = \$profileAttributes['age'] ?? [];",'route requires age evidence'],
- [$view,"s.record_type IN ('identity_check','age_check','written_consent','image_release')",'route requires four evidence types'],
- [$view,"record_type='withdrawal'",'verified withdrawal blocks public profile route'],
- [$data,"record_type='withdrawal'",'verified withdrawal blocks public directory and VIP data'],
+ [$eligibility,"s.record_type IN ('identity_check','age_check','written_consent','image_release')",'shared route policy requires four evidence types'],
+ [$view,'velora_profile_publication_eligible','profile route uses shared eligibility policy'],
+ [$eligibility,"record_type='withdrawal'",'verified withdrawal blocks public directory and VIP data'],
  [$home,'data-vip-gated="true"','homepage VIP initial hidden state'],
- [$view,'s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL','route requires verified reviewer evidence'],
- [$admin,'Publishing requires clean, verified identity, age, written-consent and public image-release evidence','admin evidence gate'],
+ [$eligibility,'s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL','shared route policy requires verified reviewer evidence'],
+ [$admin,'velora_profile_publication_eligible','admin uses shared publication eligibility'],
  [$safeguarding,'public profile','public consent scope guidance'],
  [$safeguarding,"\$recordMeta['record_type']==='withdrawal'",'verified withdrawal triggers emergency takedown'],
- [$sitemap,"record_type='withdrawal'",'verified withdrawal blocks sitemap'],
+ [$sitemap,'velora_profile_publication_sql','sitemap uses canonical publication predicate'],
  [$sitemap,"preg_match('~^/(?:model|service)/~i'",'static sitemap seed excludes publication-gated model and service routes'],
  [$sitemap,"SELECT slug,updated_at FROM services WHERE status='published'",'only published services enter dynamic sitemap'],
  [$gallery,"record_type='withdrawal'",'verified withdrawal blocks member gallery access'],
@@ -38,12 +39,12 @@ foreach([
  [$safeguarding,'safeguarding.emergency_takedown','withdrawal emergency takedown audit'],
  [$safeguarding,"availability='not_listed'",'withdrawal unlists profile'],
  [$safeguarding,"status='withdrawn'",'withdrawal hides private gallery items'],
- [$data,"sm.scan_status='clean'",'public data clean scan gate'],
- [$data,"LOWER(s.issuer_or_scope) LIKE '%public profile%'",'public consent scope gate'],
- [$data,'s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL','directory requires verified reviewer evidence'],
+ [$eligibility,"sm.scan_status='clean'",'public data clean scan gate'],
+ [$eligibility,"LOWER(s.issuer_or_scope) LIKE '%public profile%'",'public consent scope gate'],
+ [$eligibility,'s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL','directory requires verified reviewer evidence'],
  [$admin,'The displayed age must be a numeric age of at least 18','admin publication requires adult age'],
- [$data,"WHERE p.profile_status='published'",'public directory publication gate'],
- [$data,'p.consent_confirmed=1','public directory consent gate'],
+ [$data,"velora_profile_publication_sql('p')",'public directory publication gate'],
+ [$eligibility,'consent_confirmed=1','public directory consent gate'],
  [$data,"\$ageValues = \$profileData['attributes']['age'] ?? [];",'directory requires age evidence'],
  [$data,'Cache-Control: private, no-store, max-age=0','revocation cache policy'],
  [$home,'style="visibility:hidden"','homepage VIP flash prevention'],
