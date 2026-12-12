@@ -19,6 +19,7 @@ foreach([
     [$admin,'confirm_age','independent adult-age review confirmation'],
     [$admin,'confirm_consent','written consent review confirmation'],
     [$admin,'confirm_image_release','image release review confirmation'],
+    [$admin,'confirm_availability','availability review confirmation'],
     [$admin,'displayed_age','single-review numeric displayed age'],
     [$admin,'Reviewed availability','single-review availability declaration'],
     [$admin,'consent_confirmed=1','combined review records consent confirmation'],
