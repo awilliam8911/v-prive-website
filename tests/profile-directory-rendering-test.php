@@ -22,7 +22,8 @@ $pageManagement = $read('admin/page-management.php');
 $pageTranslations = $read('admin/static-page-localizations.php');
 $controlCentre = $read('admin/control-centre.php');
 foreach ([
-    "velora_profile_publication_sql('p')",\n    "velora_profile_vip_sql('p')",
+    "velora_profile_publication_sql('p')",
+    "velora_profile_vip_sql('p')",
     'p.biography',
     "return ['managed' => \$managed, 'profiles' => array_values(\$profiles)]"
 ] as $needle) {
