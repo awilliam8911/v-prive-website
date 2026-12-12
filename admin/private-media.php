@@ -24,6 +24,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     else{$allowedByClass=['identity_evidence'=>['identity_check'],'age_evidence'=>['age_check'],'consent_evidence'=>['written_consent','image_release'],'other_safeguarding'=>['withdrawal','review_note','incident']];if(!isset($allowedByClass[$class])||!in_array($recordType,$allowedByClass[$class],true))throw new RuntimeException('The selected record type does not match this file classification.');$recordTypes=[$recordType];if($recordType==='withdrawal'&&stripos($scope,'withdrawal')===false)throw new RuntimeException('Describe the genuine model withdrawal request in the reference field.');}
     $q=$pdo->prepare('SELECT id FROM profiles WHERE id=:id LIMIT 1');$q->execute(['id'=>$profileId]);if(!$q->fetchColumn())throw new RuntimeException('Profile not found.');
     $uploaded=velora_private_media_upload($_FILES['private_file']??[]);
+    if($class==='private_gallery'&&!in_array($uploaded['mime_type'],['image/jpeg','image/png','image/webp'],true))throw new RuntimeException('Private gallery items must be JPEG, PNG or WebP images.');
     if($class==='combined_evidence'&&$uploaded['mime_type']!=='application/pdf')throw new RuntimeException('The combined model verification and consent document must be a PDF.');
     $pdo->beginTransaction();
     $q=$pdo->prepare("INSERT INTO private_media_assets(storage_key,original_name,mime_type,file_size,checksum_sha256,media_class,scan_status,created_by) VALUES(:key,:name,:mime,:size,:checksum,:class,'pending',:actor)");
