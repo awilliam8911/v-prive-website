@@ -42,6 +42,27 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     $id=filter_var($_POST['id']??0,FILTER_VALIDATE_INT);if(!is_int($id)||$id<1)throw new RuntimeException('Choose a valid private media record.');
     $q=$pdo->prepare("UPDATE private_media_assets SET scan_status='pending' WHERE id=:id AND scan_status='unavailable'");$q->execute(['id'=>$id]);if($q->rowCount()!==1)throw new RuntimeException('Only an unavailable scan can be requeued.');
     velora_admin_audit((int)$actor['id'],'private_media.scan_requeued','private_media',(string)$id,'success');header('Location:/admin/private-media.php?saved=scan-requeued',true,303);exit;
+   }elseif($action==='combined_review'){
+    $mediaId=filter_var($_POST['media_id']??0,FILTER_VALIDATE_INT);$status=(string)($_POST['status']??'');$note=trim((string)($_POST['notes_private']??''));$reviewDue=trim((string)($_POST['review_due_at']??''));
+    if(!is_int($mediaId)||$mediaId<1||!in_array($status,['verified','rejected'],true)||strlen($note)>10000||($reviewDue!==''&&!preg_match('/^\d{4}-\d{2}-\d{2}$/',$reviewDue))||($reviewDue!==''&&$reviewDue<=gmdate('Y-m-d')))throw new RuntimeException('Invalid combined evidence review or review date.');
+    if($reviewDue!==''){[$reviewYear,$reviewMonth,$reviewDay]=array_map('intval',explode('-',$reviewDue));if(!checkdate($reviewMonth,$reviewDay,$reviewYear))throw new RuntimeException('Enter a real future review date.');}
+    $reviewValue=$reviewDue!==''?$reviewDue.' 23:59:59':null;
+    if($status==='verified'&&(!isset($_POST['confirm_identity'],$_POST['confirm_age'],$_POST['confirm_consent'],$_POST['confirm_image_release'])||$_POST['confirm_identity']!=='1'||$_POST['confirm_age']!=='1'||$_POST['confirm_consent']!=='1'||$_POST['confirm_image_release']!=='1'||$note===''))throw new RuntimeException('Verify each section independently and record the non-sensitive verification references before approving the combined document.');
+    $pdo->beginTransaction();
+    try{
+     $lock=$pdo->prepare("SELECT id,scan_status FROM private_media_assets WHERE id=:id AND media_class='combined_evidence' FOR UPDATE");$lock->execute(['id'=>$mediaId]);$bundle=$lock->fetch();
+     if(!$bundle)throw new RuntimeException('Combined evidence file not found.');
+     if($bundle['scan_status']!=='clean')throw new RuntimeException('The combined PDF must pass an independent malware scan before review.');
+     $recordLock=$pdo->prepare("SELECT id,record_type,expires_at,profile_id FROM safeguarding_records WHERE private_media_id=:media ORDER BY record_type FOR UPDATE");$recordLock->execute(['media'=>$mediaId]);$linkedRecords=$recordLock->fetchAll(PDO::FETCH_ASSOC);
+     $expectedTypes=['age_check','identity_check','image_release','written_consent'];$actualTypes=array_map(static fn(array $record):string=>(string)$record['record_type'],$linkedRecords);$profileIds=array_unique(array_map(static fn(array $record):int=>(int)$record['profile_id'],$linkedRecords));
+     if(count($linkedRecords)!==4||$actualTypes!==$expectedTypes||count($profileIds)!==1)throw new RuntimeException('The combined PDF must have exactly four linked evidence records.');
+     foreach($linkedRecords as $linked){if(!empty($linked['expires_at'])&&substr((string)$linked['expires_at'],0,10)<gmdate('Y-m-d'))throw new RuntimeException('The combined evidence has expired and cannot be verified.');}
+     $update=$pdo->prepare("UPDATE safeguarding_records SET status=:status,verified_by=:actor,verified_at=IF(:verified=1,UTC_TIMESTAMP(),NULL),review_due_at=:review,notes_private=:notes WHERE private_media_id=:media AND record_type IN ('identity_check','age_check','written_consent','image_release')");
+     $update->execute(['status'=>$status,'actor'=>(int)$actor['id'],'verified'=>$status==='verified'?1:0,'review'=>$reviewValue,'notes'=>$note!==''?$note:null,'media'=>$mediaId]);
+     velora_admin_audit((int)$actor['id'],'safeguarding.combined_reviewed','private_media',(string)$mediaId,'success',['status'=>$status,'record_types'=>['identity_check','age_check','written_consent','image_release'],'independent_checks_confirmed'=>$status==='verified']);
+     $pdo->commit();
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+    header('Location:/admin/private-media.php?saved=combined-review',true,303);exit;
    }elseif($action==='safeguarding_review'){
     $id=filter_var($_POST['id']??0,FILTER_VALIDATE_INT);$status=(string)($_POST['status']??'');$note=trim((string)($_POST['notes_private']??''));$reviewDue=trim((string)($_POST['review_due_at']??''));
     if(!is_int($id)||$id<1||!in_array($status,['verified','rejected','expired','withdrawn'],true)||strlen($note)>10000||($reviewDue!==''&&!preg_match('/^\d{4}-\d{2}-\d{2}$/',$reviewDue)))throw new RuntimeException('Invalid safeguarding review.');
