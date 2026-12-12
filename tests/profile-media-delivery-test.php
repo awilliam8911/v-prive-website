@@ -7,6 +7,7 @@ $read = static function (string $path) use ($root): string {
     return $content;
 };
 $handler = $read('profile-media.php');
+$eligibility = $read('includes/profile-eligibility.php');
 $catalogue = $read('includes/public-profile-catalogue.php');
 $profileView = $read('profile-view.php');
 $directory = $read('profile-directory.php');
@@ -23,18 +24,16 @@ $importer = $read('includes/content-import.php');
 
 foreach ([
     "p.profile_status='published'",
-    'p.consent_confirmed=1',
-    "p.availability<>'not_listed'",
-    "w.record_type='withdrawal'",
-    "s.record_type IN ('identity_check','age_check','written_consent','image_release')",
-    "evidence_media.scan_status='clean'",
     "m.visibility='public' AND m.media_status='active'",
-    'profile_attributes',
+    'velora_profile_publication_eligible($pdo,(int)$record[\'profile_id\'])',
     'getimagesize',
     'X-Robots-Tag: noindex, nofollow',
     'Cache-Control: no-store'
 ] as $needle) {
     if (!str_contains($handler, $needle)) throw new RuntimeException('Public profile media delivery safeguard missing: ' . $needle);
+}
+foreach (["consent_confirmed=1","availability<>'not_listed'","w.record_type='withdrawal'","s.record_type IN ('identity_check','age_check','written_consent','image_release')","sm.scan_status='clean'",'profile_attributes','review_due_at'] as $needle) {
+    if (!str_contains($eligibility, $needle)) throw new RuntimeException('Shared profile media eligibility safeguard missing: '.$needle);
 }
 if (!str_contains($catalogue, "'/profile-media.php?slug='") || !str_contains($catalogue, "'&id='") || !str_contains($catalogue, "m.id AS image_id")) {
     throw new RuntimeException('Public catalogue must return opaque gated media URLs, not filesystem paths.');
