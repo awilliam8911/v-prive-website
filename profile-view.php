@@ -31,6 +31,7 @@ try {
         || !velora_profile_publication_eligible($pdo,(int)$profile['id'])) {
         velora_profile_404();
     }
+    $profile['is_vip']=velora_profile_vip_eligible($pdo,(int)$profile['id'])?1:0;
 } catch (Throwable $e) {
     error_log('Velora profile eligibility lookup failed: ' . $e->getMessage());
     http_response_code(503);
