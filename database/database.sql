@@ -1,5 +1,5 @@
 -- Velora Privé complete fresh-install database.
--- Generated from database/schema.sql, database/seed.sql and every numbered migration 001-042.
+-- Generated from database/schema.sql, database/seed.sql and every numbered migration 001-043.
 -- TARGET: a newly created, EMPTY database selected in phpMyAdmin. NEVER import over an existing/live database.
 -- MySQL 5.7+ / MariaDB 10.3+; InnoDB, utf8mb4. DDL is not globally transactional.
 -- Keep versioned source migrations unchanged; their exact SHA-256 values are registered below.
