@@ -2,16 +2,10 @@
 declare(strict_types=1);
 require_once __DIR__.'/database.php';
 
-/**
- * Return the canonical SQL predicate for a publicly publishable profile.
- * The alias is validated because it is interpolated into SQL; values remain
- * fixed literals and the caller still binds profile identifiers separately.
- */
-function velora_profile_publication_sql(string $alias='p',bool $includeDraft=false): string {
+/** Shared non-status requirements for every public profile surface. */
+function velora_profile_publication_requirements_sql(string $alias='p'): string {
  if(!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D',$alias))throw new InvalidArgumentException('Invalid profile SQL alias.');
- $status=$includeDraft?"IN ('draft','published')":"='published'";
- return "$alias.profile_status $status
-   AND $alias.consent_confirmed=1
+ return "$alias.consent_confirmed=1
    AND $alias.age_statement IS NOT NULL AND TRIM($alias.age_statement)<>''
    AND $alias.availability<>'not_listed'
    AND NOT EXISTS(SELECT 1 FROM safeguarding_records w WHERE w.profile_id=$alias.id AND w.record_type='withdrawal' AND w.status='verified' AND w.verified_by IS NOT NULL AND w.verified_at IS NOT NULL)
@@ -46,10 +40,14 @@ function velora_profile_publication_sql(string $alias='p',bool $includeDraft=fal
    )=4";
 }
 
-/**
- * Shared, fail-closed eligibility check for an administrative publication action.
- * Evidence must already be independently reviewed; this function never verifies it.
- */
+/** Canonical SQL predicate for a publicly publishable profile. */
+function velora_profile_publication_sql(string $alias='p',bool $includeDraft=false): string {
+ if(!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D',$alias))throw new InvalidArgumentException('Invalid profile SQL alias.');
+ $status=$includeDraft?"IN ('draft','published')":"='published'";
+ return "$alias.profile_status $status AND ".velora_profile_publication_requirements_sql($alias);
+}
+
+/** Shared, fail-closed eligibility check for an administrative publication action. */
 function velora_profile_publication_eligible(PDO $pdo,int $profileId): bool {
  if($profileId<1)return false;
  $sql="SELECT p.id FROM profiles p WHERE p.id=:id AND ".velora_profile_publication_sql('p',true)." LIMIT 1";
