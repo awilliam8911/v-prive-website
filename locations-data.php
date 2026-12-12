@@ -20,6 +20,7 @@ function location_profile_is_public(string $slug): bool {
 
 try {
     require_once __DIR__ . '/includes/database.php';
+    require_once __DIR__ . '/includes/profile-eligibility.php';
     $pdo=velora_db();
     $rows=$pdo->query("SELECT id,iso2,name,region,availability,featured FROM countries WHERE status='published' ORDER BY name")->fetchAll();
     if($rows!==[]){
@@ -29,7 +30,7 @@ try {
             $cityId=(int)$city['id'];$countryId=(int)$city['country_id'];
             $citiesByCountry[$countryId][]=['id'=>$cityId,'name'=>(string)$city['name'],'slug'=>(string)$city['slug'],'status'=>$labels[(string)$city['availability']]??'Coming Soon','availability_key'=>(string)$city['availability'],'profiles'=>[]];
         }
-        $profileRows=$pdo->query("SELECT pl.country_id,pl.city_id,p.slug,p.display_name,p.availability FROM profile_locations pl JOIN profiles p ON p.id=pl.profile_id WHERE p.profile_status='published' AND p.consent_confirmed=1 AND p.age_statement IS NOT NULL AND p.availability='available' ORDER BY p.display_name")->fetchAll();
+        $profileRows=$pdo->query("SELECT pl.country_id,pl.city_id,p.slug,p.display_name,p.availability FROM profile_locations pl JOIN profiles p ON p.id=pl.profile_id WHERE p.availability='available' AND ".velora_profile_publication_sql('p')." ORDER BY p.display_name")->fetchAll();
         foreach($profileRows as $profile){
             $slug=(string)$profile['slug'];if(!location_profile_is_public($slug))continue;
             $data=['slug'=>$slug,'name'=>(string)$profile['display_name'],'availability'=>$labels[(string)$profile['availability']]??'Requires Confirmation'];
