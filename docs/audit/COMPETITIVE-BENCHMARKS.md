@@ -111,7 +111,7 @@ These are repository findings, not a claim that every workflow has passed live s
 
 ## Release constraints retained
 
-- Preserve the published business address exactly: Calle Falsa 123, Colonia Centro, Ciudad de México, CDMX, Mexico.
+- Never publish an unverified sample address. Display only official addresses explicitly entered, reviewed and approved in Super Admin → Business Identity Management.
 - Preserve all five existing payment methods.
 - Do not create fake profiles, customers, enquiries, reviews, testimonials, rates, cities, availability or business claims.
 - Do not copy benchmark site assets or text.
