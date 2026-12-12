@@ -14,7 +14,8 @@
     text('[data-preview-description]', value('brand_description'));
     text('[data-preview-footer-tagline]', value('footer_tagline'));
     text('[data-preview-copyright]', '© ' + new Date().getFullYear() + ' ' + (value('copyright_name') || 'Velora Privé'));
-    text('[data-preview-address]', checked('show_address') ? 'Calle Falsa 123, Colonia Centro, Ciudad de México, CDMX, Mexico' : '');
+    const publicAddress = value('address').trim();
+    text('[data-preview-address]', publicAddress || 'No approved public address configured');
     text('[data-preview-email]', value('contact_email'));
     text('[data-preview-phone]', value('telephone'));
     const logo = preview.querySelector('[data-preview-logo]');
