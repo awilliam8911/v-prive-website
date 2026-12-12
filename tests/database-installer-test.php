@@ -21,6 +21,10 @@ if (strpos($master, rtrim($schema)) === false || strpos($master, rtrim($seed)) =
 
 $migrations = glob($root . '/database/migrations/*.sql') ?: [];
 sort($migrations, SORT_STRING);
+if (!str_contains($master, 'every numbered migration 001-043')) {
+    throw new RuntimeException('The consolidated installer header must identify every numbered migration through 043.');
+}
+
 if (count($migrations) !== 43) {
     throw new RuntimeException('Expected 43 numbered source migrations in the consolidated fresh-install bundle; found ' . count($migrations) . '.');
 }
