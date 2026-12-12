@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/database.php';
+require_once __DIR__ . '/includes/profile-eligibility.php';
 
 function velora_profile_media_not_found(): never
 {
@@ -30,46 +31,12 @@ try {
         JOIN profile_media pm ON pm.profile_id=p.id
         JOIN media_assets m ON m.id=pm.media_id
         WHERE p.slug=:slug AND m.id=:media
-          AND p.profile_status='published' AND p.consent_confirmed=1
-          AND p.age_statement IS NOT NULL AND TRIM(p.age_statement)<>''
-          AND p.availability<>'not_listed'
+          AND p.profile_status='published'
           AND m.visibility='public' AND m.media_status='active'
-          AND NOT EXISTS (
-              SELECT 1 FROM safeguarding_records w
-              WHERE w.profile_id=p.id AND w.record_type='withdrawal'
-                AND w.status='verified' AND w.verified_by IS NOT NULL AND w.verified_at IS NOT NULL
-          )
-          AND EXISTS (
-              SELECT 1 FROM profile_attributes age
-              WHERE age.profile_id=p.id AND age.attribute_key='age' AND age.is_excluded=0
-          )
-          AND NOT EXISTS (
-              SELECT 1 FROM profile_attributes age
-              WHERE age.profile_id=p.id AND age.attribute_key='age' AND age.is_excluded=0
-                AND (TRIM(age.attribute_value) NOT REGEXP '^[0-9]{1,3}([[:space:]]|$|[+.,])'
-                     OR CAST(TRIM(age.attribute_value) AS UNSIGNED)<18)
-          )
-          AND (
-              SELECT COUNT(DISTINCT s.record_type)
-              FROM safeguarding_records s
-              JOIN private_media_assets evidence_media ON evidence_media.id=s.private_media_id
-                AND evidence_media.scan_status='clean'
-              WHERE s.profile_id=p.id
-                AND s.record_type IN ('identity_check','age_check','written_consent','image_release')
-                AND s.status='verified'
-                AND s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL
-                AND s.issuer_or_scope IS NOT NULL AND TRIM(s.issuer_or_scope)<>''
-                AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP())
-                AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP())
-                AND (s.record_type NOT IN ('written_consent','image_release')
-                     OR LOWER(s.issuer_or_scope) LIKE '%public profile%'
-                     OR LOWER(s.issuer_or_scope) LIKE '%public website%'
-                     OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%')
-          )=4
         LIMIT 1");
     $query->execute(['slug' => $slug, 'media' => $mediaId]);
     $record = $query->fetch(PDO::FETCH_ASSOC);
-    if (!is_array($record)) velora_profile_media_not_found();
+    if (!is_array($record) || !velora_profile_publication_eligible($pdo,(int)$record['profile_id'])) velora_profile_media_not_found();
 } catch (Throwable $e) {
     error_log('Protected profile media lookup failed: ' . $e->getMessage());
     http_response_code(503);
