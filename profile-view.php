@@ -3,6 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/includes/database.php';
 require_once __DIR__ . '/includes/seo-meta.php';
 require_once __DIR__ . '/includes/profile-badges.php';
+require_once __DIR__ . '/includes/profile-eligibility.php';
 $slug = strtolower(trim((string)($_GET['slug'] ?? '')));
 if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) { http_response_code(404); exit('Not found'); }
 $root = __DIR__;
@@ -23,22 +24,15 @@ try {
     error_log('Velora profile lookup failed: ' . $e->getMessage());
     http_response_code(503); header('Retry-After: 60'); exit('Profile temporarily unavailable.');
 }
-// Static source files are import material only. A missing SQL record, Legacy Review
-// record or verified consent withdrawal must never bypass the publication gates.
-$withdrawalQuery=$pdo->prepare("SELECT 1 FROM safeguarding_records WHERE profile_id=:id AND record_type='withdrawal' AND status='verified' AND verified_by IS NOT NULL AND verified_at IS NOT NULL LIMIT 1");$withdrawalQuery->execute(['id'=>(int)($profile['id']??0)]);$consentWithdrawn=(bool)$withdrawalQuery->fetchColumn();
-if (!$profile || $consentWithdrawn
-    || $profile['profile_status'] !== 'published'
-    || empty($profile['consent_confirmed'])
-    || trim((string)$profile['age_statement']) === ''
-    || $profile['availability'] === 'not_listed') {
-    velora_profile_404();
-}
+// Static source files are import material only. All publication, consent, adult-age,
+// evidence expiry, media-scan, availability and withdrawal checks share one policy.
 try {
-    $evidenceQuery = $pdo->prepare("SELECT COUNT(DISTINCT s.record_type) FROM safeguarding_records s JOIN private_media_assets m ON m.id=s.private_media_id AND m.scan_status='clean' WHERE s.profile_id=:id AND s.record_type IN ('identity_check','age_check','written_consent','image_release') AND s.status='verified' AND s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL AND s.issuer_or_scope IS NOT NULL AND TRIM(s.issuer_or_scope)<>'' AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP()) AND (s.review_due_at IS NULL OR s.review_due_at>UTC_TIMESTAMP()) AND (s.record_type NOT IN ('written_consent','image_release') OR LOWER(s.issuer_or_scope) LIKE '%public profile%' OR LOWER(s.issuer_or_scope) LIKE '%public website%' OR LOWER(s.issuer_or_scope) LIKE '%vip homepage%')");
-    $evidenceQuery->execute(['id'=>(int)$profile['id']]);
-    if ((int)$evidenceQuery->fetchColumn() < 4) velora_profile_404();
+    if (!$profile || $profile['profile_status'] !== 'published'
+        || !velora_profile_publication_eligible($pdo,(int)$profile['id'])) {
+        velora_profile_404();
+    }
 } catch (Throwable $e) {
-    error_log('Velora profile safeguarding evidence lookup failed: ' . $e->getMessage());
+    error_log('Velora profile eligibility lookup failed: ' . $e->getMessage());
     http_response_code(503);
     header('Retry-After: 60');
     exit('Profile verification temporarily unavailable.');
