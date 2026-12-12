@@ -9,26 +9,27 @@ $errors=[];$notice='';
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
  if(!velora_admin_check_csrf($_POST['csrf_token']??null))$errors[]='Your session expired. Reload and try again.';
  else{
-  $action=(string)($_POST['action']??'');
+  $action=(string)($_POST['action']??'');$uploaded=null;
   try{
    if($action==='upload'){
     $profileId=filter_var($_POST['profile_id']??0,FILTER_VALIDATE_INT);$class=(string)($_POST['media_class']??'');$recordType=(string)($_POST['record_type']??'');$scope=trim((string)($_POST['issuer_or_scope']??''));$expiry=trim((string)($_POST['expires_at']??''));
-    $classes=['private_gallery','identity_evidence','age_evidence','consent_evidence','other_safeguarding'];$recordTypes=['identity_check','age_check','written_consent','image_release','withdrawal','review_note','incident'];
+    if($class==='combined_evidence'){$scopeMap=['public profile; public website'=>'public profile; public website','VIP homepage'=>'VIP homepage','private gallery; member gallery'=>'private gallery; member gallery'];$selected=$_POST['consent_scopes']??[];if(!is_array($selected))throw new RuntimeException('Invalid combined consent scopes.');$chosen=[];foreach($selected as $item){$item=(string)$item;if(isset($scopeMap[$item]))$chosen[]=$scopeMap[$item];}if(!$chosen)throw new RuntimeException('Select at least one permission that is explicitly granted in the signed document.');if($scope!=='')$chosen[]=$scope;$scope=implode('; ',array_values(array_unique($chosen)));}
+    $classes=['private_gallery','identity_evidence','age_evidence','consent_evidence','other_safeguarding','combined_evidence'];
     if(!is_int($profileId)||$profileId<1||!in_array($class,$classes,true)||strlen($scope)>255||($expiry!==''&&!preg_match('/^\d{4}-\d{2}-\d{2}$/',$expiry)))throw new RuntimeException('Select a profile, file classification and valid expiry date.');
-    if($class==='private_gallery'&&$recordType!=='')throw new RuntimeException('Gallery items do not use safeguarding record types.');
-    if($class!=='private_gallery'&&!in_array($recordType,$recordTypes,true))throw new RuntimeException('Choose the evidence record type.');
+    if($expiry!==''){[$expiryYear,$expiryMonth,$expiryDay]=array_map('intval',explode('-',$expiry));if(!checkdate($expiryMonth,$expiryDay,$expiryYear))throw new RuntimeException('Enter a real evidence expiry date.');}
+    $expiryValue=$expiry!==''?$expiry.' 23:59:59':null;
+    $recordTypes=[];
+    if($class==='private_gallery'){if($recordType!=='')throw new RuntimeException('Gallery items do not use safeguarding record types.');}
+    elseif($class==='combined_evidence'){if($recordType!==''||$scope==='')throw new RuntimeException('A combined evidence PDF uses its own four record classes and requires a consent scope.');}
+    else{$allowedByClass=['identity_evidence'=>['identity_check'],'age_evidence'=>['age_check'],'consent_evidence'=>['written_consent','image_release'],'other_safeguarding'=>['withdrawal','review_note','incident']];if(!isset($allowedByClass[$class])||!in_array($recordType,$allowedByClass[$class],true))throw new RuntimeException('The selected record type does not match this file classification.');$recordTypes=[$recordType];if($recordType==='withdrawal'&&stripos($scope,'withdrawal')===false)throw new RuntimeException('Describe the genuine model withdrawal request in the reference field.');}
     $q=$pdo->prepare('SELECT id FROM profiles WHERE id=:id LIMIT 1');$q->execute(['id'=>$profileId]);if(!$q->fetchColumn())throw new RuntimeException('Profile not found.');
     $uploaded=velora_private_media_upload($_FILES['private_file']??[]);
+    if($class==='combined_evidence'&&$uploaded['mime_type']!=='application/pdf')throw new RuntimeException('The combined model verification and consent document must be a PDF.');
     $pdo->beginTransaction();
     $q=$pdo->prepare("INSERT INTO private_media_assets(storage_key,original_name,mime_type,file_size,checksum_sha256,media_class,scan_status,created_by) VALUES(:key,:name,:mime,:size,:checksum,:class,'pending',:actor)");
     $q->execute(['key'=>$uploaded['storage_key'],'name'=>$uploaded['original_name'],'mime'=>$uploaded['mime_type'],'size'=>$uploaded['file_size'],'checksum'=>$uploaded['checksum_sha256'],'class'=>$class,'actor'=>(int)$actor['id']]);$mediaId=(int)$pdo->lastInsertId();
-    if($class==='private_gallery'){
-     $album=trim((string)($_POST['album_name']??'Private gallery'));if($album===''||strlen($album)>120)throw new RuntimeException('Enter a valid album name.');
-     $q=$pdo->prepare("INSERT INTO private_gallery_items(profile_id,private_media_id,album_name,visibility,status) VALUES(:profile,:media,:album,'staff_only','draft')");$q->execute(['profile'=>$profileId,'media'=>$mediaId,'album'=>$album]);
-    }else{
-     $q=$pdo->prepare("INSERT INTO safeguarding_records(profile_id,private_media_id,record_type,status,issuer_or_scope,expires_at,created_by) VALUES(:profile,:media,:type,'pending',:scope,:expiry,:actor)");
-     $q->execute(['profile'=>$profileId,'media'=>$mediaId,'type'=>$recordType,'scope'=>$scope!==''?$scope:null,'expiry'=>$expiry!==''?$expiry:null,'actor'=>(int)$actor['id']]);
-    }
+    if($class==='private_gallery'){$album=trim((string)($_POST['album_name']??'Private gallery'));if($album===''||strlen($album)>120)throw new RuntimeException('Enter a valid album name.');$q=$pdo->prepare("INSERT INTO private_gallery_items(profile_id,private_media_id,album_name,visibility,status) VALUES(:profile,:media,:album,'staff_only','draft')");$q->execute(['profile'=>$profileId,'media'=>$mediaId,'album'=>$album]);}
+    else{if($class==='combined_evidence')$recordTypes=['identity_check','age_check','written_consent','image_release'];$q=$pdo->prepare("INSERT INTO safeguarding_records(profile_id,private_media_id,record_type,status,issuer_or_scope,expires_at,created_by) VALUES(:profile,:media,:type,'pending',:scope,:expiry,:actor)");foreach($recordTypes as $type)$q->execute(['profile'=>$profileId,'media'=>$mediaId,'type'=>$type,'scope'=>$scope!==''?$scope:null,'expiry'=>$expiryValue,'actor'=>(int)$actor['id']]);}
     velora_admin_audit((int)$actor['id'],'private_media.uploaded','private_media',(string)$mediaId,'success',['class'=>$class,'profile_id'=>$profileId,'scan_status'=>'pending']);$pdo->commit();
     header('Location:/admin/private-media.php?saved=uploaded',true,303);exit;
    }elseif($action==='scan_result'){
