@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__).'/includes/profile-eligibility.php';
+$requirements=velora_profile_publication_requirements_sql('profile_alias');
 $published=velora_profile_publication_sql('profile_alias');
 $draft=velora_profile_publication_sql('profile_alias',true);
 foreach([
@@ -16,6 +17,7 @@ foreach([
     'public website',
     'vip homepage',
 ] as $needle)if(!str_contains($published,$needle))throw new RuntimeException('Canonical publication SQL is missing '.$needle);
+if(!str_contains($requirements,'profile_alias.consent_confirmed=1')||!str_contains($requirements,"profile_alias.availability<>'not_listed'"))throw new RuntimeException('Shared non-status eligibility requirements are incomplete.');
 if(!str_contains($draft,"profile_alias.profile_status IN ('draft','published')"))throw new RuntimeException('Admin publication checks must accept draft and already-published records.');
 try{velora_profile_publication_sql('p; DROP TABLE profiles');throw new RuntimeException('Unsafe SQL alias was accepted.');}catch(InvalidArgumentException $expected){}
 echo "Canonical profile eligibility predicate, published/draft modes and SQL alias validation passed.\n";
