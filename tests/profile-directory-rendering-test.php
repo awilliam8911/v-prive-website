@@ -7,6 +7,7 @@ $read = static function (string $path) use ($root): string {
     return $content;
 };
 $catalogue = $read('includes/public-profile-catalogue.php');
+$eligibility = $read('includes/profile-eligibility.php');
 $api = $read('profiles-data.php');
 $renderer = $read('profile-directory.php');
 $rules = $read('.htaccess');
@@ -21,17 +22,14 @@ $pageManagement = $read('admin/page-management.php');
 $pageTranslations = $read('admin/static-page-localizations.php');
 $controlCentre = $read('admin/control-centre.php');
 foreach ([
-    "p.profile_status='published'",
-    'p.consent_confirmed=1',
-    "p.availability<>'not_listed'",
-    "record_type='withdrawal'",
-    "s.record_type IN ('identity_check','age_check','written_consent','image_release')",
-    "sm.scan_status='clean'",
+    "velora_profile_publication_sql('p')",
     'p.biography',
-    "profile_attributes WHERE is_excluded=0",
     "return ['managed' => \$managed, 'profiles' => array_values(\$profiles)]"
 ] as $needle) {
     if (!str_contains($catalogue, $needle)) throw new RuntimeException('Shared public catalogue safeguard missing: ' . $needle);
+}
+foreach (['profile_status $status','consent_confirmed=1',"availability<>'not_listed'","record_type='withdrawal'","s.record_type IN ('identity_check','age_check','written_consent','image_release')","sm.scan_status='clean'",'review_due_at','CAST(a.attribute_value AS UNSIGNED)>=18'] as $needle) {
+    if (!str_contains($eligibility, $needle)) throw new RuntimeException('Canonical publication eligibility predicate missing: '.$needle);
 }
 foreach (['includes/public-profile-catalogue.php', 'velora_public_profile_catalogue', 'unset($profile[\'biography\'])', 'directory_unavailable'] as $needle) {
     if (!str_contains($api, $needle)) throw new RuntimeException('Public profile JSON contract missing: ' . $needle);
