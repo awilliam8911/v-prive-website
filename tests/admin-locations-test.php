@@ -25,7 +25,7 @@ foreach ([
 ] as $needle) {
     if (!str_contains($admin, $needle)) throw new RuntimeException('Destination module is missing required safeguard: ' . $needle);
 }
-foreach (["WHERE status='published'", 'locations_data_fallback', 'FROM cities', 'FROM profile_locations pl', 'velora_profile_publication_sql'] as $needle) {
+foreach (["WHERE status='published'", 'locations_data_fallback', 'FROM cities', 'FROM profile_locations pl', 'velora_profile_publication_sql','Cache-Control: private, no-store, max-age=0'] as $needle) {
     if (!str_contains($endpoint, $needle)) throw new RuntimeException('Public destination endpoint is missing: ' . $needle);
 }
 if (!str_contains($eligibility,"record_type='withdrawal'") || !str_contains($eligibility,'review_due_at') || !str_contains($eligibility,'identity_check')) throw new RuntimeException('Public location data must share the complete publication eligibility policy.');
