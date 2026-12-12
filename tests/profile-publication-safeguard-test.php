@@ -22,7 +22,7 @@ foreach([
  [$data,"velora_profile_publication_sql('p')",'directory and VIP data use the canonical publication predicate'],
  [$view,"\$verifiedAgeValues = \$profileAttributes['age'] ?? [];",'route requires age evidence'],
  [$eligibility,"s.record_type IN ('identity_check','age_check','written_consent','image_release')",'shared route policy requires four evidence types'],
- [$view,'velora_profile_publication_eligible','profile route uses shared eligibility policy'],
+ [$view,'velora_profile_publication_eligible','profile route uses shared eligibility policy'],\n [$view,'velora_profile_vip_eligible','profile VIP badge uses separate VIP consent'],
  [$eligibility,"record_type='withdrawal'",'verified withdrawal blocks public directory and VIP data'],
  [$home,'data-vip-gated="true"','homepage VIP initial hidden state'],
  [$eligibility,'s.verified_by IS NOT NULL AND s.verified_at IS NOT NULL','shared route policy requires verified reviewer evidence'],
