@@ -151,7 +151,7 @@ if isinstance(profiles, dict):
 # Business identity is configured centrally by an authorized administrator.
 # PHP-rendered public routes must never ship an invented/sample street address; only explicitly
 # public addresses are projected from site-structure-data.php at runtime.
-for relative in ("index.php", "privacy-policy/index.php", "contact/index.php"):
+for relative in ("index.php", "privacy-policy/index.php", "contact/index.php", "member-setup.php", "member-area.php"):
     try:
         content = (ROOT / relative).read_text(encoding="utf-8")
         if "Calle Falsa 123" in content or "Grafton Street" in content:
