@@ -189,3 +189,55 @@ html[data-velora-theme="concierge-ivory"] .velora-header-bar--transparent .velor
 .velora-menu-icon--close>span{display:none!important}.velora-menu-icon--close>span:first-child{display:block!important;transform:translateY(3px) rotate(45deg)}.velora-menu-icon--close>span:last-child{display:block!important;transform:translateY(-3px) rotate(-45deg)}
 
 body.velora-has-sticky-header:not(.home) .wp-site-blocks>main{padding-top:clamp(6rem,9vw,7rem)!important}
+
+
+/* WCAG 2.2 AA: comfortable pointer targets for the managed public navigation. */
+.velora-site-navigation__toggle,
+.velora-site-navigation__close,
+.velora-site-navigation__member,
+.velora-site-navigation__cta,
+.velora-menu-item>a,
+.velora-menu-children summary {
+  min-height:44px;
+}
+.velora-menu-item>a,
+.velora-site-navigation__member {
+  display:inline-flex;
+  align-items:center;
+}
+.velora-menu-children summary {
+  display:flex;
+  align-items:center;
+  padding:.55rem .25rem;
+}
+.velora-site-navigation__toggle,
+.velora-site-navigation__close {
+  align-items:center;
+  justify-content:center;
+}
+.velora-luxury-footer-links a,
+.velora-managed-footer__contact a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+}
+@media(max-width:900px) {
+  .velora-site-navigation__panel .velora-menu-item>a,
+  .velora-site-navigation__panel .velora-menu-children summary,
+  .velora-site-navigation__panel .velora-site-navigation__member,
+  .velora-site-navigation__panel .velora-site-navigation__cta {
+    min-height:44px;
+    padding:.7rem .65rem;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .velora-site-navigation *,
+  .velora-site-navigation *::before,
+  .velora-site-navigation *::after,
+  .velora-managed-footer *,
+  .velora-managed-footer *::before,
+  .velora-managed-footer *::after {
+    transition:none!important;
+    animation:none!important;
+  }
+}

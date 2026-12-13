@@ -30,26 +30,53 @@
     const opener = nav.querySelector('.wp-block-navigation__responsive-container-open');
     const closer = nav.querySelector('.wp-block-navigation__responsive-container-close');
     if (!panel) return;
+    const mobile = window.matchMedia('(max-width: 781px)').matches;
+    if (!mobile) open = false;
     nav.classList.toggle('has-modal-open', open);
     nav.classList.toggle('is-menu-open', open);
     panel.classList.toggle('is-menu-open', open);
-    panel.setAttribute('aria-hidden', String(!open));
-    if (open) {
+    if (mobile) panel.setAttribute('aria-hidden', String(!open));
+    else panel.removeAttribute('aria-hidden');
+    if (mobile && open) {
       panel.setAttribute('role', 'dialog');
       panel.setAttribute('aria-modal', 'true');
     } else {
       panel.removeAttribute('aria-modal');
+      if (panel.getAttribute('role') === 'dialog') panel.removeAttribute('role');
     }
     opener?.setAttribute('aria-expanded', String(open));
     document.body.classList.toggle('menu-open', open);
-    if (open) closer?.focus(); else opener?.focus();
+    if (open) closer?.focus(); else if (mobile) opener?.focus();
   };
 
   document.querySelectorAll('.wp-block-navigation').forEach((nav) => {
     const panel = nav.querySelector('.wp-block-navigation__responsive-container');
     const opener = nav.querySelector('.wp-block-navigation__responsive-container-open');
-    panel?.setAttribute('aria-hidden', 'true');
-    opener?.setAttribute('aria-expanded', 'false');
+    const syncResponsiveState = () => {
+      const mobile = window.matchMedia('(max-width: 781px)').matches;
+      if (mobile) {
+        const open = nav.classList.contains('is-menu-open');
+        panel?.setAttribute('aria-hidden', String(!open));
+        opener?.setAttribute('aria-expanded', String(open));
+        if (open) {
+          panel?.setAttribute('role', 'dialog');
+          panel?.setAttribute('aria-modal', 'true');
+        } else {
+          panel?.removeAttribute('aria-modal');
+        }
+      } else {
+        if (panel?.contains(document.activeElement)) opener?.focus();
+        nav.classList.remove('has-modal-open', 'is-menu-open');
+        panel?.classList.remove('is-menu-open');
+        panel?.removeAttribute('aria-hidden');
+        panel?.removeAttribute('aria-modal');
+        if (panel?.getAttribute('role') === 'dialog') panel.removeAttribute('role');
+        opener?.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('menu-open');
+      }
+    };
+    syncResponsiveState();
+    window.addEventListener('resize', syncResponsiveState);
     opener?.addEventListener('click', () => toggleMenu(nav, true));
     nav.querySelector('.wp-block-navigation__responsive-container-close')?.addEventListener('click', () => toggleMenu(nav, false));
     panel?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {

@@ -159,6 +159,9 @@ jobs:
       - name: Run final admin shell and protected preview regression tests
         run: php tests/admin-shell-final-ui-test.php
 
+      - name: Run public navigation accessibility regression tests
+        run: php tests/public-navigation-accessibility-test.php
+
       - name: Run media upload regression tests
         run: php tests/admin-media-test.php
 
