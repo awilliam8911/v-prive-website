@@ -57,6 +57,7 @@ function velora_profile_publication_diagnostics(PDO $pdo,int $profileId): array 
  $q=$pdo->prepare("SELECT COUNT(*) FROM profile_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.profile_id=:id AND m.visibility='public' AND m.media_status='active' AND (m.storage_name LIKE '/assets/uploads/2025/01/%' OR m.storage_name LIKE '/assets/uploads/2026/%' OR m.storage_name LIKE '/uploads/profile-media/%' OR m.storage_name LIKE '/uploads/media/%')");
  $q->execute(['id'=>$profileId]);$hasPhoto=(int)$q->fetchColumn()>0;
  $add('Approved public photograph',$hasPhoto,$hasPhoto?'At least one active public photograph is attached.':'Upload or select an active public photograph, then attach it to this profile.');
+ $nowUtc=gmdate('Y-m-d H:i:s');
  $required=['identity_check'=>'Identity verification','age_check'=>'Age verification','written_consent'=>'Written publication consent','image_release'=>'Public image release'];
  foreach($required as $type=>$label){
   $q=$pdo->prepare('SELECT s.status,s.verified_by,s.verified_at,s.issuer_or_scope,s.expires_at,s.review_due_at,sm.scan_status FROM safeguarding_records s LEFT JOIN private_media_assets sm ON sm.id=s.private_media_id WHERE s.profile_id=:id AND s.record_type=:type ORDER BY s.id DESC');
@@ -66,8 +67,8 @@ function velora_profile_publication_diagnostics(PDO $pdo,int $profileId): array 
    if($r['status']!=='verified'||$r['verified_by']===null||$r['verified_at']===null)$reason[]='not independently verified';
    if(trim((string)($r['issuer_or_scope']??''))==='')$reason[]='verification reference/scope missing';
    if($r['scan_status']!=='clean')$reason[]='evidence scan is not clean';
-   if($r['expires_at']!==null&&strtotime((string)$r['expires_at'].' UTC')<=time())$reason[]='evidence expired';
-   if($r['review_due_at']!==null&&strtotime((string)$r['review_due_at'].' UTC')<=time())$reason[]='review date passed';
+   if($r['expires_at']!==null&&(string)$r['expires_at']<=$nowUtc)$reason[]='evidence expired';
+   if($r['review_due_at']!==null&&(string)$r['review_due_at']<=$nowUtc)$reason[]='review date passed';
    if(in_array($type,['written_consent','image_release'],true)){
     $scope=strtolower((string)$r['issuer_or_scope']);
     if(strpos($scope,'public profile')===false&&strpos($scope,'public website')===false)$reason[]='public profile/website scope not recorded';
