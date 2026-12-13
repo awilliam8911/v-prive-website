@@ -8,7 +8,7 @@ $mediaPreview = file_get_contents($root . '/admin/media-preview.php');
 
 if (!is_string($integrations)
     || !str_contains($integrations, "require_once dirname(__DIR__).'/includes/admin-layout.php';")
-    || !str_contains($integrations, "velora_admin_render_header($actor, '')")
+    || !str_contains($integrations, "velora_admin_render_header(\$actor, '')")
     || str_contains($integrations, 'Back to dashboard')) {
     throw new RuntimeException('Webhook integrations must use the shared shell without duplicate dashboard navigation.');
 }
