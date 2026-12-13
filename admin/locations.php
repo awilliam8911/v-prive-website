@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require dirname(__DIR__) . '/includes/admin-auth.php';
+require_once dirname(__DIR__) . '/includes/admin-layout.php';
 $user = velora_admin_require('locations.read');
 $canManage = velora_admin_can('locations.manage');
 $pdo = velora_db();
@@ -108,7 +109,7 @@ $countries = $pdo->query('SELECT id,iso2,name,region,availability,featured,verif
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Destinations | Velora Privé Administration</title><link rel="stylesheet" href="/assets/theme/admin.css?v=20261208"><script src="/assets/theme/admin-locations-import.js" defer></script></head>
 <body class="admin-body">
-<header class="admin-topbar"><a class="admin-brand" href="/admin/"><span class="admin-brand-mark" aria-hidden="true">V</span><span><strong>Velora Privé</strong><small>Administration</small></span></a><div class="admin-top-actions"><span class="admin-user">Signed in as <?=admin_locations_h((string)$user['display_name'])?></span><a class="admin-button admin-button--quiet" href="/admin/">Dashboard</a></div></header>
+<?php velora_admin_render_header($user, 'destinations'); ?>
 <main class="admin-main">
 <p class="admin-eyebrow">Coverage directory</p><h1>Destinations</h1><p class="admin-intro">Manage the existing country directory and its availability. The public directory reads from the database when records are imported.</p>
 <?php if ($notice !== ''): ?><p class="admin-alert admin-alert--success" role="status"><?=admin_locations_h($notice)?></p><?php endif; ?>
