@@ -45,10 +45,19 @@ foreach ([
     }
 }
 
+$discoveryStart = is_string($themes) ? strpos($themes, 'html[data-velora-theme="discovery-noir"] {') : false;
+$ivoryStart = is_string($themes) ? strpos($themes, 'html[data-velora-theme="concierge-ivory"] {') : false;
+$discoveryEnd = is_string($themes) ? strpos($themes, 'html[data-velora-theme="concierge-ivory"] {') : false;
+$discovery = is_int($discoveryStart) && is_int($discoveryEnd) ? substr($themes, $discoveryStart, $discoveryEnd - $discoveryStart) : '';
+$ivory = is_int($ivoryStart) ? substr($themes, $ivoryStart, 1200) : '';
 if (!is_string($themes)
-    || substr_count($themes, '--velora-color-background: var(--vp-bg)') !== 2
-    || substr_count($themes, '--velora-font-display: var(--vp-heading)') !== 2) {
-    throw new RuntimeException('Both public theme variants must map onto the canonical token system.');
+    || !str_contains($discovery, '--velora-color-background: var(--vp-bg)')
+    || !str_contains($discovery, '--velora-font-display: var(--vp-heading)')
+    || !str_contains($ivory, '--velora-color-background: var(--vp-bg)')
+    || !str_contains($ivory, '--velora-font-display: var(--vp-heading)')
+    || substr_count($discovery, '--velora-color-background: var(--vp-bg)') !== 1
+    || substr_count($ivory, '--velora-color-background: var(--vp-bg)') !== 1) {
+    throw new RuntimeException('Each public theme variant must map onto the canonical token system exactly once.');
 }
 
 if (!is_string($ux)
