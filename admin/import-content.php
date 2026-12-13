@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__) . '/includes/admin-auth.php';
+require_once dirname(__DIR__) . '/includes/admin-layout.php';
 $actor = velora_admin_require('content.update');
 require dirname(__DIR__) . '/includes/content-import.php';
 function admin_import_h(string $v): string { return htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
@@ -87,7 +88,7 @@ if ($migrationReady) {
 }
 ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Import Existing Content | Velora Privé</title><link rel="stylesheet" href="/assets/theme/admin.css?v=20261208"></head>
-<body class="admin-body"><header class="admin-topbar"><a class="admin-brand" href="/admin/"><span class="admin-brand-mark">V</span><span><strong>Velora Privé</strong><small>Administration</small></span></a><div class="admin-top-actions"><span class="admin-user">Signed in as <?=admin_import_h((string)$actor['display_name'])?></span><a class="admin-button admin-button--quiet" href="/admin/">Dashboard</a></div></header>
+<body class="admin-body"><?php velora_admin_render_header($actor, ''); ?>
 <main class="admin-main"><p class="admin-eyebrow">Data migration</p><h1>Import existing profiles and photographs</h1><p class="admin-intro">This one-time-safe importer reads the existing /model/ profile pages and their local gallery images, then registers them in MySQL. It preserves source HTML and original image files.</p>
 <?php foreach($errors as $error):?><p class="admin-alert" role="alert"><?=admin_import_h($error)?></p><?php endforeach;?>
 <?php if($result):?><section class="admin-panel"><h2><?=admin_import_h($resultLabel)?></h2><dl class="admin-stats"><?php foreach($result as $key=>$value): if(is_array($value)) continue; ?><div class="admin-stat"><dt><?=admin_import_h(ucwords(str_replace('_',' ',$key)))?></dt><dd><strong><?=is_numeric($value)?number_format((int)$value):admin_import_h((string)$value)?></strong></dd></div><?php endforeach;?></dl><?php if($result['errors']):?><h3>Items needing review</h3><ul><?php foreach($result['errors'] as $message):?><li><?=admin_import_h($message)?></li><?php endforeach;?></ul><?php else:?><p class="admin-alert admin-alert--success" role="status">Import completed without source-page errors.</p><?php endif;?><?php if((int)$result['skipped_images']>0):?><p class="admin-alert" role="alert">Some source photographs were skipped. Profiles without an approved, deliverable image remain excluded, but other successfully imported and individually eligible profiles can still appear. Check the source paths and supported image formats, then rerun the importer.</p><?php endif;?></section><?php endif;?>
