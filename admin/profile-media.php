@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__) . '/includes/admin-auth.php';
+require_once dirname(__DIR__) . '/includes/admin-layout.php';
 $actor = velora_admin_require('profiles.manage');
 $pdo = velora_db();
 function admin_profile_media_h(string $v): string { return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'); }
@@ -136,7 +137,7 @@ $linkedQuery = $pdo->prepare("SELECT m.id,m.storage_name,m.original_name,m.alt_t
 $linkedQuery->execute(['id'=>$id]); $linked = $linkedQuery->fetchAll();
 $available = $pdo->query("SELECT id,original_name,storage_name FROM media_assets WHERE visibility='public' AND media_status='active' AND (storage_name LIKE '/assets/uploads/2025/01/%' OR storage_name LIKE '/assets/uploads/2026/%' OR storage_name LIKE '/uploads/profile-media/%' OR storage_name LIKE '/uploads/media/%') ORDER BY created_at DESC LIMIT 250")->fetchAll();
 $legacyPublicCount = (int)$pdo->query("SELECT COUNT(DISTINCT m.id) FROM media_assets m JOIN profile_media pm ON pm.media_id=m.id WHERE m.storage_name LIKE '/uploads/media/%'")->fetchColumn();
-?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Profile Photographs | Velora Privé</title><link rel="stylesheet" href="/assets/theme/admin.css?v=20261208"></head><body class="admin-body"><header class="admin-topbar"><a class="admin-brand" href="/admin/"><span class="admin-brand-mark">V</span><span><strong>Velora Privé</strong><small>Administration</small></span></a><div class="admin-top-actions"><span class="admin-user">Signed in as <?=admin_profile_media_h((string)$actor['display_name'])?></span><a class="admin-button admin-button--quiet" href="/admin/profiles.php?id=<?=$id?>">Back to profile</a></div></header>
+?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Profile Photographs | Velora Privé</title><link rel="stylesheet" href="/assets/theme/admin.css?v=20261208"></head><body class="admin-body"><?php velora_admin_render_header($actor, '', [['label' => 'Back to profile', 'href' => '/admin/profiles.php?id=' . (int)$id]]); ?>
 <main class="admin-main"><p class="admin-eyebrow">Profile media</p><h1><?=admin_profile_media_h((string)$profile['display_name'])?></h1><?php if($legacyPublicCount>0):?><p class="admin-alert" role="status"><?=$legacyPublicCount?> legacy profile-linked image(s) still use the public media folder. <a href="/admin/profile-media-migrate.php">Move them into protected storage</a>.</p><?php endif;?><p class="admin-intro">Add, replace, reorder or remove each photograph independently. The primary photograph is used as the profile's lead image.</p>
 <?php if($notice):?><p class="admin-alert admin-alert--success" role="status"><?=admin_profile_media_h($notice)?></p><?php endif;?><?php foreach($errors as $error):?><p class="admin-alert" role="alert"><?=admin_profile_media_h($error)?></p><?php endforeach;?>
 <section class="admin-panel"><h2>Upload a new photograph</h2><p>Images are checked, decoded and re-encoded by the existing secure media upload workflow.</p><a class="admin-button" href="/admin/media.php?profile_id=<?=$id?>">Upload photograph for this profile</a></section>
