@@ -75,7 +75,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     if (!$existing) throw new RuntimeException('Destination not found.');
                     // Saving Available is the authorised administrator's explicit verification action.
                     $verifiedAt = $status === 'available' ? date('Y-m-d H:i:s') : null;
-                    $stmt = $pdo->prepare('UPDATE countries SET region=:region,availability=:availability,featured=:featured,verified_at=:verified,status=CASE WHEN :availability='available' THEN 'published' ELSE status END WHERE id=:id');
+                    $stmt = $pdo->prepare('UPDATE countries SET region=:region,availability=:availability,featured=:featured,verified_at=:verified,status='published' WHERE id=:id');
                     $stmt->execute(['region'=>$region,'availability'=>$status,'featured'=>$featured,'verified'=>$verifiedAt,'id'=>$id]);
                     $cityDowngradeCount = 0;
                     if ($status !== 'available') {
