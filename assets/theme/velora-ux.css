@@ -1,9 +1,9 @@
 /* Velora Privé — premium usability layer. Keeps the Classic identity and content intact. */
 :root{
-  --velora-focus:#e2c58d;
-  --velora-line:rgba(198,168,120,.28);
-  --velora-shadow:0 22px 60px rgba(0,0,0,.24);
-  --velora-motion:cubic-bezier(.2,.7,.2,1);
+  --velora-focus:var(--velora-color-focus,#e2c58d);
+  --velora-line:var(--velora-color-line,rgba(198,168,120,.28));
+  --velora-shadow:var(--velora-shadow-soft,0 22px 60px rgba(0,0,0,.24));
+  --velora-motion:var(--velora-motion-standard,cubic-bezier(.2,.7,.2,1));
 }
 html{scroll-padding-top:5rem}
 body{font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
