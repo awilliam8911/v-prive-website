@@ -24,11 +24,11 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
      $old=$pdo->prepare('SELECT availability,verified_at FROM cities WHERE id=:id');$old->execute(['id'=>$id]);$oldRecord=$old->fetch();if(!$oldRecord)throw new RuntimeException('City not found.');
      // Saving Available is the authorised administrator's explicit verification action.
      $verifiedAt=$availability==='available'?date('Y-m-d H:i:s'):null;
-     $stmt=$pdo->prepare('UPDATE cities SET country_id=:country,name=:name,slug=:slug,availability=:availability,status=:status,verified_at=:verified WHERE id=:id');
+     $stmt=$pdo->prepare('UPDATE cities SET country_id=:country,name=:name,slug=:slug,availability=:availability,status=CASE WHEN :availability='available' THEN 'published' ELSE :status END,verified_at=:verified WHERE id=:id');
      $stmt->execute(['country'=>$countryId,'name'=>$name,'slug'=>$slug,'availability'=>$availability,'status'=>$status,'verified'=>$verifiedAt,'id'=>$id]);$saved=$id;$event='city.updated';
     }else{
      $stmt=$pdo->prepare('INSERT INTO cities(country_id,name,slug,availability,status,verified_at) VALUES(:country,:name,:slug,:availability,:status,:verified)');
-     $stmt->execute(['country'=>$countryId,'name'=>$name,'slug'=>$slug,'availability'=>$availability,'status'=>$status,'verified'=>$availability==='available'?date('Y-m-d H:i:s'):null]);$saved=(int)$pdo->lastInsertId();$event='city.created';
+     $stmt->execute(['country'=>$countryId,'name'=>$name,'slug'=>$slug,'availability'=>$availability,'status'=>$availability==='available'?'published':$status,'verified'=>$availability==='available'?date('Y-m-d H:i:s'):null]);$saved=(int)$pdo->lastInsertId();$event='city.created';
     }
     velora_admin_audit((int)$actor['id'],$event,'city',(string)$saved,'success',['availability'=>$availability,'status'=>$status]);header('Location:/admin/cities.php?saved=1',true,303);exit;
    }catch(PDOException $e){if((string)$e->getCode()==='23000')$errors[]='That city slug is already used for this country.';else{error_log('City save failed: '.$e->getMessage());$errors[]='The city could not be saved.';}}
