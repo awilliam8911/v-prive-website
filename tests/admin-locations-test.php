@@ -31,11 +31,11 @@ if (!str_contains($eligibility,"record_type='withdrawal'") || !str_contains($eli
 if (!str_contains($client, "fetch('/locations-data.php'") || !str_contains($client, 'city.name') || !str_contains($client, 'item.name')) {
     throw new RuntimeException('Public location directory is not connected to SQL country and city data.');
 }
-if (str_contains($admin, 'confirm_verified') || !str_contains($admin, "\$verifiedAt = \$status === 'available' ? date('Y-m-d H:i:s') : null;")) {
+if (str_contains($admin, 'confirm_verified') || !str_contains($admin, "\$verifiedAt = \$status === 'available' ? date('Y-m-d H:i:s') : null;") || !str_contains($admin, "status=CASE WHEN :availability='available' THEN 'published' ELSE status END")) {
     throw new RuntimeException('Country availability must be saved directly and timestamped from the authorised admin action.');
 }
 $cityAdmin = file_get_contents($root . '/admin/cities.php');
-if (!is_string($cityAdmin) || str_contains($cityAdmin, 'confirm_verified') || !str_contains($cityAdmin, "\$verifiedAt=\$availability==='available'?date('Y-m-d H:i:s'):null;")) {
+if (!is_string($cityAdmin) || str_contains($cityAdmin, 'confirm_verified') || !str_contains($cityAdmin, "\$verifiedAt=\$availability==='available'?date('Y-m-d H:i:s'):null;") || !str_contains($cityAdmin, "status=CASE WHEN :availability='available' THEN 'published' ELSE :status END") || !str_contains($cityAdmin, "'status'=>$availability==='available'?'published':$status")) {
     throw new RuntimeException('City availability must be saved directly and timestamped from the authorised admin action.');
 }
 if (count($countryData['countries'] ?? []) !== 250) throw new RuntimeException('The location fallback must contain all 249 ISO countries plus Kosovo.');
