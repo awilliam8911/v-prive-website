@@ -4,7 +4,7 @@
 
 The Project checks workflow runs on PHP 8.3, 8.4, 8.5 and 8.6. It lints PHP sources discovered by the workflow, checks JavaScript syntax, runs the PHP regression suite and validates protected project data. The suite includes dedicated coverage for the central bootstrap, project-local environment configuration, database setup, member storage and encrypted member-data backup, Super Admin access/MFA, profile publication safeguards, CMS and homepage editing, business identity, localization, privacy/retention, booking and operational workers.
 
-The Database installer integration workflow imports database/database.sql into a newly created empty MySQL 8.0 database and verifies the 35-entry migration registry, checksum format, foreign keys and selected schema/content invariants.
+The Database installer integration workflow imports database/database.sql into a newly created empty MySQL 8.0 database and verifies the 44-entry migration registry, checksum format, foreign keys and selected schema/content invariants.
 
 The staging PHP handler must provide `pdo_mysql`, `dom`/XML (`DOMDocument` and `DOMXPath`), `simplexml`, `fileinfo`, GD with WebP, `sodium`, `zip`/`ZipArchive`, `zlib`, `openssl` and `curl` for the full feature set. CI results prove only the repository state and runner environment that were tested. They do not prove the HostSailor cPanel PHP handler, Apache/LiteSpeed configuration, actual database grants, browser behavior, mail delivery, cron execution, private filesystem permissions, accessibility, performance, penetration resistance or backup restoration.
 
