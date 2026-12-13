@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require dirname(__DIR__) . '/includes/admin-auth.php';
+require_once dirname(__DIR__) . '/includes/admin-layout.php';
 require_once dirname(__DIR__) . '/includes/profile-eligibility.php';
 $user = velora_admin_require('profiles.manage');
 $canManageBadges = velora_admin_can('profiles.badges.manage');
@@ -108,7 +109,7 @@ if($diagnosticsId>0){$dq=$pdo->prepare('SELECT display_name FROM profiles WHERE 
 
 ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Profiles | Velora Privé Administration</title><link rel="stylesheet" href="/assets/theme/admin.css?v=20261208"></head>
-<body class="admin-body"><header class="admin-topbar"><a class="admin-brand" href="/admin/"><span class="admin-brand-mark" aria-hidden="true">V</span><span><strong>Velora Privé</strong><small>Administration</small></span></a><div class="admin-top-actions"><span class="admin-user">Signed in as <?=admin_profiles_h((string)$user['display_name'])?></span><a class="admin-button admin-button--quiet" href="/admin/">Dashboard</a><?php if($canManageBadges):?><a class="admin-button admin-button--quiet" href="/admin/profile-badges.php">Model badges</a><?php endif;?></div></header>
+<body class="admin-body"><?php $headerActions = []; if ($canManageBadges) { $headerActions[] = ['label' => 'Model badges', 'href' => '/admin/profile-badges.php']; } velora_admin_render_header($user, 'profiles', $headerActions); ?>
 <main class="admin-main"><p class="admin-eyebrow">Directory management</p><h1>Profiles</h1><p class="admin-intro">Manage every imported legacy model and newly created profile from one place. Import the existing catalogue once, then use the Publish action when a profile has its required evidence and approved photograph.</p><p class="admin-actions"><?php if($canImportContent):?><a class="admin-button admin-button--quiet" href="/admin/import-content.php">Import legacy profiles</a><?php endif;?> <a class="admin-button" href="/admin/profiles.php">Add a model</a></p>
 <?php if($notice!==''): ?><p class="admin-alert admin-alert--success" role="status"><?=admin_profiles_h($notice)?></p><?php endif; ?><?php if($canManageBadges&&($savedProfileId>0||$editingId>0)):$badgeProfileId=$savedProfileId>0?$savedProfileId:$editingId;?><p><a class="admin-button" href="/admin/profile-badges.php?profile_id=<?=$badgeProfileId?>">Assign badges to this profile</a></p><?php endif;?><?php foreach($errors as $error): ?><p class="admin-alert" role="alert"><?=admin_profiles_h($error)?></p><?php endforeach; ?>
 <section class="admin-panel"><h2><?=$editingId>0?'Edit profile':'Add profile record'?></h2><form class="admin-form admin-service-form" method="post">
