@@ -53,8 +53,10 @@ $ivory = is_int($ivoryStart) ? substr($themes, $ivoryStart, 1200) : '';
 if (!is_string($themes)
     || !str_contains($discovery, '--velora-color-background: var(--vp-bg)')
     || !str_contains($discovery, '--velora-font-display: var(--vp-heading)')
+    || !str_contains($discovery, '--velora-color-focus: var(--vp-accent)')
     || !str_contains($ivory, '--velora-color-background: var(--vp-bg)')
     || !str_contains($ivory, '--velora-font-display: var(--vp-heading)')
+    || !str_contains($ivory, '--velora-color-focus: var(--vp-accent)')
     || substr_count($discovery, '--velora-color-background: var(--vp-bg)') !== 1
     || substr_count($ivory, '--velora-color-background: var(--vp-bg)') !== 1) {
     throw new RuntimeException('Each public theme variant must map onto the canonical token system exactly once.');
