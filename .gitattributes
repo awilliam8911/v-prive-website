@@ -1,0 +1,5 @@
+# The runtime is PHP with browser-native JavaScript and CSS.
+# Keep GitHub Linguist's language summary aligned with the actual source stack.
+*.php linguist-language=PHP
+*.js linguist-language=JavaScript
+*.css linguist-language=CSS
