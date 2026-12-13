@@ -25,7 +25,7 @@ foreach([
  [$script,"fetch('/appearance-data.php'"],
  [$script,"themes.css?v=20261211-theme-refresh"],
  [$script,"velora-ux.css?v=20261211-premium-motion"],
- [$script,"velora-ux.js?v=20261211-premium-motion"],
+ [$script,"velora-ux.js?v=20261213-single-directory-controller"],
  [$styles,'data-velora-theme="discovery-noir"'],
  [$styles,'data-velora-theme="concierge-ivory"'],
  [$styles,'--vp-shadow-hover'],
