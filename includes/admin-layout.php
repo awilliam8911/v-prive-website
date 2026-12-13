@@ -30,13 +30,38 @@ function velora_admin_render_header(array $user, string $active = ''): void
         ['key' => 'control-centre', 'label' => 'Control Centre', 'href' => '/admin/control-centre.php', 'permission' => 'dashboard.view'],
     ];
 
+    $permissionKeys = array_values(array_unique(array_column($navigation, 'permission')));
+    $permissionSql = implode(',', array_fill(0, count($permissionKeys), '?'));
+    $grantedPermissions = [];
+    try {
+        $permissionQuery = velora_db()->prepare(
+            'SELECT p.permission_key, '
+            . 'CASE WHEN aup.granted IS NOT NULL THEN aup.granted '
+            . 'WHEN COUNT(rp.permission_id) > 0 THEN 1 ELSE 0 END AS granted '
+            . 'FROM permissions p '
+            . 'LEFT JOIN admin_user_permissions aup ON aup.permission_id=p.id AND aup.admin_user_id=? '
+            . 'LEFT JOIN admin_user_roles aur ON aur.admin_user_id=? '
+            . 'LEFT JOIN role_permissions rp ON rp.role_id=aur.role_id AND rp.permission_id=p.id '
+            . 'WHERE p.permission_key IN (' . $permissionSql . ') '
+            . 'GROUP BY p.id,p.permission_key,aup.granted'
+        );
+        $permissionQuery->execute(array_merge([(int)($user['id'] ?? 0), (int)($user['id'] ?? 0)], $permissionKeys));
+        foreach ($permissionQuery->fetchAll(PDO::FETCH_ASSOC) as $permission) {
+            if ((int)$permission['granted'] === 1) {
+                $grantedPermissions[(string)$permission['permission_key']] = true;
+            }
+        }
+    } catch (Throwable $error) {
+        error_log('Admin navigation permissions unavailable: ' . $error->getMessage());
+    }
+
     echo '<header class="admin-topbar admin-topbar--shared">';
     echo '<a class="admin-brand" href="/admin/" aria-label="Velora Privé administration home">';
     echo '<span class="admin-brand-mark" aria-hidden="true">V</span>';
     echo '<span><strong>Velora Privé</strong><small>Administration</small></span></a>';
     echo '<nav class="admin-global-nav" aria-label="Administration">';
     foreach ($navigation as $item) {
-        if (!velora_admin_can($item['permission'])) {
+        if (!isset($grantedPermissions[$item['permission']])) {
             continue;
         }
         $current = $active === $item['key'] ? ' aria-current="page"' : '';
