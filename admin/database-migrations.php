@@ -8,11 +8,12 @@ function migrations_statements(string $sql):array{$sql=preg_replace('/^\s*--.*$/
 function migrations_catalog(PDO $pdo,string $dir):array{
  $pdo->exec("CREATE TABLE IF NOT EXISTS schema_migrations(version VARCHAR(64) NOT NULL PRIMARY KEY,applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,checksum CHAR(64) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
  $files=glob($dir.'/*.sql')?:[];sort($files,SORT_STRING);$q=$pdo->query('SELECT version,checksum,applied_at FROM schema_migrations');$applied=[];foreach($q->fetchAll(PDO::FETCH_ASSOC) as $row)$applied[(string)$row['version']]=$row;
+ $knownVersions=array_map(static fn(string $file):string=>basename($file,'.sql'),$files);$unknownVersions=array_values(array_diff(array_keys($applied),$knownVersions));if($unknownVersions!==[])throw new RuntimeException('Database contains migration records without matching repository SQL files: '.implode(', ',$unknownVersions).'. Stop and reconcile migration history before applying further changes.');
  $items=[];foreach($files as $file){$version=basename($file,'.sql');$sql=file_get_contents($file);if(!is_string($sql))throw new RuntimeException('Cannot read migration '.$version);$checksum=hash('sha256',$sql);$stored=$applied[$version]['checksum']??null;$items[]=['version'=>$version,'checksum'=>$checksum,'stored'=>$stored,'applied_at'=>$applied[$version]['applied_at']??null,'sql'=>$sql,'status'=>$stored===null?'pending':(hash_equals((string)$stored,$checksum)?'applied':'checksum_mismatch')];}
  return $items;
 }
 $dir=dirname(__DIR__).'/database/migrations';$errors=[];$notice='';
-try{$items=migrations_catalog($pdo,$dir);}catch(Throwable $e){http_response_code(500);exit('Migration catalog unavailable. Check database access and error logs.');}
+try{$items=migrations_catalog($pdo,$dir);}catch(Throwable $e){error_log('Database migration catalog unavailable: '.$e->getMessage());http_response_code(500);exit('Migration catalog unavailable. Check database access and server error logs.');}
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
  if(!velora_admin_check_csrf($_POST['csrf_token']??null))$errors[]='Your session expired. Reload and try again.';
  elseif(!velora_mfa_enabled((int)$actor['id']))$errors[]='Authenticator MFA must be enabled before database migrations can be run or marked verified.';
