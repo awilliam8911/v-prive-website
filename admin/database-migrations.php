@@ -13,7 +13,7 @@ function migrations_catalog(PDO $pdo,string $dir):array{
  return $items;
 }
 $dir=dirname(__DIR__).'/database/migrations';$errors=[];$notice='';
-try{$items=migrations_catalog($pdo,$dir);}catch(Throwable $e){http_response_code(500);exit('Migration catalog unavailable. Check database access and error logs.');}
+try{$items=migrations_catalog($pdo,$dir);}catch(Throwable $e){error_log('Database migration catalog unavailable: '.$e->getMessage());http_response_code(500);exit('Migration catalog unavailable. Check database access and server error logs.');}
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
  if(!velora_admin_check_csrf($_POST['csrf_token']??null))$errors[]='Your session expired. Reload and try again.';
  elseif(!velora_mfa_enabled((int)$actor['id']))$errors[]='Authenticator MFA must be enabled before database migrations can be run or marked verified.';
