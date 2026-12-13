@@ -15,7 +15,7 @@ const status=new URLSearchParams(location.search).get('form_status');const login
   const form=document.querySelector('#model-filter'),list=document.querySelector('.wp-block-post-template');
   if(form&&list){
     let cards=[...list.children].filter(card=>card.matches('li'));
-    let rows=cards.map(card=>({card,location:'',availability:''}));
+    let rows=cards.map(card=>({card,location:String(card.dataset.location||'').trim(),availability:String(card.dataset.availability||'').trim()}));
     const advanced=form.querySelector('.model-filter-advanced-fields');
     const actions=form.querySelector('.model-filter-actions');
     const makeField=(label,name,type='search')=>{const wrap=document.createElement('label');wrap.append(document.createTextNode(label));const field=document.createElement(type==='select'?'select':'input');field.name=name;if(type!=='select'){field.type=type;field.autocomplete='off';}wrap.append(field);return {wrap,field};};
