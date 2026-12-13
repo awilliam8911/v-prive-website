@@ -27,6 +27,7 @@ if (!is_string($legacySiteJs)
     || !str_contains($legacySiteJs, 'const syncResponsiveState = () =>')
     || !str_contains($legacySiteJs, "window.addEventListener('resize', syncResponsiveState)")
     || !str_contains($legacySiteJs, "else panel.removeAttribute('aria-hidden')")
+    || !str_contains($legacySiteJs, 'panel?.contains(document.activeElement)')
     || str_contains($legacySiteJs, "panel?.setAttribute('aria-hidden', 'true')")) {
     throw new RuntimeException('Legacy navigation fallback must expose desktop links to assistive technology and synchronize on resize.');
 }
