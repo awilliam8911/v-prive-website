@@ -35,7 +35,7 @@ if (str_contains($admin, 'confirm_verified') || !str_contains($admin, "\$verifie
     throw new RuntimeException('Country availability must be saved directly and timestamped from the authorised admin action.');
 }
 $cityAdmin = file_get_contents($root . '/admin/cities.php');
-if (!is_string($cityAdmin) || str_contains($cityAdmin, 'confirm_verified') || !str_contains($cityAdmin, "\$verifiedAt=\$availability==='available'?date('Y-m-d H:i:s'):null;") || !str_contains($cityAdmin, "status=:status") || !str_contains($cityAdmin, "'status'=>$availability==='available'?'published':$status")) {
+if (!is_string($cityAdmin) || str_contains($cityAdmin, 'confirm_verified') || !str_contains($cityAdmin, "\$verifiedAt=\$availability==='available'?date('Y-m-d H:i:s'):null;") || !str_contains($cityAdmin, "status=:status") || !str_contains($cityAdmin, "'status'=>\$availability==='available'?'published':\$status")) {
     throw new RuntimeException('City availability must be saved directly and timestamped from the authorised admin action.');
 }
 if (count($countryData['countries'] ?? []) !== 250) throw new RuntimeException('The location fallback must contain all 249 ISO countries plus Kosovo.');
