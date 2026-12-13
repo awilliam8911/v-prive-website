@@ -28,8 +28,8 @@ foreach ($pages as $page) {
 $profileDetails = file_get_contents($root . '/admin/profile-details.php');
 $profileMedia = file_get_contents($root . '/admin/profile-media.php');
 $builder = file_get_contents($root . '/admin/site-builder.php');
-if (!str_contains((string)$profileDetails, "'href' => '/admin/profiles.php?id=' . (int)$id")
-    || !str_contains((string)$profileMedia, "'href' => '/admin/profiles.php?id=' . (int)$id")
+if (!str_contains((string)$profileDetails, "'href' => '/admin/profiles.php?id=' . (int)\\$id")
+    || !str_contains((string)$profileMedia, "'href' => '/admin/profiles.php?id=' . (int)\\$id")
     || !str_contains((string)$builder, "velora_admin_can('homepage.translations.manage')")) {
     throw new RuntimeException('Dynamic profile and permission-gated page actions were not preserved.');
 }
