@@ -21,4 +21,16 @@ if(!str_contains($directory,'<details class="model-filter-advanced">')||!str_con
 if(!str_contains($features,"const form=document.querySelector('#model-filter')")||!str_contains($features,'model-filter-empty')||!str_contains($features,'age-asc'))throw new RuntimeException('Unified directory search, sort and empty state are missing.');
 if(substr_count($features,"const form=document.querySelector('#model-filter')")!==1)throw new RuntimeException('Directory filter controller must be defined exactly once.');
 if(str_contains($features,'innerHTML'))throw new RuntimeException('Directory filters must use safe DOM APIs.');
+
+$iterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root,FilesystemIterator::SKIP_DOTS));
+foreach($iterator as $file){
+    if(!$file->isFile()||strtolower($file->getExtension())!=='php')continue;
+    $path=str_replace(DIRECTORY_SEPARATOR,'/',substr($file->getPathname(),strlen($root)+1));
+    if(str_starts_with($path,'tests/')||str_starts_with($path,'admin/')||str_starts_with($path,'includes/'))continue;
+    $source=file_get_contents($file->getPathname());
+    if(!is_string($source))continue;
+    if(str_contains($source,'/assets/theme/site.js')&&!str_contains($source,'/assets/theme/site.js?v=20261213-public-runtime-once'))throw new RuntimeException('Public route has a stale or unversioned site.js asset: '.$path);
+    if(str_contains($source,'/assets/theme/velora-features.js')&&!str_contains($source,'/assets/theme/velora-features.js?v=20261213-directory-unified'))throw new RuntimeException('Public route has a stale or unversioned velora-features.js asset: '.$path);
+}
+
 echo "Booking, locations and progressive profile-directory synchronization checks passed.",PHP_EOL;
