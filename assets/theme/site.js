@@ -636,4 +636,11 @@
 
 
 // Load the first-party localization, homepage builder, managed navigation and announcement runtime.
-(() => { const script = document.createElement('script'); script.src = '/assets/theme/platform-runtime.js?v=20261210-business-identity'; script.defer = true; document.head.append(script); })();
+(() => {
+  const runtimeAlreadyIncluded = document.querySelector('script[src*="/assets/theme/platform-runtime.js"]');
+  if (runtimeAlreadyIncluded || window.__veloraPlatformRuntimeInitialized) return;
+  const script = document.createElement('script');
+  script.src = '/assets/theme/platform-runtime.js?v=20261213-public-runtime-once';
+  script.defer = true;
+  document.head.append(script);
+})();
