@@ -24,6 +24,10 @@ foreach(['/journal/','/contact/?source=nav'] as $path)if(!$safePath($path))throw
 foreach(['//evil.example','/../private','javascript:alert(1)'] as $path)if($safePath($path))throw new RuntimeException('Unsafe menu path accepted: '.$path);
 $dashboard=$read('admin/index.php');if(!str_contains($dashboard,'/admin/site-chrome.php'))throw new RuntimeException('Header/footer manager is not linked from the dashboard.');
 $home=$read('index.php');foreach(['velora-payment-list','Bitcoin','Visa','Mastercard','Bank transfer','Zelle','PayPal'] as $needle)if(!str_contains($home,$needle))throw new RuntimeException('Existing payment/address content was not preserved: '.$needle);
+$siteJs=$read('assets/theme/site.js');
+if(!str_contains($siteJs, 'runtimeAlreadyIncluded') || !str_contains($siteJs, 'window.__veloraPlatformRuntimeInitialized')) throw new RuntimeException('Public platform runtime loader must not inject a second copy when a route already includes it.');
+if(substr_count($home, 'platform-runtime.js') !== 1) throw new RuntimeException('Homepage must include the platform runtime only once.');
+if(!str_contains($runtime, 'if (window.__veloraPlatformRuntimeInitialized) return;') || !str_contains($runtime, 'window.__veloraPlatformRuntimeInitialized = true;')) throw new RuntimeException('Platform runtime must be safe against accidental duplicate execution.');
 if(str_contains($home,'Calle Falsa 123'))throw new RuntimeException('Unverified placeholder address must not be embedded in homepage HTML.');
 foreach(['member-setup.php','member-area.php'] as $publicRoute){$route=$read($publicRoute);if(str_contains($route,'Calle Falsa 123'))throw new RuntimeException('Unverified placeholder address remains in public PHP route: '.$publicRoute);}
 $preview=$read('assets/theme/admin-chrome-preview.js');if(str_contains($preview,'Calle Falsa 123'))throw new RuntimeException('Admin preview must not invent a sample business address.');

@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  if (window.__veloraPlatformRuntimeInitialized) return;
+  window.__veloraPlatformRuntimeInitialized = true;
   const h = (tag, className, value) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
