@@ -65,6 +65,7 @@
           panel?.removeAttribute('aria-modal');
         }
       } else {
+        if (panel?.contains(document.activeElement)) opener?.focus();
         nav.classList.remove('has-modal-open', 'is-menu-open');
         panel?.classList.remove('is-menu-open');
         panel?.removeAttribute('aria-hidden');
