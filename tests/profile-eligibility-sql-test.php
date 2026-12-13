@@ -22,4 +22,8 @@ if(str_contains($requirements,'is_vip'))throw new RuntimeException('VIP homepage
 $vip=velora_profile_vip_sql('profile_alias');
 if(!str_contains($vip,'profile_alias.is_vip=1')||!str_contains($vip,'vip homepage')||!str_contains($vip,'COUNT(DISTINCT vs.record_type)'))throw new RuntimeException('VIP homepage placement must have separate current consent.');
 try{velora_profile_publication_sql('p; DROP TABLE profiles');throw new RuntimeException('Unsafe SQL alias was accepted.');}catch(InvalidArgumentException $expected){}
+$eligibilitySource=file_get_contents(dirname(__DIR__).'/includes/profile-eligibility.php');
+foreach(['function velora_profile_publication_diagnostics','Numeric adult age','Approved public photograph','Withdrawal status','evidence scan is not clean','public profile/website scope not recorded'] as $needle)if(!str_contains($eligibilitySource,$needle))throw new RuntimeException('Publication readiness diagnostics are missing '.$needle);
+$adminProfiles=file_get_contents(dirname(__DIR__).'/admin/profiles.php');
+foreach(['diagnostics_id','Publication readiness','Readiness','What to do'] as $needle)if(!str_contains($adminProfiles,$needle))throw new RuntimeException('Admin publication readiness UI is missing '.$needle);
 echo "Canonical profile eligibility predicate, published/draft modes and SQL alias validation passed.\n";
