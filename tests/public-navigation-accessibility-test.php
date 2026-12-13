@@ -4,6 +4,7 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 $platformCss = file_get_contents($root . '/assets/theme/platform.css');
 $platformRuntime = file_get_contents($root . '/assets/theme/platform-runtime.js');
+$legacySiteJs = file_get_contents($root . '/assets/theme/site.js');
 $uxJs = file_get_contents($root . '/assets/theme/velora-ux.js');
 $siteCss = file_get_contents($root . '/assets/theme/site.css');
 
@@ -20,6 +21,14 @@ if (!is_string($platformRuntime)
     || !str_contains($platformRuntime, 'Escape')
     || !str_contains($platformRuntime, 'focus')) {
     throw new RuntimeException('Managed navigation must retain keyboard and accessible state behavior.');
+}
+
+if (!is_string($legacySiteJs)
+    || !str_contains($legacySiteJs, 'const syncResponsiveState = () =>')
+    || !str_contains($legacySiteJs, "window.addEventListener('resize', syncResponsiveState)")
+    || !str_contains($legacySiteJs, "else panel.removeAttribute('aria-hidden')")
+    || str_contains($legacySiteJs, "panel?.setAttribute('aria-hidden', 'true')")) {
+    throw new RuntimeException('Legacy navigation fallback must expose desktop links to assistive technology and synchronize on resize.');
 }
 
 if (!is_string($uxJs)
