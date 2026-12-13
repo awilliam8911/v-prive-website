@@ -12,7 +12,7 @@ Migration 038 adds a separate mobile primary menu, a header utility menu and fou
 
 Open **Control Centre → Model Badges** (`/admin/profile-badges.php`) to create reusable editorial or promotional labels and assign them to individual profiles. Each badge has a controlled colour/icon, independent visibility on the model photograph, individual profile, VIP homepage and public directory, ordering and optional UTC publication window. Profile create/edit screens link directly to badge assignment. Badge definitions are revisioned and every assignment or change is audited. Existing `profile_attributes.badge` values are copied into the new library by migration 036 without deleting their source rows.
 
-Badges are presentation labels only. Do not use them to claim identity, adult status, consent, image rights or safeguarding verification; those states remain controlled by the evidence-backed safeguarding workflow. The consolidated fresh-install bundle now contains migrations 001–044 with exact SHA-256 checksums. Existing installations should apply only pending migrations 036–044 in numeric order from the authenticated Super Admin Database Migrations page after a verified backup.
+Badges are presentation labels only. Do not use them to claim identity, adult status, consent, image rights or safeguarding verification; those states remain controlled by the evidence-backed safeguarding workflow. The consolidated fresh-install bundle now contains migrations 001–044 with exact SHA-256 checksums. Existing installations should apply only pending numbered migrations in dependency order from the authenticated Super Admin Database Migrations page after a verified backup.
 
 ## Super Admin business identity
 

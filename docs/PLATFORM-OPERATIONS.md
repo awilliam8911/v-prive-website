@@ -292,7 +292,7 @@ The Super Admin manages reusable model badges at `/admin/profile-badges.php`. Th
 
 Migration 036 non-destructively reconciles existing `profile_attributes` rows whose key is `badge`: eligible labels (1–48 characters) are copied to reusable definitions and profile assignments. Original attribute rows are retained. Legacy values longer than 48 characters remain untouched for manual review. New badge definitions and assignments do not publish a profile and cannot bypass the existing publication, consent, age, image-release, withdrawal or media-scan gates.
 
-For a fresh installation, import `database/database.sql` only into an empty database (it contains migrations 001–044), then apply only pending migrations 036–044 in numeric order through `/admin/database-migrations.php`. For an existing installation, back up first and use the authenticated migration manager; do not edit migration checksums or re-run applied migrations.
+For a fresh installation, import `database/database.sql` only into an empty database (it contains migrations 001–044), then apply only pending numbered migrations in dependency order through `/admin/database-migrations.php`. For an existing installation, back up first and use the authenticated migration manager; do not edit migration checksums or re-run applied migrations.
 
 
 ## Homepage section translations
@@ -312,7 +312,7 @@ Migration 040 stores privacy-minimized browser CSP reports. `.htaccess` emits a 
 
 ## Release-candidate integration addendum — 11 December 2026
 
-The current release branch adds numbered migrations 036–044 to the consolidated 001–044 fresh-install bundle. They are applied in order through the authenticated Super Admin migration manager; do not edit or re-run already-applied migration files.
+The current release adds numbered migrations 036–044 to the consolidated 001–044 fresh-install bundle. Existing databases must apply only migrations not already recorded, in dependency order, through the authenticated Super Admin migration manager; do not edit or re-run already-applied migration files.
 
 - Model badges: Super Admin definitions, editorial/promotional taxonomy, surface-specific display flags, scheduling, revisions, rollback, archive/restore, individual and bulk profile assignment, and a live editor preview. Badge records are not safeguarding evidence and must never claim identity, adult status, consent or verification.
 - CMS routes: published default and localized CMS pages are rendered in the initial PHP response, including structured sections, canonical/robots/Open Graph/Twitter metadata and published hreflang alternates. Client-side CMS hydration detects server-rendered pages and does not replace them.
