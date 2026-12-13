@@ -25,6 +25,12 @@ try {
     $dir = dirname(__DIR__) . '/database/migrations';
     $files = glob($dir . '/*.sql') ?: [];
     sort($files, SORT_STRING);
+    $knownVersions = array_map(static fn(string $file): string => basename($file, '.sql'), $files);
+    $recordedVersions = $pdo->query('SELECT version FROM schema_migrations')->fetchAll(PDO::FETCH_COLUMN);
+    $unknownVersions = array_values(array_diff(array_map('strval', $recordedVersions), $knownVersions));
+    if ($unknownVersions !== []) {
+        throw new RuntimeException('Database has migration records without matching source files: ' . implode(', ', $unknownVersions) . '. Stop and reconcile the migration history before continuing.');
+    }
     foreach ($files as $file) {
         $version = basename($file, '.sql');
         $sql = file_get_contents($file);
@@ -37,6 +43,9 @@ try {
             if (!hash_equals((string)$existing, $checksum)) throw new RuntimeException('Applied migration checksum mismatch: ' . $version);
             echo "Already applied: {$version}\n";
             continue;
+        }
+        if ($version === '006_profile_source_import') {
+            throw new RuntimeException('Migration 006 is non-idempotent and cannot be run automatically by the CLI. Inspect every target object on a restored staging copy, then use the authenticated browser migration manager to mark it verified only after confirming it is fully applied.');
         }
         echo "Applying: {$version}\n";
         foreach (migration_statements($sql) as $statement) $pdo->exec($statement);
