@@ -156,6 +156,9 @@ jobs:
       - name: Run admin authentication and security shell regression tests
         run: php tests/admin-auth-shell-test.php
 
+      - name: Run final admin shell and protected preview regression tests
+        run: php tests/admin-shell-final-ui-test.php
+
       - name: Run media upload regression tests
         run: php tests/admin-media-test.php
 
