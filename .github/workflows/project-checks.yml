@@ -141,6 +141,9 @@ jobs:
       - name: Run shared administration layout regression tests
         run: php tests/admin-layout-test.php
 
+      - name: Run shared admin shell migration regression tests
+        run: php tests/admin-shell-migration-test.php
+
       - name: Run media upload regression tests
         run: php tests/admin-media-test.php
 

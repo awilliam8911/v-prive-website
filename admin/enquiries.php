@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require dirname(__DIR__) . '/includes/admin-auth.php';
+require_once dirname(__DIR__) . '/includes/admin-layout.php';
 $user = velora_admin_require('enquiries.read');
 $canManage = velora_admin_can('enquiries.manage');
 $pdo = velora_db();
@@ -102,7 +103,7 @@ if ($selectedId > 0) {
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Enquiries | Velora Privé Administration</title><link rel="stylesheet" href="/assets/theme/admin.css?v=20261208"></head>
 <body class="admin-body">
-<header class="admin-topbar"><a class="admin-brand" href="/admin/"><span class="admin-brand-mark" aria-hidden="true">V</span><span><strong>Velora Privé</strong><small>Administration</small></span></a><div class="admin-top-actions"><span class="admin-user">Signed in as <?=admin_enquiries_h((string)$user['display_name'])?></span><a class="admin-button admin-button--quiet" href="/admin/">Dashboard</a></div></header>
+<?php velora_admin_render_header($user, 'enquiries'); ?>
 <main class="admin-main">
 <p class="admin-eyebrow">Client communication</p><h1>Enquiries</h1><p class="admin-intro">Review incoming contact, booking and membership enquiries. Personal information is restricted to staff with enquiry access.</p>
 <?php if ($notice !== ''): ?><p class="admin-alert admin-alert--success" role="status"><?=admin_enquiries_h($notice)?></p><?php endif; ?>
