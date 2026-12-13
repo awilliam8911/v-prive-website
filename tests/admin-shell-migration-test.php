@@ -13,6 +13,16 @@ $pages = [
     'platform.php' => 'actor',
     'profile-locations.php' => 'actor',
     'profile-media-migrate.php' => 'actor',
+    'cities.php' => 'actor',
+    'services.php' => 'user',
+    'settings.php' => 'actor',
+    'seo.php' => 'actor',
+    'seo-crawl.php' => 'actor',
+    'security-policy.php' => 'actor',
+    'users.php' => 'actor',
+    'static-pages.php' => 'actor',
+    'translations.php' => 'actor',
+    'themes.php' => 'actor',
 ];
 
 foreach ($pages as $page => $userVariable) {
