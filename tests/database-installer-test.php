@@ -44,6 +44,10 @@ $previousChecksumPosition = -1;
 $previousBodyPosition = -1;
 foreach ($migrations as $index => $path) {
     $version = basename($path, '.sql');
+    $expectedPrefix = sprintf('%03d_', $index + 1);
+    if (!str_starts_with($version, $expectedPrefix)) {
+        throw new RuntimeException('Migration sequence must be contiguous and numerically ordered; expected prefix ' . $expectedPrefix . ' but found ' . $version . '.');
+    }
     $source = file_get_contents($path);
     if (!is_string($source) || $source === '') {
         throw new RuntimeException('Cannot read source migration: ' . $version);
