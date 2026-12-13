@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require dirname(__DIR__) . '/includes/admin-auth.php';
+require_once dirname(__DIR__) . '/includes/admin-layout.php';
 $user = velora_admin_require('services.manage');
 $pdo = velora_db();
 
@@ -117,10 +118,7 @@ $services = $pdo->query('SELECT s.id,s.name,s.slug,s.status,s.sort_order,c.name 
 <link rel="stylesheet" href="/assets/theme/admin.css?v=20261208">
 </head>
 <body class="admin-body">
-<header class="admin-topbar">
-<a class="admin-brand" href="/admin/"><span class="admin-brand-mark" aria-hidden="true">V</span><span><strong>Velora Privé</strong><small>Administration</small></span></a>
-<div class="admin-top-actions"><span class="admin-user">Signed in as <?=admin_services_h((string)$user['display_name'])?></span><a class="admin-button admin-button--quiet" href="/admin/">Dashboard</a></div>
-</header>
+<?php velora_admin_render_header($user, 'services'); ?>
 <main class="admin-main">
 <p class="admin-eyebrow">Catalogue</p><h1>Services</h1><p><a class="admin-button admin-button--quiet" href="/admin/import-content.php">Import existing services</a> <a class="admin-button admin-button--quiet" href="/admin/media.php">Open Media Library</a></p>
 <p class="admin-intro">Create and maintain service records. New records start as drafts unless you explicitly publish them.</p>
