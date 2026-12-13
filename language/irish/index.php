@@ -349,5 +349,5 @@ width: 100% !important;
 
 		
 		
-		<script src="/assets/theme/site.js?v=20261207-language-widget" defer></script><script src="/assets/theme/velora-features.js" defer></script></body>
+		<script src="/assets/theme/site.js?v=20261213-public-runtime-once" defer></script><script src="/assets/theme/velora-features.js?v=20261213-directory-unified" defer></script></body>
 </html>
