@@ -24,7 +24,7 @@ foreach ([
     }
 }
 if (!str_contains($dashboard, "require_once dirname(__DIR__) . '/includes/admin-layout.php';")
-    || !str_contains($dashboard, "velora_admin_render_header($user, 'dashboard')")
+    || !str_contains($dashboard, 'velora_admin_render_header($user, \'dashboard\')')
     || str_contains($dashboard, '<header class="admin-topbar">')) {
     throw new RuntimeException('The dashboard must use the shared authenticated admin shell.');
 }
