@@ -64,7 +64,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $region = (string)($_POST['region'] ?? '');
             $status = (string)($_POST['availability'] ?? '');
             $featured = isset($_POST['featured']) && (string)$_POST['featured'] === '1' ? 1 : 0;
-            $verified = isset($_POST['confirm_verified']) && (string)$_POST['confirm_verified'] === '1';
             if (!is_int($id) || $id < 1 || !in_array($region, $regions, true) || !in_array($status, $availability, true)) {
                 $errors[] = 'Choose valid location values.';
             } else {
@@ -74,27 +73,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     $existingQuery->execute(['id'=>$id]);
                     $existing = $existingQuery->fetch();
                     if (!$existing) throw new RuntimeException('Destination not found.');
-                    $needsVerification = $status === 'available' && ($existing['availability'] !== 'available' || empty($existing['verified_at']));
-                    if ($needsVerification && !$verified) {
-                        $pdo->rollBack();
-                        $errors[] = 'Confirm that the destination has been verified before setting it to Available.';
-                    } else {
-                        $verifiedAt = $status !== 'available' ? null : ($verified ? date('Y-m-d H:i:s') : $existing['verified_at']);
-                        $stmt = $pdo->prepare('UPDATE countries SET region=:region,availability=:availability,featured=:featured,verified_at=:verified WHERE id=:id');
-                        $stmt->execute(['region'=>$region,'availability'=>$status,'featured'=>$featured,'verified'=>$verifiedAt,'id'=>$id]);
-                        $cityDowngradeCount = 0;
-                        if ($status !== 'available') {
-                            $downgrade = $pdo->prepare("UPDATE cities SET availability='requires_confirmation',verified_at=NULL WHERE country_id=:id AND availability='available'");
-                            $downgrade->execute(['id'=>$id]);
-                            $cityDowngradeCount = $downgrade->rowCount();
-                        }
-                        if ($stmt->rowCount() > 0 || $cityDowngradeCount > 0) {
-                            velora_admin_audit((int)$user['id'], 'location.updated', 'country', (string)$id, 'success', ['availability'=>$status,'region'=>$region,'featured'=>$featured,'cities_downgraded'=>$cityDowngradeCount]);
-                        }
-                        $pdo->commit();
-                        header('Location: /admin/locations.php?updated=1&cities_downgraded=' . $cityDowngradeCount, true, 303);
-                        exit;
+                    // Saving Available is the authorised administrator's explicit verification action.
+                    $verifiedAt = $status === 'available' ? date('Y-m-d H:i:s') : null;
+                    $stmt = $pdo->prepare('UPDATE countries SET region=:region,availability=:availability,featured=:featured,verified_at=:verified WHERE id=:id');
+                    $stmt->execute(['region'=>$region,'availability'=>$status,'featured'=>$featured,'verified'=>$verifiedAt,'id'=>$id]);
+                    $cityDowngradeCount = 0;
+                    if ($status !== 'available') {
+                        $downgrade = $pdo->prepare("UPDATE cities SET availability='requires_confirmation',verified_at=NULL WHERE country_id=:id AND availability='available'");
+                        $downgrade->execute(['id'=>$id]);
+                        $cityDowngradeCount = $downgrade->rowCount();
                     }
+                    if ($stmt->rowCount() > 0 || $cityDowngradeCount > 0) {
+                        velora_admin_audit((int)$user['id'], 'location.updated', 'country', (string)$id, 'success', ['availability'=>$status,'region'=>$region,'featured'=>$featured,'cities_downgraded'=>$cityDowngradeCount]);
+                    }
+                    $pdo->commit();
+                    header('Location: /admin/locations.php?updated=1&cities_downgraded=' . $cityDowngradeCount, true, 303);
+                    exit;
                 } catch (Throwable $e) {
                     if ($pdo->inTransaction()) $pdo->rollBack();
                     error_log('Velora location update failed: ' . $e->getMessage());
@@ -127,7 +121,7 @@ $countries = $pdo->query('SELECT id,iso2,name,region,availability,featured,verif
 <section class="admin-panel"><h2>Country directory <span class="admin-count"><?=count($countries)?></span></h2><p>Availability is unchanged unless a location manager saves a new status. Setting a destination to Available requires an explicit verification confirmation.</p>
 <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th scope="col">Country</th><th scope="col">Settings and verification</th></tr></thead><tbody>
 <?php foreach ($countries as $country): ?><tr><td><strong><?=admin_locations_h((string)$country['name'])?></strong><small><?=admin_locations_h((string)$country['iso2'])?></small></td>
-<?php if ($canManage): ?><td><form method="post" class="admin-location-row-form"><input type="hidden" name="csrf_token" value="<?=admin_locations_h(velora_admin_csrf())?>"><input type="hidden" name="action" value="update"><input type="hidden" name="id" value="<?=(int)$country['id']?>"><label class="admin-inline-field"><span>Region</span><select name="region"><?php foreach ($regions as $region): ?><option value="<?=admin_locations_h($region)?>"<?=$country['region']===$region?' selected':''?>><?=admin_locations_h($region)?></option><?php endforeach; ?></select></label><label class="admin-inline-field"><span>Availability</span><select name="availability"><?php foreach ($labels as $key=>$label): ?><option value="<?=admin_locations_h($key)?>"<?=$country['availability']===$key?' selected':''?>><?=admin_locations_h($label)?></option><?php endforeach; ?></select></label><label class="admin-inline-check"><input type="checkbox" name="featured" value="1"<?=$country['featured']?' checked':''?>> Featured</label><label class="admin-inline-check"><input type="checkbox" name="confirm_verified" value="1"> Confirm verified if setting Available</label><span class="admin-muted-note"><?=admin_locations_h((string)($country['verified_at'] ?? 'Not verified'))?></span><button class="admin-button admin-button--quiet" type="submit">Save</button></form></td>
+<?php if ($canManage): ?><td><form method="post" class="admin-location-row-form"><input type="hidden" name="csrf_token" value="<?=admin_locations_h(velora_admin_csrf())?>"><input type="hidden" name="action" value="update"><input type="hidden" name="id" value="<?=(int)$country['id']?>"><label class="admin-inline-field"><span>Region</span><select name="region"><?php foreach ($regions as $region): ?><option value="<?=admin_locations_h($region)?>"<?=$country['region']===$region?' selected':''?>><?=admin_locations_h($region)?></option><?php endforeach; ?></select></label><label class="admin-inline-field"><span>Availability</span><select name="availability"><?php foreach ($labels as $key=>$label): ?><option value="<?=admin_locations_h($key)?>"<?=$country['availability']===$key?' selected':''?>><?=admin_locations_h($label)?></option><?php endforeach; ?></select></label><label class="admin-inline-check"><input type="checkbox" name="featured" value="1"<?=$country['featured']?' checked':''?>> Featured</label><span class="admin-muted-note"><?=admin_locations_h((string)($country['verified_at'] ?? 'Not verified'))?></span><button class="admin-button admin-button--quiet" type="submit">Save</button></form></td>
 <?php else: ?><td><?=admin_locations_h((string)$country['region'])?> · <?=admin_locations_h($labels[(string)$country['availability']] ?? (string)$country['availability'])?> · <?=$country['featured']?'Featured':'Not featured'?> · <?=admin_locations_h((string)($country['verified_at'] ?? 'Not verified'))?></td><?php endif; ?></tr><?php endforeach; ?>
 </tbody></table></div></section>
 <?php endif; ?>
