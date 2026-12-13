@@ -141,13 +141,41 @@ details[open] > summary::after {
 .model-filter-actions { display: flex; align-items: end; gap: .75rem; }
 .model-filter [data-model-count] { grid-column: 1 / -1; margin: 0; }
 /* Velora static theme refinements */
-:root { color-scheme: dark; --Velora-ink: #f8f5ef; --Velora-muted: #d0cbc2; --Velora-gold: #c6a878; --Velora-panel: #171615; }
-:root { --velora-content-width: 82rem; --velora-page-gutter: clamp(1rem, 3vw, 2rem); --velora-reading-width: 72ch; }
+:root {
+  color-scheme: dark;
+  /* Canonical public design tokens. Keep legacy aliases for exported WordPress markup. */
+  --velora-color-background: #111;
+  --velora-color-surface: #171615;
+  --velora-color-ink: #f8f5ef;
+  --velora-color-muted: #d0cbc2;
+  --velora-color-accent: #c6a878;
+  --velora-color-line: rgba(198,168,120,.28);
+  --velora-color-focus: #e2c58d;
+  --velora-font-display: Oranienbaum, Georgia, serif;
+  --velora-font-body: "PT Sans", Arial, sans-serif;
+  --velora-content-width: 82rem;
+  --velora-page-gutter: clamp(1rem, 3vw, 2rem);
+  --velora-reading-width: 72ch;
+  --velora-space-1: .25rem;
+  --velora-space-2: .5rem;
+  --velora-space-3: .75rem;
+  --velora-space-4: 1rem;
+  --velora-space-5: 1.5rem;
+  --velora-space-6: 2rem;
+  --velora-radius-control: 2px;
+  --velora-radius-card: 4px;
+  --velora-shadow-soft: 0 16px 44px rgba(0,0,0,.18);
+  --velora-motion-standard: cubic-bezier(.2,.7,.2,1);
+  --Velora-ink: var(--velora-color-ink);
+  --Velora-muted: var(--velora-color-muted);
+  --Velora-gold: var(--velora-color-accent);
+  --Velora-panel: var(--velora-color-surface);
+}
 @font-face { font-family: Oranienbaum; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/theme/assets/fonts/oranienbaum/oranienbaum-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "PT Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/theme/assets/fonts/pt-sans/pt-sans-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "PT Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/theme/assets/fonts/pt-sans/pt-sans-700-normal.woff2") format("woff2"); }
 html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
-body { margin: 0; color: var(--Velora-ink); background: #111; overflow-wrap: anywhere; }
+body { margin: 0; color: var(--velora-color-ink); background: var(--velora-color-background); font-family: var(--velora-font-body); overflow-wrap: anywhere; }
 img, video, iframe { max-width: 100%; }
 img { height: auto; }
 button, input, select, textarea { max-width: 100%; }
@@ -161,9 +189,9 @@ button, input, select, textarea { max-width: 100%; }
 .wp-site-blocks main > .wp-block-query:not(.alignfull) { width: min(100% - 2rem, 82rem); margin-inline: auto; box-sizing: border-box; }
 .wp-site-blocks main > .alignfull { width: 100%; }
 .wp-site-blocks main.home-main { padding-block: 0; }
-body:not(.home) .wp-site-blocks h1 { font-family: Oranienbaum, Georgia, serif !important; font-size: clamp(2.35rem, 5vw, 4.6rem) !important; font-weight: 400 !important; line-height: 1.08 !important; letter-spacing: 0 !important; }
-body:not(.home) .wp-site-blocks h2 { font-family: Oranienbaum, Georgia, serif; font-size: clamp(1.7rem, 3.3vw, 2.65rem); font-weight: 400; line-height: 1.18; }
-.wp-site-blocks :where(.wp-block-button__link, .wp-element-button, .v-btn, button[type="submit"]) { border-radius: 2px; font-family: "PT Sans", Arial, sans-serif; font-weight: 600; }
+body:not(.home) .wp-site-blocks h1 { font-family: var(--velora-font-display) !important; font-size: clamp(2.35rem, 5vw, 4.6rem) !important; font-weight: 400 !important; line-height: 1.08 !important; letter-spacing: 0 !important; }
+body:not(.home) .wp-site-blocks h2 { font-family: var(--velora-font-display); font-size: clamp(1.7rem, 3.3vw, 2.65rem); font-weight: 400; line-height: 1.18; }
+.wp-site-blocks :where(.wp-block-button__link, .wp-element-button, .v-btn, button[type="submit"]) { border-radius: 2px; font-family: var(--velora-font-body); font-weight: 600; }
 .wp-site-blocks :where(img, video, iframe) { height: auto; }
 .wp-block-template-part { width: 100%; }
 .wp-block-template-part header, header.wp-block-template-part { position: relative; z-index: 5; }
