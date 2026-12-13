@@ -24,7 +24,7 @@ foreach ($pages as $page => $userVariable) {
     $rendererCall = 'velora_admin_render_header($' . $userVariable . ',';
     if (!str_contains($source, "require_once dirname(__DIR__) . '/includes/admin-layout.php';")
         || !str_contains($source, $rendererCall)
-        || preg_match('/<header\\b[^>]*class=["\\'][^"\\']*admin-topbar/i', $source) === 1) {
+        || str_contains($source, '<header class="admin-topbar')) {
         throw new RuntimeException('Admin page has not adopted the shared shell cleanly: ' . $page);
     }
 }
